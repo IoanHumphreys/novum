@@ -82,11 +82,15 @@ export function migrate(s) {
   // Time-per-day defaults changed (nicotine 20, cannabis 30): drop a saved value that's just the old default
   const quits = (s.quits || []).map((q) => {
     const x = { best: 0, resets: [], monthly: 0, ...q, kind: q.kind || q.id };
+    // "Weed" is called Cannabis now (only the default name; a name someone typed themselves is kept)
+    if (x.kind === 'weed' && x.label === 'Weed') x.label = 'Cannabis';
     if (!s.minutesV2 && x.minutes === OLD_MINUTES[x.kind]) delete x.minutes;
     return x;
   });
   // Money goals used to fill from the quit counters; now you log what you save yourself
-  const goals = (s.goals || []).map((g) => {
+  const goals = (s.goals || []).map((g0) => {
+    // Ready-made "Stay … -free through 2027" goals follow the new wording: "Stay cannabis free through 2027"
+    const g = /^Stay .+-free through 2027$/.test(g0.name || '') ? { ...g0, name: g0.name.replace(/\bweed-free\b/i, 'cannabis-free').replace(/-free /, ' free ') } : g0;
     if (g.auto !== 'money') return g;
     const { auto, quitId, ...rest } = g;
     return { ...rest, mode: 'sum', unit: '£', entries: g.entries || [], name: String(g.name || '').replace(/ from quitting$/, '') };
@@ -324,7 +328,7 @@ export function goalProgress(g, s = state, now = Date.now()) {
     const a = Math.max(from.getTime(), quitStart(q).getTime());
     const b = Math.min(winEnd, now);
     const days = b > a ? Math.floor((b - a) / DAY) : 0;
-    return { pct: clamp(days / total), current: days, target: total, label: `${days} / ${total} days`, sub: `${q.label}-free` };
+    return { pct: clamp(days / total), current: days, target: total, label: `${days} / ${total} days`, sub: `${q.label} free` };
   }
   // milestone
   return { pct: g.done ? 1 : 0, current: g.done ? 1 : 0, target: 1, label: g.done ? 'Done' : 'Not yet', sub: g.done && g.doneDate ? `on ${fmtDate(g.doneDate)}` : 'one-off' };

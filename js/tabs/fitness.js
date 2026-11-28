@@ -22,7 +22,7 @@ export function Fitness({ s }) {
   const goals = s.goals.filter((g) => S.goalProgress(g, s).pct < 1).length;
   const startBtn = html`<button class="icon-btn accent" aria-label="Start an empty workout" onClick=${() => startWorkout()}>${Icon.plus()}</button>`;
 
-  return html`<${Page} title="Fitness" right=${startBtn}>
+  return html`<${Page} title="Fitness" titleRight=${startBtn}>
     <${StartCard} a=${a} next=${next} s=${s} />
 
     <div class="fx-tiles-grid">

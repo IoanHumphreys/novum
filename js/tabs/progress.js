@@ -88,7 +88,7 @@ export function Progress({ s, go }) {
     </section>`}
 
     <${StatsCard} items=${[
-      ...s.quits.map((q) => ({ k: q.id, e: q.emoji, c: q.color, l: `${q.label}-free`, v: Math.floor(S.quitElapsed(q, now) / DAY), u: 'days' })),
+      ...s.quits.map((q) => ({ k: q.id, e: q.emoji, c: q.color, l: `${q.label} free`, v: Math.floor(S.quitElapsed(q, now) / DAY), u: 'days' })),
       ...(s.quits.length ? [{ k: 'saved', i: 'piggy-bank', c: '#FFC21A', l: 'Saved', v: S.money(saved, 0) }] : []),
       { k: 'workouts', i: 'dumbbell', c: '#30D158', l: 'Workouts', v: (s.fitness?.workouts || []).length },
       { k: 'checkins', i: 'pen-line', c: '#5AC8FA', l: 'Check-ins', v: Object.keys(s.checkins).length },

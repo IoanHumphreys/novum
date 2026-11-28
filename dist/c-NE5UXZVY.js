@@ -1,4 +1,4 @@
-import{a as Q,b as B,c,d as p,e as S,f as V,g as Y,h as W,i as Z,k as _}from"./c-5LJK4UFD.js";import{a as X,b as v,d as j,e as q,f as x,h as z,i as J,j as K,m as k,n as M,o as O}from"./c-BT24NOX7.js";import{n as P,o as U}from"./c-WY6WN2TH.js";import"./c-WZIW7VTJ.js";import"./c-CKKZU3OS.js";import"./c-VOQMUCNL.js";import"./c-PERKZQ2O.js";import"./c-YCTIOORR.js";import{n as L}from"./c-Z5AGFDED.js";import"./c-HFTISMAW.js";import"./c-UTNYOF6U.js";import"./c-P3UC4RPX.js";import"./c-YJQ2UKYE.js";import{Ba as A,Ca as G,Da as l,Ha as u,Ka as $,La as H,O as I,Q as N,S as h,T as g,Ua as F,W as D,b as f,c as w,f as o,wa as T}from"./c-2ELCV43I.js";function E(){let[t,e]=f(h());return w(()=>g(e),[]),t}function tt(){u(t=>o`<${nt} close=${t} />`,{tall:!0})}function nt({close:t}){let e=E(),n=Date.now(),s=S(e,n);return o`
+import{a as Q,b as B,c,d as p,e as S,f as V,g as Y,h as R,i as Z,k as _}from"./c-JQ277CUP.js";import{a as X,b as v,d as j,e as q,f as x,h as z,i as J,j as K,m as k,n as M,o as O}from"./c-M4WQJ3OH.js";import{n as P,o as U}from"./c-GETIDM2R.js";import"./c-LDFEZV4L.js";import"./c-VRIURML3.js";import"./c-5DOQB62R.js";import"./c-2NXPMQ4K.js";import"./c-2JRJQ2QX.js";import{n as L}from"./c-2CY75PLI.js";import"./c-EBLK3VRC.js";import"./c-D2VP3267.js";import"./c-FW25ICKF.js";import"./c-YJQ2UKYE.js";import{Ba as A,Ca as G,Da as l,Ha as u,Ka as $,La as H,O as I,Q as N,S as h,T as g,Ua as F,W as D,b as f,c as w,f as o,wa as T}from"./c-T7RHULPQ.js";function W(){let[t,e]=f(h());return w(()=>g(e),[]),t}function tt(){u(t=>o`<${nt} close=${t} />`,{tall:!0})}function nt({close:t}){let e=W(),n=Date.now(),s=S(e,n);return o`
     <${$} title="This week" right=${o`<button class="link b" onClick=${t}>Done</button>`} />
     <div class="sheet-body">
       <div class="card fx-week">
@@ -7,23 +7,23 @@ import{a as Q,b as B,c,d as p,e as S,f as V,g as Y,h as W,i as Z,k as _}from"./c
       </div>
       ${s.streak>0&&o`<p class="muted center">🔥 ${c(s.streak,"week")} in a row with a workout</p>`}
       <div class="card list mt12">
-        ${s.list.length?[...s.list].sort((i,r)=>r.start-i.start).map(i=>o`<${W} key=${i.id} w=${i} s=${e} now=${n} onClick=${()=>ot(i.id)} />`):o`<div class="row"><span class="row-main"><span class="row-sub">No workouts yet this week.</span></span></div>`}
+        ${s.list.length?[...s.list].sort((i,r)=>r.start-i.start).map(i=>o`<${R} key=${i.id} w=${i} s=${e} now=${n} onClick=${()=>ot(i.id)} />`):o`<div class="row"><span class="row-main"><span class="row-sub">No workouts yet this week.</span></span></div>`}
       </div>
-    </div>`}function st(){u(t=>o`<${it} close=${t} />`,{tall:!0})}function it({close:t}){let e=E(),n=Date.now(),s=x(e);return o`<${$} title="History" right=${o`<button class="link b" onClick=${t}>Done</button>`} />
+    </div>`}function st(){u(t=>o`<${it} close=${t} />`,{tall:!0})}function it({close:t}){let e=W(),n=Date.now(),s=x(e);return o`<${$} title="History" right=${o`<button class="link b" onClick=${t}>Done</button>`} />
     <div class="sheet-body"><div class="card list">
-      ${s.length?s.map(i=>o`<${W} key=${i.id} w=${i} s=${e} now=${n} onClick=${()=>ot(i.id)} />`):o`<div class="row"><span class="row-main"><span class="row-sub">Finished workouts show up here.</span></span></div>`}
-    </div></div>`}function ot(t){u(e=>o`<${at} id=${t} close=${e} />`,{tall:!0})}function at({id:t,close:e}){let n=E(),s=n.fitness.workouts.find(a=>a.id===t);if(!s)return null;let i=q(s,n),r={id:s.rid,name:s.name,ex:s.ex.map(a=>({x:a.x,sets:a.sets.length,reps:""}))},b=()=>L({title:"Delete workout",text:`Delete “${s.name}” from your history? Any bests set in it go too.`,confirm:"Delete workout",onConfirm:()=>{e(),D(a=>{a.fitness.workouts=a.fitness.workouts.filter(d=>d.id!==t)}),F("Workout deleted")}}),m=()=>{D(a=>{a.fitness.routines.push({id:N(),name:s.name,ex:r.ex})}),A(15),F("Saved as a routine")};return o`
+      ${s.length?s.map(i=>o`<${R} key=${i.id} w=${i} s=${e} now=${n} onClick=${()=>ot(i.id)} />`):o`<div class="row"><span class="row-main"><span class="row-sub">Finished workouts show up here.</span></span></div>`}
+    </div></div>`}function ot(t){u(e=>o`<${at} id=${t} close=${e} />`,{tall:!0})}function at({id:t,close:e}){let n=W(),s=n.fitness.workouts.find(a=>a.id===t);if(!s)return null;let i=q(s,n),r={id:s.rid,name:s.name,ex:s.ex.map(a=>({x:a.x,sets:a.sets.length,reps:""}))},b=()=>L({title:"Delete workout",text:`Delete “${s.name}” from your history? Any bests set in it go too.`,confirm:"Delete workout",onConfirm:()=>{e(),D(a=>{a.fitness.workouts=a.fitness.workouts.filter(d=>d.id!==t)}),F("Workout deleted")}}),m=()=>{D(a=>{a.fitness.routines.push({id:N(),name:s.name,ex:r.ex})}),A(15),F("Saved as a routine")};return o`
     <${$} title=${s.name} right=${o`<button class="link b" onClick=${e}>Done</button>`} />
     <div class="sheet-body">
       <p class="muted center">${I(new Date(s.start),{weekday:"long",day:"numeric",month:"long",year:"numeric"})} · ${i.mins} min · ${c(i.sets,"set")}${i.volume?` · ${B(i.volume)}`:""}</p>
       ${s.ex.map((a,d)=>{let y=v(a.x,n);return o`<div class="card fx-wex" key=${d}>
           <div class="fx-wex-h"><${J} e=${y} /><b>${y.n}</b></div>
-          ${a.sets.map((C,R)=>o`<div class="fx-wset ${C.pb?"pb":""}" key=${R}><span>${R+1}</span><span>${j(C,y.t)}</span>${C.pb&&o`<span class="pill sm fx-pb">Best</span>`}</div>`)}
+          ${a.sets.map((C,E)=>o`<div class="fx-wset ${C.pb?"pb":""}" key=${E}><span>${E+1}</span><span>${j(C,y.t)}</span>${C.pb&&o`<span class="pill sm fx-pb">Best</span>`}</div>`)}
         </div>`})}
       <button class="btn btn-primary block" disabled=${!!n.fitness.active} onClick=${()=>{e(),setTimeout(()=>k(r),350)}}>${l.refresh()} Do this workout again</button>
       ${!s.rid&&o`<button class="btn btn-tinted block" onClick=${m}>Save as a routine</button>`}
       <button class="btn btn-plain danger block" onClick=${b}>Delete workout</button>
-    </div>`}function Ft({s:t}){let e=G(6e4),n=t.fitness,s=n.active,i=z(t),r=S(t,e),b=x(t)[0],m=t.goals.filter(d=>T(d,t).pct<1).length,a=o`<button class="icon-btn accent" aria-label="Start an empty workout" onClick=${()=>k()}>${l.plus()}</button>`;return o`<${H} title="Fitness" right=${a}>
+    </div>`}function Ft({s:t}){let e=G(6e4),n=t.fitness,s=n.active,i=z(t),r=S(t,e),b=x(t)[0],m=t.goals.filter(d=>T(d,t).pct<1).length,a=o`<button class="icon-btn accent" aria-label="Start an empty workout" onClick=${()=>k()}>${l.plus()}</button>`;return o`<${H} title="Fitness" titleRight=${a}>
     <${rt} a=${s} next=${i} s=${t} />
 
     <div class="fx-tiles-grid">

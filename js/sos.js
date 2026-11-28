@@ -58,7 +58,7 @@ export function Sos({ close }) {
     sel.forEach((q) => {
       const d = S.quitElapsed(q) / DAY;
       const mi = milestoneInfo(d);
-      others.push({ k: `${q.label}-free`, e: q.emoji, t: `${Math.floor(d)} days in.${mi.next ? ` ${mi.next.label} in ${fmtLeft(mi.next.days - d)}. Don’t reset the clock for five minutes of nothing.` : ''}` });
+      others.push({ k: `${q.label} free`, e: q.emoji, t: `${Math.floor(d)} days in.${mi.next ? ` ${mi.next.label} in ${fmtLeft(mi.next.days - d)}. Don’t reset the clock for five minutes of nothing.` : ''}` });
     });
     tips.forEach((x) => others.push({ k: 'Try this now', e: x.e, t: x.t }));
     // alternate: reason, other, reason, other…

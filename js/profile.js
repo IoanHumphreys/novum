@@ -306,7 +306,7 @@ function Person({ username, close, onChange }) {
             const d = x.startMs > now ? null : Math.floor((now - x.startMs) / DAY);
             return html`<div class="row" key=${x.label}>
               <span class="row-ic tint-ic" style="--c:${x.color}">${x.emoji}</span>
-              <span class="row-main"><span class="row-title">${d == null ? 'Quit day coming up' : `${d} day${d === 1 ? '' : 's'} ${x.label.toLowerCase()}-free`}</span>
+              <span class="row-main"><span class="row-title">${d == null ? 'Quit day coming up' : `${d} day${d === 1 ? '' : 's'} ${x.label.toLowerCase()} free`}</span>
                 ${x.bestMs > 0 && html`<span class="row-sub">Best run ${Math.floor(Math.max(x.bestMs, now - x.startMs) / DAY)} days</span>`}</span>
             </div>`;
           })}

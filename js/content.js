@@ -19,7 +19,7 @@ export const MILESTONES = [
 // What people can quit. Colours follow the entity everywhere (cards, charts, rings).
 export const ADDICTIONS = [
   { kind: 'vape', label: 'Vaping', emoji: '💨', color: '#3B9BFF' },
-  { kind: 'weed', label: 'Weed', emoji: '🌿', color: '#28B84C' },
+  { kind: 'weed', label: 'Cannabis', emoji: '🌿', color: '#28B84C' },
   { kind: 'cigarettes', label: 'Smoking', emoji: '🚬', color: '#FF9F0A' },
   { kind: 'alcohol', label: 'Alcohol', emoji: '🍺', color: '#BF5AF2' },
   { kind: 'gambling', label: 'Gambling', emoji: '🎰', color: '#FF375F' },
@@ -37,7 +37,7 @@ export const HEALTH = {
   vape: [
     { h: 0.33, area: 'Heart', title: 'Heart rate settles', text: 'Pulse and blood pressure start to come down from their nicotine-raised levels.' },
     { h: 12, area: 'Body', title: 'Nicotine dropping fast', text: 'Most nicotine has cleared from your blood. Cravings can feel sharp. That means it is working.' },
-    { h: 72, area: 'Senses', title: 'Nicotine-free', text: 'Nicotine is out of your system. Withdrawal usually peaks around now, and taste and smell often start to sharpen.' },
+    { h: 72, area: 'Senses', title: 'Nicotine free', text: 'Nicotine is out of your system. Withdrawal usually peaks around now, and taste and smell often start to sharpen.' },
     { h: 168, area: 'Mood', title: 'Cravings get shorter', text: 'Urges come less often and pass faster, usually within a few minutes. Irritability starts to ease.' },
     { h: 336, area: 'Fitness', title: 'Circulation improves', text: 'Blood flow improves and exercise can start to feel easier. Your airways are calming down.' },
     { h: 720, area: 'Sleep & mood', title: 'Steadier mood and sleep', text: 'Anxiety and stress are often lower than when you vaped, because the cycle of withdrawal between hits has stopped. Sleep usually settles.' },
@@ -72,7 +72,7 @@ export const HEALTH = {
     { h: 336, area: 'Stomach', title: 'Gut calms down', text: 'Your stomach lining starts to recover, with less reflux and fewer stomach problems.' },
     { h: 720, area: 'Liver', title: 'Liver repairs', text: 'Liver fat can start to reduce, and skin and energy often look and feel better.' },
     { h: 2160, area: 'Mind', title: 'Steadier mood', text: 'Mood, focus and memory are usually noticeably better than when drinking.' },
-    { h: 8760, area: 'Long term', title: 'One year alcohol-free', text: 'Lower blood pressure and lower risks for your liver and heart.' },
+    { h: 8760, area: 'Long term', title: 'One year alcohol free', text: 'Lower blood pressure and lower risks for your liver and heart.' },
   ],
   energy: [
     { h: 12, area: 'Body', title: 'Caffeine clearing', text: 'Most of the caffeine has left your system. A dip in energy is normal.' },
@@ -102,7 +102,7 @@ export const EMOJIS = ['🎯', '💨', '🌿', '💪', '🏋️', '🏃', '🚴'
 // "Stay quit" presets are generated per addiction (see quitPresets)
 export const quitPresets = (s) => s.quits.map((q) => ({
   key: `stay-${q.id}`,
-  make: () => ({ name: `Stay ${q.label.toLowerCase()}-free through 2027`, icon: 'shield-check', emoji: q.emoji, color: q.color, category: 'health', type: 'quit', quitId: q.id, period: '2027' }),
+  make: () => ({ name: `Stay ${q.label.toLowerCase()} free through 2027`, icon: 'shield-check', emoji: q.emoji, color: q.color, category: 'health', type: 'quit', quitId: q.id, period: '2027' }),
 }));
 
 export const PRESETS = [
@@ -207,7 +207,7 @@ export const TIPS = [
   { kind: 'weed', e: '🌙', t: 'Can’t sleep without it? Keep a set bedtime, no screens for the last half hour, and get up at the same time every day. It gets easier within a couple of weeks.' },
   { kind: 'weed', e: '💭', t: 'Vivid dreams are normal after stopping. Your REM sleep is coming back, which is a good sign.' },
   { kind: 'weed', e: '🍳', t: 'Appetite low? Eat small and often, even if you’re not hungry. It usually comes back within two weeks.' },
-  { kind: 'weed', e: '🏃', t: 'Exercise is one of the best things for weed withdrawal. Even a 15-minute walk helps with restlessness and mood.' },
+  { kind: 'weed', e: '🏃', t: 'Exercise is one of the best things for cannabis withdrawal. Even a 15-minute walk helps with restlessness and mood.' },
   { kind: 'weed', e: '📵', t: 'Delete your dealer’s number, or at least mute it. Taking away the easy option takes away half the craving.' },
   { kind: 'weed', e: '🎮', t: 'Boredom is a big trigger. Plan your evenings ahead, especially the ones when you used to smoke.' },
   { kind: 'weed', e: '😤', t: 'Feeling irritable? That’s withdrawal, not you. It usually peaks in the first week and then eases off.' },

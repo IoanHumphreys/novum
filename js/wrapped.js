@@ -35,8 +35,8 @@ export function buildSlides(s, year, server, user, now = Date.now()) {
     const top = perQuit[0];
     slides.push({
       kind: 'days', colors: [top.q.color, '#0b2a5c'], emoji: top.q.emoji, kicker: 'Days free',
-      num: Math.floor(top.ms / DAY), label: `days ${top.q.label.toLowerCase()}-free this year`,
-      sub: perQuit.length > 1 ? perQuit.slice(1).map((x) => `${x.q.emoji} ${Math.floor(x.ms / DAY)} days ${x.q.label.toLowerCase()}-free`).join(' · ') : 'Every one of them was a choice you made.',
+      num: Math.floor(top.ms / DAY), label: `days ${top.q.label.toLowerCase()} free this year`,
+      sub: perQuit.length > 1 ? perQuit.slice(1).map((x) => `${x.q.emoji} ${Math.floor(x.ms / DAY)} days ${x.q.label.toLowerCase()} free`).join(' · ') : 'Every one of them was a choice you made.',
     });
   }
 

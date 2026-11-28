@@ -135,7 +135,7 @@ function WelcomeDemo() {
   const saved = (45 * ms) / 864e5 / 30.4375;
   return html`<div class="wl-demo" aria-hidden="true">
     <div class="wd-card wd-streak">
-      <div class="wd-k">💨 Vape-free</div>
+      <div class="wd-k">💨 Vaping free</div>
       <div class="wd-time"><b>${d}</b><small>d</small> <b>${p2(h)}</b><small>h</small> <b>${p2(m)}</b><small>m</small> <b class="dim">${p2(sec)}</b><small>s</small></div>
     </div>
     <div class="wd-row">

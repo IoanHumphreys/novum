@@ -285,7 +285,7 @@ export function QuitCard({ q }) {
   const days = ms / DAY;
   const mi = milestoneInfo(days);
   return html`<button class="card quit-card tap" onClick=${() => openQuitEditor(q.id)} style="--qc:${q.color}">
-    <div class="qc-head"><span class="qc-emoji">${q.emoji}</span><span class="qc-label">${q.label}-free</span>
+    <div class="qc-head"><span class="qc-emoji">${q.emoji}</span><span class="qc-label">${q.label} free</span>
       ${q.monthly > 0 && html`<span class="qc-saved">${S.money(S.savedFor(q, ms))} saved</span>`}</div>
     <div class="qc-body">
       <div class="qc-time">

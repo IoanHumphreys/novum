@@ -9,7 +9,7 @@ import { paintBanner } from './banner.js';
 
 const DAY = 864e5;
 const joinNames = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
-export const freeOf = (quits) => (quits.length === 1 ? `${quits[0].label.toLowerCase()}-free` : `free of ${joinNames(quits.map((q) => q.label.toLowerCase()))}`);
+export const freeOf = (quits) => (quits.length === 1 ? `${quits[0].label.toLowerCase()} free` : `free of ${joinNames(quits.map((q) => q.label.toLowerCase()))}`);
 
 /* ---------- which milestones are new ---------- */
 // Returns the celebration to show (or null) and records every milestone reached so none repeat.
@@ -147,7 +147,7 @@ export function cardFor(quits, days, saved) {
     banner: social.banner, avatar: social.avatar, name: A.getSession()?.user?.firstName || '',
   };
 }
-// One row per quit: emoji, "Weed-free", and its own days in its colour
+// One row per quit: emoji, "Cannabis free", and its own days in its colour
 // How many rows a list takes on the card: two quits, plus one "and more" row when there are more
 export const rowCount = (list) => Math.min(list.length, 2) + (list.length >= 2 ? 1 : 0);
 function drawRows(ctx, list, x, y, w, rowH, big) {
@@ -172,7 +172,7 @@ function drawRows(ctx, list, x, y, w, rowH, big) {
     const mid = top + rowH / 2;
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     ctx.fillStyle = '#fff'; ctx.font = `${Math.round(rowH * 0.5)}px ${FONT}`; ctx.fillText(it.e, x + 30, mid + 4);
-    ctx.fillStyle = '#fff'; fitFont(ctx, `${it.l}-free`, 800, Math.round(rowH * 0.34), w * 0.45); ctx.fillText(`${it.l}-free`, x + 30 + rowH * 0.7, mid + 2);
+    ctx.fillStyle = '#fff'; fitFont(ctx, `${it.l} free`, 800, Math.round(rowH * 0.34), w * 0.45); ctx.fillText(`${it.l} free`, x + 30 + rowH * 0.7, mid + 2);
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = `800 ${Math.round(rowH * 0.22)}px ${FONT}`;
     const unit = it.d === 1 ? 'DAY' : 'DAYS';
