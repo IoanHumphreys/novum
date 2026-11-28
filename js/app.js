@@ -36,7 +36,8 @@ const DayZero = lazy(() => import('./onboarding.js'), 'DayZero', splash);
 // The Fitness tab (and its exercise library) loads the first time it's opened
 const Fitness = lazy(() => import('./tabs/fitness.js'), 'Fitness', () => html`<div class="page"><div class="lt"><h1 class="large-title">Fitness</h1></div></div>`);
 const openLogger = lazyOpen(() => import('./fitness/logger.js'), 'openLogger');
-const CardioBar = lazy(() => import('./fitness/cardio.js'), 'CardioBar', () => null);
+// Cardio (v80-v81, since removed) kept a recording in progress on the phone: clear any left behind
+try {Object.keys(localStorage).filter((k) => k.startsWith('novum.cardio.live.')).forEach((k) => localStorage.removeItem(k)); } catch { /* storage unavailable */ }
 
 const TABS = [
   { id: 'home', label: 'Home', icon: Icon.home },
@@ -154,12 +155,8 @@ function App({ s }) {
   useEffect(() => {
     try { if ('setAppBadge' in navigator) (badgeN ? navigator.setAppBadge(badgeN) : navigator.clearAppBadge()).catch(() => {}); } catch { /* not supported */ }
   }, [badgeN]);
-  // A run, walk or ride being recorded: show its bar (loading the cardio code restarts GPS after a reload)
-  const [cardioOn, setCardioOn] = useState(() => !!A.cardioLiveKind());
-  useEffect(() => { const f = () => setCardioOn(!!A.cardioLiveKind()); window.addEventListener('novum-cardio', f); return () => window.removeEventListener('novum-cardio', f); }, []);
   return html`<div class="app">
     <main class="screen" key=${tab}><${Screen} s=${s} go=${go} /></main>
-    ${cardioOn && !s.fitness?.active && html`<${CardioBar} />`}
     ${s.fitness?.active && html`<button class="fx-bar" onClick=${openLogger}><span class="fx-live-dot"></span><span>${s.fitness.active.name}</span><b>Resume</b></button>`}
     <${TabBar} tab=${tab} go=${go} dot=${needCheckin} unread=${act.unread || 0} />
     <${ActivityPopup} />

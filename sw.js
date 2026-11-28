@@ -1,51 +1,45 @@
 // Novum service worker: keeps a complete copy of one release of the app for instant, offline starts.
 // Bump VERSION when you deploy changes: phones then download the whole new release and drop the old one.
-const VERSION = 'novum-v81';
+const VERSION = 'novum-v82';
 // Cartoon avatars from DiceBear are kept here (separately, so updates don't wipe them) for instant, offline loading
 const AVATARS = 'novum-avatars-2'; // renamed so any broken copies kept by the old version are dropped
-// OpenStreetMap tiles for run, walk and ride maps: kept so a route opens instantly and offline,
-// and so OpenStreetMap's free servers aren't asked for the same picture twice
-const MAPS = 'novum-maps-1';
 // Images from other sites that are cached: host → [cache, how many to keep]
-const KEEP = { 'api.dicebear.com': [AVATARS, 300], 'tile.openstreetmap.org': [MAPS, 600] };
+const KEEP = { 'api.dicebear.com': [AVATARS, 300] };
 const ASSETS = [
   // Written by build.mjs: edit the icons here, the rest is replaced on every build
   './',
   'manifest.json',
-  'dist/styles-CF7444J3.css',
+  'dist/styles-7CSWNBWW.css',
   'dist/boot-ZGDCMZIW.js',
-  'dist/app-ARNAGOSK.js',
-  'dist/c-55YHJRAP.js',
-  'dist/c-5QQ6TJRL.js',
-  'dist/c-6F62DJ77.js',
-  'dist/c-7GJMCF4G.js',
-  'dist/c-BBPTH26P.js',
-  'dist/c-BT3WJYJV.js',
-  'dist/c-CUYXQHFK.js',
-  'dist/c-DNKW24EF.js',
-  'dist/c-DPZFB3RB.js',
-  'dist/c-FAXRGB2S.js',
-  'dist/c-FVAYAPZB.js',
-  'dist/c-HQSULG56.js',
-  'dist/c-ICMUVJCC.js',
-  'dist/c-IFLWDZMJ.js',
-  'dist/c-JBLDUFEF.js',
-  'dist/c-JEPY6WTP.js',
-  'dist/c-K4YT4OF2.js',
-  'dist/c-MDZW7V3S.js',
-  'dist/c-MYQXGGSI.js',
-  'dist/c-P423BHFY.js',
-  'dist/c-P6CVUGLF.js',
-  'dist/c-PK3RMNLU.js',
-  'dist/c-PO256HK3.js',
-  'dist/c-Q3R4CA7I.js',
-  'dist/c-RF73FBG5.js',
-  'dist/c-RVYGWF2L.js',
-  'dist/c-TEI7SCNU.js',
-  'dist/c-UFCVVVYW.js',
-  'dist/c-VTWV5SKB.js',
-  'dist/c-XO2FV4ED.js',
-  'dist/c-YKTUOORS.js',
+  'dist/app-MGSMZ333.js',
+  'dist/c-25EFHCI5.js',
+  'dist/c-2YYNJWC4.js',
+  'dist/c-6MIBTLTL.js',
+  'dist/c-73QBRDYS.js',
+  'dist/c-7BQXAOSQ.js',
+  'dist/c-7J5BLFQR.js',
+  'dist/c-AO34KHJS.js',
+  'dist/c-ENVM26UQ.js',
+  'dist/c-G6LPSPUC.js',
+  'dist/c-IWVXNPP5.js',
+  'dist/c-JVQZKQTD.js',
+  'dist/c-K5WHGLRQ.js',
+  'dist/c-LYA5OH4I.js',
+  'dist/c-MHOP2ZJ5.js',
+  'dist/c-MN3BAKXU.js',
+  'dist/c-PEVIM5JF.js',
+  'dist/c-Q4XNZPWA.js',
+  'dist/c-QCR2343L.js',
+  'dist/c-QEBLP6XR.js',
+  'dist/c-SDXQNI4O.js',
+  'dist/c-SXFVOXCF.js',
+  'dist/c-TFKOWDQO.js',
+  'dist/c-W4DX6RXV.js',
+  'dist/c-YJQ2UKYE.js',
+  'dist/c-YMEKV4NN.js',
+  'dist/c-ZIC6HEM2.js',
+  'dist/c-ZL34QBAF.js',
+  'dist/c-ZOS7S745.js',
   'icons/icon-192-v3.png',
   'icons/icon-512-v3.png',
   'icons/maskable-512-v3.png',
@@ -61,7 +55,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== AVATARS && k !== MAPS).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== AVATARS).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -104,7 +98,7 @@ self.addEventListener('fetch', (e) => {
       const hit = await c.match(req.url);
       if (hit) return hit;
       try {
-        // Fetched with CORS (both sites allow it) so we can see whether it worked, and only good ones are kept.
+        // Fetched with CORS (DiceBear allows it) so we can see whether it worked, and only good ones are kept.
         // (Needs the host in connect-src: this worker follows the policy sent with sw.js.)
         const res = await fetch(req.url, { mode: 'cors', credentials: 'omit' });
         if (res.ok) {

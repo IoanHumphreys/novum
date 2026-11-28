@@ -27,7 +27,6 @@ const CODE = [
   { n: 'htm', a: 'Google Inc.', l: 'Apache 2.0', u: 'https://github.com/developit/htm' },
   { n: 'qrcode-generator', a: 'Kazuhiko Arase', l: 'MIT', u: 'https://github.com/kazuhikoarase/qrcode-generator' },
   { n: 'Lucide icons (goal icons and line icons)', a: 'Lucide Icons and Contributors; some shapes from Feather by Cole Bemis', l: 'ISC and MIT', u: 'https://lucide.dev' },
-  { n: 'Maps for runs, walks and rides (shown tinted dark)', a: '© OpenStreetMap contributors', l: 'ODbL (data), CC BY-SA 2.0 (map tiles)', u: 'https://www.openstreetmap.org/copyright' },
 ];
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
