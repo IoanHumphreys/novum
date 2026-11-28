@@ -1,4 +1,4 @@
-import{j as wt}from"./c-JHAUIZHS.js";import{c as gt}from"./c-KCA6TJWG.js";import{A as ft,e as Ae,f as lt,l as ct,p as ut,r as dt,s as mt,t as pt,v as Re,x as $t}from"./c-6WWNJQMU.js";import{c as Pe,i as ht,j as Fe}from"./c-IR7PMMDF.js";import"./c-EFJX4U6Q.js";import{a as De,d as bt,e as Ee}from"./c-EJOEN275.js";import{a as Ie,b as Rt,c as $e,d as ie,e as re,f as be,g as he}from"./c-AAJF4QMY.js";import{P as st,g as Je,h as Ze,i as Qe,j as Ve,k as Xe,l as et,m as ze,n as tt,o as at,r as nt}from"./c-YJQ2UKYE.js";import{H as Le,Ia as Ne,J as Be,Ja as it,K as Ye,P as qe,Q as He,Qa as X,S as Ce,Ta as rt,W as Ue,b as i,c as ye,e as me,f as a,g as ke,j as Oe,k as Se,ka as _e,la as pe,ma as Ge,na as Ke,u as We,wa as xe,xa as x,ya as ot,za as _}from"./c-NX6V23XD.js";var St=rt(()=>import("./c-CXYN3PG4.js"),"openPrivacy"),Z=16,vt=/^[a-zA-Z0-9_.]{3,20}$/,Ct=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;function Me({step:s,total:t,dir:o,onBack:p,badge:b,children:m}){return a`<div class="wiz">
+import{j as wt}from"./c-K36DXS66.js";import{c as gt}from"./c-KCA6TJWG.js";import{A as ft,e as Ae,f as lt,l as ct,p as ut,r as dt,s as mt,t as pt,v as Re,x as $t}from"./c-HTFALCW2.js";import{c as Pe,i as ht,j as Fe}from"./c-B3FXC4OP.js";import"./c-EFJX4U6Q.js";import{a as De,d as bt,e as Ee}from"./c-EJOEN275.js";import{a as Ie,b as Rt,c as $e,d as ie,e as re,f as be,g as he}from"./c-AAJF4QMY.js";import{P as st,g as Je,h as Ze,i as Qe,j as Ve,k as Xe,l as et,m as ze,n as tt,o as at,r as nt}from"./c-YJQ2UKYE.js";import{H as Le,Ia as Ne,J as Be,Ja as it,K as Ye,P as qe,Q as He,Qa as X,S as Ce,Ta as rt,W as Ue,b as i,c as ye,e as me,f as a,g as ke,j as Oe,k as Se,ka as _e,la as pe,ma as Ge,na as Ke,u as We,wa as xe,xa as x,ya as ot,za as _}from"./c-NX6V23XD.js";var St=rt(()=>import("./c-CXYN3PG4.js"),"openPrivacy"),Z=16,vt=/^[a-zA-Z0-9_.]{3,20}$/,Ct=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;function Me({step:s,total:t,dir:o,onBack:p,badge:b,children:m}){return a`<div class="wiz">
     <div class="wiz-top">
       ${p?a`<button class="icon-btn" type="button" onClick=${p} aria-label="Back">${_.left()}</button>`:a`<span class="wiz-spacer"></span>`}
       <div class="wiz-bar" role="progressbar" aria-valuemin="0" aria-valuemax=${t} aria-valuenow=${s+1}><i style="width:${(s+1)/t*100}%"></i></div>
@@ -10,7 +10,7 @@ import{j as wt}from"./c-JHAUIZHS.js";import{c as gt}from"./c-KCA6TJWG.js";import
     <div class="wl-hero">
       <div class="wl-mark">
         <svg class="wl-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" /><circle class="fg" cx="60" cy="60" r="54" /></svg>
-        <img src="icons/icon-192-v2.png" alt="" width="84" height="84" class="wl-logo" />
+        <img src="icons/icon-192-v3.png" alt="" width="84" height="84" class="wl-logo" />
       </div>
       <h1 class="wl-name">NOVUM</h1>
       <p class="wl-tag">${ke.map((o,p)=>a`<span>${p===ke.length-1?a`<b>${o}</b>`:o}</span>`)}</p>

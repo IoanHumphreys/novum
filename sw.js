@@ -1,6 +1,6 @@
 // Novum service worker: keeps a complete copy of one release of the app for instant, offline starts.
 // Bump VERSION when you deploy changes: phones then download the whole new release and drop the old one.
-const VERSION = 'novum-v63';
+const VERSION = 'novum-v64';
 // Cartoon avatars from DiceBear are kept here (separately, so updates don't wipe them) for instant, offline loading
 const AVATARS = 'novum-avatars-2'; // renamed so any broken copies kept by the old version are dropped
 const ASSETS = [
@@ -9,36 +9,36 @@ const ASSETS = [
   'manifest.json',
   'dist/styles-HY75QCWE.css',
   'dist/boot-ZGDCMZIW.js',
-  'dist/app-QRRHP6VO.js',
+  'dist/app-FKLXWV5A.js',
   'dist/c-4NJM2GXC.js',
-  'dist/c-5PLJ5VTS.js',
+  'dist/c-5IUIR4LT.js',
   'dist/c-6MHCU3VM.js',
-  'dist/c-6WWNJQMU.js',
   'dist/c-AAJF4QMY.js',
   'dist/c-B3FXC4OP.js',
-  'dist/c-CXWSH5QX.js',
   'dist/c-CXYN3PG4.js',
   'dist/c-EFJX4U6Q.js',
   'dist/c-EJOEN275.js',
   'dist/c-EYV76UW5.js',
+  'dist/c-FPTMDEHG.js',
+  'dist/c-HTFALCW2.js',
   'dist/c-I572ARG4.js',
-  'dist/c-JHAUIZHS.js',
-  'dist/c-JQ2PP5GY.js',
   'dist/c-JQ47VFV6.js',
   'dist/c-JVQZKQTD.js',
+  'dist/c-K36DXS66.js',
   'dist/c-KCA6TJWG.js',
   'dist/c-NX6V23XD.js',
   'dist/c-OZXOQ3WE.js',
   'dist/c-SJUV5H3X.js',
   'dist/c-TLTC7WGW.js',
   'dist/c-WBA475PG.js',
+  'dist/c-WVP7IS44.js',
   'dist/c-YJQ2UKYE.js',
   'dist/c-YLPWRRBQ.js',
-  'icons/icon-192-v2.png',
-  'icons/icon-512-v2.png',
-  'icons/maskable-512-v2.png',
-  'icons/apple-touch-icon-v2.png',
-  'icons/favicon-32-v2.png',
+  'icons/icon-192-v3.png',
+  'icons/icon-512-v3.png',
+  'icons/maskable-512-v3.png',
+  'icons/apple-touch-icon-v3.png',
+  'icons/favicon-32-v3.png',
 ];
 
 self.addEventListener('install', (e) => {
@@ -61,8 +61,8 @@ self.addEventListener('push', (e) => {
   const show = self.registration.showNotification(data.title || 'Novum', {
     body: data.body || '',
     tag: data.tag,
-    icon: 'icons/icon-192-v2.png',
-    badge: 'icons/icon-192-v2.png',
+    icon: 'icons/icon-192-v3.png',
+    badge: 'icons/icon-192-v3.png',
     data: { url: data.url || './' },
   });
   // The number on the Novum icon: unseen activity (+1 for a check-in reminder), worked out by the server
