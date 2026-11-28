@@ -2036,3 +2036,13 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 .st-big small, .st-t small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .st-item { min-height: 64px; }
 .st-t { display: flex; flex-direction: column; gap: 1px; }
+/* garden: drifting clouds, swaying grass, twinkling stars */
+.g-cloud { animation: gCloud 60s linear infinite; }
+.g-cloud.b { animation-duration: 85s; animation-delay: -30s; }
+@keyframes gCloud { from { transform: translateX(-120px); } to { transform: translateX(380px); } }
+.g-sway { transform-box: view-box; transform-origin: 50% 100%; animation: gSway 4.5s ease-in-out infinite alternate; }
+.g-sway.s1 { animation-duration: 5.2s; animation-delay: -1.5s; }
+.g-sway.s2 { animation-duration: 3.9s; animation-delay: -2.4s; }
+@keyframes gSway { from { transform: skewX(-1.4deg); } to { transform: skewX(1.4deg); } }
+.g-star { animation: gGlow 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .g-cloud, .g-sway, .g-star { animation: none; } }
