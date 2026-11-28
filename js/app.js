@@ -167,7 +167,13 @@ function UpdateBanner() {
   const [show, setShow] = useState(!!window.__novumUpdate);
   useEffect(() => { const on = () => setShow(true); window.addEventListener('novum-update', on); return () => window.removeEventListener('novum-update', on); }, []);
   if (!show) return null;
-  return html`<button class="update-bar" onClick=${() => location.reload()}>✨ A new version of Novum is ready. <b>Tap to update</b></button>`;
+  // A dark glass card above the tab bar: the app icon, a short message, Update, and × to deal with it later
+  return html`<div class="update-bar" role="status">
+    <img src="icons/icon-192-v3.png" alt="" width="40" height="40" class="ub-ic" />
+    <span class="ub-t"><b>Update ready</b><small>A new version of Novum is waiting</small></span>
+    <button class="ub-go" onClick=${() => { haptic(10); location.reload(); }}>Update</button>
+    <button class="ub-x" aria-label="Later" onClick=${() => setShow(false)}>${Icon.plus()}</button>
+  </div>`;
 }
 
 // Decides what to show: auth → loading → Day Zero → the app
