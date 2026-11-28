@@ -1,10 +1,10 @@
 // Things you are quitting: add, edit, health timeline and the kind "I slipped" reset.
-import { useState } from '../vendor/preact-htm.js';
+import { useState, useEffect } from '../vendor/preact-htm.js';
 import * as S from './store.js';
-import { html, haptic, Icon, openSheet, SheetBar, Segmented, Group, Field, toast } from './ui.js';
+import { html, haptic, Icon, Ring, useNow, openSheet, closeAllSheets, SheetBar, Segmented, Group, Field, toast } from './ui.js';
 import { HEALTH_NOTE, healthFor, ADDICTIONS, addictionByKind, TRIGGERS, minutesFor, MINUTES_RANGE } from './content.js';
 import { openShareSheet, cardFor } from './celebrate.js';
-import { DAY, fmtLeft, confirmSheet } from './shared.js';
+import { DAY, fmtLeft, confirmSheet, milestoneInfo } from './shared.js';
 import { Progress } from './tabs/progress.js';
 import { openSos } from './sos.js';
 
@@ -47,7 +47,54 @@ export function AddQuit({ close }) {
     </div>`;
 }
 
-export function openQuitEditor(id) { openSheet((close) => html`<${QuitEditor} id=${id} close=${close} />`, { tall: true }); }
+// Tapping a quit opens its streak first; the settings live behind "Edit details"
+export function openQuitEditor(id) { openSheet((close) => html`<${QuitView} id=${id} close=${close} />`, { tall: true }); }
+export function openQuitDetails(id) { openSheet((close) => html`<${QuitEditor} id=${id} close=${close} />`, { tall: true }); }
+
+function QuitView({ id, close }) {
+  const [s, setS] = useState(S.getState());
+  useEffect(() => S.subscribe(setS), []);
+  const now = useNow(30000);
+  const q = s.quits.find((x) => x.id === id);
+  if (!q) return html`<${SheetBar} title="Removed" right=${html`<button class="link b" onClick=${close}>Done</button>`} />`;
+  const elapsed = S.quitElapsed(q, now);
+  const days = elapsed / DAY;
+  const upcoming = S.quitStart(q).getTime() > now;
+  const mi = milestoneInfo(days);
+  const best = Math.max(q.best || 0, elapsed);
+  const saved = S.savedFor(q, elapsed);
+  const hrs = Math.floor((elapsed % DAY) / 36e5);
+  const action = (icon, label, fn) => html`<button class="qv-act" onClick=${fn}><span style=${`--c:${q.color}`}>${icon}</span><small>${label}</small></button>`;
+  return html`
+    <${SheetBar} title=${`${q.emoji} ${q.label}`} right=${html`<button class="link b" onClick=${close}>Done</button>`} />
+    <div class="sheet-body">
+      <div class="qv-hero" style=${`--c:${q.color}`}>
+        <${Ring} pct=${upcoming ? 0 : mi.pct} size=${188} stroke=${14} color=${q.color}>
+          <div class="qv-in">
+            ${upcoming ? html`<b>${fmtLeft(-days)}</b><span>until you start</span>`
+              : html`<b>${Math.floor(days)}</b><span>${Math.floor(days) === 1 ? 'day' : 'days'} free</span><small>+ ${hrs} hr${hrs === 1 ? '' : 's'}</small>`}
+          </div>
+        <//>
+        ${!upcoming && mi.next && html`<p class="qv-next">${fmtLeft(mi.next.days - days)} to <b>${mi.next.label}</b></p>`}
+      </div>
+      <div class="qv-stats">
+        <div><b>${Math.floor(best / DAY)}</b><span>best run</span></div>
+        <div><b>${S.money(saved, 0)}</b><span>saved</span></div>
+        <div><b>${(q.resets || []).length}</b><span>restart${(q.resets || []).length === 1 ? '' : 's'}</span></div>
+      </div>
+      ${(q.resets || []).length > 0 && q.monthly > 0 && html`<p class="muted center tiny">Saved overall, slips included: <b>${S.money(S.lifetimeSaved(q), 0)}</b></p>`}
+      <div class="qv-acts">
+        ${!upcoming && action(Icon.share(), 'Share', () => openShareSheet(cardFor([q], days, saved)))}
+        ${healthFor(q) && action(Icon.pulse(), 'Timeline', () => openTimeline(id))}
+        ${!upcoming && action(Icon.undo(), 'I slipped', () => { close(); setTimeout(() => openSlip(id), 350); })}
+      </div>
+      <button class="card qv-edit tap" onClick=${() => openQuitDetails(id)}>
+        <span class="row-main"><span class="row-title">Edit details</span>
+          <span class="row-sub">Quit ${S.fmtDate(S.quitStart(q), { day: 'numeric', month: 'short' })} · ${S.money(q.monthly || 0, 0)}/month · ${minutesFor(q)} min a day</span></span>
+        <span class="row-chev">${Icon.chevron()}</span>
+      </button>
+    </div>`;
+}
 
 export function QuitEditor({ id, close }) {
   const s = S.getState();
@@ -64,17 +111,15 @@ export function QuitEditor({ id, close }) {
     S.update((d) => { const x = d.quits.find((y) => y.id === id); x.start = start; x.monthly = parseFloat(monthly); const mn = parseFloat(minutes); if (Number.isFinite(mn) && mn >= 0) x.minutes = Math.min(1440, mn); });
     close();
   };
-  const elapsed = S.quitElapsed(q);
-  const best = Math.max(q.best || 0, elapsed);
   const remove = () => confirmSheet({
     title: `Remove ${q.label}`, danger: true,
     text: `This removes the ${q.label.toLowerCase()} counter, its milestones and its money tracking. Check-ins and goals stay.`,
     confirm: 'Remove',
-    onConfirm: () => { close(); S.update((d) => { d.quits = d.quits.filter((x) => x.id !== id); }); toast(`${q.label} removed`); },
+    onConfirm: () => { closeAllSheets(); S.update((d) => { d.quits = d.quits.filter((x) => x.id !== id); }); toast(`${q.label} removed`); },
   });
   const m = parseFloat(monthly) || 0;
   return html`
-    <${SheetBar} title=${`${q.emoji} ${q.label}`} left=${html`<button class="link" onClick=${close}>Cancel</button>`} right=${html`<button class="link b" disabled=${!valid} onClick=${save}>Save</button>`} />
+    <${SheetBar} title="Edit details" left=${html`<button class="link" onClick=${close}>Cancel</button>`} right=${html`<button class="link b" disabled=${!valid} onClick=${save}>Save</button>`} />
     <div class="sheet-body">
       <${Group} header="Quit date and time" footer="Quitting soon? You can pick a date up to 60 days ahead.">
         <${Field} label="Quit at"><input type="datetime-local" value=${start} max=${maxFuture} onInput=${(e) => setStart(e.target.value)} /><//>
@@ -85,16 +130,7 @@ export function QuitEditor({ id, close }) {
       <${Group} header="Time it took" footer=${`Minutes a day, roughly: buying, using, recovering.${MINUTES_RANGE[q.kind] ? ` Usually ${MINUTES_RANGE[q.kind]} minutes for ${q.kind === 'weed' ? 'cannabis' : 'nicotine'}.` : ''} Used for “time reclaimed” on Home.`}>
         <${Field} label="Per day (min)"><input type="number" inputmode="numeric" min="0" max="1440" value=${minutes} onInput=${(e) => setMinutes(e.target.value)} /><//>
       <//>
-      <div class="stats3">
-        <div><b>${Math.floor(elapsed / DAY)}</b><span>days now</span></div>
-        <div><b>${Math.floor(best / DAY)}</b><span>best run</span></div>
-        <div><b>${(q.resets || []).length}</b><span>restarts</span></div>
-      </div>
-      ${healthFor(q) && html`<button class="btn btn-plain block" onClick=${() => openTimeline(id)}>See the health timeline</button>`}
-      ${(q.resets || []).length > 0 && q.monthly > 0 && html`<p class="muted center tiny">Saved overall, slips included: <b>${S.money(S.lifetimeSaved(q), 0)}</b></p>`}
-      ${elapsed > 0 && html`<button class="btn btn-tinted block" onClick=${() => openShareSheet(cardFor([q], elapsed / DAY, S.savedFor(q, elapsed)))}>Share my streak</button>`}
-      ${elapsed > 0 && html`<button class="btn btn-plain block" onClick=${() => { close(); setTimeout(() => openSlip(id), 350); }}>I slipped</button>`}
-      <button class="btn btn-plain danger block" onClick=${remove}>Remove from Novum</button>
+      <button class="btn btn-plain danger block mt16" onClick=${remove}>Remove ${q.label} from Novum</button>
     </div>`;
 }
 

@@ -1986,3 +1986,24 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 .st-t b { display: block; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .st-t small { display: block; font-size: 12px; color: var(--text-2); line-height: 1.25; }
 @media (prefers-reduced-motion: reduce) { .st-fold, .st-item, .st-chev .ic { transition: none; } }
+/* quit view (tap a quit on Home) */
+.qv-hero { display: flex; flex-direction: column; align-items: center; padding: 6px 0 4px; }
+.qv-hero .ring { filter: drop-shadow(0 0 24px color-mix(in srgb, var(--c) 35%, transparent)); }
+.qv-in { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+.qv-in b { font-size: 54px; font-weight: 900; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.qv-in span { font-size: 14px; font-weight: 600; color: var(--text-2); margin-top: 2px; }
+.qv-in small { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+.qv-next { margin: 14px 0 0; font-size: 15px; color: var(--text-2); }
+.qv-next b { color: var(--text); }
+.qv-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 18px 0 6px; padding: 14px 0; border-radius: var(--r-lg); background: var(--card); text-align: center; }
+.qv-stats > div + div { border-left: .5px solid var(--sep); }
+.qv-stats b { display: block; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.qv-stats span { font-size: 12.5px; color: var(--text-2); }
+.qv-acts { display: flex; justify-content: center; gap: 28px; margin: 18px 0 20px; }
+.qv-act { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.qv-act span { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; color: var(--c);
+  background: color-mix(in srgb, var(--c) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent); transition: transform .25s var(--bounce); }
+.qv-act span .ic { width: 24px; height: 24px; }
+.qv-act:active span { transform: scale(.9); }
+.qv-act small { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.qv-edit { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; text-align: left; }
