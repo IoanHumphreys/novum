@@ -7,6 +7,13 @@ import { exById, history, workoutStats, setText } from './data.js';
 import { WeekStrip, StatRow, WorkoutRow, weekData, volText, plural } from './parts.js';
 import { startWorkout } from './logger.js';
 import { ExIcon } from './library.js';
+import { CardioRow, openSession, cardioList } from './cardio.js';
+import { unitOf } from './geo.js';
+
+// Lifting workouts and cardio in one list, newest first
+const mixed = (ws, cs) => [...ws.map((w) => ({ w, at: w.start })), ...cs.map((c) => ({ c, at: c.start }))].sort((a, b) => b.at - a.at);
+const Item = ({ x, s, now }) => (x.w ? html`<${WorkoutRow} key=${x.w.id} w=${x.w} s=${s} now=${now} onClick=${() => openWorkout(x.w.id)} />`
+  : html`<${CardioRow} key=${x.c.id} c=${x.c} U=${unitOf(s)} now=${now} onClick=${() => openSession(x.c.id)} />`);
 
 function useApp() { const [s, setS] = useState(S.getState()); useEffect(() => S.subscribe(setS), []); return s; }
 
@@ -21,11 +28,11 @@ function Week({ close }) {
     <div class="sheet-body">
       <div class="card fx-week">
         <${WeekStrip} days=${wk.days} />
-        <${StatRow} items=${[{ n: wk.list.length, l: wk.list.length === 1 ? 'workout' : 'workouts' }, { n: wk.sets, l: 'sets' }, { n: wk.mins, l: wk.mins === 1 ? 'minute' : 'minutes' }, { n: volText(wk.volume), l: 'lifted' }]} />
+        <${StatRow} items=${[{ n: wk.list.length + wk.cardio.length, l: wk.list.length + wk.cardio.length === 1 ? 'session' : 'sessions' }, { n: wk.sets, l: 'sets' }, { n: wk.mins, l: wk.mins === 1 ? 'minute' : 'minutes' }, { n: volText(wk.volume), l: 'lifted' }]} />
       </div>
       ${wk.streak > 0 && html`<p class="muted center">🔥 ${plural(wk.streak, 'week')} in a row with a workout</p>`}
       <div class="card list mt12">
-        ${wk.list.length ? [...wk.list].sort((a, b) => b.start - a.start).map((w) => html`<${WorkoutRow} key=${w.id} w=${w} s=${s} now=${now} onClick=${() => openWorkout(w.id)} />`)
+        ${wk.list.length + wk.cardio.length ? mixed(wk.list, wk.cardio).map((x) => html`<${Item} key=${x.w?.id || x.c.id} x=${x} s=${s} now=${now} />`)
         : html`<div class="row"><span class="row-main"><span class="row-sub">No workouts yet this week.</span></span></div>`}
       </div>
     </div>`;
@@ -36,10 +43,10 @@ export function openHistory() { openSheet((close) => html`<${All} close=${close}
 function All({ close }) {
   const s = useApp();
   const now = Date.now();
-  const list = history(s);
+  const list = mixed(history(s), cardioList(s));
   return html`<${SheetBar} title="History" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body"><div class="card list">
-      ${list.length ? list.map((w) => html`<${WorkoutRow} key=${w.id} w=${w} s=${s} now=${now} onClick=${() => openWorkout(w.id)} />`)
+      ${list.length ? list.map((x) => html`<${Item} key=${x.w?.id || x.c.id} x=${x} s=${s} now=${now} />`)
       : html`<div class="row"><span class="row-main"><span class="row-sub">Finished workouts show up here.</span></span></div>`}
     </div></div>`;
 }

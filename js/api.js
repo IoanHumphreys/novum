@@ -15,6 +15,11 @@ export function setSession(s) {
 }
 export const onSession = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
+// A run, walk or ride being recorded is kept on this phone (js/fitness/cardio.js) under this key.
+// Read here too so the app shell and Home can show it without loading the cardio code.
+export const cardioLiveKey = () => `novum.cardio.live.${getSession()?.user?.id || 'local'}`;
+export function cardioLiveKind() { try { return JSON.parse(localStorage.getItem(cardioLiveKey()) || 'null')?.kind || null; } catch { return null; } }
+
 export async function call(method, path, body) {
   const s = getSession();
   let res;

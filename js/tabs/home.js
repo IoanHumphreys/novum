@@ -2,11 +2,14 @@
 // milestones, today, body.
 import { useState } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
+import * as A from '../api.js';
 import { GoalIcon } from '../goal-icons.js';
 import { html, haptic, useNow, Icon, Ring, openSheet, SheetBar, Page, Segmented, Group, Legend, lazyOpen } from '../ui.js';
 // The workout logger loads only when a workout is started from Home
 const startWorkout = lazyOpen(() => import('../fitness/logger.js'), 'startWorkout');
 const openLogger = lazyOpen(() => import('../fitness/logger.js'), 'openLogger');
+const openLive = lazyOpen(() => import('../fitness/cardio.js'), 'openLive');
+const CARDIO_L = { run: 'Run', walk: 'Walk', ride: 'Ride' };
 import { MILESTONES, healthFor, MOODS, WISH_IDEAS, SLOGAN, ADDICTIONS } from '../content.js';
 import { InstallBanner } from '../install.js';
 import { BuddiesSection, refreshBuddies } from '../social.js';
@@ -55,12 +58,14 @@ function WorkoutCard({ s, go }) {
   const a = f.active;
   const last = (r) => Math.max(0, ...(f.workouts || []).filter((w) => w.rid === r.id).map((w) => w.start));
   const next = [...(f.routines || [])].sort((x, y) => last(x) - last(y))[0];
-  const doneToday = (f.workouts || []).some((w) => S.dayKey(new Date(w.start)) === S.dayKey());
-  const [title, sub, btn, onClick] = a ? [a.name, 'Workout in progress', 'Resume', openLogger]
+  const doneToday = [...(f.workouts || []), ...(f.cardio || [])].some((w) => S.dayKey(new Date(w.start)) === S.dayKey());
+  const ck = A.cardioLiveKind();
+  const [title, sub, btn, onClick] = ck ? [`${CARDIO_L[ck] || 'Run'} in progress`, 'Recording with GPS', 'Open', openLive]
+    : a ? [a.name, 'Workout in progress', 'Resume', openLogger]
     : doneToday ? ['Trained today', next ? `Next up: ${next.name}` : 'Nice work', 'Open', () => go('fitness')]
       : next ? [next.name, `Up next · ${next.ex.length} exercise${next.ex.length === 1 ? '' : 's'}`, 'Start', () => startWorkout(next)]
         : ['Start training', 'Pick a starter plan or log a workout', 'Go', () => go('fitness')];
-  return html`<button class="card fx-home tap ${a ? 'live' : ''}" onClick=${onClick}>
+  return html`<button class="card fx-home tap ${a || ck ? 'live' : ''}" onClick=${onClick}>
     <span class="row-ic tinted fx-home-ic" style="--c:#30D158">${doneToday && !a ? Icon.check() : Icon.dumbbell()}</span>
     <span class="row-main"><span class="row-title">${title}</span><span class="row-sub">${sub}</span></span>
     <span class="btn btn-tinted sm">${btn}</span>

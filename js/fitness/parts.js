@@ -22,16 +22,23 @@ export function Tile({ icon, color, title, value, sub, onClick, wide }) {
   </button>`;
 }
 
-// This week's numbers, Monday first
+// Runs, walks and rides in the week starting at weekStartMs
+const cardioIn = (s, ws) => (s.fitness?.cardio || []).filter((c) => c.start >= ws && c.start < ws + 7 * DAY);
+
+// This week's numbers, Monday first. list = lifting workouts, cardio = runs, walks and rides.
 export function weekData(s, now = Date.now()) {
   const ws = S.weekStart(new Date(now)).getTime();
   const list = weekWorkouts(s, ws);
+  const cardio = cardioIn(s, ws);
   const t = list.reduce((a, w) => { const x = workoutStats(w, s); return { sets: a.sets + x.sets, mins: a.mins + x.mins, volume: a.volume + x.volume }; }, { sets: 0, mins: 0, volume: 0 });
-  const days = Array.from({ length: 7 }, (_, i) => { const k = S.dayKey(new Date(ws + i * DAY)); return { k, on: list.some((w) => S.dayKey(new Date(w.start)) === k), today: k === S.dayKey(new Date(now)) }; });
-  // Weeks in a row with a workout (this week counts once it has one)
+  t.mins += cardio.reduce((a, c) => a + Math.round(c.secs / 60), 0);
+  const starts = [...list, ...cardio].map((w) => S.dayKey(new Date(w.start)));
+  const days = Array.from({ length: 7 }, (_, i) => { const k = S.dayKey(new Date(ws + i * DAY)); return { k, on: starts.includes(k), today: k === S.dayKey(new Date(now)) }; });
+  // Weeks in a row with any training (this week counts once it has some)
+  const any = (w) => weekWorkouts(s, w).length + cardioIn(s, w).length;
   let streak = 0;
-  for (let w = list.length ? ws : ws - 7 * DAY; weekWorkouts(s, w).length; w -= 7 * DAY) streak++;
-  return { list, days, streak, ...t };
+  for (let w = starts.length ? ws : ws - 7 * DAY; any(w); w -= 7 * DAY) streak++;
+  return { list, cardio, days, streak, ...t };
 }
 
 export const WeekStrip = ({ days }) => html`<div class="fx-days">${days.map((d, i) => html`<span key=${d.k} class="${d.on ? 'on' : ''} ${d.today ? 'today' : ''}"><i>${d.on ? Icon.check() : ''}</i><small>${'MTWTFSS'[i]}</small></span>`)}</div>`;

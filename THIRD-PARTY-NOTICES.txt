@@ -339,3 +339,21 @@ CC0 1.0 (public domain, https://creativecommons.org/publicdomain/zero/1.0/):
 Free for personal and commercial use, under the artist's own terms:
   - "Avataaars" by Pablo Stanley (https://avataaars.com)
   - "Bottts" by Pablo Stanley (https://bottts.com)
+
+==============================================================================
+5. Maps: OpenStreetMap (map tiles behind runs, walks and rides in
+   js/fitness/map.js, loaded from tile.openstreetmap.org and shown tinted
+   dark; the route line is drawn by Novum)
+   https://www.openstreetmap.org/copyright
+==============================================================================
+Map data © OpenStreetMap contributors, available under the Open Database
+License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/
+
+The map tiles (cartography) are © OpenStreetMap contributors, licensed under
+the Creative Commons Attribution-ShareAlike 2.0 licence (CC BY-SA 2.0):
+https://creativecommons.org/licenses/by-sa/2.0/
+
+Every map in Novum shows "© OpenStreetMap" linking to the copyright page above.
+Tiles are used under the OpenStreetMap Foundation's Tile Usage Policy
+(https://operations.osmfoundation.org/policies/tiles/): a fixed picture per
+route, cached on the phone by the service worker, no bulk downloading.

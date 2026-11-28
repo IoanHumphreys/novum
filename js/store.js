@@ -35,7 +35,8 @@ export const DEFAULT_PREFS = { milestones: true, checkin: true, checkinAt: '21:0
 //   workouts: [{ id, start, end, name, rid (routine id or null), note, ex: [{ x: exerciseId, note, sets: [{ kg, r, s (secs), w (warm-up), d (done), pb }] }] }]
 //   routines: [{ id, name, ex: [{ x, sets, reps }] }] · custom: your own exercises [{ id, n, m, s, eq, t, how }]
 //   active: the workout in progress (same shape as a workout, no end; restEnd = when the rest timer ends) · rest: rest timer in seconds
-export const defaultFitness = () => ({ workouts: [], routines: [], custom: [], active: null, rest: 90 });
+// cardio: runs, walks and rides (js/fitness/cardio.js); units 'km' or 'mi'
+export const defaultFitness = () => ({ workouts: [], routines: [], custom: [], active: null, rest: 90, cardio: [], units: 'km', autoPause: true });
 
 export function defaultState() {
   return {

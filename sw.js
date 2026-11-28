@@ -1,40 +1,49 @@
 // Novum service worker: keeps a complete copy of one release of the app for instant, offline starts.
 // Bump VERSION when you deploy changes: phones then download the whole new release and drop the old one.
-const VERSION = 'novum-v79';
+const VERSION = 'novum-v80';
 // Cartoon avatars from DiceBear are kept here (separately, so updates don't wipe them) for instant, offline loading
 const AVATARS = 'novum-avatars-2'; // renamed so any broken copies kept by the old version are dropped
+// OpenStreetMap tiles for run, walk and ride maps: kept so a route opens instantly and offline,
+// and so OpenStreetMap's free servers aren't asked for the same picture twice
+const MAPS = 'novum-maps-1';
+// Images from other sites that are cached: host → [cache, how many to keep]
+const KEEP = { 'api.dicebear.com': [AVATARS, 300], 'tile.openstreetmap.org': [MAPS, 600] };
 const ASSETS = [
   // Written by build.mjs: edit the icons here, the rest is replaced on every build
   './',
   'manifest.json',
-  'dist/styles-6XLJJDQX.css',
+  'dist/styles-DDGDJ4DE.css',
   'dist/boot-ZGDCMZIW.js',
-  'dist/app-SZ6EJUDQ.js',
-  'dist/c-2YYNJWC4.js',
-  'dist/c-5N34TCWY.js',
-  'dist/c-7BQXAOSQ.js',
-  'dist/c-7HDB2W6S.js',
-  'dist/c-7J5BLFQR.js',
-  'dist/c-AO34KHJS.js',
-  'dist/c-BRQW2Q6I.js',
-  'dist/c-CZEZ5VF6.js',
-  'dist/c-G6LPSPUC.js',
-  'dist/c-IWVXNPP5.js',
-  'dist/c-JVQZKQTD.js',
-  'dist/c-K5WHGLRQ.js',
-  'dist/c-NYS3AXC5.js',
-  'dist/c-PEVIM5JF.js',
-  'dist/c-QCR2343L.js',
-  'dist/c-QEBLP6XR.js',
-  'dist/c-SDXQNI4O.js',
-  'dist/c-SXFVOXCF.js',
-  'dist/c-TFKOWDQO.js',
-  'dist/c-VIUQZIP5.js',
-  'dist/c-Y64YTXHH.js',
-  'dist/c-YJQ2UKYE.js',
-  'dist/c-ZIC6HEM2.js',
-  'dist/c-ZL34QBAF.js',
-  'dist/c-ZOS7S745.js',
+  'dist/app-RRCINFOL.js',
+  'dist/c-2ROSPIN7.js',
+  'dist/c-6F62DJ77.js',
+  'dist/c-7GJMCF4G.js',
+  'dist/c-BBPTH26P.js',
+  'dist/c-BT3WJYJV.js',
+  'dist/c-CQG3KAP4.js',
+  'dist/c-DNKW24EF.js',
+  'dist/c-FAXRGB2S.js',
+  'dist/c-FVAYAPZB.js',
+  'dist/c-HQSULG56.js',
+  'dist/c-ICMUVJCC.js',
+  'dist/c-JBLDUFEF.js',
+  'dist/c-JEPY6WTP.js',
+  'dist/c-K4YT4OF2.js',
+  'dist/c-KUBRA6NW.js',
+  'dist/c-LJ3OMHRS.js',
+  'dist/c-LJQI6IGK.js',
+  'dist/c-MDZW7V3S.js',
+  'dist/c-P423BHFY.js',
+  'dist/c-PK3RMNLU.js',
+  'dist/c-PO256HK3.js',
+  'dist/c-QM2QGVSY.js',
+  'dist/c-RF73FBG5.js',
+  'dist/c-RVYGWF2L.js',
+  'dist/c-TEI7SCNU.js',
+  'dist/c-U5YAV6GJ.js',
+  'dist/c-VTWV5SKB.js',
+  'dist/c-W36MMW6N.js',
+  'dist/c-XO2FV4ED.js',
   'icons/icon-192-v3.png',
   'icons/icon-512-v3.png',
   'icons/maskable-512-v3.png',
@@ -50,7 +59,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== AVATARS).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== AVATARS && k !== MAPS).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -86,18 +95,19 @@ self.addEventListener('notificationclick', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method === 'GET' && new URL(req.url).hostname === 'api.dicebear.com') {
+  const keep = req.method === 'GET' && KEEP[new URL(req.url).hostname];
+  if (keep) {
     e.respondWith((async () => {
-      const c = await caches.open(AVATARS);
+      const c = await caches.open(keep[0]);
       const hit = await c.match(req.url);
       if (hit) return hit;
       try {
-        // Fetched with CORS (DiceBear allows it) so we can see whether it worked, and only good ones are kept.
-        // (Needs api.dicebear.com in connect-src: this worker follows the policy sent with sw.js.)
+        // Fetched with CORS (both sites allow it) so we can see whether it worked, and only good ones are kept.
+        // (Needs the host in connect-src: this worker follows the policy sent with sw.js.)
         const res = await fetch(req.url, { mode: 'cors', credentials: 'omit' });
         if (res.ok) {
           await c.put(req.url, res.clone());
-          c.keys().then((ks) => ks.length > 300 && Promise.all(ks.slice(0, ks.length - 300).map((k) => c.delete(k))));
+          c.keys().then((ks) => ks.length > keep[1] && Promise.all(ks.slice(0, ks.length - keep[1]).map((k) => c.delete(k))));
         }
         return res;
       } catch { return Response.error(); }

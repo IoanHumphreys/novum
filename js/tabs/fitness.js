@@ -10,6 +10,8 @@ import { openLibrary } from '../fitness/library.js';
 import { openRoutines, openProgrammes } from '../fitness/routines.js';
 import { openWeek, openHistory } from '../fitness/history.js';
 import { Tile, weekData, ago, plural } from '../fitness/parts.js';
+import { CardioStart, openCardio, cardioWeek } from '../fitness/cardio.js';
+import { unitOf, distText } from '../fitness/geo.js';
 import { GoalsBody, openGoalEditor } from './goals.js';
 
 export function Fitness({ s }) {
@@ -20,13 +22,17 @@ export function Fitness({ s }) {
   const wk = weekData(s, now);
   const last = history(s)[0];
   const goals = s.goals.filter((g) => S.goalProgress(g, s).pct < 1).length;
+  const U = unitOf(s);
+  const cw = cardioWeek(s, S.weekStart(new Date(now)).getTime());
+  const cwM = cw.reduce((x, c) => x + c.m, 0);
   const startBtn = html`<button class="icon-btn accent" aria-label="Start an empty workout" onClick=${() => startWorkout()}>${Icon.plus()}</button>`;
 
   return html`<${Page} title="Fitness" titleRight=${startBtn}>
     <${StartCard} a=${a} next=${next} s=${s} />
+    <${CardioStart} s=${s} />
 
     <div class="fx-tiles-grid">
-      <${Tile} icon=${Icon.calendar()} color="#30D158" title="This week" value=${plural(wk.list.length, 'workout')}
+      <${Tile} icon=${Icon.calendar()} color="#30D158" title="This week" value=${plural(wk.list.length + wk.cardio.length, wk.cardio.length && !wk.list.length ? 'session' : 'workout')}
         sub=${wk.streak ? `🔥 ${plural(wk.streak, 'week')} in a row` : `${wk.sets} sets · ${wk.mins} min`} onClick=${openWeek} />
       <${Tile} icon=${Icon.dumbbell()} color="#3B9BFF" title="Routines" value=${f.routines.length ? `${f.routines.length} saved` : 'None yet'}
         sub=${f.routines.length ? (next ? `Next: ${next.name}` : '') : 'Pick a starter plan'} onClick=${f.routines.length ? openRoutines : openProgrammes} />
@@ -34,7 +40,9 @@ export function Fitness({ s }) {
         sub=${last ? `Last: ${ago(last.start, now).toLowerCase()}` : 'Nothing logged yet'} onClick=${openHistory} />
       <${Tile} icon=${Icon.search()} color="#BF5AF2" title="Exercises" value=${String(EXERCISES.length + f.custom.length)}
         sub="How-to and muscles" onClick=${openLibrary} />
-      <${Tile} wide icon=${Icon.goals()} color="#FF375F" title="Goals & habits" value=${goals ? `${goals} active` : 'None yet'}
+      <${Tile} icon=${Icon.route()} color="#5AC8FA" title="Cardio" value=${cw.length ? `${distText(cwM, U)} ${U.l}` : (s.fitness.cardio || []).length ? plural(s.fitness.cardio.length, 'session') : 'None yet'}
+        sub=${cw.length ? 'this week' : 'Runs, walks and rides'} onClick=${openCardio} />
+      <${Tile} icon=${Icon.goals()} color="#FF375F" title="Goals & habits" value=${goals ? `${goals} active` : 'None yet'}
         sub=${goals ? 'Tick off habits and track targets' : 'Set goals for 2027 or any date'} onClick=${openGoals} />
     </div>
   <//>`;
