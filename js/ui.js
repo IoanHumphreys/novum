@@ -388,10 +388,20 @@ export function Skeleton({ rows = 3, avatar = false }) {
 // const Game = lazy(() => import('./game.js'), 'FlowGame') gives a component that fetches game.js the first
 // time it renders (shows `fallback` meanwhile), then behaves exactly like FlowGame. load() can also be
 // called early to warm it up. The service worker keeps every file cached, so this works offline too.
+// If a part of the app won't load, it's almost always because a new version went live while this one was open
+// and its files have moved on. Reload once onto the new version (at most once a minute), and tell the admin page.
+export function loadFailed(e) {
+  try {
+    import('./api.js').then((A) => A.reportError('lazy', `Couldn’t load a screen: ${String(e?.message || e).slice(0, 160)}`, '')).catch(() => {});
+    const last = Number(sessionStorage.getItem('novum.lazyReload') || 0);
+    if (Date.now() - last > 60000) { sessionStorage.setItem('novum.lazyReload', String(Date.now())); location.reload(); return true; }
+  } catch { /* storage blocked: fall through to the message */ }
+  return false;
+}
 export function lazy(importer, name, fallback = null) {
   let Comp = null;
   let promise = null;
-  const load = () => (promise ||= importer().then((m) => { Comp = m[name]; return Comp; }).catch((e) => { promise = null; throw e; }));
+  const load = () => (promise ||= importer().then((m) => { Comp = m[name]; return Comp; }).catch((e) => { promise = null; loadFailed(e); throw e; }));
   function Lazy(props) {
     const [, setReady] = useState(!!Comp);
     const [failed, setFailed] = useState(false);
@@ -407,5 +417,5 @@ export function lazy(importer, name, fallback = null) {
 // The same for screens opened by a function: lazyOpen(() => import('./admin.js'), 'openAdmin') gives a function
 // that loads admin.js the first time it's called, then opens it. Rarely used screens stay out of the start-up.
 export function lazyOpen(importer, name) {
-  return (...args) => importer().then((m) => m[name](...args)).catch(() => toast('Couldn’t open this. Check your connection and try again.'));
+  return (...args) => importer().then((m) => m[name](...args)).catch((e) => { if (!loadFailed(e)) toast('Couldn’t open this. Check your connection and try again.'); });
 }
