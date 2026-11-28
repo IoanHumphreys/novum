@@ -46,13 +46,11 @@ export function LetterCard({ s }) {
 }
 
 /* ---------- SOS: "open this when you want to give in" ---------- */
-export function SosLetterButton({ s }) {
+// The letter to offer in Craving SOS (an unopened one first), or null if there isn't one
+export function sosLetter(s) {
   const sos = s.letters.filter((l) => l.unlock?.type === 'sos');
   if (!sos.length) return null;
-  const pick = sos.find((l) => !l.openedAt) || sos[Math.floor(Date.now() / 60000) % sos.length];
-  return html`<button class="sos-letter" onClick=${() => openLetter(pick.id)}>
-    <span>💌</span><span class="row-main"><b>Open a letter from past you</b><small>You wrote this for exactly this moment</small></span>
-  </button>`;
+  return sos.find((l) => !l.openedAt) || sos[Math.floor(Date.now() / 60000) % sos.length];
 }
 
 /* ---------- the list ---------- */

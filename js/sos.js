@@ -9,7 +9,7 @@ import { CHEER_KINDS } from './content.js';
 import { useBuddies } from './social.js';
 import { Avatar } from './profile.js';
 import { SosPlan } from './plans.js';
-import { SosLetterButton } from './letters.js';
+import { sosLetter, openLetter } from './letters.js';
 
 // The puzzle's code loads the first time someone opens it (it's cached for offline use either way)
 const FlowGame = lazy(() => import('./game.js'), 'FlowGame', () => html`<div class="lazy-wait" role="status">Loading the puzzle…</div>`);
@@ -74,6 +74,10 @@ export function Sos({ close }) {
   // "You're not alone": an anonymous count of people riding out cravings (no names, nothing about you)
   const [pulse, setPulse] = useState(null);
   useEffect(() => { A.sosPulse('open').then(setPulse).catch(() => {}); }, []);
+  // The round shortcuts under the card: which one is open, the letter to offer, asking buddies
+  const [tool, setTool] = useState('');
+  const [letter] = useState(() => sosLetter(s));
+  const ask = useSosAsk();
   const finish = (b) => { haptic(15); setBeaten(b); setSecs(Math.round(el)); setStep('log'); if (b) A.sosPulse('beaten').catch(() => {}); };
   const toggleIn = (list, set, v) => { haptic(); set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]); };
   const save = () => {
@@ -124,16 +128,27 @@ export function Sos({ close }) {
       </div>
       <div class="sos-timer">${left > 0 ? html`<b>${mm}:${ss}</b><span>Cravings peak and fade within 5–10 minutes. Ride the wave.</span>`
         : html`<b>Done</b><span>Five minutes. How’s the craving now?</span>`}</div>
-      ${pulse && html`<p class="sos-pulse">🌍 ${pulse.now > 0 ? html`<b>${pulse.now === 1 ? 'Someone else is' : `${pulse.now} others are`}</b> riding one out right now. ` : ''}${pulse.beaten > 0 ? html`<b>${pulse.beaten}</b> craving${pulse.beaten === 1 ? '' : 's'} beaten on Novum in the last day. You’re next.` : 'You’re not alone in this. Every craving passes.'}</p>`}
-      <${SosLetterButton} s=${s} />
-      <${SosPlan} s=${s} picked=${triggers} onPick=${(t) => setTriggers(triggers.includes(t) ? triggers.filter((x) => x !== t) : [...triggers, t])} />
       <div class="card sos-card" key=${card.t}>
         <span class="sos-card-e">${card.e}</span>
         <div><div class="sos-card-k">${card.k}</div><div class="sos-card-t">${card.t}</div></div>
       </div>
-      <button class="sos-game" onClick=${() => { haptic(); setMode('game'); }}><span>🧩</span><span class="row-main"><b>Play a 2-minute puzzle instead</b><small>Keeping your eyes and mind busy weakens the craving</small></span></button>
-      ${s.reasons.length === 0 && html`<button class="link sm center-link" onClick=${openReasons}>Add your reasons for quitting, so they show up here</button>`}`}
-      <${SosSupport} />
+      <div class="sos-tools">
+        <${SosTool} ic="🧩" c="#845EF7" label="Puzzle" onClick=${() => setMode('game')} />
+        ${letter && html`<${SosTool} ic="💌" c="#FF375F" label="Letter" dot=${!letter.openedAt} onClick=${() => openLetter(letter.id)} />`}
+        <${SosTool} ic="🧭" c="#5E5CE6" label="My plan" on=${tool === 'plan'} onClick=${() => setTool(tool === 'plan' ? '' : 'plan')} />
+        ${ask.can && html`<${SosTool} ic="🤝" c="#30D158" label=${ask.asked ? 'Asked' : ask.busy ? 'Asking…' : 'Buddies'} on=${!!ask.asked} onClick=${ask.go} />`}
+      </div>
+      ${tool === 'plan' && html`<${SosPlan} s=${s} picked=${triggers} onPick=${(t) => setTriggers(triggers.includes(t) ? triggers.filter((x) => x !== t) : [...triggers, t])} />`}
+      ${!!ask.asked && html`<${SosCheers} ask=${ask} />`}
+      <details class="sos-more">
+        <summary>Need more help?${Icon.chevron()}</summary>
+        <div class="sos-more-b">
+          ${pulse && html`<p class="sos-pulse">🌍 ${pulse.now > 0 ? html`<b>${pulse.now === 1 ? 'Someone else is' : `${pulse.now} others are`}</b> riding one out right now. ` : ''}${pulse.beaten > 0 ? html`<b>${pulse.beaten}</b> craving${pulse.beaten === 1 ? '' : 's'} beaten on Novum in the last day. You’re next.` : 'You’re not alone in this. Every craving passes.'}</p>`}
+          ${s.reasons.length === 0 && html`<button class="link sm center-link" onClick=${openReasons}>Add your reasons for quitting, so they show up here</button>`}
+          <a class="sos-line" href="tel:03001236600"><b>FRANK</b><span>Drugs advice, 24/7 · 0300 123 6600</span></a>
+          <a class="sos-line" href="tel:116123"><b>Samaritans</b><span>If you’re struggling, any time · 116 123</span></a>
+        </div>
+      </details>`}
       <div class="sos-actions">
         <button class="btn btn-primary block big ${left === 0 ? 'glow' : ''}" onClick=${() => finish(true)}>I beat it 💪</button>
         <button class="btn btn-plain block" onClick=${() => finish(false)}>I gave in</button>
@@ -178,8 +193,15 @@ export function Reasons({ close }) {
     </div>`;
 }
 
+// One round shortcut under the SOS card
+function SosTool({ ic, c, label, on, dot, onClick }) {
+  return html`<button class="sos-tool ${on ? 'on' : ''}" style=${`--c:${c}`} aria-pressed=${on ? 'true' : undefined} onClick=${() => { haptic(); onClick(); }}>
+    <span class="sos-tool-ic" aria-hidden="true">${ic}${dot && html`<i></i>`}</span><span class="sos-tool-l">${label}</span>
+  </button>`;
+}
+
 // "Ask my buddies": notifies them, then shows their cheers live while you breathe
-function SosSupport() {
+function useSosAsk() {
   const b = useBuddies();
   const [asked, setAsked] = useState(0);
   const [sent, setSent] = useState(0);
@@ -201,17 +223,17 @@ function SosSupport() {
     const t = setInterval(poll, 6000);
     return () => clearInterval(t);
   }, [asked]);
-  if (!b.loaded || !b.buddies.length) return null;
-  const ask = async () => {
-    if (busy) return;
+  const go = async () => {
+    if (busy || asked) return;
     setBusy(true); haptic(12);
     // server time, so a phone clock that runs fast or slow can't hide cheers
     try { const r = await A.sos(); setSent(r.sent); setAsked(r.at || Date.now()); } catch (e) { toast(e.message); }
     setBusy(false);
   };
-  if (!asked) return html`<button class="sos-ask" disabled=${busy} onClick=${ask}>
-    <span>🤝</span><span class="row-main"><b>${busy ? 'Asking…' : 'Ask my buddies for support'}</b><small>They’ll get a notification and can cheer you on</small></span>
-  </button>`;
+  return { can: b.loaded && b.buddies.length > 0, asked, sent, cheers, busy, go };
+}
+function SosCheers({ ask }) {
+  const { sent, cheers } = ask;
   return html`<div class="card sos-cheers">
     <div class="sos-cheers-h">💙 Sent to ${sent} bud${sent === 1 ? 'dy' : 'dies'}. ${cheers.length ? 'They’re with you:' : 'Their cheers will pop up here.'}</div>
     ${cheers.map((c) => {

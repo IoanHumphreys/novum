@@ -8,6 +8,23 @@ import { DAY, fmtLeft, confirmSheet, milestoneInfo, CostField } from './shared.j
 import { Progress } from './tabs/progress.js';
 import { openSos } from './sos.js';
 
+/* ---------- the icon and colour of a quit ---------- */
+// Emoji (not drawn icons) so they keep working on share cards, notifications and buddies' screens
+export const QUIT_EMOJIS = ['✨', '🍄', '❄️', '💊', '💉', '🌿', '🍃', '💨', '🚬', '🍺', '🍷', '🥃', '🎰', '🎲', '📱', '🎮',
+  '💻', '☕', '🥤', '⚡', '🍫', '🍬', '🍔', '🛒', '💳', '🔞', '🧠', '🔥', '🚫', '🌱'];
+export const QUIT_COLORS = ['#3B9BFF', '#5AC8FA', '#30D158', '#A2D96A', '#FFD60A', '#FF9F0A', '#FF453A', '#FF375F', '#BF5AF2', '#AC8E68'];
+export function QuitLook({ emoji, color, onEmoji, onColor }) {
+  const emojis = QUIT_EMOJIS.includes(emoji) ? QUIT_EMOJIS : [emoji, ...QUIT_EMOJIS];
+  return html`<div class="ql">
+    <div class="ql-grid" role="radiogroup" aria-label="Icon">
+      ${emojis.map((e) => html`<button key=${e} role="radio" aria-checked=${e === emoji} class="ql-e ${e === emoji ? 'on' : ''}" style="--c:${color}" onClick=${() => { haptic(6); onEmoji(e); }}>${e}</button>`)}
+    </div>
+    <div class="ql-cols" role="radiogroup" aria-label="Colour">
+      ${QUIT_COLORS.map((c) => html`<button key=${c} role="radio" aria-checked=${c === color} aria-label=${c} class="ql-c ${c === color ? 'on' : ''}" style="--c:${c}" onClick=${() => { haptic(6); onColor(c); }}></button>`)}
+    </div>
+  </div>`;
+}
+
 /* ---------- add an addiction later ---------- */
 export function openAddQuit() { openSheet((close) => html`<${AddQuit} close=${close} />`, { tall: true }); }
 
@@ -20,12 +37,14 @@ export function AddQuit({ close }) {
   const [start, setStart] = useState(S.toLocalInput(new Date()));
   const [cost, setCost] = useState('');
   const [per, setPer] = useState('month');
+  const [emoji, setEmoji] = useState('✨');
+  const [color, setColor] = useState('#5AC8FA');
   const a = kind ? addictionByKind(kind) : null;
   const ok = kind && start && (kind !== 'other' || name.trim());
   const save = () => {
     haptic(15);
     S.update((d) => d.quits.push({
-      id: kind, kind, label: kind === 'other' ? name.trim() : a.label, emoji: a.emoji, color: a.color,
+      id: kind, kind, label: kind === 'other' ? name.trim() : a.label, emoji: kind === 'other' ? emoji : a.emoji, color: kind === 'other' ? color : a.color,
       start, monthly: S.toMonthly(parseFloat(cost) || 0, per), costPer: per, best: 0, resets: [],
     }));
     close();
@@ -40,10 +59,13 @@ export function AddQuit({ close }) {
       </div>
       ${kind && html`
         <${Group} header="Details" footer="Quitting soon? Pick a future date and Novum will count down to it.">
-          ${kind === 'other' && html`<${Field} label="What is it?"><input placeholder="e.g. Social media" maxlength="24" value=${name} onInput=${(e) => setName(e.target.value)} /><//>`}
+          ${kind === 'other' && html`<${Field} label="What is it?"><input placeholder="e.g. Shrooms, coke, social media" maxlength="24" value=${name} onInput=${(e) => setName(e.target.value)} /><//>`}
           <${Field} label="Quit at"><input type="datetime-local" value=${start} onInput=${(e) => setStart(e.target.value)} /><//>
           <${CostField} value=${cost} per=${per} onValue=${setCost} onPer=${setPer} />
         <//>
+        ${kind === 'other' && html`<${Group} header="Icon and colour" footer="You can change these later in Edit details.">
+          <${QuitLook} emoji=${emoji} color=${color} onEmoji=${setEmoji} onColor=${setColor} />
+        <//>`}
         <button class="btn btn-primary block big" disabled=${!ok} onClick=${save}>Add</button>`}
     </div>`;
 }
@@ -104,13 +126,17 @@ export function QuitEditor({ id, close }) {
   const [cost, setCost] = useState(S.costInput(q));
   const [per, setPer] = useState(q?.costPer || 'month');
   const [minutes, setMinutes] = useState(String(q ? minutesFor(q) : 20));
+  const [emoji, setEmoji] = useState(q?.emoji || '✨');
+  const [color, setColor] = useState(q?.color || '#5AC8FA');
+  const [name, setName] = useState(q?.label || '');
   if (!q) return html`<${SheetBar} title="Removed" right=${html`<button class="link b" onClick=${close}>Done</button>`} />`;
   const maxFuture = S.toLocalInput(S.addDays(new Date(), 60));
-  const valid = start && !Number.isNaN(S.parseLocal(start).getTime()) && start <= maxFuture && !(parseFloat(cost) < 0);
+  const custom = q.kind === 'other';
+  const valid = start && !Number.isNaN(S.parseLocal(start).getTime()) && start <= maxFuture && !(parseFloat(cost) < 0) && (!custom || name.trim());
   const save = () => {
     if (!valid) return;
     haptic(12);
-    S.update((d) => { const x = d.quits.find((y) => y.id === id); x.start = start; x.monthly = S.toMonthly(parseFloat(cost) || 0, per); x.costPer = per; const mn = parseFloat(minutes); if (Number.isFinite(mn) && mn >= 0) x.minutes = Math.min(1440, mn); });
+    S.update((d) => { const x = d.quits.find((y) => y.id === id); x.start = start; x.emoji = emoji; x.color = color; if (custom) x.label = name.trim().slice(0, 24); x.monthly = S.toMonthly(parseFloat(cost) || 0, per); x.costPer = per; const mn = parseFloat(minutes); if (Number.isFinite(mn) && mn >= 0) x.minutes = Math.min(1440, mn); });
     close();
   };
   const remove = () => confirmSheet({
@@ -122,6 +148,11 @@ export function QuitEditor({ id, close }) {
   return html`
     <${SheetBar} title="Edit details" left=${html`<button class="link" onClick=${close}>Cancel</button>`} right=${html`<button class="link b" disabled=${!valid} onClick=${save}>Save</button>`} />
     <div class="sheet-body">
+      <div class="ql-hero"><span class="ql-big" style="--c:${color}">${emoji}</span><b>${custom ? name.trim() || q.label : q.label}</b></div>
+      ${custom && html`<${Group} header="Name"><${Field} label="What is it?"><input maxlength="24" value=${name} onInput=${(e) => setName(e.target.value)} /><//><//>`}
+      <${Group} header="Icon and colour">
+        <${QuitLook} emoji=${emoji} color=${color} onEmoji=${setEmoji} onColor=${setColor} />
+      <//>
       <${Group} header="Quit date and time" footer="Quitting soon? You can pick a date up to 60 days ahead.">
         <${Field} label="Quit at"><input type="datetime-local" value=${start} max=${maxFuture} onInput=${(e) => setStart(e.target.value)} /><//>
       <//>

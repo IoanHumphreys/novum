@@ -12,6 +12,7 @@ import { BadgeShelf } from './badges.js';
 const openCredits = lazyOpen(() => import('./credits.js'), 'openCredits');
 import { BuddyGarden, gardenOf } from './garden.js';
 import { Banner, openBannerPicker, PALETTES, DEFAULT_BANNER } from './banner.js';
+import { DobPicker } from './shared.js';
 
 const DAY = 864e5;
 
@@ -150,10 +151,24 @@ function EditProfile({ close }) {
   const [share, setShare] = useState(s.shareStreaks);
   const [stories, setStories] = useState(() => Object.fromEntries(s.quits.map((q) => [q.id, { text: q.story || '', shared: !!q.storyShared }])));
   const setStory = (id, patch) => setStories({ ...stories, [id]: { ...stories[id], ...patch } });
-  const save = () => {
+  // Birthday: saved to the account (the server checks it too), so age and privacy rules follow it
+  const dob0 = user.dob || s.profile.dob || '';
+  const [dob, setDob] = useState(dob0);
+  const [busy, setBusy] = useState(false);
+  const dobFull = /^\d{4}-\d{2}-\d{2}$/.test(dob);
+  const dobAge = dobFull ? S.ageOf({ dob }) : null;
+  const dobErr = dob !== dob0 && (!dobFull ? 'Pick a day, month and year.' : dobAge < 16 ? 'Novum is for people aged 16 and over.' : '');
+  const save = async () => {
+    if (busy || dobErr) return;
+    if (dob !== dob0) {
+      setBusy(true);
+      try { await A.updateMe({ dob }); } catch (e) { setBusy(false); toast(e.message); return; }
+      setBusy(false);
+    }
     haptic(15);
     S.update((d) => {
-      d.social = { ...d.social, avatar, banner, bio: bio.trim().slice(0, 150), visibility: vis };
+      d.profile.dob = dob || d.profile.dob;
+      d.social = { ...d.social, avatar, banner, bio: bio.trim().slice(0, 150), visibility: dobAge != null && dobAge < 18 ? 'buddies' : vis };
       d.shareStreaks = share;
       d.quits.forEach((q) => { const st = stories[q.id]; if (st) { q.story = st.text.slice(0, 1000); q.storyShared = st.shared; } });
     });
@@ -161,7 +176,7 @@ function EditProfile({ close }) {
     close();
   };
   return html`
-    <${SheetBar} title="Edit profile" left=${html`<button class="link" onClick=${close}>Cancel</button>`} right=${html`<button class="link b" onClick=${save}>Save</button>`} />
+    <${SheetBar} title="Edit profile" left=${html`<button class="link" onClick=${close}>Cancel</button>`} right=${html`<button class="link b" disabled=${busy || !!dobErr} onClick=${save}>${busy ? 'Saving…' : 'Save'}</button>`} />
     <div class="sheet-body">
       <div class="ep-top">
         <button class="ep-banner" aria-label="Change banner" onClick=${() => openBannerPicker(banner, setBanner)}><${Banner} b=${banner} /><span class="ph-banner-edit">🎨</span></button>
@@ -170,6 +185,9 @@ function EditProfile({ close }) {
       </div>
       <${Group} header="Bio" footer=${`${bio.length}/150`}>
         <div class="note-wrap"><textarea class="note" rows="3" maxlength="150" placeholder="e.g. Quitting vapes for good. Gym 3× a week. Here for the long run 💙" value=${bio} onInput=${(e) => setBio(e.target.value)}></textarea></div>
+      <//>
+      <${Group} header="Birthday" footer=${dobErr ? html`<span class="err">${dobErr}</span>` : 'Only you see this. It sets your age, and under-18 profiles always stay private.'}>
+        <div class="pad ep-dob"><${DobPicker} value=${dob} onChange=${setDob} /></div>
       <//>
       <${Group} header="Who can see my profile" footer=${vis === 'public'
         ? 'Anyone on Novum can find you in Discover and follow you straight away.'

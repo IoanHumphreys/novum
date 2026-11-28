@@ -101,3 +101,31 @@ export function NoteBox({ value, onSave }) {
 export const SLEEP = ['Bad', 'Poor', 'OK', 'Good', 'Great'];
 // One colour per kind of night (Check-in chips and Progress "Sleep and cravings")
 export const SLEEP_COLORS = ['#FF453A', '#FF9F0A', '#C9A85C', '#30D158', '#5AC8FA'];
+
+/* ============ date of birth: day / month / year wheels ============ */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export function DobPicker({ value, onChange }) {
+  const [y, m, d] = value ? value.split('-') : ['', '', ''];
+  const thisYear = new Date().getFullYear();
+  const years = Array.from({ length: 90 }, (_, k) => thisYear - 10 - k);
+  const dim = y && m ? new Date(+y, +m, 0).getDate() : 31;
+  const emit = (ny, nm, nd) => {
+    if (ny && nm && nd) {
+      const maxD = new Date(+ny, +nm, 0).getDate();
+      onChange(`${ny}-${nm}-${String(Math.min(+nd, maxD)).padStart(2, '0')}`);
+    } else onChange(`${ny || ''}-${nm || ''}-${nd || ''}`);
+  };
+  const sel = (label, val, opts, on, cls) => html`<label class="dob-f ${cls} ${val ? 'set' : ''}">
+    <span class="dob-l">${label}</span>
+    <select value=${val} onChange=${(e) => { haptic(4); on(e.target.value); }}>
+      <option value="" disabled selected=${!val}>${label}</option>
+      ${opts.map((o) => html`<option value=${o.v}>${o.t}</option>`)}
+    </select>
+    <span class="dob-v">${val ? opts.find((o) => o.v === val)?.t : '–'}</span>
+  </label>`;
+  return html`<div class="dob">
+    ${sel('Day', d, Array.from({ length: dim }, (_, k) => ({ v: String(k + 1).padStart(2, '0'), t: String(k + 1) })), (v) => emit(y, m, v), 'dob-d')}
+    ${sel('Month', m, MONTHS.map((t, k) => ({ v: String(k + 1).padStart(2, '0'), t })), (v) => emit(y, v, d), 'dob-m')}
+    ${sel('Year', y, years.map((v) => ({ v: String(v), t: String(v) })), (v) => emit(v, m, d), 'dob-y')}
+  </div>`;
+}

@@ -1,7 +1,7 @@
 // Activity feed: cheers, buddy and follow requests, new followers, SOS calls and buddy milestones,
 // kept in the app so nothing is lost if you miss the notification. The 🔔 on Home opens it.
 import { useState, useEffect, useRef } from '../vendor/preact-htm.js';
-import { html, haptic, openSheet, SheetBar, toast, useNow, Skeleton, Segmented } from './ui.js';
+import { html, haptic, openSheet, SheetBar, toast, useNow, Skeleton, Segmented, Icon } from './ui.js';
 import * as A from './api.js';
 import { CHEER_KINDS } from './content.js';
 import { CheerBar } from './cheers.js';
@@ -96,7 +96,7 @@ export function ActivityPopup() {
   return html`<button class="act-pop" key=${pop.at} role="status" onClick=${() => { haptic(); setPop(null); openActivity(); }}>
     <${Avatar} a=${x.who.avatar} name=${x.who.firstName} size=${38} />
     <span class="act-pop-t">${words(x)}${more > 0 && html` <span class="muted">and ${more} more</span>`}</span>
-    <span class="act-pop-x" aria-label="Dismiss" onClick=${(e) => { e.stopPropagation(); setPop(null); }}>✕</span>
+    <span class="act-pop-x" aria-label="Dismiss" onClick=${(e) => { e.stopPropagation(); setPop(null); }}>${Icon.plus()}</span>
   </button>`;
 }
 
@@ -120,18 +120,24 @@ const ago = (t, now) => {
 };
 const WATER = { kind: 'water', e: '💧', l: 'Watered your garden' };
 const cheerOf = (x) => (x.data?.kind === 'water' ? WATER : CHEER_KINDS.find((c) => c.kind === x.data?.kind) || CHEER_KINDS[0]);
-// The little badge on each avatar, and which filter each kind belongs to
+// The little icon badge on each avatar (its colour says what kind it is), and which filter each kind belongs to
 const KIND = {
-  cheer: { c: '#FF375F', f: 'cheers' },
-  buddy_request: { e: '🤝', c: '#3B9BFF', f: 'requests' },
-  buddy_accepted: { e: '🤝', c: '#30D158', f: 'requests' },
-  follow: { e: '👤', c: '#BF5AF2', f: 'requests' },
-  follow_request: { e: '👤', c: '#BF5AF2', f: 'requests' },
-  follow_accepted: { e: '✓', c: '#30D158', f: 'requests' },
-  sos: { e: '🫁', c: '#64D2FF', f: 'buddies' },
-  milestone: { e: '🎉', c: '#FFD60A', f: 'buddies' },
+  cheer: { ic: 'heart', c: '#FF375F', f: 'cheers' },
+  buddy_request: { ic: 'users', c: '#3B9BFF', f: 'requests' },
+  buddy_accepted: { ic: 'users', c: '#30D158', f: 'requests' },
+  follow: { ic: 'userPlus', c: '#BF5AF2', f: 'requests' },
+  follow_request: { ic: 'userPlus', c: '#BF5AF2', f: 'requests' },
+  follow_accepted: { ic: 'check', c: '#30D158', f: 'requests' },
+  sos: { ic: 'lifebuoy', c: '#64D2FF', f: 'buddies' },
+  milestone: { ic: 'medal', c: '#FFB340', f: 'buddies' },
 };
-const badgeOf = (x) => (x.kind === 'cheer' ? cheerOf(x).e : x.kind === 'milestone' && x.data?.emoji === '💷' ? '💷' : KIND[x.kind]?.e || '🔔');
+const isMoney = (x) => x.kind === 'milestone' && x.data?.emoji === '💷';
+function kindOf(x) {
+  if (x.kind === 'cheer' && x.data?.kind === 'water') return { ic: 'droplet', c: '#5AC8FA' };
+  if (isMoney(x)) return { ic: 'pound', c: '#30D158' };
+  return KIND[x.kind] || { ic: 'bell', c: '#3B9BFF' };
+}
+const Badge = ({ x }) => { const k = kindOf(x); return html`<i class="act-kind" style=${`--c:${k.c}`} aria-hidden="true">${Icon[k.ic]()}</i>`; };
 function words(x) {
   const n = html`<b>${x.who.firstName}</b>`;
   switch (x.kind) {
@@ -314,30 +320,30 @@ function Activity({ close }) {
   };
 
   // A normal notification
-  const item = (x) => html`<div class="act-item ${x.read ? '' : 'new'} ${x.kind === 'sos' ? 'act-sos' : ''}">
+  const item = (x) => html`<div class="act-item ${x.read ? '' : 'new'}">
     <button class="act-av" aria-label=${`Open ${x.who.firstName}’s profile`} onClick=${() => openPerson(x.who.username)}>
       <${Avatar} a=${x.who.avatar} name=${x.who.firstName} size=${44} />
-      <i class="act-kind" style=${`background:${KIND[x.kind]?.c || '#3B9BFF'}`} aria-hidden="true">${badgeOf(x)}</i>
+      <${Badge} x=${x} />
     </button>
     <div class="act-main">
       <div class="act-t">${words(x)}</div>
-      <div class="act-when">${ago(x.at, now)}</div>
       ${actions(x)}
     </div>
-    ${!x.read && html`<i class="act-dot" aria-label="New"></i>`}
+    <span class="act-side"><span class="act-when">${ago(x.at, now)}</span>${!x.read && html`<i class="act-dot" aria-label="New"></i>`}</span>
   </div>`;
 
-  // A buddy's milestone: a celebration card
+  // A buddy's milestone: a small celebration card
   const milestone = (x) => {
-    const money = x.data?.emoji === '💷';
+    const money = isMoney(x);
     return html`<div class="act-ms-card ${money ? 'money' : ''} ${x.read ? '' : 'new'}">
       <span class="ms-confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
       <div class="ms-top">
         <button class="act-av" aria-label=${`Open ${x.who.firstName}’s profile`} onClick=${() => openPerson(x.who.username)}><${Avatar} a=${x.who.avatar} name=${x.who.firstName} size=${36} /></button>
-        <span class="ms-who"><b>${x.who.firstName}</b> hit a milestone · ${ago(x.at, now)}</span>
-        ${!x.read && html`<i class="act-dot static" aria-label="New"></i>`}
+        <span class="ms-who"><b>${x.who.firstName}</b> hit a milestone</span>
+        <span class="act-side act-side-in"><span class="act-when">${ago(x.at, now)}</span>${!x.read && html`<i class="act-dot" aria-label="New"></i>`}</span>
       </div>
-      <div class="ms-big">${money ? '💷' : '🎉'} ${x.data.label}</div>
+      <div class="ms-ic" style=${`--c:${kindOf(x).c}`} aria-hidden="true">${money ? Icon.pound() : Icon.medal()}</div>
+      <div class="ms-big">${x.data.label}</div>
       <div class="ms-sub">${x.data.quit}</div>
       ${done[x.id] ? html`<div class="act-done">✓ ${done[x.id]}</div>`
       : x.who.buddy && html`<${CheerBar} who=${x.who} small class="ms-cheers"
@@ -351,18 +357,19 @@ function Activity({ close }) {
     const unread = g.items.some((x) => !x.read);
     const kinds = [...new Set(g.items.map((x) => (g.kind === 'cheer' ? cheerOf(x).e : '👤')))].slice(0, 3).join('');
     return html`<div class="act-group-row">
-      <button class="act-item act-stack ${unread ? 'new' : ''}" aria-expanded=${!!isOpen} onClick=${() => { haptic(); setOpen((o) => ({ ...o, [g.id]: !o[g.id] })); }}>
+      <button class="act-item act-stack ${unread ? 'new' : ''} ${isOpen ? 'open' : ''}" aria-expanded=${!!isOpen} onClick=${() => { haptic(); setOpen((o) => ({ ...o, [g.id]: !o[g.id] })); }}>
         <span class="stack-avs" aria-hidden="true">${[...new Map(g.items.map((x) => [x.who.username, x])).values()].slice(0, 3).map((x, i) => html`<span class="stack-av" key=${x.id} style=${`z-index:${3 - i}`}><${Avatar} a=${x.who.avatar} name=${x.who.firstName} size=${34} /></span>`)}</span>
         <span class="act-main">
           <span class="act-t">${names(g.items)} ${g.kind === 'cheer' ? html`sent you ${g.items.length} cheers ${kinds}` : html`started following you`}</span>
-          <span class="act-when">${ago(g.items[0].at, now)} · ${isOpen ? 'Hide' : 'Show all'}</span>
+          <span class="act-more">${isOpen ? 'Hide' : `Show all ${g.items.length}`}${Icon.chevron()}</span>
         </span>
-        ${unread && html`<i class="act-dot" aria-label="New"></i>`}
+        <span class="act-side"><span class="act-when">${ago(g.items[0].at, now)}</span>${unread && html`<i class="act-dot" aria-label="New"></i>`}</span>
       </button>
       ${isOpen && html`<div class="stack-list">${g.items.map((x) => html`<${Swipe} key=${x.id} unread=${!x.read} onClear=${() => clearItems([x.id], 'Cleared')} onToggle=${() => toggleRead([x.id])}>${item(x)}<//>`)}</div>`}
     </div>`;
   };
 
+  const newIn = (g) => g.rows.reduce((n, r) => n + (r.group ? r.items.filter((x) => !x.read).length : r.read ? 0 : 1), 0);
   return html`
     <${SheetBar} title="Activity"
       left=${d.items.length > 0 ? html`<button class="link act-clear-all" onClick=${clearAll}>Clear all</button>` : null}
@@ -370,15 +377,15 @@ function Activity({ close }) {
     <div class="sheet-body act-sheet">
       ${d.items.length > 0 && html`<div class="act-filter"><${Segmented} small options=${FILTERS} value=${filter} onChange=${setFilter} /></div>`}
       ${d.error && d.items.length > 0 && html`<div class="act-stale" role="status">
-        <span>📡 ${d.error === 'You’re offline.' ? 'You’re offline.' : 'Couldn’t refresh.'} Showing your last update.</span>
+        <span class="act-stale-t">${Icon.wifiOff()} ${d.error === 'You’re offline.' ? 'You’re offline.' : 'Couldn’t refresh.'} Showing your last update.</span>
         <button class="link sm" disabled=${d.refreshing} onClick=${() => { haptic(); refreshActivity(); }}>${d.refreshing ? 'Trying…' : 'Try again'}</button>
       </div>`}
       ${!d.loaded ? html`<${Skeleton} rows=${5} avatar />`
-      : d.error && d.items.length === 0 ? html`<div class="act-empty"><div class="act-empty-ic">📡</div><b>${d.error}</b><p class="muted">Your cheers and requests are safe. They’ll show up once Novum can reach the server.</p><button class="btn btn-tinted sm mt12" disabled=${d.refreshing} onClick=${() => { haptic(); refreshActivity(); }}>${d.refreshing ? 'Trying…' : 'Try again'}</button></div>`
-      : d.items.length === 0 ? html`<div class="act-empty"><div class="act-empty-ic">🔔</div><b>You’re all caught up</b><p class="muted">Cheers, requests and your buddies’ milestones will show up here.</p></div>`
-      : shown.length === 0 ? html`<div class="act-empty sm"><b>Nothing here</b><p class="muted">No ${FILTERS.find((f) => f.value === filter).label.toLowerCase()} in the last 60 days.</p></div>`
+      : d.error && d.items.length === 0 ? html`<div class="card act-empty"><div class="act-empty-ic" style="--c:#FF9F0A">${Icon.wifiOff()}</div><b>${d.error}</b><p class="muted">Your cheers and requests are safe. They’ll show up once Novum can reach the server.</p><button class="btn btn-tinted sm mt12" disabled=${d.refreshing} onClick=${() => { haptic(); refreshActivity(); }}>${d.refreshing ? 'Trying…' : 'Try again'}</button></div>`
+      : d.items.length === 0 ? html`<div class="card act-empty"><div class="act-empty-ic" style="--c:#3B9BFF">${Icon.bell()}</div><b>You’re all caught up</b><p class="muted">Cheers, requests and your buddies’ milestones will show up here.</p></div>`
+      : shown.length === 0 ? html`<div class="card act-empty sm"><b>Nothing here</b><p class="muted">No ${FILTERS.find((f) => f.value === filter).label.toLowerCase()} in the last 60 days.</p></div>`
       : groups.map((g) => html`<section class="act-group" key=${g.b}>
-          <h3 class="act-gh">${g.b}</h3>
+          <h3 class="act-gh"><span>${g.b}</span>${newIn(g) > 0 && html`<small>${newIn(g)} new</small>`}</h3>
           <div class="act-card">
             ${g.rows.map((r) => r.group
               ? html`<${Swipe} key=${r.id} unread=${r.items.some((x) => !x.read)} onClear=${() => clearItems(r.items.map((x) => x.id), `Cleared ${r.items.length}`)} onToggle=${() => toggleRead(r.items.map((x) => x.id))}>${group(r)}<//>`

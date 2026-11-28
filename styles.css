@@ -1229,8 +1229,9 @@ input:autofill { background: transparent; }
 .act-sheet { padding-top: 4px; }
 .act-filter { margin: 2px 0 14px; }
 .act-group + .act-group { margin-top: 18px; }
-.act-gh { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-3); margin: 0 4px 8px; }
-.act-card { background: var(--card); border-radius: var(--r-lg); overflow: hidden; }
+.act-gh { display: flex; align-items: baseline; justify-content: space-between; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); margin: 0 4px 8px; }
+.act-gh small { font-size: 12px; letter-spacing: 0; text-transform: none; font-weight: 600; color: var(--accent); }
+.act-card { background: var(--card); border-radius: var(--r-lg); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04); }
 .act-swipe { position: relative; overflow: hidden; max-height: 400px; transition: max-height 0.26s var(--spring), opacity 0.2s; }
 .act-swipe + .act-swipe { border-top: 0.5px solid var(--sep); }
 .act-swipe.gone { max-height: 0; opacity: 0; }
@@ -1239,34 +1240,44 @@ input:autofill { background: transparent; }
 .act-slide { position: relative; background: var(--card); touch-action: pan-y; transition: transform 0.3s var(--spring); will-change: transform; }
 .act-slide.drag { transition: none; }
 .act-item { display: flex; gap: 12px; padding: 14px 16px 14px 14px; position: relative; }
-.act-item.new { background: linear-gradient(90deg, rgba(59, 155, 255, 0.1), rgba(59, 155, 255, 0.03)); }
-.act-item.act-ms { background: linear-gradient(120deg, rgba(255, 214, 10, 0.12), rgba(255, 159, 10, 0.04) 60%, transparent); }
-.act-item.act-sos { background: linear-gradient(120deg, rgba(100, 210, 255, 0.12), transparent 70%); }
+.act-item .act-t { color: var(--text-2); }
+.act-item.new .act-t { color: var(--text); }
+.act-item .act-t b { color: var(--text); }
 .act-av { position: relative; flex: none; align-self: flex-start; border-radius: 50%; }
-.act-kind { position: absolute; right: -4px; bottom: -3px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
-  font-size: 12px; font-style: normal; font-weight: 800; color: #fff; border: 2px solid var(--card); line-height: 1; }
-.act-main { flex: 1; min-width: 0; padding-right: 10px; }
+.act-kind { position: absolute; right: -5px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font-style: normal; color: #fff; background: var(--c); border: 2px solid var(--card); }
+.act-kind .ic { width: 12px; height: 12px; stroke-width: 2.6; }
+.act-main { flex: 1; min-width: 0; align-self: center; }
+.act-side { flex: none; align-self: flex-start; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; padding-top: 2px; }
+.act-side.act-side-in { flex-direction: row; align-items: center; align-self: center; padding: 0; }
+.act-more { display: inline-flex; align-items: center; gap: 2px; margin-top: 3px; font-size: 13px; font-weight: 600; color: var(--accent); }
+.act-more .ic { width: 13px; height: 13px; stroke-width: 2.6; transition: transform 0.25s var(--spring); }
+.act-stack.open .act-more .ic { transform: rotate(90deg); }
 .act-t { font-size: 15px; line-height: 1.38; }
 .act-t i { font-style: normal; color: var(--text-2); }
 .act-hl { color: var(--yellow); }
-.act-when { margin-top: 3px; color: var(--text-3); font-size: 12.5px; }
-.act-dot { position: absolute; right: 14px; top: 20px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(59, 155, 255, 0.18); }
+.act-when { color: var(--text-3); font-size: 12.5px; white-space: nowrap; }
+.act-dot { display: block; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(59, 155, 255, 0.18); }
 .act-btns { display: flex; gap: 8px; margin-top: 10px; }
 .act-btns .btn { flex: 1; max-width: 140px; }
 .act-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--fill); font-size: 13.5px; font-weight: 600; }
 .act-chip:active { transform: scale(0.95); background: var(--fill-2); }
 .act-cheers { margin: 12px 0 2px -56px; }
 .act-done { margin-top: 8px; font-size: 13px; color: var(--green); font-weight: 600; }
-.act-clear-all { color: var(--red); }
+.act-clear-all { color: var(--text-2); }
 .act-foot { margin-top: 16px; }
-.act-empty-ic { width: 72px; height: 72px; margin: 0 auto 8px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; font-size: 34px; }
+.act-empty-ic { width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 24%, transparent); }
+.act-empty-ic .ic { width: 28px; height: 28px; stroke-width: 1.9; }
 .act-empty.sm { padding: 28px 20px; }
-.act-empty { text-align: center; padding: 40px 20px; }
+.act-empty { text-align: center; padding: 32px 20px 28px; }
 .act-empty b { display: block; font-size: 18px; margin-top: 6px; }
 .act-empty p { margin: 6px auto 0; max-width: 280px; font-size: 14px; }
 /* Couldn't refresh, but the last feed is still showing */
 .act-stale { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 10px 14px; border-radius: var(--r-md); background: var(--fill); font-size: 13px; color: var(--text-2); }
 .act-stale .link { flex: none; }
+.act-stale-t { display: flex; align-items: center; gap: 8px; }
+.act-stale-t .ic { flex: none; width: 16px; height: 16px; color: var(--orange, #FF9F0A); }
 
 /* ---------- SOS: ask buddies ---------- */
 .sos-ask { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; margin-top: 12px; border-radius: var(--r-md); text-align: left;
@@ -1442,7 +1453,8 @@ input:autofill { background: transparent; }
   animation: popIn 0.5s var(--spring) both;
 }
 .act-pop-t { flex: 1; min-width: 0; }
-.act-pop-x { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: var(--text-3); font-size: 13px; }
+.act-pop-x { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: var(--text-3); background: var(--fill); }
+.act-pop-x .ic { width: 13px; height: 13px; transform: rotate(45deg); stroke-width: 2.6; }
 @keyframes popIn { from { opacity: 0; transform: translateY(-120%); } }
 @media (prefers-reduced-motion: reduce) { .act-pop { animation-name: lazyIn; } }
 
@@ -1683,21 +1695,19 @@ input:autofill { background: transparent; }
 .stack-list .act-item { padding-left: 28px; }
 .stack-list .act-swipe + .act-swipe { border-top: 0.5px solid var(--sep); }
 /* a buddy's milestone: big and celebratory */
-.act-ms-card { position: relative; overflow: hidden; padding: 14px 16px 16px; text-align: center;
-  background: radial-gradient(120% 90% at 50% 0%, rgba(255, 214, 10, 0.22), rgba(255, 159, 10, 0.06) 55%, transparent 80%), var(--card); }
-.act-ms-card.money { background: radial-gradient(120% 90% at 50% 0%, rgba(48, 209, 88, 0.22), rgba(48, 209, 88, 0.05) 55%, transparent 80%), var(--card); }
+.act-ms-card { position: relative; overflow: hidden; padding: 14px 16px 16px; text-align: center; background: var(--card); }
+.ms-ic { width: 52px; height: 52px; margin: 14px auto 0; border-radius: 50%; display: grid; place-items: center; position: relative; z-index: 1;
+  color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 26%, transparent); }
+.ms-ic .ic { width: 26px; height: 26px; stroke-width: 2; }
 .ms-top { display: flex; align-items: center; gap: 10px; text-align: left; position: relative; z-index: 1; }
 .ms-who { flex: 1; min-width: 0; font-size: 13.5px; color: var(--text-2); }
 .ms-who b { color: var(--text); }
-.act-dot.static { position: static; flex: none; }
-.ms-big { margin-top: 12px; font-size: 32px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; position: relative; z-index: 1;
-  background: linear-gradient(180deg, #fff, #ffe9a6); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.act-ms-card.money .ms-big { background-image: linear-gradient(180deg, #fff, #b8f5c8); }
+.ms-big { margin-top: 10px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; position: relative; z-index: 1; }
 .ms-sub { margin-top: 2px; font-size: 15px; color: var(--text-2); position: relative; z-index: 1; }
 .ms-cheers { margin-top: 14px; position: relative; z-index: 1; text-align: left; }
 .act-ms-card .act-done { position: relative; z-index: 1; }
 .ms-confetti { position: absolute; inset: 0; pointer-events: none; }
-.ms-confetti i { position: absolute; width: 7px; height: 12px; border-radius: 2px; opacity: 0.8; animation: msFall 2.4s ease-out both; }
+.ms-confetti i { position: absolute; width: 7px; height: 12px; border-radius: 2px; opacity: 0.45; animation: msFall 2.4s ease-out both; }
 .ms-confetti i:nth-child(1) { left: 12%; top: 18px; background: #ffd60a; transform: rotate(20deg); }
 .ms-confetti i:nth-child(2) { left: 26%; top: 54px; background: #ff375f; transform: rotate(-30deg); animation-delay: 0.1s; }
 .ms-confetti i:nth-child(3) { left: 74%; top: 22px; background: #5ac8fa; transform: rotate(40deg); animation-delay: 0.2s; }
@@ -2124,3 +2134,44 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 .btn.block.btn-danger { box-shadow: 0 8px 22px rgba(255, 69, 58, 0.28); }
 .btn.block:active:not(:disabled), .btn.big:active:not(:disabled) { transform: scale(0.97); }
 .btn .ic { width: 19px; height: 19px; flex: none; }
+
+/* a quit's icon and colour: emoji grid + colour dots (Add and Edit details) */
+.ql { padding: 12px 12px 14px; }
+.ql-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.ql-e { aspect-ratio: 1; border-radius: 12px; font-size: 22px; display: grid; place-items: center; background: var(--fill); transition: transform .2s var(--bounce), background .2s; }
+.ql-e.on { background: color-mix(in srgb, var(--c) 22%, transparent); box-shadow: inset 0 0 0 2px var(--c); transform: scale(1.05); }
+.ql-e:active { transform: scale(.9); }
+.ql-cols { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; padding-top: 14px; border-top: .5px solid var(--sep); }
+.ql-c { width: 28px; height: 28px; border-radius: 50%; background: var(--c); transition: transform .2s var(--bounce); }
+.ql-c.on { box-shadow: 0 0 0 2.5px var(--card), 0 0 0 4.5px var(--c); }
+.ql-c:active { transform: scale(.88); }
+.ql-hero { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 4px 0 16px; }
+.ql-hero b { font-size: 18px; }
+.ql-big { width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center; font-size: 38px;
+  background: color-mix(in srgb, var(--c) 20%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 45%, transparent); transition: background .25s, box-shadow .25s; }
+.ep-dob { padding: 12px; }
+.ep-dob .dob { margin-top: 0; }
+.ep-dob .dob-f { background: var(--fill); min-height: 64px; }
+.ep-dob .dob-f.set { background: var(--fill); }
+
+/* Craving SOS: round shortcuts under the card, and a quiet "Need more help?" fold */
+.sos-tools { display: flex; justify-content: center; gap: 10px; margin: 16px 0 4px; }
+.sos-tool { flex: 1; max-width: 84px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.sos-tool-ic { position: relative; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 24px;
+  background: color-mix(in srgb, var(--c) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 28%, transparent); transition: transform .2s var(--bounce), background .2s, box-shadow .2s; }
+.sos-tool-ic i { position: absolute; top: 3px; right: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--bg); }
+.sos-tool-l { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+.sos-tool.on .sos-tool-ic { background: color-mix(in srgb, var(--c) 30%, transparent); box-shadow: inset 0 0 0 2px var(--c); }
+.sos-tool.on .sos-tool-l { color: var(--text); }
+.sos-tool:active .sos-tool-ic { transform: scale(.9); }
+.sos-tools + .sos-plan { margin-top: 12px; animation: rise .35s var(--spring) both; }
+.sos-more { margin-top: 14px; }
+.sos-more summary { list-style: none; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 8px; font-size: 14px; font-weight: 600; color: var(--text-3); cursor: pointer; }
+.sos-more summary::-webkit-details-marker { display: none; }
+.sos-more summary .ic { width: 14px; height: 14px; stroke-width: 2.6; transform: rotate(90deg); transition: transform .25s var(--spring); }
+.sos-more[open] summary .ic { transform: rotate(-90deg); }
+.sos-more-b { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; animation: rise .3s var(--spring) both; }
+.sos-more-b .sos-pulse { margin: 0 4px 4px; }
+.sos-line { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--r-md); background: var(--card); color: var(--text); text-decoration: none; }
+.sos-line b { font-size: 15px; }
+.sos-line span { font-size: 13px; color: var(--text-2); }
