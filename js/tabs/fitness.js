@@ -3,7 +3,7 @@
 // The pieces live in js/fitness/ (parts.js has the shared building blocks).
 import { useState, useEffect } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
-import { html, Icon, Page, openSheet, SheetBar, useNow } from '../ui.js';
+import { html, Icon, Page, openSheet, SheetBar, useNow, lazyOpen } from '../ui.js';
 import { EXERCISES, exById, history, nextRoutine } from '../fitness/data.js';
 import { startWorkout, openLogger, Elapsed } from '../fitness/logger.js';
 import { openLibrary } from '../fitness/library.js';
@@ -12,6 +12,7 @@ import { openWeek, openHistory } from '../fitness/history.js';
 import { Tile, weekData, ago, plural } from '../fitness/parts.js';
 import { CardioStart, openCardio, cardioWeek } from '../fitness/cardio.js';
 import { unitOf, distText } from '../fitness/geo.js';
+const openFitnessProgress = lazyOpen(() => import('../fitness/progress.js'), 'openFitnessProgress');
 import { GoalsBody, openGoalEditor } from './goals.js';
 
 export function Fitness({ s }) {
@@ -25,6 +26,7 @@ export function Fitness({ s }) {
   const U = unitOf(s);
   const cw = cardioWeek(s, S.weekStart(new Date(now)).getTime());
   const cwM = cw.reduce((x, c) => x + c.m, 0);
+  const month = [...f.workouts, ...(f.cardio || [])].filter((w) => w.start > now - 30 * 864e5).length;
   const startBtn = html`<button class="icon-btn accent" aria-label="Start an empty workout" onClick=${() => startWorkout()}>${Icon.plus()}</button>`;
 
   return html`<${Page} title="Fitness" titleRight=${startBtn}>
@@ -42,7 +44,9 @@ export function Fitness({ s }) {
         sub="How-to and muscles" onClick=${openLibrary} />
       <${Tile} icon=${Icon.route()} color="#5AC8FA" title="Cardio" value=${cw.length ? `${distText(cwM, U)} ${U.l}` : (s.fitness.cardio || []).length ? plural(s.fitness.cardio.length, 'session') : 'None yet'}
         sub=${cw.length ? 'this week' : 'Runs, walks and rides'} onClick=${openCardio} />
-      <${Tile} icon=${Icon.goals()} color="#FF375F" title="Goals & habits" value=${goals ? `${goals} active` : 'None yet'}
+      <${Tile} icon=${Icon.progress()} color="#FFD60A" title="Progress" value=${plural(month, 'session')}
+        sub="last 30 days · charts" onClick=${openFitnessProgress} />
+      <${Tile} wide icon=${Icon.goals()} color="#FF375F" title="Goals & habits" value=${goals ? `${goals} active` : 'None yet'}
         sub=${goals ? 'Tick off habits and track targets' : 'Set goals for 2027 or any date'} onClick=${openGoals} />
     </div>
   <//>`;

@@ -2253,3 +2253,39 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 .cx-dur .field-c { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .cx-dur input { width: 48px; text-align: right; }
 .cx-dur small { color: var(--text-3); margin-right: 6px; }
+
+/* ---------- fitness Progress: bar chart, muscle balance, pace chart ---------- */
+.pg-card { padding: 16px; margin-bottom: 12px; }
+.pg-card .fx-wstats { margin-bottom: 12px; }
+.pg-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.pg-tip { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; text-align: left; }
+.pg-tip b { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pg-tip b small { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.pg-tip span { font-size: 13px; color: var(--text-2); }
+.pg-bars { display: flex; align-items: flex-end; gap: 3px; height: 150px; padding-bottom: 18px; }
+.pg-bar { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.pg-bar i { display: block; width: 100%; max-width: 26px; border-radius: 5px 5px 2px 2px; background: color-mix(in srgb, var(--c) 38%, transparent); transition: height .4s var(--spring), background .2s; }
+.pg-bar.on i { background: var(--c); }
+.pg-bar small { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); font-size: 10.5px; color: var(--text-3); white-space: nowrap; }
+.pg-foot { margin: 8px 0 0; font-size: 12.5px; color: var(--text-3); }
+.pg-empty { padding: 26px 8px; text-align: center; color: var(--text-3); font-size: 14px; }
+.pg-map { display: flex; justify-content: center; margin: 4px 0 12px; }
+.pg-groups { display: flex; flex-direction: column; gap: 8px; }
+.pg-g { display: grid; grid-template-columns: 78px 1fr 32px; align-items: center; gap: 10px; font-size: 14px; }
+.pg-g b { text-align: right; font-variant-numeric: tabular-nums; }
+.pg-g-bar { height: 8px; border-radius: 4px; background: var(--fill); overflow: hidden; }
+.pg-g-bar i { display: block; height: 100%; border-radius: 4px; background: var(--accent); transition: width .4s var(--spring); }
+.pg-note { margin: 12px 0 0; font-size: 13px; color: var(--text-2); line-height: 1.4; }
+.pg-note b { color: #FF9F0A; }
+.pg-pace svg { display: block; overflow: visible; }
+.pg-pace .grid { stroke: var(--sep); stroke-dasharray: 3 4; }
+.pg-pace .axis { fill: var(--text-3); font-size: 10.5px; }
+.pg-pace .pg-faster { fill: var(--green); }
+.pg-dot { cursor: pointer; transition: r .2s; }
+.link-tip { width: 100%; }
+.pg-pace-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.pg-pace-sum > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--r-md); background: var(--fill); }
+.pg-pace-sum span { font-size: 12px; color: var(--text-2); }
+.pg-pace-sum b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.pg-pace-sum b small { font-size: 11.5px; color: var(--text-2); font-weight: 600; }
+.pg-pace-sum b.up { color: var(--green); } .pg-pace-sum b.down { color: #FF9F0A; }
