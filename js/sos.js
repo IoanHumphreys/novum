@@ -234,11 +234,21 @@ function useSosAsk() {
 }
 function SosCheers({ ask }) {
   const { sent, cheers } = ask;
+  // Who you asked, then each cheer as it arrives (newest at the top)
   return html`<div class="card sos-cheers">
-    <div class="sos-cheers-h">💙 Sent to ${sent} bud${sent === 1 ? 'dy' : 'dies'}. ${cheers.length ? 'They’re with you:' : 'Their cheers will pop up here.'}</div>
-    ${cheers.map((c) => {
-      const k = CHEER_KINDS.find((x) => x.kind === c.data.kind) || CHEER_KINDS[0];
-      return html`<div class="sos-cheer" key=${c.id}><${Avatar} a=${c.who.avatar} name=${c.who.firstName} size=${30} /><span><b>${c.who.firstName}</b> ${k.e} ${k.l.toLowerCase()}</span></div>`;
-    })}
+    <div class="sos-cheers-h">
+      <span class="sos-cheers-ic" aria-hidden="true">${Icon.check()}</span>
+      <span class="sos-cheers-t"><b>Sent to ${sent} bud${sent === 1 ? 'dy' : 'dies'}</b>
+        <small>${cheers.length ? `${cheers.length} ${cheers.length === 1 ? 'is' : 'are'} with you right now` : 'Their cheers will pop up here'}</small></span>
+      ${!cheers.length && html`<span class="sos-wait" aria-hidden="true"><i></i><i></i><i></i></span>`}
+    </div>
+    ${cheers.length > 0 && html`<div class="sos-cheer-list">${[...cheers].reverse().map((c) => {
+      const k = CHEER_KINDS.find((x) => x.kind === c.data?.kind) || CHEER_KINDS[0];
+      return html`<div class="sos-cheer" key=${c.id}>
+        <${Avatar} a=${c.who.avatar} name=${c.who.firstName} size=${32} />
+        <span class="sos-cheer-t"><b>${c.who.firstName}</b><small>${k.l}</small></span>
+        <span class="sos-cheer-e" aria-hidden="true">${k.e}</span>
+      </div>`;
+    })}</div>`}
   </div>`;
 }
