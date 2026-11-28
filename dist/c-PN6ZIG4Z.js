@@ -484,7 +484,7 @@ import{a as Na,b as xa,c as Ia,d as qa,e as ds,f as La,g as Ba,h as Oa,i as Pa,j
       </div>
       ${i&&e`
         <${E} header="Details" footer="Quitting soon? Pick a future date and Novum will count down to it.">
-          ${i==="other"&&e`<${G} label="What is it?"><input placeholder="e.g. Shrooms, coke, social media" maxlength="24" value=${l} onInput=${C=>c(C.target.value)} /><//>`}
+          ${i==="other"&&e`<${G} label="What is it?"><input placeholder="e.g. Mushrooms, cocaine, social media" maxlength="24" value=${l} onInput=${C=>c(C.target.value)} /><//>`}
           <${G} label="Quit at"><input type="datetime-local" value=${d} onInput=${C=>r(C.target.value)} /><//>
           <${cs} value=${p} per=${u} onValue=${v} onPer=${h} />
         <//>

@@ -59,7 +59,7 @@ export function AddQuit({ close }) {
       </div>
       ${kind && html`
         <${Group} header="Details" footer="Quitting soon? Pick a future date and Novum will count down to it.">
-          ${kind === 'other' && html`<${Field} label="What is it?"><input placeholder="e.g. Shrooms, coke, social media" maxlength="24" value=${name} onInput=${(e) => setName(e.target.value)} /><//>`}
+          ${kind === 'other' && html`<${Field} label="What is it?"><input placeholder="e.g. Mushrooms, cocaine, social media" maxlength="24" value=${name} onInput=${(e) => setName(e.target.value)} /><//>`}
           <${Field} label="Quit at"><input type="datetime-local" value=${start} onInput=${(e) => setStart(e.target.value)} /><//>
           <${CostField} value=${cost} per=${per} onValue=${setCost} onPer=${setPer} />
         <//>
