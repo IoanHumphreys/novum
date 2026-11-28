@@ -2046,3 +2046,12 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 @keyframes gSway { from { transform: skewX(-1.4deg); } to { transform: skewX(1.4deg); } }
 .g-star { animation: gGlow 4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .g-cloud, .g-sway, .g-star { animation: none; } }
+/* Home: money and time won back, in one card */
+.wb-card { padding: 16px; }
+.wb-cols { display: flex; }
+.wb-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 2px 4px 4px 0; }
+.wb-col + .wb-col { border-left: .5px solid rgba(255, 255, 255, .12); padding-left: 16px; }
+.wb-card .mc-big { font-size: 32px; margin: 2px 0 0; white-space: nowrap; }
+.wb-card .mc-big small { font-size: .5em; font-weight: 700; letter-spacing: 0; }
+.wb-card .mc-sub { font-size: 13px; }
+.wb-wish { display: block; width: 100%; text-align: left; margin-top: 4px; }

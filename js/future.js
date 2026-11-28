@@ -82,7 +82,7 @@ export function reclaimed(s, now = Date.now()) {
   const perDay = s.quits.filter((q) => S.quitStart(q).getTime() <= now).reduce((a, q) => a + minutesFor(q), 0);
   return { hours: mins / 60, perDay };
 }
-const hm = (m) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${Math.round(m % 60)}m` : ''}` : `${Math.round(m)} min`);
+export const hm = (m) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${Math.round(m % 60)}m` : ''}` : `${Math.round(m)} min`);
 function compare(h) {
   if (h < 1) return 'Every minute counts. It adds up fast.';
   if (h < 8) return `That’s about ${Math.max(1, Math.round((h * 60) / 45))} episodes of a show.`;
@@ -102,7 +102,7 @@ export function TimeReclaimed({ s }) {
     </button>
   </section>`;
 }
-function openTimeSheet() { haptic(); openSheet((close) => html`<${TimeSheet} close=${close} />`); }
+export function openTimeSheet() { haptic(); openSheet((close) => html`<${TimeSheet} close=${close} />`); }
 function TimeSheet({ close }) {
   const s = S.getState();
   const [vals, setVals] = useState(Object.fromEntries(s.quits.map((q) => [q.id, String(minutesFor(q))])));

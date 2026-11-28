@@ -17,7 +17,7 @@ import { DAY, pad2, NEW_YEAR, fmtLeft, RING_LABEL, ringLeft, milestoneInfo, firs
 import { openNewYear } from './goals.js';
 import { openAddQuit, openQuitEditor, openTimeline, openSlip } from '../quits.js';
 import { openSos, openReasons } from '../sos.js';
-import { TipCard, FutureYou, TimeReclaimed } from '../future.js';
+import { TipCard, FutureYou, reclaimed, hm, openTimeSheet } from '../future.js';
 import { LetterCard } from '../letters.js';
 import { EventsCard, openPlans } from '../plans.js';
 import { openShareSheet, cardFor } from '../celebrate.js';
@@ -122,16 +122,7 @@ export function Home({ s, go }) {
 
     <${BuddiesSection} />
 
-    ${monthly > 0 && html`<section class="group">
-      <h2 class="group-h">Money saved</h2>
-      <button class="card money-card tap" onClick=${openWishlist}>
-        <${MoneyTicker} quits=${s.quits} />
-        <div class="mc-sub">${S.money(monthly, 0)} a month back in your pocket · ${S.money(monthly * 12, 0)} a year</div>
-        <${WishLine} s=${s} />
-      </button>
-    </section>`}
-
-    ${hasQuits && html`<${TimeReclaimed} s=${s} />`}
+    ${hasQuits && html`<${WonBack} s=${s} monthly=${monthly} now=${now} />`}
 
     ${hasQuits && html`<${FutureYou} s=${s} />`}
 
@@ -202,6 +193,32 @@ export function Home({ s, go }) {
         <div class="ny-year">2027</div><div class="ny-t">See your year at a glance</div><span class="btn btn-primary sm">Open</span>
       </button>`}
   <//>`;
+}
+
+// Money saved and time reclaimed in one card: money on the left (tap: Saving for), time on the right
+// (tap: how long it took you each day), and what the money could buy underneath.
+function WonBack({ s, monthly, now }) {
+  const t = reclaimed(s, now);
+  if (!(monthly > 0) && !t.perDay) return null;
+  const hrs = t.hours >= 10 ? Math.round(t.hours) : t.hours.toFixed(1);
+  return html`<section class="group">
+    <h2 class="group-h">What you’ve won back</h2>
+    <div class="card money-card wb-card">
+      <div class="wb-cols">
+        ${monthly > 0 && html`<button class="wb-col tap" onClick=${openWishlist}>
+          <span class="kicker">${Icon.pound()} Money</span>
+          <${MoneyTicker} quits=${s.quits} />
+          <span class="mc-sub">${S.money(monthly, 0)} a month · ${S.money(monthly * 12, 0)} a year</span>
+        </button>`}
+        ${t.perDay > 0 && html`<button class="wb-col tap" onClick=${openTimeSheet}>
+          <span class="kicker">${Icon.clock()} Time</span>
+          <div class="mc-big">${hrs}<small> hrs</small></div>
+          <span class="mc-sub">About ${hm(t.perDay)} a day</span>
+        </button>`}
+      </div>
+      ${monthly > 0 && html`<button class="wb-wish tap" onClick=${openWishlist}><${WishLine} s=${s} /></button>`}
+    </div>
+  </section>`;
 }
 
 export function MoneyTicker({ quits }) {
