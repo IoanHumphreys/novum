@@ -4,7 +4,7 @@ import * as S from '../store.js';
 import { html, haptic, RingStack, Page, Segmented, LineChart, Legend, Icon, lazyOpen } from '../ui.js';
 const openRecap = lazyOpen(() => import('../recap.js'), 'openRecap');
 import { CATEGORIES, MOODS } from '../content.js';
-import { DAY, pad2, NEW_YEAR, SLEEP } from '../shared.js';
+import { DAY, pad2, NEW_YEAR, SLEEP, SLEEP_COLORS } from '../shared.js';
 import { LungCard } from '../lungs.js';
 import { WrappedCard } from '../wrapped-card.js';
 import { iconFor } from '../goal-icons.js';
@@ -152,7 +152,6 @@ function StatsCard({ items }) {
 }
 
 /* ============ CRAVING PATTERNS ============ */
-const SLEEP_COLORS = ['#FF453A', '#FF9F0A', '#C9A85C', '#30D158', '#5AC8FA'];
 export const BLOCKS = ['12–4am', '4–8am', '8am–12', '12–4pm', '4–8pm', '8pm–12'];
 
 export const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

@@ -2055,3 +2055,56 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 .wb-card .mc-big small { font-size: .5em; font-weight: 700; letter-spacing: 0; }
 .wb-card .mc-sub { font-size: 13px; }
 .wb-wish { display: block; width: 100%; text-align: left; margin-top: 4px; }
+/* ---------- Check-in (cards + week strip) ---------- */
+.ci-day { display: flex; align-items: center; justify-content: space-between; margin: -6px 0 12px; }
+.ci-day-t { display: flex; flex-direction: column; align-items: center; }
+.ci-day-t b { font-size: 17px; }
+.ci-day-t span { font-size: 13px; color: var(--text-2); }
+.ci-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.ci-h > span:first-child { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.ci-h small { font-size: 12px; color: var(--text-3); }
+.ci-h.pad-h { padding: 14px 16px 0; margin-bottom: 4px; }
+.ci-card { padding: 16px; margin-bottom: 12px; }
+.ci-mood { padding: 16px 12px 12px; margin-bottom: 12px; transition: box-shadow .4s ease, background .4s ease; }
+.ci-mood .ci-h { padding: 0 4px; }
+.ci-mood.set { background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--mc) 20%, transparent), transparent 70%), var(--card);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mc) 35%, transparent); }
+.ci-done { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--green); background: rgba(48, 209, 88, .14); padding: 4px 10px 4px 8px; border-radius: 999px; }
+.ci-done .ic { width: 13px; height: 13px; stroke-width: 3; }
+.ci-moods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.ci-m { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 0 8px; border-radius: 16px; transition: background .25s, transform .25s var(--bounce); }
+.ci-m-e { font-size: 32px; line-height: 1; transition: transform .35s var(--bounce), filter .25s, opacity .25s; filter: grayscale(.6); opacity: .65; }
+.ci-m-l { font-size: 12px; font-weight: 600; color: var(--text-3); }
+.ci-m.on { background: color-mix(in srgb, var(--c) 18%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 55%, transparent); }
+.ci-m.on .ci-m-e { transform: scale(1.18); filter: none; opacity: 1; }
+.ci-m.on .ci-m-l { color: var(--text); }
+.ci-m:active { transform: scale(.9); }
+.ci-slider { padding: 4px 0 10px; }
+.ci-slider + .ci-slider { border-top: .5px solid var(--sep); padding-top: 14px; }
+.ci-slider .slider-v b { color: var(--c); }
+.ci-sleep { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.ci-s { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0 8px; border-radius: 14px; background: var(--fill); transition: background .25s, transform .25s var(--bounce); }
+.ci-s-ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--text-3); transition: color .25s, background .25s; }
+.ci-s-ic .ic { width: 18px; height: 18px; }
+.ci-s small { font-size: 12px; font-weight: 600; color: var(--text-3); }
+.ci-s.on { background: color-mix(in srgb, var(--c) 18%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 55%, transparent); }
+.ci-s.on .ci-s-ic { color: var(--c); background: color-mix(in srgb, var(--c) 18%, transparent); }
+.ci-s.on small { color: var(--text); }
+.ci-s:active { transform: scale(.92); }
+.ci-notes .note { padding: 0; min-height: 72px; }
+.ci-habits { margin-bottom: 12px; }
+.ci-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 10px 8px; }
+.ci-wd { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 0; border-radius: 14px; transition: background .2s; }
+.ci-wd small { font-size: 11px; font-weight: 700; color: var(--text-3); }
+.ci-wd i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 17px; background: var(--fill); }
+.ci-wd.has i { background: color-mix(in srgb, var(--c) 22%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 60%, transparent); }
+.ci-wd b { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.ci-wd.sel { background: rgba(59, 155, 255, .14); }
+.ci-wd.sel b { color: var(--accent); }
+/* month calendar: soft dots instead of filled tiles */
+.cal-d.has { background: var(--fill); color: var(--text); box-shadow: none; }
+.cal-dot { position: absolute; bottom: 5px; width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+.cal-d.has .cal-dot { background: var(--mc); box-shadow: 0 0 6px color-mix(in srgb, var(--mc) 70%, transparent); }
+.cal-d.sel { box-shadow: inset 0 0 0 2px var(--accent); transform: none; }
+.ci-sos { margin-bottom: 12px; }
+.ci-slider:last-child { padding-bottom: 2px; }

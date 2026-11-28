@@ -84,3 +84,5 @@ export function NoteBox({ value, onSave }) {
 }
 
 export const SLEEP = ['Bad', 'Poor', 'OK', 'Good', 'Great'];
+// One colour per kind of night (Check-in chips and Progress "Sleep and cravings")
+export const SLEEP_COLORS = ['#FF453A', '#FF9F0A', '#C9A85C', '#30D158', '#5AC8FA'];

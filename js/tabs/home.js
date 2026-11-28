@@ -22,6 +22,32 @@ import { LetterCard } from '../letters.js';
 import { EventsCard, openPlans } from '../plans.js';
 import { openShareSheet, cardFor } from '../celebrate.js';
 
+/* ============ SHARE A STREAK ============ */
+function shareQuits(qs) {
+  const now = Date.now();
+  const days = Math.min(...qs.map((q) => S.quitElapsed(q, now) / DAY));
+  openShareSheet(cardFor(qs, days, qs.reduce((a, q) => a + S.savedFor(q, S.quitElapsed(q, now)), 0)));
+}
+function openShareChooser(qs) {
+  const now = Date.now();
+  const d = (q) => Math.floor(S.quitElapsed(q, now) / DAY);
+  const all = Math.floor(Math.min(...qs.map((q) => S.quitElapsed(q, now))) / DAY);
+  openSheet((close) => html`<${SheetBar} title="Share a streak" right=${html`<button class="link b" onClick=${close}>Cancel</button>`} />
+    <div class="sheet-body">
+      <p class="muted center sheet-intro">Which streak would you like to share?</p>
+      <div class="card list">
+        ${[...qs].sort((a, b) => d(b) - d(a)).map((q) => html`<button class="row tap" key=${q.id} onClick=${() => { close(); setTimeout(() => shareQuits([q]), 350); }}>
+          <span class="row-ic tinted" style=${`--c:${q.color}`}>${q.emoji}</span>
+          <span class="row-main"><span class="row-title">${q.label}</span><span class="row-sub">${d(q)} day${d(q) === 1 ? '' : 's'} free</span></span>
+          <span class="row-chev">${Icon.chevron()}</span></button>`)}
+        <button class="row tap" onClick=${() => { close(); setTimeout(() => shareQuits(qs), 350); }}>
+          <span class="row-ic tinted" style="--c:#3B9BFF">${Icon.sparkle()}</span>
+          <span class="row-main"><span class="row-title">All of them</span><span class="row-sub">${all} day${all === 1 ? '' : 's'} free of every one</span></span>
+          <span class="row-chev">${Icon.chevron()}</span></button>
+      </div>
+    </div>`);
+}
+
 /* ============ HOME ============ */
 // Today's workout: resume the one in progress, start the routine that's due, or head to Fitness to set one up
 function WorkoutCard({ s, go }) {
@@ -59,11 +85,8 @@ export function Home({ s, go }) {
   const withHealth = s.quits.filter((q) => healthFor(q));
   // Share your streak: with several quits, the card counts the days you've been free of all of them
   const started = s.quits.filter((q) => S.quitElapsed(q, now) > 0);
-  const shareStreak = () => {
-    haptic();
-    const days = Math.min(...started.map((q) => S.quitElapsed(q, Date.now()) / DAY));
-    openShareSheet(cardFor(started, days, started.reduce((a, q) => a + S.savedFor(q, S.quitElapsed(q, Date.now())), 0)));
-  };
+  // One quit: share it straight away. Several: pick one, or "all of them" (days free of every one)
+  const shareStreak = () => { haptic(); started.length === 1 ? shareQuits(started) : openShareChooser(started); };
 
   // Pull down to refresh: sync data, buddies and activity
   const refresh = () => Promise.all([Promise.resolve(syncNow()).catch(() => {}), refreshBuddies(), refreshActivity()]);

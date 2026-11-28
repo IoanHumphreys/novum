@@ -1,12 +1,15 @@
-// Check-in tab: mood, cravings, sleep, notes, habits and the mood calendar.
+// Check-in tab: a quick daily log in tidy cards (mood, cravings, sleep, notes, habits), a 7-day strip of
+// moods, and the full month calendar on its own screen.
 import { useState, useEffect } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
-import { GoalIcon } from '../goal-icons.js';
-import { html, haptic, Icon, Page, Segmented, Group } from '../ui.js';
+import { GoalIcon, iconFor } from '../goal-icons.js';
+import { html, haptic, Icon, Page, openSheet, SheetBar } from '../ui.js';
 import { MOODS, MOOD_COLORS } from '../content.js';
-import { pad2, typeText, toggleTick, NoteBox, SLEEP } from '../shared.js';
-import { Progress } from './progress.js';
+import { pad2, typeText, toggleTick, NoteBox, SLEEP, SLEEP_COLORS } from '../shared.js';
 import { SosButton } from '../sos.js';
+
+const cravingWord = (v) => (v == null ? 'Not logged' : v === 0 ? 'None' : v <= 3 ? 'Mild' : v <= 6 ? 'Noticeable' : v <= 8 ? 'Strong' : 'Intense');
+const Moon = () => iconFor({ icon: 'moon' })?.s();
 
 export function CheckIn({ s }) {
   const todayKey = S.dayKey();
@@ -16,43 +19,52 @@ export function CheckIn({ s }) {
   const shift = (n) => { const k = S.dayKey(S.addDays(S.parseDay(day), n)); if (k <= todayKey) { haptic(); setDay(k); } };
   const isToday = day === todayKey;
   const habits = s.goals.filter((g) => g.type === 'habit');
-  const recent = Object.keys(s.checkins).sort().reverse().slice(0, 7);
-  const cravingWord = (v) => (v == null ? 'Not logged' : v === 0 ? 'None' : v <= 3 ? 'Mild' : v <= 6 ? 'Noticeable' : v <= 8 ? 'Strong' : 'Intense');
+  const mood = entry.mood;
+  const pick = (k) => { setDay(k); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
-  return html`<${Page} title="Check-in" sub="A quick daily log. Patterns show up in Progress.">
-    <div class="day-nav card">
+  return html`<${Page} title="Check-in">
+    <div class="ci-day">
       <button class="icon-btn" onClick=${() => shift(-1)} aria-label="Previous day">${Icon.left()}</button>
-      <div class="day-nav-t"><b>${isToday ? 'Today' : S.fmtDate(day, { weekday: 'long' })}</b><span>${S.fmtDate(day, { day: 'numeric', month: 'long' })}</span></div>
+      <div class="ci-day-t"><b>${isToday ? 'Today' : S.fmtDate(day, { weekday: 'long' })}</b><span>${S.fmtDate(day, { day: 'numeric', month: 'long' })}</span></div>
       <button class="icon-btn" onClick=${() => shift(1)} disabled=${isToday} aria-label="Next day">${Icon.chevron()}</button>
     </div>
 
-    <${Group} header="Mood">
-      <div class="moods">
-        ${MOODS.map((m) => html`<button class="mood ${entry.mood === m.v ? 'on' : ''}" onClick=${() => { haptic(10); set({ mood: m.v }); }} aria-pressed=${entry.mood === m.v}>
-          <span class="mood-e">${m.e}</span><span class="mood-l">${m.l}</span></button>`)}
+    <div class="card ci-mood ${mood ? 'set' : ''}" style=${mood ? `--mc:${MOOD_COLORS[mood - 1]}` : ''}>
+      <div class="ci-h"><span>${isToday ? 'How are you feeling?' : 'How were you feeling?'}</span>
+        ${mood && html`<span class="ci-done">${Icon.check()} ${isToday ? 'Checked in' : 'Logged'}</span>`}</div>
+      <div class="ci-moods">
+        ${MOODS.map((m, i) => html`<button key=${m.v} class="ci-m ${mood === m.v ? 'on' : ''}" style=${`--c:${MOOD_COLORS[i]}`} onClick=${() => { haptic(10); set({ mood: m.v }); }} aria-pressed=${mood === m.v}>
+          <span class="ci-m-e">${m.e}</span><span class="ci-m-l">${m.l}</span></button>`)}
       </div>
-    <//>
+    </div>
 
-    ${s.quits.length > 0 && html`<${SosButton} compact />`}
+    ${s.quits.length > 0 && html`<div class="ci-sos"><${SosButton} compact /></div>`}
 
-    ${s.quits.length > 0 && html`<${Group} header="Cravings" footer="0 = none, 10 = the strongest you’ve felt. Cravings usually pass within 5–10 minutes.">
-      ${s.quits.map((q) => html`<div class="slider-row">
-        <div class="slider-top"><span>${q.emoji} ${q.label}</span><span class="slider-v"><b>${entry[q.id] ?? '–'}</b> ${cravingWord(entry[q.id])}</span></div>
+    ${s.quits.length > 0 && html`<div class="card ci-card">
+      <div class="ci-h"><span>Cravings</span><small>0 none · 10 strongest</small></div>
+      ${s.quits.map((q) => html`<div class="slider-row ci-slider" key=${q.id}>
+        <div class="slider-top"><span>${q.emoji} ${q.label}</span><span class="slider-v" style=${`--c:${q.color}`}><b>${entry[q.id] ?? '–'}</b> ${cravingWord(entry[q.id])}</span></div>
         <input type="range" min="0" max="10" step="1" value=${entry[q.id] ?? 0} style="--c:${q.color};--p:${((entry[q.id] ?? 0) / 10) * 100}%"
           class=${entry[q.id] == null ? 'unset' : ''} aria-label=${`${q.label} craving`}
           onInput=${(e) => { const v = +e.target.value; if (v !== entry[q.id]) { haptic(4); set({ [q.id]: v }); } }} />
       </div>`)}
-    <//>`}
+    </div>`}
 
-    <${Group} header="Sleep last night">
-      <div class="pad"><${Segmented} options=${SLEEP.map((l, i) => ({ value: i + 1, label: l }))} value=${entry.sleep} onChange=${(v) => set({ sleep: v })} /></div>
-    <//>
+    <div class="card ci-card">
+      <div class="ci-h"><span>Sleep last night</span></div>
+      <div class="ci-sleep">
+        ${SLEEP.map((l, i) => html`<button key=${l} class="ci-s ${entry.sleep === i + 1 ? 'on' : ''}" style=${`--c:${SLEEP_COLORS[i]}`} aria-pressed=${entry.sleep === i + 1}
+          onClick=${() => { haptic(8); set({ sleep: entry.sleep === i + 1 ? undefined : i + 1 }); }}><span class="ci-s-ic"><${Moon} /></span><small>${l}</small></button>`)}
+      </div>
+    </div>
 
-    <${Group} header="Notes">
+    <div class="card ci-card ci-notes">
+      <div class="ci-h"><span>Notes</span><small>Optional</small></div>
       <${NoteBox} key=${day} value=${entry.note || ''} onSave=${(note) => set({ note })} />
-    <//>
+    </div>
 
-    ${habits.length > 0 && html`<${Group} header=${isToday ? 'Habits today' : 'Habits that day'}>
+    ${habits.length > 0 && html`<div class="card list ci-habits">
+      <div class="ci-h pad-h"><span>${isToday ? 'Habits today' : 'Habits that day'}</span></div>
       ${habits.map((g) => {
         const done = (g.ticks || []).includes(day);
         return html`<div class="row" key=${g.id}>
@@ -61,14 +73,39 @@ export function CheckIn({ s }) {
           <button class="tick ${done ? 'on' : ''}" style="--c:${g.color}" aria-pressed=${done} onClick=${() => toggleTick(g.id, day)}>${Icon.check()}</button>
         </div>`;
       })}
-    <//>`}
+    </div>`}
 
-    <section class="group">
-      <h2 class="group-h">Calendar</h2>
-      <${CheckinCalendar} s=${s} day=${day} onPick=${(k) => { setDay(k); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
-      <p class="group-f">Tap a day to see or change that check-in.</p>
-    </section>
+    <${WeekStrip} s=${s} day=${day} onPick=${pick} />
   <//>`;
+}
+
+/* ============ THE LAST 7 DAYS ============ */
+function WeekStrip({ s, day, onPick }) {
+  const today = new Date();
+  const days = Array.from({ length: 7 }, (_, i) => S.dayKey(S.addDays(today, i - 6)));
+  const n = days.filter((k) => s.checkins[k]?.mood).length;
+  return html`<section class="group">
+    <div class="group-h-row"><h2 class="group-h">Last 7 days</h2>
+      <button class="link sm b" onClick=${() => openMonth(s, day, onPick)}>See month ${Icon.chevron()}</button></div>
+    <div class="card ci-week">
+      ${days.map((k) => {
+        const m = s.checkins[k]?.mood;
+        return html`<button key=${k} class=${`ci-wd ${k === day ? 'sel' : ''} ${m ? 'has' : ''}`} style=${m ? `--c:${MOOD_COLORS[m - 1]}` : ''}
+          onClick=${() => { haptic(); onPick(k); }} aria-label=${`${S.fmtDate(k, { weekday: 'long', day: 'numeric', month: 'long' })}${m ? `, ${MOODS[m - 1].l}` : ', no check-in'}`}>
+          <small>${S.fmtDate(k, { weekday: 'short' }).slice(0, 1)}</small>
+          <i>${m ? MOODS[m - 1].e : ''}</i>
+          <b>${S.parseDay(k).getDate()}</b>
+        </button>`;
+      })}
+    </div>
+    <p class="group-f">${n === 7 ? 'Every day this week. Brilliant.' : `${n} of the last 7 days checked in. Tap a day to see or change it.`}</p>
+  </section>`;
+}
+
+function openMonth(s, day, onPick) {
+  openSheet((close) => html`<${SheetBar} title="Your check-ins" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
+    <div class="sheet-body"><${CheckinCalendar} s=${S.getState()} day=${day} onPick=${(k) => { close(); onPick(k); }} />
+      <p class="group-f">Tap a day to see or change that check-in.</p></div>`, { tall: true });
 }
 
 /* ============ CHECK-IN CALENDAR ============ */
@@ -99,7 +136,7 @@ export function CheckinCalendar({ s, day, onPick }) {
         const future = k > today;
         return html`<button key=${k} class="cal-d ${mood ? 'has' : ''} ${k === today ? 'today' : ''} ${k === day ? 'sel' : ''}" disabled=${future}
           style=${mood ? `--mc:${MOOD_COLORS[mood - 1]}` : ''} aria-label=${`${S.fmtDate(k, { weekday: 'long', day: 'numeric', month: 'long' })}${mood ? `, ${MOODS[mood - 1].l}` : ''}`}
-          onClick=${() => { haptic(); onPick(k); }}>${i + 1}${c?.note ? html`<i class="cal-note"></i>` : ''}</button>`;
+          onClick=${() => { haptic(); onPick(k); }}>${i + 1}<i class="cal-dot"></i></button>`;
       })}
     </div>
     <div class="cal-key">${MOODS.map((md, i) => html`<span key=${md.v}><i style="background:${MOOD_COLORS[i]}"></i>${md.l}</span>`)}</div>
