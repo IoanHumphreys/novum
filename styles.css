@@ -757,9 +757,19 @@ input[type='number'] { -moz-appearance: textfield; }
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
   display: flex; justify-content: center;
   padding: 0 max(8px, env(safe-area-inset-left)) var(--sab) max(8px, env(safe-area-inset-right));
-  background: rgba(12, 15, 24, 0.72);
-  -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px);
-  border-top: 0.5px solid var(--sep);
+  /* No bar: a soft blue glow rising from the bottom middle, and a gentle fade so icons stay readable over content */
+  background: none;
+  isolation: isolate;
+}
+/* The fade reaches a little above the icons, so scrolling content melts away before it gets to them */
+.tabbar::after {
+  content: ''; position: absolute; z-index: -2; left: 0; right: 0; bottom: 0; height: calc(100% + 34px); pointer-events: none;
+  background: linear-gradient(to top, rgba(4, 6, 11, 0.98) 0%, rgba(4, 6, 11, 0.94) 45%, rgba(4, 6, 11, 0.7) 70%, rgba(4, 6, 11, 0) 100%);
+}
+.tabbar::before {
+  content: ''; position: absolute; z-index: -1; left: 50%; bottom: -16px; width: min(560px, 130%); height: 140px; transform: translateX(-50%);
+  background: radial-gradient(45% 60% at 50% 100%, rgba(59, 155, 255, 0.55), rgba(59, 155, 255, 0.16) 50%, transparent 78%);
+  pointer-events: none;
 }
 .tab {
   flex: 1; max-width: 120px; height: var(--tabh); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -2021,3 +2031,8 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 .sl-bar i { display: block; height: 100%; border-radius: 99px; background: var(--c); transition: width .6s var(--spring); }
 .sl-main small { font-size: 12px; color: var(--text-3); }
 .sl-note { margin: 12px 0 0; }
+/* your numbers: one-line labels, unit beside the value */
+.st-big b em, .st-t b em { font-style: normal; font-size: .55em; font-weight: 700; color: var(--text-2); margin-left: 3px; letter-spacing: 0; }
+.st-big small, .st-t small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.st-item { min-height: 64px; }
+.st-t { display: flex; flex-direction: column; gap: 1px; }

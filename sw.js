@@ -1,21 +1,20 @@
 // Novum service worker: keeps a complete copy of one release of the app for instant, offline starts.
 // Bump VERSION when you deploy changes: phones then download the whole new release and drop the old one.
-const VERSION = 'novum-v60';
+const VERSION = 'novum-v62';
 // Cartoon avatars from DiceBear are kept here (separately, so updates don't wipe them) for instant, offline loading
 const AVATARS = 'novum-avatars-2'; // renamed so any broken copies kept by the old version are dropped
 const ASSETS = [
   // Written by build.mjs: edit the icons here, the rest is replaced on every build
   './',
   'manifest.json',
-  'dist/styles-H7D6IQEN.css',
+  'dist/styles-UPKLSE5C.css',
   'dist/boot-ZGDCMZIW.js',
-  'dist/app-6UKXUVP6.js',
+  'dist/app-3MSY36R3.js',
   'dist/c-26QAYAJ2.js',
   'dist/c-3PZ6VR4U.js',
   'dist/c-4NJM2GXC.js',
   'dist/c-6MHCU3VM.js',
   'dist/c-6WWNJQMU.js',
-  'dist/c-A6F3KAZZ.js',
   'dist/c-AAJF4QMY.js',
   'dist/c-CXYN3PG4.js',
   'dist/c-EFJX4U6Q.js',
@@ -28,8 +27,9 @@ const ASSETS = [
   'dist/c-KCA6TJWG.js',
   'dist/c-NX6V23XD.js',
   'dist/c-OZXOQ3WE.js',
+  'dist/c-P7V7NQOX.js',
+  'dist/c-QJWZVRWY.js',
   'dist/c-SJUV5H3X.js',
-  'dist/c-SL4QNYTQ.js',
   'dist/c-TLTC7WGW.js',
   'dist/c-WBA475PG.js',
   'dist/c-YJQ2UKYE.js',

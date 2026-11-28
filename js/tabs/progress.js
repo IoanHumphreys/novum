@@ -89,14 +89,14 @@ export function Progress({ s, go }) {
 
     <${StatsCard} items=${[
       ...s.quits.map((q) => ({ k: q.id, e: q.emoji, c: q.color, l: `${q.label}-free`, v: Math.floor(S.quitElapsed(q, now) / DAY), u: 'days' })),
-      ...(s.quits.length ? [{ k: 'saved', i: 'piggy-bank', c: '#FFC21A', l: 'Saved', v: S.money(saved, 0), u: 'so far' }] : []),
-      { k: 'workouts', i: 'dumbbell', c: '#30D158', l: 'Workouts', v: (s.fitness?.workouts || []).length, u: 'logged' },
-      { k: 'checkins', i: 'pen-line', c: '#5AC8FA', l: 'Check-ins', v: Object.keys(s.checkins).length, u: 'logged' },
-      { k: 'goals', i: 'target', c: '#FF375F', l: 'Goals', v: `${complete}/${s.goals.length}`, u: 'complete' },
-      { k: 'streak', i: 'flame', c: '#FF9F0A', l: 'Best streak', v: bestStreak, u: 'on a habit' },
+      ...(s.quits.length ? [{ k: 'saved', i: 'piggy-bank', c: '#FFC21A', l: 'Saved', v: S.money(saved, 0) }] : []),
+      { k: 'workouts', i: 'dumbbell', c: '#30D158', l: 'Workouts', v: (s.fitness?.workouts || []).length },
+      { k: 'checkins', i: 'pen-line', c: '#5AC8FA', l: 'Check-ins', v: Object.keys(s.checkins).length },
+      { k: 'goals', i: 'target', c: '#FF375F', l: 'Goals done', v: `${complete}/${s.goals.length}` },
+      { k: 'streak', i: 'flame', c: '#FF9F0A', l: 'Habit streak', v: bestStreak, u: bestStreak === 1 ? 'day' : 'days' },
       ...(s.quits.length ? [
-        { k: 'beaten', i: 'shield-check', c: '#3B9BFF', l: 'Cravings beaten', v: s.cravings.filter((c) => c.beaten).length, u: 'with SOS' },
-        { k: 'sos', i: 'alarm-clock', c: '#BF5AF2', l: 'SOS time', v: Math.round(s.cravings.reduce((a, c) => a + (c.secs || 0), 0) / 60), u: 'minutes ridden out' },
+        { k: 'beaten', i: 'shield-check', c: '#3B9BFF', l: 'Cravings beaten', v: s.cravings.filter((c) => c.beaten).length },
+        { k: 'sos', i: 'alarm-clock', c: '#BF5AF2', l: 'Time in SOS', v: Math.round(s.cravings.reduce((a, c) => a + (c.secs || 0), 0) / 60), u: 'min' },
       ] : []),
     ]} />
 
@@ -127,10 +127,11 @@ export function Progress({ s, go }) {
 
 /* ============ YOUR NUMBERS ============ */
 // Your stats folded into one card: the top three always show, the rest slide open with a tap
-// (and stay open while the app is). Items: { k, l (label), v (value), u (unit), c (colour), i (icon) or e (emoji) }
+// (and stay open while the app is). Items: { k, l (short label), v (value), u (optional unit shown small), c (colour), i (icon) or e (emoji) }
 let statsOpen = false;
 const StatIcon = ({ x }) => html`<span class="row-ic tinted st-ic" style=${`--c:${x.c}`}>${x.i ? iconFor({ icon: x.i })?.s() : x.e}</span>`;
-const Stat = ({ x, i }) => html`<div class="st-item" style=${`--i:${i}`}><${StatIcon} x=${x} /><span class="st-t"><b>${x.v}</b><small>${x.l} · ${x.u}</small></span></div>`;
+const Val = ({ x }) => html`<b>${x.v}${x.u && html`<em>${x.u}</em>`}</b>`;
+const Stat = ({ x, i }) => html`<div class="st-item" style=${`--i:${i}`}><${StatIcon} x=${x} /><span class="st-t"><${Val} x=${x} /><small>${x.l}</small></span></div>`;
 
 function StatsCard({ items }) {
   const [open, setOpen] = useState(statsOpen);
@@ -141,7 +142,7 @@ function StatsCard({ items }) {
       <button class="st-head" aria-expanded=${open} onClick=${toggle}>
         <span class="st-row"><span class="st-h">Your numbers</span>
           ${rest.length > 0 && html`<span class="st-more">${open ? 'Show less' : `${rest.length} more`}<span class="st-chev">${Icon.chevron()}</span></span>`}</span>
-        <span class="st-top">${top.map((x) => html`<span key=${x.k} class="st-big"><${StatIcon} x=${x} /><b>${x.v}</b><small>${x.l}</small></span>`)}</span>
+        <span class="st-top">${top.map((x) => html`<span key=${x.k} class="st-big"><${StatIcon} x=${x} /><${Val} x=${x} /><small>${x.l}</small></span>`)}</span>
       </button>
       ${rest.length > 0 && html`<div class="st-fold" aria-hidden=${!open}><div class="st-fold-in">
         <div class="st-grid">${rest.map((x, i) => html`<${Stat} key=${x.k} x=${x} i=${i} />`)}</div>
@@ -151,7 +152,7 @@ function StatsCard({ items }) {
 }
 
 /* ============ CRAVING PATTERNS ============ */
-const SLEEP_COLORS = ['#FF453A', '#FF9F0A', '#FFD60A', '#30D158', '#5AC8FA'];
+const SLEEP_COLORS = ['#FF453A', '#FF9F0A', '#C9A85C', '#30D158', '#5AC8FA'];
 export const BLOCKS = ['12–4am', '4–8am', '8am–12', '12–4pm', '4–8pm', '8pm–12'];
 
 export const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
