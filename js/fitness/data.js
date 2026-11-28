@@ -200,7 +200,7 @@ export const allExercises = (s) => [...EXERCISES, ...(s?.fitness?.custom || [])]
 // Each routine: { name, ex: [[exerciseId, sets, reps]] }. Reps are a target range, shown as a hint.
 export const PROGRAMMES = [
   {
-    id: 'beginner', name: 'Full body for beginners', e: '🌱', days: '3 days a week',
+    id: 'beginner', name: 'Full body for beginners', e: '🌱', icon: 'sprout', color: '#30D158', level: 'Beginner', eq: 'Gym', days: '3 days a week',
     d: 'Two workouts you alternate (A, B, A…). Learn the main lifts with weights you can control.',
     r: [
       { name: 'Full body A', ex: [['goblet', 3, '8–12'], ['dbbench', 3, '8–12'], ['pulldown', 3, '8–12'], ['dbrdl', 3, '8–12'], ['latraise', 2, '12–15'], ['plank', 3, '30 s']] },
@@ -208,7 +208,7 @@ export const PROGRAMMES = [
     ],
   },
   {
-    id: 'strength', name: 'Strength basics', e: '🏋️', days: '3 days a week',
+    id: 'strength', name: 'Strength basics', e: '🏋️', icon: 'trophy', color: '#FF9F0A', level: 'Intermediate', eq: 'Barbell', days: '3 days a week',
     d: 'Heavy barbell work with five sets of five. Add a little weight each session when you hit every rep.',
     r: [
       { name: 'Strength A', ex: [['squat', 5, '5'], ['bench', 5, '5'], ['bbrow', 5, '5']] },
@@ -216,7 +216,7 @@ export const PROGRAMMES = [
     ],
   },
   {
-    id: 'ppl', name: 'Push, pull, legs', e: '🔁', days: '3–6 days a week',
+    id: 'ppl', name: 'Push, pull, legs', e: '🔁', icon: 'flame', color: '#FF453A', level: 'Intermediate', eq: 'Gym', days: '3–6 days a week',
     d: 'Train chest, shoulders and triceps; then back and biceps; then legs. Run it once or twice a week.',
     r: [
       { name: 'Push', ex: [['bench', 4, '6–8'], ['incdb', 3, '8–10'], ['dbpress', 3, '8–10'], ['latraise', 3, '12–15'], ['ropepush', 3, '10–12'], ['ohcable', 2, '10–12']] },
@@ -225,7 +225,7 @@ export const PROGRAMMES = [
     ],
   },
   {
-    id: 'ul', name: 'Upper and lower', e: '⚖️', days: '4 days a week',
+    id: 'ul', name: 'Upper and lower', e: '⚖️', icon: 'zap', color: '#3B9BFF', level: 'Intermediate', eq: 'Gym', days: '4 days a week',
     d: 'Upper body and lower body on separate days, twice a week each.',
     r: [
       { name: 'Upper', ex: [['bench', 4, '6–8'], ['bbrow', 4, '6–8'], ['dbpress', 3, '8–10'], ['pulldown', 3, '8–10'], ['dbcurl', 2, '10–12'], ['pushdown', 2, '10–12']] },
@@ -233,7 +233,7 @@ export const PROGRAMMES = [
     ],
   },
   {
-    id: 'home', name: 'Home, no equipment', e: '🏠', days: '3 days a week',
+    id: 'home', name: 'Home, no equipment', e: '🏠', icon: 'house', color: '#BF5AF2', level: 'Any level', eq: 'No equipment', days: '3 days a week',
     d: 'Bodyweight only. Make it harder by slowing down, adding reps or raising your feet.',
     r: [
       { name: 'Home full body', ex: [['pushup', 3, '8–15'], ['bwsquat', 3, '15–20'], ['revlunge', 3, '10 each'], ['pikepush', 3, '6–10'], ['bridge', 3, '15'], ['plank', 3, '30–45 s'], ['climber', 2, '30 s']] },

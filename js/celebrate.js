@@ -145,7 +145,7 @@ export function cardFor(quits, days, saved) {
 export const FONT = '-apple-system, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 let iconImg = null;
 function loadIcon() {
-  if (!iconImg) iconImg = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'icons/icon-512.png'; });
+  if (!iconImg) iconImg = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'icons/icon-512-v2.png'; });
   return iconImg;
 }
 export function spaced(ctx, text, x, y, gap) {

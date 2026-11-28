@@ -130,7 +130,7 @@ export function Profile({ s }) {
     <//>
 
     <div class="about">
-      <img src="icons/icon-192.png" alt="" width="56" height="56" />
+      <img src="icons/icon-192-v2.png" alt="" width="56" height="56" />
       <b>NOVUM</b>
       <span>${SLOGAN}</span>
       <span class="tiny">Version 2.0</span>

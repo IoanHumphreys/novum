@@ -12,6 +12,7 @@ import { Banner, openBannerPicker, PALETTES } from './banner.js';
 import { EyeButton, CodeInput, Resend, setNewSignup, JunkHint, suggestEmail } from './authkit.js';
 import { pendingAdd } from './connect.js';
 import { PROGRAMMES } from './fitness/data.js';
+import { iconFor } from './goal-icons.js';
 import { addProgramme } from './fitness/routines.js';
 export { EyeButton, CodeInput, Resend, consumeNewSignup } from './authkit.js';
 
@@ -108,7 +109,7 @@ export function AuthScreen() {
     <div class="wl-hero">
       <div class="wl-mark">
         <svg class="wl-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" /><circle class="fg" cx="60" cy="60" r="54" /></svg>
-        <img src="icons/icon-192.png" alt="" width="84" height="84" class="wl-logo" />
+        <img src="icons/icon-192-v2.png" alt="" width="84" height="84" class="wl-logo" />
       </div>
       <h1 class="wl-name">NOVUM</h1>
       <p class="wl-tag">${SLOGAN_WORDS.map((w, i) => html`<span>${i === SLOGAN_WORDS.length - 1 ? html`<b>${w}</b>` : w}</span>`)}</p>
@@ -645,7 +646,7 @@ export function DayZero({ user }) {
         <${Q} emoji="🏋️" title=${picked.length ? 'Want to train too?' : 'Let’s get you training.'} sub="Pick a starter plan and it’ll be waiting in Fitness. You can change it, or build your own, any time." />
         <div class="dz-plans">
           ${PROGRAMMES.map((p) => html`<button type="button" key=${p.id} class="card dz-plan ${plan === p.id ? 'on' : ''}" aria-pressed=${plan === p.id} onClick=${() => { haptic(); setPlan(plan === p.id ? '' : p.id); }}>
-            <span class="dz-plan-e">${p.e}</span><span class="row-main"><b>${p.name}</b><small>${p.days} · ${p.d}</small></span><span class="pick-tick">${Icon.check()}</span>
+            <span class="row-ic tinted dz-plan-ic" style=${`--c:${p.color}`}>${iconFor({ icon: p.icon })?.s()}</span><span class="row-main"><b>${p.name}</b><small>${p.level} · ${p.days} · ${p.eq}</small></span><span class="pick-tick">${Icon.check()}</span>
           </button>`)}
         </div>`}
 

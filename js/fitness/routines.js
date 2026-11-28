@@ -4,7 +4,8 @@ import * as S from '../store.js';
 import { html, haptic, Icon, openSheet, SheetBar, Group, toast } from '../ui.js';
 import { confirmSheet } from '../shared.js';
 import { PROGRAMMES, exById } from './data.js';
-import { pickExercises, ExIcon } from './library.js';
+import { pickExercises, ExIcon, openExercise } from './library.js';
+import { iconFor } from '../goal-icons.js';
 import { RoutineCard } from './parts.js';
 import { startWorkout } from './logger.js';
 
@@ -38,19 +39,54 @@ export function addProgramme(id, { quiet } = {}) {
 }
 
 export function openProgrammes() { openSheet((close) => html`<${Programmes} close=${close} />`, { tall: true }); }
+// A plan's icon (Lucide, from the goal icon set) in a soft square of its colour
+const PlanIcon = ({ p, big }) => html`<span class="row-ic tinted ${big ? 'fx-plan-ic-big' : ''}" style=${`--c:${p.color}`}>${iconFor({ icon: p.icon })?.s()}</span>`;
+const planTags = (p) => [p.level, p.days.replace(' a week', '/wk'), p.eq];
+
+// The list: one short row per plan. Tap for the details.
 function Programmes({ close }) {
-  const s = S.getState();
+  const s = useApp();
   const have = new Set(s.fitness.routines.map((r) => r.prog).filter(Boolean));
   return html`
     <${SheetBar} title="Starter plans" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body">
-      <p class="muted center sheet-intro">Ready-made plans. Adding one copies its workouts into your routines, where you can change anything.</p>
-      ${PROGRAMMES.map((p) => html`<div class="card fx-prog" key=${p.id}>
-        <div class="fx-prog-h"><span class="fx-prog-e">${p.e}</span><span class="row-main"><b>${p.name}</b><small>${p.days} · ${p.r.length} workout${p.r.length === 1 ? '' : 's'}</small></span></div>
-        <p>${p.d}</p>
-        <div class="fx-prog-r">${p.r.map((r) => html`<div key=${r.name}><b>${r.name}</b><span>${r.ex.map(([x]) => exById(x).n).join(' · ')}</span></div>`)}</div>
-        ${have.has(p.id) ? html`<span class="pill ok">Added</span>` : html`<button class="btn btn-tinted sm" onClick=${() => { addProgramme(p.id); close(); }}>Add plan</button>`}
-      </div>`)}
+      <p class="muted center sheet-intro">Ready-made plans. Tap one to see its workouts.</p>
+      <div class="card list">
+        ${PROGRAMMES.map((p) => html`<button class="row tap fx-plan-row" key=${p.id} onClick=${() => openPlan(p.id)}>
+          <${PlanIcon} p=${p} />
+          <span class="row-main"><span class="row-title">${p.name}</span>
+            <span class="fx-plan-tags">${planTags(p).map((t) => html`<span key=${t}>${t}</span>`)}</span></span>
+          ${have.has(p.id) && html`<span class="pill sm ok">Added</span>`}
+          <span class="row-chev">${Icon.chevron()}</span>
+        </button>`)}
+      </div>
+    </div>`;
+}
+
+// One plan: what it is, each workout's exercises with sets × reps, and Add plan
+export function openPlan(id) { openSheet((close) => html`<${Plan} id=${id} close=${close} />`, { tall: true }); }
+function Plan({ id, close }) {
+  const s = useApp();
+  const p = PROGRAMMES.find((x) => x.id === id);
+  if (!p) return null;
+  const added = s.fitness.routines.some((r) => r.prog === p.id);
+  return html`
+    <${SheetBar} title=${p.name} right=${html`<button class="link b" onClick=${close}>Done</button>`} />
+    <div class="sheet-body">
+      <div class="fx-plan-hero">
+        <${PlanIcon} p=${p} big />
+        <h2>${p.name}</h2>
+        <div class="fx-plan-tags center">${planTags(p).map((t) => html`<span key=${t}>${t}</span>`)}<span>${p.r.length} workout${p.r.length === 1 ? '' : 's'}</span></div>
+        <p class="muted">${p.d}</p>
+      </div>
+      ${p.r.map((r) => html`<${Group} key=${r.name} header=${r.name}>
+        ${r.ex.map(([x, sets, reps]) => { const e = exById(x); return html`<button class="row tap" key=${x} onClick=${() => openExercise(x)}>
+          <${ExIcon} e=${e} /><span class="row-main"><span class="row-title">${e.n}</span></span>
+          <span class="row-detail fx-plan-sr">${sets} × ${reps}</span></button>`; })}
+      <//>`)}
+      ${added ? html`<button class="btn btn-tinted block" onClick=${() => { close(); setTimeout(openRoutines, 350); }}>Added · Open your routines</button>`
+        : html`<button class="btn btn-primary block big" onClick=${() => { addProgramme(p.id); close(); }}>Add plan</button>`}
+      <p class="tiny muted center">Adding copies these workouts into your routines, where you can change anything.</p>
     </div>`;
 }
 

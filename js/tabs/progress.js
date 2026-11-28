@@ -1,14 +1,14 @@
 // Progress tab: 2027 at a glance, tiles, charts and craving patterns.
 import { useState } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
-import { html, RingStack, Page, Segmented, LineChart, Legend, Icon, lazyOpen } from '../ui.js';
+import { html, haptic, RingStack, Page, Segmented, LineChart, Legend, Icon, lazyOpen } from '../ui.js';
 const openRecap = lazyOpen(() => import('../recap.js'), 'openRecap');
 import { CATEGORIES, MOODS } from '../content.js';
 import { DAY, pad2, NEW_YEAR, SLEEP } from '../shared.js';
 import { Goals, openNewYear } from './goals.js';
 import { LungCard } from '../lungs.js';
 import { WrappedCard } from '../wrapped-card.js';
-import { CravingStats } from '../plans.js';
+import { iconFor } from '../goal-icons.js';
 
 /* ============ PROGRESS ============ */
 export function Progress({ s, go }) {
@@ -90,15 +90,18 @@ export function Progress({ s, go }) {
       </div>
     </section>
 
-    <div class="tiles">
-      ${s.quits.map((q) => html`<div class="tile"><span class="tile-k">${q.emoji} ${q.label}-free</span><b>${Math.floor(S.quitElapsed(q, now) / DAY)}</b><span class="tile-u">days</span></div>`)}
-      <div class="tile"><span class="tile-k">💷 Saved</span><b>${S.money(saved, 0)}</b><span class="tile-u">so far</span></div>
-      <div class="tile"><span class="tile-k">🎯 Goals</span><b>${complete}/${s.goals.length}</b><span class="tile-u">complete</span></div>
-      <div class="tile"><span class="tile-k">🔥 Best streak</span><b>${bestStreak}</b><span class="tile-u">on a habit</span></div>
-      <div class="tile"><span class="tile-k">✍️ Check-ins</span><b>${Object.keys(s.checkins).length}</b><span class="tile-u">logged</span></div>
-      <div class="tile"><span class="tile-k">🛡️ Cravings beaten</span><b>${s.cravings.filter((c) => c.beaten).length}</b><span class="tile-u">with SOS</span></div>
-      <div class="tile"><span class="tile-k">⏱️ SOS time</span><b>${Math.round(s.cravings.reduce((a, c) => a + (c.secs || 0), 0) / 60)}</b><span class="tile-u">minutes ridden out</span></div>
-    </div>
+    <${StatsCard} items=${[
+      ...s.quits.map((q) => ({ k: q.id, e: q.emoji, c: q.color, l: `${q.label}-free`, v: Math.floor(S.quitElapsed(q, now) / DAY), u: 'days' })),
+      ...(s.quits.length ? [{ k: 'saved', i: 'piggy-bank', c: '#FFC21A', l: 'Saved', v: S.money(saved, 0), u: 'so far' }] : []),
+      { k: 'workouts', i: 'dumbbell', c: '#30D158', l: 'Workouts', v: (s.fitness?.workouts || []).length, u: 'logged' },
+      { k: 'checkins', i: 'pen-line', c: '#5AC8FA', l: 'Check-ins', v: Object.keys(s.checkins).length, u: 'logged' },
+      { k: 'goals', i: 'target', c: '#FF375F', l: 'Goals', v: `${complete}/${s.goals.length}`, u: 'complete' },
+      { k: 'streak', i: 'flame', c: '#FF9F0A', l: 'Best streak', v: bestStreak, u: 'on a habit' },
+      ...(s.quits.length ? [
+        { k: 'beaten', i: 'shield-check', c: '#3B9BFF', l: 'Cravings beaten', v: s.cravings.filter((c) => c.beaten).length, u: 'with SOS' },
+        { k: 'sos', i: 'alarm-clock', c: '#BF5AF2', l: 'SOS time', v: Math.round(s.cravings.reduce((a, c) => a + (c.secs || 0), 0) / 60), u: 'minutes ridden out' },
+      ] : []),
+    ]} />
 
     <${LungCard} s=${s} />
 
@@ -121,10 +124,33 @@ export function Progress({ s, go }) {
       </div>
     </section>`}
 
-    <${CravingStats} s=${s} />
-
     <${CravingPatterns} s=${s} />
   <//>`;
+}
+
+/* ============ YOUR NUMBERS ============ */
+// Your stats folded into one card: the top three always show, the rest slide open with a tap
+// (and stay open while the app is). Items: { k, l (label), v (value), u (unit), c (colour), i (icon) or e (emoji) }
+let statsOpen = false;
+const StatIcon = ({ x }) => html`<span class="row-ic tinted st-ic" style=${`--c:${x.c}`}>${x.i ? iconFor({ icon: x.i })?.s() : x.e}</span>`;
+const Stat = ({ x, i }) => html`<div class="st-item" style=${`--i:${i}`}><${StatIcon} x=${x} /><span class="st-t"><b>${x.v}</b><small>${x.l} · ${x.u}</small></span></div>`;
+
+function StatsCard({ items }) {
+  const [open, setOpen] = useState(statsOpen);
+  const top = items.slice(0, 3), rest = items.slice(3);
+  const toggle = () => { if (!rest.length) return; haptic(); statsOpen = !open; setOpen(!open); };
+  return html`<section class="group">
+    <div class="card st-card ${open ? 'open' : ''}">
+      <button class="st-head" aria-expanded=${open} onClick=${toggle}>
+        <span class="st-row"><span class="st-h">Your numbers</span>
+          ${rest.length > 0 && html`<span class="st-more">${open ? 'Show less' : `${rest.length} more`}<span class="st-chev">${Icon.chevron()}</span></span>`}</span>
+        <span class="st-top">${top.map((x) => html`<span key=${x.k} class="st-big"><${StatIcon} x=${x} /><b>${x.v}</b><small>${x.l}</small></span>`)}</span>
+      </button>
+      ${rest.length > 0 && html`<div class="st-fold" aria-hidden=${!open}><div class="st-fold-in">
+        <div class="st-grid">${rest.map((x, i) => html`<${Stat} key=${x.k} x=${x} i=${i} />`)}</div>
+      </div></div>`}
+    </div>
+  </section>`;
 }
 
 /* ============ CRAVING PATTERNS ============ */
