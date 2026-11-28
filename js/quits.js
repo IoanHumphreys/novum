@@ -8,6 +8,9 @@ import { DAY, fmtLeft, confirmSheet, milestoneInfo, CostField } from './shared.j
 import { Progress } from './tabs/progress.js';
 import { openSos } from './sos.js';
 
+// A name someone types for their own quit starts with a capital: "mushrooms" → "Mushrooms"
+export const capQuit = (t) => { const v = t.trim(); return v ? v[0].toUpperCase() + v.slice(1) : v; };
+
 /* ---------- the icon and colour of a quit ---------- */
 // Emoji (not drawn icons) so they keep working on share cards, notifications and buddies' screens
 export const QUIT_EMOJIS = ['✨', '🍄', '❄️', '💊', '💉', '🌿', '🍃', '💨', '🚬', '🍺', '🍷', '🥃', '🎰', '🎲', '📱', '🎮',
@@ -31,7 +34,8 @@ export function openAddQuit() { openSheet((close) => html`<${AddQuit} close=${cl
 export function AddQuit({ close }) {
   const s = S.getState();
   const have = new Set(s.quits.map((q) => q.kind));
-  const options = ADDICTIONS.filter((a) => !have.has(a.kind));
+  // "Something else" can be added as many times as you like; the others once each
+  const options = ADDICTIONS.filter((a) => a.custom || !have.has(a.kind));
   const [kind, setKind] = useState(null);
   const [name, setName] = useState('');
   const [start, setStart] = useState(S.toLocalInput(new Date()));
@@ -44,11 +48,11 @@ export function AddQuit({ close }) {
   const save = () => {
     haptic(15);
     S.update((d) => d.quits.push({
-      id: kind, kind, label: kind === 'other' ? name.trim() : a.label, emoji: kind === 'other' ? emoji : a.emoji, color: kind === 'other' ? color : a.color,
+      id: kind === 'other' && have.has('other') ? `other-${S.uid()}` : kind, kind, label: kind === 'other' ? capQuit(name).slice(0, 24) : a.label, emoji: kind === 'other' ? emoji : a.emoji, color: kind === 'other' ? color : a.color,
       start, monthly: S.toMonthly(parseFloat(cost) || 0, per), costPer: per, best: 0, resets: [],
     }));
     close();
-    toast(`${kind === 'other' ? name.trim() : a.label} added`);
+    toast(`${kind === 'other' ? capQuit(name) : a.label} added`);
   };
   return html`
     <${SheetBar} title="Add something to quit" left=${html`<button class="link" onClick=${close}>Cancel</button>`} right=${html`<button class="link b" disabled=${!ok} onClick=${save}>Add</button>`} />
@@ -59,7 +63,7 @@ export function AddQuit({ close }) {
       </div>
       ${kind && html`
         <${Group} header="Details" footer="Quitting soon? Pick a future date and Novum will count down to it.">
-          ${kind === 'other' && html`<${Field} label="What is it?"><input placeholder="e.g. Mushrooms, cocaine, social media" maxlength="24" value=${name} onInput=${(e) => setName(e.target.value)} /><//>`}
+          ${kind === 'other' && html`<${Field} label="What is it?"><input placeholder="e.g. Mushrooms, cocaine, social media" autocapitalize="sentences" maxlength="24" value=${name} onInput=${(e) => setName(e.target.value)} /><//>`}
           <${Field} label="Quit at"><input type="datetime-local" value=${start} onInput=${(e) => setStart(e.target.value)} /><//>
           <${CostField} value=${cost} per=${per} onValue=${setCost} onPer=${setPer} />
         <//>
@@ -136,7 +140,7 @@ export function QuitEditor({ id, close }) {
   const save = () => {
     if (!valid) return;
     haptic(12);
-    S.update((d) => { const x = d.quits.find((y) => y.id === id); x.start = start; x.emoji = emoji; x.color = color; if (custom) x.label = name.trim().slice(0, 24); x.monthly = S.toMonthly(parseFloat(cost) || 0, per); x.costPer = per; const mn = parseFloat(minutes); if (Number.isFinite(mn) && mn >= 0) x.minutes = Math.min(1440, mn); });
+    S.update((d) => { const x = d.quits.find((y) => y.id === id); x.start = start; x.emoji = emoji; x.color = color; if (custom) x.label = capQuit(name).slice(0, 24); x.monthly = S.toMonthly(parseFloat(cost) || 0, per); x.costPer = per; const mn = parseFloat(minutes); if (Number.isFinite(mn) && mn >= 0) x.minutes = Math.min(1440, mn); });
     close();
   };
   const remove = () => confirmSheet({
@@ -148,8 +152,8 @@ export function QuitEditor({ id, close }) {
   return html`
     <${SheetBar} title="Edit details" left=${html`<button class="link" onClick=${close}>Cancel</button>`} right=${html`<button class="link b" disabled=${!valid} onClick=${save}>Save</button>`} />
     <div class="sheet-body">
-      <div class="ql-hero"><span class="ql-big" style="--c:${color}">${emoji}</span><b>${custom ? name.trim() || q.label : q.label}</b></div>
-      ${custom && html`<${Group} header="Name"><${Field} label="What is it?"><input maxlength="24" value=${name} onInput=${(e) => setName(e.target.value)} /><//><//>`}
+      <div class="ql-hero"><span class="ql-big" style="--c:${color}">${emoji}</span><b>${custom ? capQuit(name) || q.label : q.label}</b></div>
+      ${custom && html`<${Group} header="Name"><${Field} label="What is it?"><input autocapitalize="sentences" maxlength="24" value=${name} onInput=${(e) => setName(e.target.value)} /><//><//>`}
       <${Group} header="Icon and colour">
         <${QuitLook} emoji=${emoji} color=${color} onEmoji=${setEmoji} onColor=${setColor} />
       <//>

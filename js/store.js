@@ -84,6 +84,8 @@ export function migrate(s) {
     const x = { best: 0, resets: [], monthly: 0, ...q, kind: q.kind || q.id };
     // "Weed" is called Cannabis now (only the default name; a name someone typed themselves is kept)
     if (x.kind === 'weed' && x.label === 'Weed') x.label = 'Cannabis';
+    // Names typed for "Something else" start with a capital
+    if (x.kind === 'other' && typeof x.label === 'string' && /^\p{Ll}/u.test(x.label)) x.label = x.label[0].toUpperCase() + x.label.slice(1);
     if (!s.minutesV2 && x.minutes === OLD_MINUTES[x.kind]) delete x.minutes;
     return x;
   });
