@@ -85,7 +85,7 @@ function Plan({ id, close }) {
           <span class="row-detail fx-plan-sr">${sets} × ${reps}</span></button>`; })}
       <//>`)}
       ${added ? html`<button class="btn btn-tinted block" onClick=${() => { close(); setTimeout(openRoutines, 350); }}>Added · Open your routines</button>`
-        : html`<button class="btn btn-primary block big" onClick=${() => { addProgramme(p.id); close(); }}>Add plan</button>`}
+        : html`<button class="btn btn-primary block big" onClick=${() => { addProgramme(p.id); close(); }}>${Icon.plus()} Add plan</button>`}
       <p class="tiny muted center">Adding copies these workouts into your routines, where you can change anything.</p>
     </div>`;
 }

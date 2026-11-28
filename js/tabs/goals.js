@@ -233,7 +233,7 @@ export function GoalEditor({ goal = {}, close }) {
         <div class="pad"><${Segmented} options=${[{ value: '2027', label: 'Until end of 2027' }, { value: 'date', label: 'Pick a date' }]} value=${f.period} onChange=${(v) => set({ period: v })} /></div>
         ${f.period === 'date' && html`<${Field} label="Finish by"><input type="date" value=${f.end} min=${S.dayKey()} onInput=${(e) => set({ end: e.target.value })} /><//>`}
       <//>
-      <button class="btn btn-primary block big" disabled=${!valid} onClick=${save}>${isEdit ? 'Save changes' : 'Add goal'}</button>
+      <button class="btn btn-primary block big" disabled=${!valid} onClick=${save}>${isEdit ? Icon.check() : Icon.plus()} ${isEdit ? 'Save changes' : 'Add goal'}</button>
     </div>`;
 }
 

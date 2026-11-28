@@ -1,7 +1,7 @@
 // Screens for workouts you've done: this week, all workouts, and one workout's sets.
 import { useState, useEffect } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
-import { html, haptic, openSheet, SheetBar, toast } from '../ui.js';
+import { html, haptic, Icon, openSheet, SheetBar, toast } from '../ui.js';
 import { confirmSheet } from '../shared.js';
 import { exById, history, workoutStats, setText } from './data.js';
 import { WeekStrip, StatRow, WorkoutRow, weekData, volText, plural } from './parts.js';
@@ -68,7 +68,7 @@ function Workout({ id, close }) {
           ${e.sets.map((y, j) => html`<div class="fx-wset ${y.pb ? 'pb' : ''}" key=${j}><span>${j + 1}</span><span>${setText(y, x.t)}</span>${y.pb && html`<span class="pill sm fx-pb">Best</span>`}</div>`)}
         </div>`;
       })}
-      <button class="btn btn-primary block" disabled=${!!s.fitness.active} onClick=${() => { close(); setTimeout(() => startWorkout(asRoutine), 350); }}>Do this workout again</button>
+      <button class="btn btn-primary block" disabled=${!!s.fitness.active} onClick=${() => { close(); setTimeout(() => startWorkout(asRoutine), 350); }}>${Icon.refresh()} Do this workout again</button>
       ${!w.rid && html`<button class="btn btn-tinted block" onClick=${save}>Save as a routine</button>`}
       <button class="btn btn-plain danger block" onClick=${del}>Delete workout</button>
     </div>`;

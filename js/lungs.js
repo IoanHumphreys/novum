@@ -3,6 +3,7 @@
 // not a medical test: phones, distance and rooms differ, so the trend matters more than the number.
 import { html, openSheet, LineChart, lazy } from './ui.js';
 import * as S from './store.js';
+import { iconFor } from './goal-icons.js';
 
 export const DAY = 864e5;
 export const TARGET = 20;   // seconds of steady blowing for full marks on duration
@@ -28,7 +29,7 @@ export function LungCard({ s }) {
       ${!last ? html`
         <div class="lung-intro"><span class="lung-e">🫁</span><div><b>How are your lungs doing?</b>
           <p class="muted">Blow into your phone for up to 30 seconds. Do it weekly and watch your score climb as your lungs recover.</p></div></div>
-        <button class="btn btn-primary block" onClick=${openLungTest}>Take the test</button>`
+        <button class="btn btn-primary block" onClick=${openLungTest}>${iconFor({ icon: 'wind' })?.s()} Take the test</button>`
       : html`
         <div class="lung-top">
           <div><div class="lung-score">${last.score}<small>/100</small></div><div class="lung-word">${scoreWord(last.score)}</div></div>
