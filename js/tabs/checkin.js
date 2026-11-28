@@ -136,7 +136,7 @@ export function CheckinCalendar({ s, day, onPick }) {
         const future = k > today;
         return html`<button key=${k} class="cal-d ${mood ? 'has' : ''} ${k === today ? 'today' : ''} ${k === day ? 'sel' : ''}" disabled=${future}
           style=${mood ? `--mc:${MOOD_COLORS[mood - 1]}` : ''} aria-label=${`${S.fmtDate(k, { weekday: 'long', day: 'numeric', month: 'long' })}${mood ? `, ${MOODS[mood - 1].l}` : ''}`}
-          onClick=${() => { haptic(); onPick(k); }}>${i + 1}<i class="cal-dot"></i></button>`;
+          onClick=${() => { haptic(); onPick(k); }}>${i + 1}${c?.note ? html`<i class="cal-note"></i>` : ''}</button>`;
       })}
     </div>
     <div class="cal-key">${MOODS.map((md, i) => html`<span key=${md.v}><i style="background:${MOOD_COLORS[i]}"></i>${md.l}</span>`)}</div>

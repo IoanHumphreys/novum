@@ -4,7 +4,7 @@ import * as S from './store.js';
 import { html, haptic, Icon, Ring, useNow, openSheet, closeAllSheets, SheetBar, Segmented, Group, Field, toast } from './ui.js';
 import { HEALTH_NOTE, healthFor, ADDICTIONS, addictionByKind, TRIGGERS, minutesFor, MINUTES_RANGE } from './content.js';
 import { openShareSheet, cardFor } from './celebrate.js';
-import { DAY, fmtLeft, confirmSheet, milestoneInfo } from './shared.js';
+import { DAY, fmtLeft, confirmSheet, milestoneInfo, CostField } from './shared.js';
 import { Progress } from './tabs/progress.js';
 import { openSos } from './sos.js';
 
@@ -18,14 +18,15 @@ export function AddQuit({ close }) {
   const [kind, setKind] = useState(null);
   const [name, setName] = useState('');
   const [start, setStart] = useState(S.toLocalInput(new Date()));
-  const [monthly, setMonthly] = useState('');
+  const [cost, setCost] = useState('');
+  const [per, setPer] = useState('month');
   const a = kind ? addictionByKind(kind) : null;
   const ok = kind && start && (kind !== 'other' || name.trim());
   const save = () => {
     haptic(15);
     S.update((d) => d.quits.push({
       id: kind, kind, label: kind === 'other' ? name.trim() : a.label, emoji: a.emoji, color: a.color,
-      start, monthly: parseFloat(monthly) || 0, best: 0, resets: [],
+      start, monthly: S.toMonthly(parseFloat(cost) || 0, per), costPer: per, best: 0, resets: [],
     }));
     close();
     toast(`${kind === 'other' ? name.trim() : a.label} added`);
@@ -41,7 +42,7 @@ export function AddQuit({ close }) {
         <${Group} header="Details" footer="Quitting soon? Pick a future date and Novum will count down to it.">
           ${kind === 'other' && html`<${Field} label="What is it?"><input placeholder="e.g. Social media" maxlength="24" value=${name} onInput=${(e) => setName(e.target.value)} /><//>`}
           <${Field} label="Quit at"><input type="datetime-local" value=${start} onInput=${(e) => setStart(e.target.value)} /><//>
-          <${Field} label="Cost per month (£)"><input type="number" inputmode="decimal" placeholder="0" value=${monthly} onInput=${(e) => setMonthly(e.target.value)} /><//>
+          <${CostField} value=${cost} per=${per} onValue=${setCost} onPer=${setPer} />
         <//>
         <button class="btn btn-primary block big" disabled=${!ok} onClick=${save}>Add</button>`}
     </div>`;
@@ -90,7 +91,7 @@ function QuitView({ id, close }) {
       </div>
       <button class="card qv-edit tap" onClick=${() => openQuitDetails(id)}>
         <span class="row-main"><span class="row-title">Edit details</span>
-          <span class="row-sub">Quit ${S.fmtDate(S.quitStart(q), { day: 'numeric', month: 'short' })} · ${S.money(q.monthly || 0, 0)}/month · ${minutesFor(q)} min a day</span></span>
+          <span class="row-sub">Quit ${S.fmtDate(S.quitStart(q), { day: 'numeric', month: 'short' })} · ${S.costText(q)} · ${minutesFor(q)} min a day</span></span>
         <span class="row-chev">${Icon.chevron()}</span>
       </button>
     </div>`;
@@ -100,15 +101,16 @@ export function QuitEditor({ id, close }) {
   const s = S.getState();
   const q = s.quits.find((x) => x.id === id);
   const [start, setStart] = useState(q?.start || '');
-  const [monthly, setMonthly] = useState(String(q?.monthly ?? 0));
+  const [cost, setCost] = useState(S.costInput(q));
+  const [per, setPer] = useState(q?.costPer || 'month');
   const [minutes, setMinutes] = useState(String(q ? minutesFor(q) : 20));
   if (!q) return html`<${SheetBar} title="Removed" right=${html`<button class="link b" onClick=${close}>Done</button>`} />`;
   const maxFuture = S.toLocalInput(S.addDays(new Date(), 60));
-  const valid = start && !Number.isNaN(S.parseLocal(start).getTime()) && start <= maxFuture && parseFloat(monthly) >= 0;
+  const valid = start && !Number.isNaN(S.parseLocal(start).getTime()) && start <= maxFuture && !(parseFloat(cost) < 0);
   const save = () => {
     if (!valid) return;
     haptic(12);
-    S.update((d) => { const x = d.quits.find((y) => y.id === id); x.start = start; x.monthly = parseFloat(monthly); const mn = parseFloat(minutes); if (Number.isFinite(mn) && mn >= 0) x.minutes = Math.min(1440, mn); });
+    S.update((d) => { const x = d.quits.find((y) => y.id === id); x.start = start; x.monthly = S.toMonthly(parseFloat(cost) || 0, per); x.costPer = per; const mn = parseFloat(minutes); if (Number.isFinite(mn) && mn >= 0) x.minutes = Math.min(1440, mn); });
     close();
   };
   const remove = () => confirmSheet({
@@ -117,15 +119,14 @@ export function QuitEditor({ id, close }) {
     confirm: 'Remove',
     onConfirm: () => { closeAllSheets(); S.update((d) => { d.quits = d.quits.filter((x) => x.id !== id); }); toast(`${q.label} removed`); },
   });
-  const m = parseFloat(monthly) || 0;
   return html`
     <${SheetBar} title="Edit details" left=${html`<button class="link" onClick=${close}>Cancel</button>`} right=${html`<button class="link b" disabled=${!valid} onClick=${save}>Save</button>`} />
     <div class="sheet-body">
       <${Group} header="Quit date and time" footer="Quitting soon? You can pick a date up to 60 days ahead.">
         <${Field} label="Quit at"><input type="datetime-local" value=${start} max=${maxFuture} onInput=${(e) => setStart(e.target.value)} /><//>
       <//>
-      <${Group} header="What it cost you" footer=${`About ${S.money((m * 12) / 52)} a week, or ${S.money(m * 12, 0)} a year. If it varied, use a middle figure.`}>
-        <${Field} label="Per month (£)"><input type="number" inputmode="decimal" step="1" value=${monthly} onInput=${(e) => setMonthly(e.target.value)} /><//>
+      <${Group} header="What it cost you" footer="Whichever is easier to work out. If it varied, use a middle figure.">
+        <${CostField} value=${cost} per=${per} onValue=${setCost} onPer=${setPer} />
       <//>
       <${Group} header="Time it took" footer=${`Minutes a day, roughly: buying, using, recovering.${MINUTES_RANGE[q.kind] ? ` Usually ${MINUTES_RANGE[q.kind]} minutes for ${q.kind === 'weed' ? 'cannabis' : 'nicotine'}.` : ''} Used for “time reclaimed” on Home.`}>
         <${Field} label="Per day (min)"><input type="number" inputmode="numeric" min="0" max="1440" value=${minutes} onInput=${(e) => setMinutes(e.target.value)} /><//>

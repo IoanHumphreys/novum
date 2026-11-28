@@ -36,7 +36,7 @@ function openShareChooser(qs) {
     <div class="sheet-body">
       <p class="muted center sheet-intro">Which streak would you like to share?</p>
       <div class="card list">
-        ${[...qs].sort((a, b) => d(b) - d(a)).map((q) => html`<button class="row tap" key=${q.id} onClick=${() => { close(); setTimeout(() => shareQuits([q]), 350); }}>
+        ${qs.map((q) => html`<button class="row tap" key=${q.id} onClick=${() => { close(); setTimeout(() => shareQuits([q]), 350); }}>
           <span class="row-ic tinted" style=${`--c:${q.color}`}>${q.emoji}</span>
           <span class="row-main"><span class="row-title">${q.label}</span><span class="row-sub">${d(q)} day${d(q) === 1 ? '' : 's'} free</span></span>
           <span class="row-chev">${Icon.chevron()}</span></button>`)}
@@ -224,6 +224,9 @@ function WonBack({ s, monthly, now }) {
   const t = reclaimed(s, now);
   if (!(monthly > 0) && !t.perDay) return null;
   const hrs = t.hours >= 10 ? Math.round(t.hours) : t.hours.toFixed(1);
+  // Shown per week if that's how every cost was entered
+  const paid = s.quits.filter((q) => q.monthly > 0);
+  const weekly = paid.length > 0 && paid.every((q) => q.costPer === 'week');
   return html`<section class="group">
     <h2 class="group-h">What you’ve won back</h2>
     <div class="card money-card wb-card">
@@ -231,7 +234,7 @@ function WonBack({ s, monthly, now }) {
         ${monthly > 0 && html`<button class="wb-col tap" onClick=${openWishlist}>
           <span class="kicker">${Icon.pound()} Money</span>
           <${MoneyTicker} quits=${s.quits} />
-          <span class="mc-sub">${S.money(monthly, 0)} a month · ${S.money(monthly * 12, 0)} a year</span>
+          <span class="mc-sub">${weekly ? `${S.money(monthly / S.WEEKS_PER_MONTH, 0)} a week` : `${S.money(monthly, 0)} a month`} · ${S.money(monthly * 12, 0)} a year</span>
         </button>`}
         ${t.perDay > 0 && html`<button class="wb-col tap" onClick=${openTimeSheet}>
           <span class="kicker">${Icon.clock()} Time</span>

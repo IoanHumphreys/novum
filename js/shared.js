@@ -1,7 +1,7 @@
 // Helpers shared by several screens: dates, milestone maths, goal labels, confirm sheet, note box.
 import { useState, useEffect, useRef } from '../vendor/preact-htm.js';
 import * as S from './store.js';
-import { html, haptic, openSheet, SheetBar } from './ui.js';
+import { html, haptic, openSheet, SheetBar, Segmented } from './ui.js';
 import { MILESTONES, healthFor } from './content.js';
 import * as A from './api.js';
 
@@ -72,6 +72,21 @@ export function confirmSheet({ title, text, confirm, danger = true, onConfirm })
 
 /* ============ CHECK-IN ============ */
 // Saves half a second after typing stops (and on blur), not on every keystroke
+// Cost of a habit: an amount and a Month / Week switch. value is the text in the box, per is 'month' or 'week'.
+export function CostField({ value, per = 'month', onValue, onPer, label = 'Cost' }) {
+  const v = parseFloat(value) || 0;
+  const year = per === 'week' ? v * 52 : v * 12;
+  return html`<div class="cost-field">
+    <label class="field"><span class="field-l">${label}</span><span class="field-c"><span class="cost-pound">£</span><input type="number" inputmode="decimal" step="any" placeholder="0" value=${value} onInput=${(e) => onValue(e.target.value)} /></span></label>
+    <div class="cost-per"><${Segmented} small options=${[{ value: 'week', label: 'Per week' }, { value: 'month', label: 'Per month' }]} value=${per} onChange=${(p) => {
+      // Switching keeps the same spend: £15 a week becomes about £65 a month
+      if (p !== per && v) onValue(String(Math.round((p === 'week' ? v / (52 / 12) : v * (52 / 12)) * 100) / 100));
+      onPer(p);
+    }} /></div>
+    ${v > 0 && html`<p class="cost-year">${S.money(year, 0)} a year back in your pocket</p>`}
+  </div>`;
+}
+
 export function NoteBox({ value, onSave }) {
   const [txt, setTxt] = useState(value);
   const t = useRef();

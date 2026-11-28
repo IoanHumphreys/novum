@@ -505,7 +505,7 @@ export function DayZero({ user }) {
   });
   const [picked, setPicked] = useState(() => s.quits.map((q) => q.kind));
   const [otherName, setOtherName] = useState(() => s.quits.find((q) => q.kind === 'other')?.label || '');
-  const [details, setDetails] = useState(() => Object.fromEntries(s.quits.map((q) => [q.kind, { start: q.start, monthly: String(q.monthly ?? '') }])));
+  const [details, setDetails] = useState(() => Object.fromEntries(s.quits.map((q) => [q.kind, { start: q.start, monthly: S.costInput(q), per: q.costPer || 'month' }])));
   const [reasons, setReasons] = useState(() => s.reasons.map((r) => r.text));
   const [reasonTxt, setReasonTxt] = useState('');
   const [pushMsg, setPushMsg] = useState('');
@@ -522,7 +522,7 @@ export function DayZero({ user }) {
   const weightKg = wUnit === 'kg' ? parseFloat(w.kg) : ((parseFloat(w.st) || 0) * 14 + (parseFloat(w.lb) || 0)) / 2.20462;
   const dobOk = /^\d{4}-\d{2}-\d{2}$/.test(dob);
   const age = dobOk ? S.ageOf({ dob }) : null;
-  const detailFor = (k) => details[k] || { start: nowInput(), monthly: '' };
+  const detailFor = (k) => details[k] || { start: nowInput(), monthly: '', per: 'month' };
   const valid = {
     dob: dobOk && age >= MIN_AGE,
     height: heightCm >= 100 && heightCm <= 250,
@@ -539,7 +539,7 @@ export function DayZero({ user }) {
     haptic();
     if (picked.includes(k)) { setPicked(picked.filter((x) => x !== k)); return; }
     setPicked([...picked, k]);
-    if (!details[k]) setDetails({ ...details, [k]: { start: nowInput(), monthly: '' } });
+    if (!details[k]) setDetails({ ...details, [k]: { start: nowInput(), monthly: '', per: 'month' } });
   };
   const setDetail = (k, patch) => setDetails({ ...details, [k]: { ...detailFor(k), ...patch } });
   const addReason = (t) => { t = t.trim(); if (!t || reasons.includes(t)) return; haptic(10); setReasons([...reasons, t]); setReasonTxt(''); };
@@ -562,7 +562,7 @@ export function DayZero({ user }) {
           best: 0, resets: [], ...(old[k] || {}), id: old[k]?.id || k, kind: k,
           label: k === 'other' ? otherName.trim() : (old[k]?.label || a.label),
           emoji: old[k]?.emoji || a.emoji, color: old[k]?.color || a.color,
-          start: det.start, monthly: parseFloat(det.monthly) || 0,
+          start: det.start, monthly: S.toMonthly(parseFloat(det.monthly) || 0, det.per || 'month'), costPer: det.per || 'month',
         };
       });
       const have = new Set(d.reasons.map((r) => r.text));
@@ -625,8 +625,10 @@ export function DayZero({ user }) {
           return html`<div class="card dz-q" key=${k}>
             <div class="dz-q-h"><span class="row-ic" style="background:${a.color}">${a.emoji}</span><b>${k === 'other' ? otherName : a.label}</b></div>
             <label class="dz-f"><span>Quit</span><input type="datetime-local" value=${d.start} onInput=${(e) => setDetail(k, { start: e.target.value })} /></label>
-            <label class="dz-f"><span>Cost per month</span><span class="dz-money">£<input type="number" inputmode="decimal" placeholder="0" value=${d.monthly} onInput=${(e) => setDetail(k, { monthly: e.target.value })} /></span></label>
-            ${parseFloat(d.monthly) > 0 && html`<p class="dz-save">${S.money(parseFloat(d.monthly) * 12, 0)} a year back in your pocket</p>`}
+            <div class="dz-per"><${Segmented} small options=${[{ value: 'week', label: 'Per week' }, { value: 'month', label: 'Per month' }]} value=${d.per || 'month'}
+              onChange=${(p) => { const v = parseFloat(d.monthly) || 0; setDetail(k, { per: p, monthly: v && p !== (d.per || 'month') ? String(Math.round((p === 'week' ? v / (52 / 12) : v * (52 / 12)) * 100) / 100) : d.monthly }); }} /></div>
+            <label class="dz-f"><span>Cost per ${d.per === 'week' ? 'week' : 'month'}</span><span class="dz-money">£<input type="number" inputmode="decimal" placeholder="0" value=${d.monthly} onInput=${(e) => setDetail(k, { monthly: e.target.value })} /></span></label>
+            ${parseFloat(d.monthly) > 0 && html`<p class="dz-save">${S.money(parseFloat(d.monthly) * (d.per === 'week' ? 52 : 12), 0)} a year back in your pocket</p>`}
           </div>`;
         })}`}
 

@@ -2101,10 +2101,11 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 .ci-wd b { font-size: 13px; font-weight: 600; color: var(--text-2); }
 .ci-wd.sel { background: rgba(59, 155, 255, .14); }
 .ci-wd.sel b { color: var(--accent); }
-/* month calendar: soft dots instead of filled tiles */
-.cal-d.has { background: var(--fill); color: var(--text); box-shadow: none; }
-.cal-dot { position: absolute; bottom: 5px; width: 6px; height: 6px; border-radius: 50%; background: transparent; }
-.cal-d.has .cal-dot { background: var(--mc); box-shadow: 0 0 6px color-mix(in srgb, var(--mc) 70%, transparent); }
-.cal-d.sel { box-shadow: inset 0 0 0 2px var(--accent); transform: none; }
 .ci-sos { margin-bottom: 12px; }
 .ci-slider:last-child { padding-bottom: 2px; }
+/* cost per week or month */
+.cost-field .field-c { align-items: center; }
+.cost-pound { color: var(--text-2); margin-right: 4px; }
+.cost-per { padding: 2px 16px 10px; }
+.cost-year { margin: 0; padding: 0 16px 12px; font-size: 13px; color: var(--green); }
+.dz-per { margin: 6px 0 2px; }

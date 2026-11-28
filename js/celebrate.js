@@ -136,10 +136,35 @@ function confetti(cv, colors) {
 export function cardFor(quits, days, saved) {
   const d = Math.floor(days);
   const social = S.getState().social || {};
+  const now = Date.now();
+  const items = quits.map((q) => ({ e: q.emoji, l: q.label, c: q.color, d: Math.floor(S.quitElapsed(q, now) / 864e5) }));
   return {
     number: d, unit: d === 1 ? 'DAY' : 'DAYS', headline: freeOf(quits), saved, color: quits[0]?.color || '#3B9BFF', colors: quits.map((q) => q.color),
+    emoji: quits.length === 1 ? quits[0].emoji : '💙',
+    // Several quits on different days: each gets its own row and number (one shared number would hide the longer streaks)
+    list: items.length > 1 && new Set(items.map((x) => x.d)).size > 1 ? items : null,
     banner: social.banner, avatar: social.avatar, name: A.getSession()?.user?.firstName || '',
   };
+}
+// One row per quit: emoji, "Weed-free", and its own days in its colour
+function drawRows(ctx, list, x, y, w, rowH, big) {
+  list.slice(0, 4).forEach((it, i) => {
+    const top = y + i * (rowH + 14);
+    roundRect(ctx, x, top, w, rowH, rowH / 2.6); ctx.fillStyle = hexA(it.c, 0.16); ctx.fill();
+    ctx.strokeStyle = hexA(it.c, 0.45); ctx.lineWidth = 3; ctx.stroke();
+    const mid = top + rowH / 2;
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.fillStyle = '#fff'; ctx.font = `${Math.round(rowH * 0.5)}px ${FONT}`; ctx.fillText(it.e, x + 30, mid + 4);
+    ctx.fillStyle = '#fff'; fitFont(ctx, `${it.l}-free`, 800, Math.round(rowH * 0.34), w * 0.45); ctx.fillText(`${it.l}-free`, x + 30 + rowH * 0.7, mid + 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = `800 ${Math.round(rowH * 0.22)}px ${FONT}`;
+    const unit = it.d === 1 ? 'DAY' : 'DAYS';
+    ctx.fillText(unit, x + w - 30, mid + 4);
+    const uw = ctx.measureText(unit).width;
+    ctx.fillStyle = lighten(it.c); ctx.font = `900 ${Math.round(rowH * (big ? 0.56 : 0.5))}px ${FONT}`;
+    ctx.fillText(String(it.d), x + w - 30 - uw - 14, mid + 4);
+  });
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
 }
 
 export const FONT = '-apple-system, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
@@ -201,10 +226,16 @@ export async function drawCard(card, format = 'story') {
   }
   ctx.restore();
   if (card.name) { ctx.fillStyle = '#ffffff'; fitFont(ctx, card.name, 800, 64, 800); ctx.fillText(card.name, 540, 735); }
+  // several quits on different days: a row each instead of the rings
+  if (card.list) {
+    const rowH = card.list.length > 3 ? 120 : 140;
+    const total = Math.min(4, card.list.length) * (rowH + 14) - 14;
+    drawRows(ctx, card.list, 110, 1090 - total / 2, 860, rowH, true);
+  }
   // rings: one per quit, outermost first
   const RY = 1090;
   const colors = (card.colors && card.colors.length ? card.colors : [card.color]).slice(0, 3);
-  colors.forEach((c, i) => {
+  if (!card.list) colors.forEach((c, i) => {
     const r = 250 - i * 44;
     ctx.lineWidth = 32; ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.beginPath(); ctx.arc(540, RY, r, 0, Math.PI * 2); ctx.stroke();
@@ -213,11 +244,13 @@ export async function drawCard(card, format = 'story') {
     ctx.strokeStyle = g; ctx.beginPath(); ctx.arc(540, RY, r, -Math.PI / 2, Math.PI * 1.5 - 0.0001); ctx.stroke();
   });
   // number
-  ctx.fillStyle = '#ffffff';
-  fitFont(ctx, String(card.number), 900, card.number >= 1000 ? 160 : 210, 330 - (colors.length - 1) * 80);
-  ctx.fillText(String(card.number), 540, RY + 50);
-  ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = `800 38px ${FONT}`;
-  spaced(ctx, card.unit, 540, RY + 115, 12);
+  if (!card.list) {
+    ctx.fillStyle = '#ffffff';
+    fitFont(ctx, String(card.number), 900, card.number >= 1000 ? 160 : 210, 330 - (colors.length - 1) * 80);
+    ctx.fillText(String(card.number), 540, RY + 50);
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = `800 38px ${FONT}`;
+    spaced(ctx, card.unit, 540, RY + 115, 12);
+  }
   // words
   ctx.fillStyle = '#ffffff';
   fitFont(ctx, card.headline, 800, 76, 920);
@@ -288,6 +321,11 @@ async function drawSquare(card) {
   ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = `900 30px ${FONT}`;
   spaced(ctx, 'NOVUM', W - P - 150, AY, 10);
   ctx.textBaseline = 'alphabetic';
+  if (card.list) {
+    const rowH = card.list.length > 3 ? 96 : 120;
+    const total = Math.min(4, card.list.length) * (rowH + 14) - 14;
+    drawRows(ctx, card.list, L, 480 - total / 2, W - L * 2, rowH, false);
+  } else {
   // big number on the left
   ctx.textAlign = 'left'; ctx.fillStyle = '#fff';
   fitFont(ctx, String(card.number), 900, 300, 470);
@@ -304,7 +342,8 @@ async function drawSquare(card) {
     g.addColorStop(0, c); g.addColorStop(1, lighten(c));
     ctx.strokeStyle = g; ctx.beginPath(); ctx.arc(RX, RY, r, -Math.PI / 2, Math.PI * 1.5 - 0.0001); ctx.stroke();
   });
-  ctx.textAlign = 'center'; ctx.font = `90px ${FONT}`; ctx.fillText('💙', RX, RY + 32);
+  ctx.textAlign = 'center'; ctx.font = `90px ${FONT}`; ctx.fillText(card.emoji || '💙', RX, RY + 32);
+  }
   // headline and saved
   ctx.textAlign = 'left'; ctx.fillStyle = '#fff';
   fitFont(ctx, card.headline, 800, 60, W - L * 2);

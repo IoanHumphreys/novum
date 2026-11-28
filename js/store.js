@@ -168,6 +168,14 @@ export function importJSON(text) {
 /* ---------- quits ---------- */
 export const quitStart = (q) => parseLocal(q.start);
 export const quitElapsed = (q, now = Date.now()) => Math.max(0, now - quitStart(q).getTime());
+// Cost can be entered per week or per month (q.costPer); it's always kept as a monthly figure (q.monthly)
+export const WEEKS_PER_MONTH = 52 / 12;
+export const toMonthly = (v, per) => (per === 'week' ? v * WEEKS_PER_MONTH : v);
+const r2 = (v) => Math.round(v * 100) / 100;
+// The amount to show in the cost box for the unit it was entered in
+export const costInput = (q) => { const m = q?.monthly || 0; if (!m) return ''; return String(q.costPer === 'week' ? r2(m / WEEKS_PER_MONTH) : r2(m)); };
+// "£15/week" or "£60/month"
+export const costText = (q) => (q.costPer === 'week' ? `${money((q.monthly || 0) / WEEKS_PER_MONTH, 0)}/week` : `${money(q.monthly || 0, 0)}/month`);
 export const savedFor = (q, ms) => (q.monthly || 0) * (ms / DAY) / MONTH_DAYS;
 export function splitDuration(ms) {
   const s = Math.floor(ms / 1000);
