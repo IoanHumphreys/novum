@@ -139,7 +139,7 @@ export function cardFor(quits, days, saved) {
   const now = Date.now();
   const items = quits.map((q) => ({ e: q.emoji, l: q.label, c: q.color, d: Math.floor(S.quitElapsed(q, now) / 864e5) }));
   return {
-    number: d, unit: d === 1 ? 'DAY' : 'DAYS', headline: freeOf(quits), saved, color: quits[0]?.color || '#3B9BFF', colors: quits.map((q) => q.color),
+    number: d, unit: d === 1 ? 'DAY' : 'DAYS', headline: quits.length > 2 ? `free of all ${quits.length}` : freeOf(quits), saved, color: quits[0]?.color || '#3B9BFF', colors: quits.map((q) => q.color),
     emoji: quits.length === 1 ? quits[0].emoji : '💙',
     // Several quits on different days: each gets its own row and number (one shared number would hide the longer streaks)
     list: items.length > 1 && new Set(items.map((x) => x.d)).size > 1 ? items : null,
@@ -147,8 +147,22 @@ export function cardFor(quits, days, saved) {
   };
 }
 // One row per quit: emoji, "Weed-free", and its own days in its colour
+// How many rows a list takes on the card: two quits, plus one "and more" row when there are more
+export const rowCount = (list) => Math.min(list.length, 2) + (list.length > 2 ? 1 : 0);
 function drawRows(ctx, list, x, y, w, rowH, big) {
-  list.slice(0, 4).forEach((it, i) => {
+  if (list.length > 2) {
+    // A skeleton row under the first two: dashed, faded, pointing to the app for the rest
+    const top = y + 2 * (rowH + 14), mid = top + rowH / 2, more = list.length - 2;
+    roundRect(ctx, x, top, w, rowH, rowH / 2.6); ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.fill();
+    ctx.save(); ctx.setLineDash([14, 10]); ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.font = `${Math.round(rowH * 0.36)}px ${FONT}`; ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.55;
+    ctx.fillText(list.slice(2, 5).map((it) => it.e).join(' '), x + 30, mid + 3);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(255,255,255,0.75)'; fitFont(ctx, `+${more} more on Novum`, 800, Math.round(rowH * 0.3), w * 0.62);
+    ctx.textAlign = 'right'; ctx.fillText(`+${more} more on Novum`, x + w - 30, mid + 2);
+  }
+  list.slice(0, 2).forEach((it, i) => {
     const top = y + i * (rowH + 14);
     roundRect(ctx, x, top, w, rowH, rowH / 2.6); ctx.fillStyle = hexA(it.c, 0.16); ctx.fill();
     ctx.strokeStyle = hexA(it.c, 0.45); ctx.lineWidth = 3; ctx.stroke();
@@ -228,8 +242,8 @@ export async function drawCard(card, format = 'story') {
   if (card.name) { ctx.fillStyle = '#ffffff'; fitFont(ctx, card.name, 800, 64, 800); ctx.fillText(card.name, 540, 735); }
   // several quits on different days: a row each instead of the rings
   if (card.list) {
-    const rowH = card.list.length > 3 ? 120 : 140;
-    const total = Math.min(4, card.list.length) * (rowH + 14) - 14;
+    const rowH = 140;
+    const total = rowCount(card.list) * (rowH + 14) - 14;
     drawRows(ctx, card.list, 110, 1090 - total / 2, 860, rowH, true);
   }
   // rings: one per quit, outermost first
@@ -322,8 +336,8 @@ async function drawSquare(card) {
   spaced(ctx, 'NOVUM', W - P - 150, AY, 10);
   ctx.textBaseline = 'alphabetic';
   if (card.list) {
-    const rowH = card.list.length > 3 ? 96 : 120;
-    const total = Math.min(4, card.list.length) * (rowH + 14) - 14;
+    const rowH = 120;
+    const total = rowCount(card.list) * (rowH + 14) - 14;
     drawRows(ctx, card.list, L, 480 - total / 2, W - L * 2, rowH, false);
   } else {
   // big number on the left
