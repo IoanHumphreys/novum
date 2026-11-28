@@ -1,11 +1,10 @@
-// Progress tab: 2027 at a glance, tiles, charts and craving patterns.
+// Progress tab: Rewind, your week, 2027 at a glance (once you have 2027 goals), your numbers, charts and craving patterns.
 import { useState } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
 import { html, haptic, RingStack, Page, Segmented, LineChart, Legend, Icon, lazyOpen } from '../ui.js';
 const openRecap = lazyOpen(() => import('../recap.js'), 'openRecap');
 import { CATEGORIES, MOODS } from '../content.js';
 import { DAY, pad2, NEW_YEAR, SLEEP } from '../shared.js';
-import { Goals, openNewYear } from './goals.js';
 import { LungCard } from '../lungs.js';
 import { WrappedCard } from '../wrapped-card.js';
 import { iconFor } from '../goal-icons.js';
@@ -69,17 +68,15 @@ export function Progress({ s, go }) {
       <span class="row-main"><span class="row-title">Your week</span><span class="row-sub">Check-ins, cravings beaten, money saved and what your body did</span></span>
       <span class="row-chev">${Icon.chevron()}</span>
     </button>`}
-    <section class="group">
+    ${goals27.length > 0 && html`<section class="group">
       <h2 class="group-h">2027 at a glance</h2>
       <div class="card glance">
-        ${goals27.length ? html`
-          <div class="glance-top">
-            <${RingStack} size=${150} stroke=${14} gap=${3} rings=${byCat.slice(0, 5).map((c) => ({ pct: c.pct, color: c.color }))}>
-              <div class="gl-c"><b>${Math.round(overall * 100)}%</b><span>overall</span></div>
-            <//>
-            <div class="gl-legend">${byCat.map((c) => html`<div class="gl-li"><i style="background:${c.color}"></i><span>${c.label}</span><b>${Math.round(c.pct * 100)}%</b></div>`)}</div>
-          </div>`
-        : html`<div class="glance-empty"><p>Add goals for 2027 to see all your rings here.</p><button class="btn btn-primary sm" onClick=${openNewYear}>New Year ideas</button></div>`}
+        <div class="glance-top">
+          <${RingStack} size=${150} stroke=${14} gap=${3} rings=${byCat.slice(0, 5).map((c) => ({ pct: c.pct, color: c.color }))}>
+            <div class="gl-c"><b>${Math.round(overall * 100)}%</b><span>overall</span></div>
+          <//>
+          <div class="gl-legend">${byCat.map((c) => html`<div class="gl-li"><i style="background:${c.color}"></i><span>${c.label}</span><b>${Math.round(c.pct * 100)}%</b></div>`)}</div>
+        </div>
         <div class="year-bar">
           <div class="yb-t"><span>${dayOfYear ? `Day ${dayOfYear} of 365` : `2027 starts in ${toNY} day${toNY === 1 ? '' : 's'}`}</span><span>${Math.round((dayOfYear / 365) * 100)}% of the year</span></div>
           <div class="yb"><i style="width:${(dayOfYear / 365) * 100}%"></i></div>
@@ -88,7 +85,7 @@ export function Progress({ s, go }) {
           <div class="mo-bar"><i style="height:${Math.max(x.future ? 0 : 4, x.pct * 100)}%"></i></div><span>${'JFMAMJJASOND'[x.m]}</span></div>`)}</div>
         <p class="tiny muted">Bars show the share of days each month with a check-in or a ticked habit.</p>
       </div>
-    </section>
+    </section>`}
 
     <${StatsCard} items=${[
       ...s.quits.map((q) => ({ k: q.id, e: q.emoji, c: q.color, l: `${q.label}-free`, v: Math.floor(S.quitElapsed(q, now) / DAY), u: 'days' })),
@@ -154,6 +151,7 @@ function StatsCard({ items }) {
 }
 
 /* ============ CRAVING PATTERNS ============ */
+const SLEEP_COLORS = ['#FF453A', '#FF9F0A', '#FFD60A', '#30D158', '#5AC8FA'];
 export const BLOCKS = ['12–4am', '4–8am', '8am–12', '12–4pm', '4–8pm', '8pm–12'];
 
 export const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -176,20 +174,22 @@ export function CravingPatterns({ s }) {
   s.quits.forEach((q) => (q.resets || []).forEach((r) => (r.triggers || []).forEach((t) => { trigCount[t] = (trigCount[t] || 0) + 1; })));
   const trig = Object.entries(trigCount).sort((a, b) => b[1] - a[1]).slice(0, 6);
 
-  // sleep: average craving the day after each kind of night
-  const bySleep = SLEEP.map(() => []);
-  Object.values(s.checkins).forEach((c) => {
-    if (!c.sleep) return;
-    const v = s.quits.map((q) => c[q.id]).filter((x) => typeof x === 'number');
-    if (v.length) bySleep[c.sleep - 1].push(v.reduce((a, b) => a + b, 0) / v.length);
-  });
-  const avgs = bySleep.map((v) => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : null));
-  const poor = [...bySleep[0], ...bySleep[1]], good = [...bySleep[3], ...bySleep[4]];
-  const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
-  const sleepInsight = poor.length >= 2 && good.length >= 2
-    ? `After good sleep your cravings average ${mean(good).toFixed(1)}/10, against ${mean(poor).toFixed(1)}/10 after a bad night.`
-    : null;
-  const hasSleep = avgs.filter((x) => x != null).length >= 2;
+  // sleep: how many cravings you had (Craving SOS and slips) on days after each kind of night,
+  // plus the average check-in craving score when you gave one
+  const cravingsOn = {};
+  times.forEach((d) => { const k = S.dayKey(d); cravingsOn[k] = (cravingsOn[k] || 0) + 1; });
+  const sleepRows = SLEEP.map((l, i) => {
+    const days = Object.entries(s.checkins).filter(([, c]) => c.sleep === i + 1);
+    const scores = days.flatMap(([, c]) => s.quits.map((q) => c[q.id]).filter((x) => typeof x === 'number'));
+    const n = days.reduce((a, [k]) => a + (cravingsOn[k] || 0), 0);
+    return { l, i, days: days.length, perDay: days.length ? n / days.length : 0, score: scores.length ? scores.reduce((a, x) => a + x, 0) / scores.length : null };
+  }).filter((r) => r.days > 0);
+  const hasSleep = sleepRows.length >= 2;
+  const topPerDay = Math.max(0, ...sleepRows.map((r) => r.perDay));
+  const worst = sleepRows.reduce((w, r) => (r.perDay > (w?.perDay ?? 0) ? r : w), null);
+  const sleepInsight = !hasSleep ? null : topPerDay === 0
+    ? 'No cravings logged on these days yet. Use Craving SOS when one hits and this fills in.'
+    : `You had the most cravings after ${['a bad', 'a poor', 'an OK', 'a good', 'a great'][worst.i]} night. ${worst.i <= 1 ? 'Sleep really does help.' : 'Keep an eye on it.'}`;
 
   if (times.length < 3 && !trig.length && !hasSleep) return null;
   return html`
@@ -219,13 +219,16 @@ export function CravingPatterns({ s }) {
 
     ${hasSleep && html`<section class="group">
       <h2 class="group-h">Sleep and cravings</h2>
-      <div class="card pad bars">
-        ${SLEEP.map((l, i) => avgs[i] != null && html`<div class="bar-row" key=${l}>
-          <span class="bar-l">${l} sleep</span>
-          <span class="bar-t"><i style="width:${(avgs[i] / 10) * 100}%;background:#BF5AF2"></i></span>
-          <b>${avgs[i].toFixed(1)}</b>
+      <div class="card sl-card">
+        ${sleepRows.map((r) => html`<div class="sl-row" key=${r.l} style=${`--c:${SLEEP_COLORS[r.i]}`}>
+          <span class="sl-ic">${iconFor({ icon: 'moon' })?.s()}</span>
+          <span class="sl-main">
+            <span class="sl-top"><span class="sl-l">${r.l} night</span><span class="sl-v"><b>${+r.perDay.toFixed(1)}</b> craving${r.perDay === 1 ? '' : 's'} a day</span></span>
+            <span class="sl-bar"><i style=${`width:${topPerDay ? Math.max(3, (r.perDay / topPerDay) * 100) : 3}%`}></i></span>
+            <small>${r.days} day${r.days === 1 ? '' : 's'} logged${r.score != null ? ` · check-in craving ${+r.score.toFixed(1)}/10` : ''}</small>
+          </span>
         </div>`)}
-        <p class="tiny muted">${sleepInsight || 'Average craving (out of 10) on days after each kind of night. Keep logging sleep to see a pattern.'}</p>
+        <p class="tiny muted sl-note">${sleepInsight}</p>
       </div>
     </section>`}`;
 }

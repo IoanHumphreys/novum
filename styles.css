@@ -2007,3 +2007,17 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 .qv-act:active span { transform: scale(.9); }
 .qv-act small { font-size: 13px; font-weight: 600; color: var(--text-2); }
 .qv-edit { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; text-align: left; }
+/* Progress: sleep and cravings */
+.sl-card { padding: 6px 16px 14px; }
+.sl-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: .5px solid var(--sep); }
+.sl-ic { width: 32px; height: 32px; flex: none; border-radius: 10px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
+.sl-ic .ic { width: 17px; height: 17px; }
+.sl-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.sl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sl-l { font-size: 15px; font-weight: 600; color: var(--text-2); }
+.sl-v { font-size: 13px; color: var(--text-2); white-space: nowrap; }
+.sl-v b { font-size: 17px; color: var(--c); font-variant-numeric: tabular-nums; margin-right: 2px; }
+.sl-bar { height: 8px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+.sl-bar i { display: block; height: 100%; border-radius: 99px; background: var(--c); transition: width .6s var(--spring); }
+.sl-main small { font-size: 12px; color: var(--text-3); }
+.sl-note { margin: 12px 0 0; }
