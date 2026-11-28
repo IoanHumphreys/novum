@@ -95,7 +95,8 @@ function Logger({ close }) {
       right=${html`<button class="btn btn-primary sm fx-finish" onClick=${finish}>Finish</button>`} />
     <div class="sheet-body fx-logger">
       <input class="fx-name" value=${a.name} maxlength="40" aria-label="Workout name" onChange=${(e) => act((w) => { w.name = e.target.value.trim().slice(0, 40) || w.name; })} />
-      <p class="fx-meta">${S.fmtDate(new Date(a.start), { weekday: 'long', day: 'numeric', month: 'long' })} · ${doneSets} set${doneSets === 1 ? '' : 's'} done</p>
+      <div class="fx-meta"><span>${S.fmtDate(new Date(a.start), { weekday: 'long', day: 'numeric', month: 'long' })} · ${doneSets} set${doneSets === 1 ? '' : 's'} done</span>
+        <button class="chip fx-rest-chip" aria-label="Rest time between sets, tap to change" onClick=${() => { haptic(); const opts = [60, 90, 120, 180]; const cur = s.fitness.rest || 90; S.update((d) => { d.fitness.rest = opts[(opts.indexOf(cur) + 1) % opts.length]; }); }}>${Icon.clock()} Rest ${(s.fitness.rest || 90) < 120 ? `${s.fitness.rest || 90} s` : `${(s.fitness.rest || 90) / 60} min`}</button></div>
       ${a.ex.map((e, i) => html`<${ExerciseCard} key=${`${e.x}-${i}`} e=${e} i=${i} s=${s} count=${a.ex.length} />`)}
       ${!a.ex.length && html`<p class="muted center pad">Add your first exercise to get going.</p>`}
       <button class="btn btn-tinted block" onClick=${addEx}>${Icon.plus()} Add exercises</button>
@@ -125,7 +126,7 @@ function ExerciseCard({ e, i, s, count }) {
       <button class="icon-btn muted" aria-label="More" onClick=${more}>•••</button>
     </div>
     <div class="fx-grid fx-grid-h"><span>Set</span><span>Previous</span><span>${cols[0]}</span><span>${cols[1]}</span><span></span></div>
-    ${e.sets.map((x, j) => html`<${SetRow} key=${j} x=${x} j=${j} i=${i} t=${t} prev=${prev[j] || prev[prev.length - 1]} warmIdx=${e.sets.slice(0, j).filter((y) => !y.w).length + 1} />`)}
+    ${e.sets.map((x, j) => html`<${SetRow} key=${j} x=${x} j=${j} i=${i} t=${t} prev=${prev[j] || prev[prev.length - 1]} />`)}
     <div class="fx-ex-f">
       <button class="link sm" onClick=${() => { haptic(); act((w) => { const sets = w.ex[i].sets; const last = sets[sets.length - 1] || {}; sets.push({ kg: last.kg, r: undefined, s: undefined }); }); }}>${Icon.plus()} Add set</button>
       ${e.sets.length > 1 && html`<button class="link sm muted" onClick=${() => act((w) => { w.ex[i].sets.pop(); })}>Remove set</button>`}
@@ -135,7 +136,7 @@ function ExerciseCard({ e, i, s, count }) {
 
 const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.min(n, 9999) : undefined; };
 
-function SetRow({ x, j, i, t, prev, warmIdx }) {
+function SetRow({ x, j, i, t, prev }) {
   const k2 = t === 't' ? 's' : 'r';
   const ph1 = prev?.kg != null ? fmtKg(prev.kg) : t === 'w' ? '0' : '–';
   const ph2 = prev ? (t === 't' ? String(prev.s || '') : String(prev.r || '')) : '';
@@ -166,9 +167,8 @@ function SetRow({ x, j, i, t, prev, warmIdx }) {
     });
     if (pb) toast(`🏆 New best on ${exById(exId, s).n}: ${setText(cand, t)}`);
   };
-  const label = x.w ? 'W' : warmIdx;
   return html`<div class="fx-grid fx-set ${x.d ? 'done' : ''} ${x.pb ? 'pb' : ''}">
-    <button class="fx-setno ${x.w ? 'warm' : ''}" aria-label="Warm-up set" title="Tap to mark as a warm-up" onClick=${() => { haptic(); act((w) => { const z = w.ex[i].sets[j]; z.w = !z.w; if (z.w) delete z.pb; }); }}>${label}</button>
+    <span class="fx-setno" aria-label=${`Set ${j + 1}`}>${j + 1}</span>
     <span class="fx-prev">${prev ? setText(prev, t) : '–'}</span>
     <input type="number" inputmode="decimal" step="any" enterkeyhint="next" placeholder=${ph1} value=${x.kg ?? ''} aria-label=${t === 'b' ? 'Extra weight in kg' : 'Weight in kg'}
       onChange=${(ev) => setVal('kg', num(ev.target.value))} />

@@ -1,10 +1,31 @@
 // Routines: your saved workouts (start one in a tap), the starter plans to add, and the routine editor.
-import { useState } from '../../vendor/preact-htm.js';
+import { useState, useEffect } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
 import { html, haptic, Icon, openSheet, SheetBar, Group, toast } from '../ui.js';
 import { confirmSheet } from '../shared.js';
 import { PROGRAMMES, exById } from './data.js';
 import { pickExercises, ExIcon } from './library.js';
+import { RoutineCard } from './parts.js';
+import { startWorkout } from './logger.js';
+
+function useApp() { const [s, setS] = useState(S.getState()); useEffect(() => S.subscribe(setS), []); return s; }
+
+/* ---------- your routines ---------- */
+export function openRoutines() { openSheet((close) => html`<${Routines} close=${close} />`, { tall: true }); }
+function Routines({ close }) {
+  const s = useApp();
+  const now = Date.now();
+  const rs = s.fitness.routines;
+  return html`
+    <${SheetBar} title="Routines" left=${html`<button class="link" onClick=${() => openRoutineEditor()}>New</button>`} right=${html`<button class="link b" onClick=${close}>Done</button>`} />
+    <div class="sheet-body">
+      ${rs.length ? html`<div class="fx-routines">${rs.map((r) => html`<${RoutineCard} key=${r.id} r=${r} s=${s} now=${now} busy=${!!s.fitness.active}
+          onOpen=${() => openRoutineEditor(r.id)} onStart=${() => { close(); setTimeout(() => startWorkout(r), 350); }} />`)}</div>`
+      : html`<p class="muted center sheet-intro">No routines yet. Add a starter plan or build your own.</p>`}
+      <button class="btn btn-tinted block" onClick=${openProgrammes}>Browse starter plans</button>
+      <button class="btn btn-plain block" onClick=${() => openRoutineEditor()}>${Icon.plus()} Build a routine</button>
+    </div>`;
+}
 
 // Copy a starter plan's workouts into your routines
 export function addProgramme(id, { quiet } = {}) {

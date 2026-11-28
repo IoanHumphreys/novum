@@ -1817,7 +1817,6 @@ input:autofill { background: transparent; }
 @keyframes fxPulse { 70% { box-shadow: 0 0 0 9px rgba(48, 209, 88, 0); } 100% { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0); } }
 .fx-home.live { box-shadow: inset 0 0 0 1.5px rgba(48, 209, 88, .45); }
 .fx-home .btn, .fx-live .btn { flex: none; pointer-events: none; }
-.fx-streak { background: rgba(255, 159, 10, .16); color: var(--orange); }
 .fx-week { padding: 16px; }
 .fx-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .fx-days span { display: flex; flex-direction: column; align-items: center; gap: 5px; }
@@ -1835,13 +1834,6 @@ input:autofill { background: transparent; }
 .fx-routine-main b { font-size: 17px; }
 .fx-routine-main span { font-size: 13.5px; color: var(--text-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .fx-routine-main small { font-size: 12px; color: var(--text-3); }
-.fx-more { margin-top: 4px; }
-.fx-empty { padding: 18px; text-align: center; }
-.fx-empty b { font-size: 17px; }
-.fx-empty p { color: var(--text-2); font-size: 14px; margin: 6px 0 12px; }
-.fx-empty-b { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-.fx-rest-pick { padding-top: 0; }
-.fx-goals { margin-top: 8px; }
 .fx-bar { position: fixed; left: 12px; right: 12px; bottom: calc(var(--tabh) + var(--sab) + 8px); z-index: 29; display: flex; align-items: center; gap: 10px;
   padding: 0 16px; min-height: 48px; border-radius: 16px; background: rgba(18, 52, 33, .92); box-shadow: 0 8px 24px rgba(0, 0, 0, .4), inset 0 0 0 1px rgba(48, 209, 88, .4);
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); font-size: 15px; text-align: left; }
@@ -1884,8 +1876,7 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 .fx-set { padding: 4px 2px; border-radius: 10px; transition: background .2s; }
 .fx-set.done { background: rgba(48, 209, 88, .12); }
 .fx-set.pb { background: rgba(255, 194, 26, .16); }
-.fx-setno { width: 30px; height: 30px; border-radius: 8px; background: var(--fill); font-weight: 700; font-size: 14px; }
-.fx-setno.warm { color: var(--orange); }
+.fx-setno { width: 30px; height: 30px; padding: 0; border-radius: 8px; background: var(--fill); font-weight: 700; font-size: 14px; display: grid; place-items: center; line-height: 1; justify-self: center; font-variant-numeric: tabular-nums; }
 .fx-prev { font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fx-set input { width: 100%; min-width: 0; height: 36px; border: 0; outline: 0; border-radius: 9px; background: var(--fill); text-align: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .fx-set input::placeholder { color: var(--text-3); font-weight: 500; }
@@ -1956,3 +1947,14 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 .gi-btn { aspect-ratio: 1; min-height: 44px; border-radius: 14px; display: grid; place-items: center; color: var(--text-2); transition: transform .3s var(--bounce), background .2s, color .2s; }
 .gi-btn .ic { width: 24px; height: 24px; }
 .gi-btn.on { background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--c); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 55%, transparent); transform: scale(1.06); }
+/* fitness tiles */
+.fx-tiles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fx-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px; text-align: left; min-height: 132px; }
+.fx-tile.wide { grid-column: 1 / -1; min-height: 0; }
+.fx-tile-top { display: flex; width: 100%; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.fx-tile-t { font-size: 14px; font-weight: 600; color: var(--text-2); }
+.fx-tile-v { font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+.fx-tile-s { font-size: 13px; color: var(--text-2); line-height: 1.3; }
+.fx-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.fx-rest-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 12px; }
+.fx-rest-chip .ic { width: 15px; height: 15px; }

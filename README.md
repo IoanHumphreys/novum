@@ -78,7 +78,7 @@ Phones pick up the new version the next time Novum is opened. Sometimes it takes
 | `js/sync.js`, `js/api.js` | Encrypted sync and every server call |
 | `js/config.js` | Server address and the public push key |
 | `js/tabs/` | Home, Check-in, Fitness, Progress and Profile (`goals.js` holds the goals screens shown inside Fitness) |
-| `js/fitness/` | Exercise library and starter plans (`data.js`), muscle diagram, workout logger, routines |
+| `js/fitness/` | Small parts: exercise data and plans (`data.js`), shared building blocks (`parts.js`), muscle diagram, library, workout logger, routines, history |
 | `js/onboarding.js`, `js/authkit.js`, `js/tour.js` | Sign up, log in, Day Zero setup and the first-run tour |
 | `js/quits.js` | Things you're quitting, recovery timeline, slips |
 | `js/sos.js`, `js/game.js`, `js/plans.js` | Craving SOS, the Flow puzzle, if-then plans |
