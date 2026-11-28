@@ -133,13 +133,14 @@ function confetti(cv, colors) {
 
 /* ---------- the share card ---------- */
 // What goes on the card
+const capFirst = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
 export function cardFor(quits, days, saved) {
   const d = Math.floor(days);
   const social = S.getState().social || {};
   const now = Date.now();
   const items = quits.map((q) => ({ e: q.emoji, l: q.label, c: q.color, d: Math.floor(S.quitElapsed(q, now) / 864e5) }));
   return {
-    number: d, unit: d === 1 ? 'DAY' : 'DAYS', headline: quits.length > 2 ? `free of all ${quits.length}` : freeOf(quits), saved, color: quits[0]?.color || '#3B9BFF', colors: quits.map((q) => q.color),
+    number: d, unit: d === 1 ? 'DAY' : 'DAYS', headline: capFirst(quits.length > 2 ? `free of all ${quits.length}` : freeOf(quits)), saved, color: quits[0]?.color || '#3B9BFF', colors: quits.map((q) => q.color),
     emoji: quits.length === 1 ? quits[0].emoji : '💙',
     // Several quits on different days: each gets its own row and number (one shared number would hide the longer streaks)
     list: items.length > 1 && new Set(items.map((x) => x.d)).size > 1 ? items : null,
@@ -148,19 +149,21 @@ export function cardFor(quits, days, saved) {
 }
 // One row per quit: emoji, "Weed-free", and its own days in its colour
 // How many rows a list takes on the card: two quits, plus one "and more" row when there are more
-export const rowCount = (list) => Math.min(list.length, 2) + (list.length > 2 ? 1 : 0);
+export const rowCount = (list) => Math.min(list.length, 2) + (list.length >= 2 ? 1 : 0);
 function drawRows(ctx, list, x, y, w, rowH, big) {
-  if (list.length > 2) {
+  if (list.length >= 2) {
     // A skeleton row under the first two: dashed, faded, pointing to the app for the rest
     const top = y + 2 * (rowH + 14), mid = top + rowH / 2, more = list.length - 2;
     roundRect(ctx, x, top, w, rowH, rowH / 2.6); ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.fill();
     ctx.save(); ctx.setLineDash([14, 10]); ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     ctx.font = `${Math.round(rowH * 0.36)}px ${FONT}`; ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.55;
-    ctx.fillText(list.slice(2, 5).map((it) => it.e).join(' '), x + 30, mid + 3);
+    // Two quits: an invite to the app. More: the next few emoji and how many aren't shown
+    const text = more > 0 ? `+${more} more on Novum` : 'See all your progress on Novum';
+    if (more > 0) ctx.fillText(list.slice(2, 5).map((it) => it.e).join(' '), x + 30, mid + 3);
     ctx.globalAlpha = 1;
-    ctx.fillStyle = 'rgba(255,255,255,0.75)'; fitFont(ctx, `+${more} more on Novum`, 800, Math.round(rowH * 0.3), w * 0.62);
-    ctx.textAlign = 'right'; ctx.fillText(`+${more} more on Novum`, x + w - 30, mid + 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.75)'; fitFont(ctx, text, 800, Math.round(rowH * 0.3), more > 0 ? w * 0.62 : w - 60);
+    ctx.textAlign = more > 0 ? 'right' : 'center'; ctx.fillText(text, more > 0 ? x + w - 30 : x + w / 2, mid + 2);
   }
   list.slice(0, 2).forEach((it, i) => {
     const top = y + i * (rowH + 14);
