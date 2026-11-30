@@ -52,12 +52,17 @@ const TABS = [
 
 /* ============ APP SHELL ============ */
 function TabBar({ tab, go, dot, unread, bot }) {
-  return html`<nav class="tabbar" aria-label="Main">
-    ${TABS.map((t) => t.raised ? html`<button data-tab=${t.id} class="tab tab-raised ${tab === t.id ? 'on' : ''}" aria-current=${tab === t.id ? 'page' : undefined} onClick=${() => go(t.id)} aria-label=${bot.name}>
-      <span class="tab-orb"><${BotAvatar} look=${bot.look} size=${46} /></span><span class="tab-l">${bot.name}</span></button>` : html`<button data-tab=${t.id} class="tab ${tab === t.id ? 'on' : ''}" aria-current=${tab === t.id ? 'page' : undefined} onClick=${() => go(t.id)}
+  const plain = (t) => html`<button data-tab=${t.id} class="tab ${tab === t.id ? 'on' : ''}" aria-current=${tab === t.id ? 'page' : undefined} onClick=${() => go(t.id)}
       aria-label=${t.id === 'home' && unread ? `Home, ${unread} new in Activity` : undefined}>
-      <span class="tab-ic">${t.icon()}${t.id === 'checkin' && dot && html`<i class="tab-dot"></i>`}${t.id === 'home' && unread > 0 && html`<i class="tab-count">${unread > 9 ? '9+' : unread}</i>`}</span><span class="tab-l">${t.label}</span></button>`)}
-  </nav>`;
+      <span class="tab-ic">${t.icon()}${t.id === 'checkin' && dot && html`<i class="tab-dot"></i>`}${t.id === 'home' && unread > 0 && html`<i class="tab-count">${unread > 9 ? '9+' : unread}</i>`}</span><span class="tab-l">${t.label}</span></button>`;
+  // Bot sits in the exact middle: the tabs before it share the left half, the ones after it the right half
+  const mid = TABS.findIndex((t) => t.raised);
+  return html`<nav class="tabbar" aria-label="Main"><div class="tab-grid">
+    <div class="tab-side">${TABS.slice(0, mid).map(plain)}</div>
+    <button data-tab="bot" class="tab tab-raised ${tab === 'bot' ? 'on' : ''}" aria-current=${tab === 'bot' ? 'page' : undefined} onClick=${() => go('bot')} aria-label=${bot.name}>
+      <span class="tab-orb"><${BotAvatar} look=${bot.look} size=${46} /></span><span class="tab-l">${bot.name}</span></button>
+    <div class="tab-side">${TABS.slice(mid + 1).map(plain)}</div>
+  </div></nav>`;
 }
 
 const root = document.documentElement;

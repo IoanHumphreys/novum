@@ -32,7 +32,6 @@ export const BGS = [
 const lookOf = (id) => LOOKS.find((l) => l.id === id) || LOOKS[0];
 const bgOf = (id) => BGS.find((b) => b.id === id) || BGS[0];
 const MY_REACTIONS = ['❤️', '👍', '😂', '🙌', '🔥', '🤔'];
-const STARTERS = ['I’m craving right now', 'Plan a workout for me', 'How am I doing?', 'Tips for sleeping better'];
 
 export function BotAvatar({ look, size = 72, thinking = false }) {
   const l = lookOf(look);
@@ -93,9 +92,9 @@ async function send(text, onState) {
   busy = true; onState({ thinking: true, error: '' });
   const id = S.uid();
   S.update((d) => { d.bot.chat.push({ id, role: 'me', text: t, t: Date.now() }); d.bot.chat = d.bot.chat.slice(-KEEP); });
-  await ask(id, onState);
+  await askAgain(id, onState);
 }
-async function ask(id, onState) {
+async function askAgain(id, onState) {
   const s = S.getState();
   const upto = s.bot.chat.findIndex((m) => m.id === id);
   const recent = s.bot.chat.slice(0, upto + 1).filter((m) => !m.failed || m.id === id).slice(-SEND).map((m) => ({ role: m.role, text: m.text }));
@@ -104,7 +103,7 @@ async function ask(id, onState) {
     S.update((d) => {
       const mine = d.bot.chat.find((m) => m.id === id);
       if (mine) { delete mine.failed; if (r.reaction) mine.react = r.reaction; }
-      d.bot.chat.push({ id: S.uid(), role: 'bot', text: r.reply, t: Date.now(), ...(r.help && r.help !== 'none' ? { help: r.help } : {}) });
+      d.bot.chat.push({ id: S.uid(), role: 'bot', text: r.reply, t: Date.now(), ...(r.help && r.help !== 'none' ? { help: r.help } : {}), ...(r.suggestions?.length ? { sug: r.suggestions } : {}) });
       d.bot.chat = d.bot.chat.slice(-KEEP);
     });
     if (r.reaction) haptic(10);
@@ -148,26 +147,59 @@ function HelpCard({ kind }) {
 }
 
 /* ---------- messages ---------- */
-function Bubble({ m, onRetry, look }) {
+// Bot's replies can use "- " bullets, "1. " steps and **bold**: shown as tidy lists, never as raw symbols
+const inline = (t) => t.split(/\*\*(.+?)\*\*/g).map((p, i) => (i % 2 ? html`<b>${p}</b>` : p));
+export function Rich({ text }) {
+  const blocks = [];
+  let list = null;
+  for (const raw of String(text).split('\n')) {
+    const line = raw.trim();
+    const bullet = line.match(/^[-•*]\s+(.+)/);
+    const num = line.match(/^(\d{1,2})[.)]\s+(.+)/);
+    if (bullet || num) {
+      const type = bullet ? 'ul' : 'ol';
+      if (!list || list.type !== type) { list = { type, items: [] }; blocks.push(list); }
+      list.items.push(bullet ? bullet[1] : num[2]);
+    } else {
+      list = null;
+      if (line) blocks.push({ type: 'p', text: line });
+    }
+  }
+  return blocks.map((b) => (b.type === 'p' ? html`<p>${inline(b.text)}</p>`
+    : b.type === 'ul' ? html`<ul class="rt-ul">${b.items.map((x) => html`<li><i class="rt-dot"></i><span>${inline(x)}</span></li>`)}</ul>`
+      : html`<ol class="rt-ol">${b.items.map((x, i) => html`<li><span class="rt-n">${i + 1}</span><span>${inline(x)}</span></li>`)}</ol>`));
+}
+
+function Message({ m, onRetry, look, last, onSuggest }) {
   const [picking, setPicking] = useState(false);
-  const mine = m.role === 'me';
   const react = (e) => { haptic(8); S.update((d) => { const x = d.bot.chat.find((y) => y.id === m.id); if (x) x.react = x.react === e ? undefined : e; }); setPicking(false); };
-  return html`<div class="bot-msg ${mine ? 'me' : 'bot'}">
-    ${!mine && html`<${BotAvatar} look=${look} size=${28} />`}
-    <div class="bot-col">
-      <div class="bot-bubble ${m.failed ? 'failed' : ''} ${m.react ? 'reacted' : ''}">${m.text}
-        ${m.react && html`<span class="bot-react" aria-label=${`Reaction ${m.react}`}>${m.react}</span>`}
+  if (m.role === 'me') {
+    return html`<div class="bot-msg me">
+      <div class="bot-col">
+        <div class="bot-bubble ${m.failed ? 'failed' : ''} ${m.react ? 'reacted' : ''}">${m.text}
+          ${m.react && html`<span class="bot-react" aria-label=${`Reaction ${m.react}`}>${m.react}</span>`}
+        </div>
+        ${m.failed && html`<button class="bot-retry" onClick=${() => onRetry(m.id)}>${Icon.refresh()} Not sent. Tap to try again</button>`}
       </div>
-      ${m.failed && html`<button class="bot-retry" onClick=${() => onRetry(m.id)}>${Icon.refresh()} Not sent. Tap to try again</button>`}
-      ${!mine && html`<div class="bot-acts">
+    </div>`;
+  }
+  return html`<div class="bot-msg bot">
+    <${BotAvatar} look=${look} size=${30} />
+    <div class="bot-col">
+      <div class="bot-text"><${Rich} text=${m.text} /></div>
+      ${m.help && html`<${HelpCard} kind=${m.help} />`}
+      <div class="bot-acts">
+        ${m.react && !picking && html`<button class="bot-mine" onClick=${() => setPicking(true)} aria-label=${`Your reaction ${m.react}. Change it`}>${m.react}</button>`}
         ${picking
           ? html`<div class="bot-pick" role="group" aria-label="React">${MY_REACTIONS.map((e) => html`<button class=${m.react === e ? 'on' : ''} onClick=${() => react(e)} aria-label=${`React ${e}`}>${e}</button>`)}</div>`
-          : html`<button class="bot-react-btn" onClick=${() => setPicking(true)} aria-label="Add a reaction">${m.react ? 'Change reaction' : 'React'}</button>`}
-      </div>`}
-      ${!mine && m.help && html`<${HelpCard} kind=${m.help} />`}
+          : !m.react && html`<button class="bot-react-btn" onClick=${() => setPicking(true)} aria-label="Add a reaction"><${Smile} /> React</button>`}
+      </div>
+      ${last && m.sug?.length > 0 && html`<div class="bot-sugs">${m.sug.map((q) => html`<button class="bot-sug" onClick=${() => onSuggest(q)}>${q}</button>`)}</div>`}
     </div>
   </div>`;
 }
+const Smile = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>`;
+const Moon = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>`;
 
 /* ---------- settings ---------- */
 export function openBotSettings() {
@@ -216,6 +248,46 @@ function useKeyboard() {
   return kb > 80 ? kb : 0;
 }
 
+// The line under Bot's name: what it's doing, or something about your day
+function statusFor(s, thinking, now = new Date()) {
+  if (thinking) return 'Thinking…';
+  if (!navigator.onLine) return 'Offline';
+  const todayKey = S.dayKey(now);
+  const workedOut = (s.fitness?.workouts || []).some((w) => w.end && S.dayKey(new Date(w.end)) === todayKey);
+  if (workedOut) return 'Nice workout today';
+  if (now.getHours() >= 18 && !s.checkins[todayKey]?.mood) return 'You haven’t checked in today';
+  const days = Math.max(0, ...s.quits.map((q) => Math.floor(S.quitElapsed(q) / DAY)));
+  if (days >= 1) return `Proud of your ${days} ${days === 1 ? 'day' : 'days'} free`;
+  return 'Here for you';
+}
+
+// Shown before the first message: a greeting, today at a glance, and four ways to start
+const STARTS = [
+  { q: 'I’m craving right now', t: 'I’m craving', sub: 'Get through it', icon: () => Icon.lifebuoy(), c: '#FF9F0A' },
+  { q: 'Plan a workout for me', t: 'Plan a workout', sub: 'Fits your routines', icon: () => Icon.dumbbell(), c: '#30D158' },
+  { q: 'How am I doing?', t: 'How am I doing?', sub: 'A look at your week', icon: () => Icon.progress(), c: '#3B9BFF' },
+  { q: 'Tips for sleeping better', t: 'Sleep better', sub: 'Simple tips tonight', icon: () => html`<${Moon} />`, c: '#A26BFF' },
+];
+function Welcome({ s, name, onAsk }) {
+  const first = A.getSession()?.user?.firstName;
+  const top = [...s.quits].sort((a, b) => S.quitElapsed(b) - S.quitElapsed(a))[0];
+  const days = top ? Math.floor(S.quitElapsed(top) / DAY) : null;
+  const checked = !!s.checkins[S.dayKey()]?.mood;
+  const weekFrom = S.weekStart(new Date()).getTime();
+  const wos = (s.fitness?.workouts || []).filter((w) => w.end && new Date(w.end).getTime() >= weekFrom).length;
+  return html`<div class="bot-welcome">
+    <h2>Hi${first ? ` ${first}` : ''}</h2>
+    <p>I’m ${name}. Ask me anything about cravings, training, sleep or habits.</p>
+    <div class="bot-today">
+      ${top && html`<div><b>${days}</b><small>${days === 1 ? 'day' : 'days'} ${top.label.toLowerCase()} free</small></div>`}
+      <div><b class=${checked ? 'ok' : ''}>${checked ? 'Done' : 'Not yet'}</b><small>Check-in today</small></div>
+      <div><b>${wos}</b><small>${wos === 1 ? 'workout' : 'workouts'} this week</small></div>
+    </div>
+    <div class="bot-starts">${STARTS.map((x) => html`<button class="bot-start" style=${`--c:${x.c}`} onClick=${() => onAsk(x.q)}>
+      <span class="bs-ic">${x.icon()}</span><b>${x.t}</b><small>${x.sub}</small></button>`)}</div>
+  </div>`;
+}
+
 export function Bot({ s }) {
   const b = s.bot;
   const [st, setSt] = useState({ thinking: busy, error: '', left: null });
@@ -226,21 +298,27 @@ export function Bot({ s }) {
   const age = S.ageOf(s.profile);
   const blocked = b.blocked || (age != null && age < 18);
   const count = b.chat.length;
+  const onState = (x) => setSt((o) => ({ ...o, ...x }));
   // Newest message in view: straight away when the tab opens, smoothly as new ones arrive
   const first = useRef(true);
   useLayoutEffect(() => {
-    end.current?.scrollIntoView({ block: 'end', behavior: first.current ? 'auto' : 'smooth' });
+    if (count) end.current?.scrollIntoView({ block: 'end', behavior: first.current ? 'auto' : 'smooth' });
     first.current = false;
   }, [count, st.thinking, kb]);
-  const go = () => { const t = text; setText(''); if (box.current) box.current.style.height = ''; send(t, (x) => setSt((o) => ({ ...o, ...x }))); };
-  const retry = (id) => { if (busy) return; setSt((o) => ({ ...o, thinking: true, error: '' })); busy = true; ask(id, (x) => setSt((o) => ({ ...o, ...x }))); };
-  const status = st.thinking ? 'Thinking…' : !navigator.onLine ? 'Offline' : 'Here for you';
+  // Once there are messages the top is a slim bar, and the big avatar sits at the start of the chat instead
+  const small = count > 0 && !blocked && !!b.agreedAt;
+  const ask = (q) => send(q, onState);
+  const go = () => { const t = text; setText(''); if (box.current) box.current.style.height = ''; ask(t); };
+  const retry = (id) => { if (busy) return; onState({ thinking: true, error: '' }); busy = true; askAgain(id, onState); };
+  const status = statusFor(s, st.thinking);
 
-  const head = html`<header class="bot-head">
+  const head = html`<header class="bot-head ${small ? 'small' : ''}">
     <button class="bot-gear" onClick=${openBotSettings} aria-label=${`Customise ${b.name}`}>${Icon.sliders()}</button>
-    <${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} />
-    <div class="bot-name">${b.name}</div>
-    <div class="bot-status ${st.thinking ? 'busy' : ''}" role="status"><i></i>${status}</div>
+    <span class="bot-aura ${st.thinking ? 'busy' : ''}"><${BotAvatar} look=${b.look} size=${72} thinking=${st.thinking} /></span>
+    <div class="bot-who">
+      <div class="bot-name">${b.name}</div>
+      <div class="bot-status ${st.thinking ? 'busy' : ''}" role="status"><i></i>${status}</div>
+    </div>
   </header>`;
 
   let body;
@@ -249,23 +327,24 @@ export function Bot({ s }) {
       <p>The AI coach is only for people aged 18 and over, because it talks about health and substances.</p>
       <p>Everything else in Novum is yours to use. If you need to talk to someone, FRANK (0300 123 6600) and your GP are there for you, and Samaritans (116 123) any time.</p></div>`;
   } else if (!b.agreedAt) {
+    const point = (icon, c, t, d) => html`<div class="bot-point"><span class="bp-ic" style=${`--c:${c}`}>${icon}</span><div><b>${t}</b><small>${d}</small></div></div>`;
     body = html`<div class="bot-intro">
       <h2>Meet ${b.name}, your coach</h2>
       <p>Ask about cravings, quitting, workouts, sleep or habits. ${b.name} knows your Novum progress, so answers fit you.</p>
-      <ul>
-        <li><b>A coach, not a doctor.</b> For medicines or symptoms, talk to a pharmacist, your GP or NHS 111. In an emergency, call 999.</li>
-        <li><b>Honest when unsure.</b> If ${b.name} isn’t certain, it tells you and points you to the right people.</li>
-        <li><b>Private.</b> Replies are written by Claude, an AI from Anthropic. It gets your messages and a short summary of your Novum data (you can turn that off). Your chat is saved in your own encrypted data.</li>
-      </ul>
+      ${point(Icon.shield(), '#30D158', 'A coach, not a doctor', 'For medicines or symptoms, talk to a pharmacist, your GP or NHS 111. In an emergency, call 999.')}
+      ${point(Icon.check(), '#3B9BFF', 'Honest when unsure', `If ${b.name} isn’t certain, it says so and points you to the right people.`)}
+      ${point(Icon.lock(), '#A26BFF', 'Private', 'Replies are written by Claude, an AI from Anthropic. It gets your messages and a short summary of your Novum data (you can turn that off). Your chat is saved in your own encrypted data.')}
       <button class="btn btn-primary block big" onClick=${() => { haptic(10); S.update((d) => { d.bot.agreedAt = Date.now(); }); }}>Start chatting</button>
     </div>`;
   } else {
+    const lastId = b.chat[b.chat.length - 1]?.id;
     body = html`<div class="bot-chat">
-      <p class="bot-note">${b.name} is an AI coach, not a doctor. In an emergency, call 999.</p>
-      ${!count && html`<div class="bot-msg bot"><${BotAvatar} look=${b.look} size=${28} /><div class="bot-col"><div class="bot-bubble">Hi${A.getSession()?.user?.firstName ? ` ${A.getSession().user.firstName}` : ''}! I’m ${b.name}. What’s on your mind today?</div></div></div>
-        <div class="bot-starters">${STARTERS.map((q) => html`<button class="chip" onClick=${() => send(q, (x) => setSt((o) => ({ ...o, ...x })))}>${q}</button>`)}</div>`}
-      ${b.chat.map((m) => html`<${Bubble} key=${m.id} m=${m} look=${b.look} onRetry=${retry} />`)}
-      ${st.thinking && html`<div class="bot-msg bot"><${BotAvatar} look=${b.look} size=${28} thinking /><div class="bot-col"><div class="bot-bubble typing" aria-label="Typing"><i></i><i></i><i></i></div></div></div>`}
+      ${!count ? html`<${Welcome} s=${s} name=${b.name} onAsk=${ask} />` : html`<div class="bot-hero">
+        <span class="bot-aura"><${BotAvatar} look=${b.look} size=${64} /></span>
+        <b>${b.name}</b><small>Your AI coach. Not a doctor: in an emergency, call 999.</small>
+      </div>`}
+      ${b.chat.map((m) => html`<${Message} key=${m.id} m=${m} look=${b.look} onRetry=${retry} last=${m.id === lastId && !st.thinking} onSuggest=${ask} />`)}
+      ${st.thinking && html`<div class="bot-msg bot"><${BotAvatar} look=${b.look} size=${30} thinking /><div class="bot-col"><div class="bot-typing" aria-label="Typing"><i></i><i></i><i></i></div></div></div>`}
       ${st.error && html`<p class="bot-err">${st.error}</p>`}
       ${st.left != null && st.left <= 10 && html`<p class="bot-note">${st.left} ${st.left === 1 ? 'message' : 'messages'} left today</p>`}
       <div ref=${end} class="bot-end"></div>
@@ -278,10 +357,12 @@ export function Bot({ s }) {
     ${head}
     ${body}
     ${canType && html`<form class="bot-compose" style=${kb ? `bottom:${kb}px` : ''} onSubmit=${(e) => { e.preventDefault(); go(); }}>
-      <textarea ref=${box} rows="1" maxlength=${MAX_LEN} placeholder=${`Message ${b.name}`} value=${text} aria-label=${`Message ${b.name}`}
-        onInput=${(e) => { setText(e.target.value); e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; }}
-        onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); go(); } }}></textarea>
-      <button class="bot-send" type="submit" disabled=${!text.trim() || st.thinking} aria-label="Send"><svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <div class="bot-field">
+        <textarea ref=${box} rows="1" maxlength=${MAX_LEN} placeholder=${`Message ${b.name}`} value=${text} aria-label=${`Message ${b.name}`}
+          onInput=${(e) => { setText(e.target.value); e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; }}
+          onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); go(); } }}></textarea>
+        <button class="bot-send" type="submit" disabled=${!text.trim() || st.thinking} aria-label="Send"><svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </div>
     </form>`}
   </div>`;
 }
