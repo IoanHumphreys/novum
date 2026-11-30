@@ -1,0 +1,287 @@
+// Bot: Novum's AI coach (prototype). A chat with an avatar and status at the top, reactions both ways,
+// and a help card when it isn't sure or someone needs real support. Replies come from the server
+// (POST /bot/chat → Claude). The chat is kept in your own data (s.bot.chat), the server keeps nothing.
+import { useState, useEffect, useLayoutEffect, useRef } from '../../vendor/preact-htm.js';
+import * as S from '../store.js';
+import * as A from '../api.js';
+import { html, haptic, Icon, openSheet, SheetBar, Group, Row, Field, Toggle, toast } from '../ui.js';
+import { MOODS } from '../content.js';
+import { confirmSheet } from '../shared.js';
+
+const KEEP = 80;          // messages saved on the phone
+const SEND = 20;          // recent messages sent with each question
+const MAX_LEN = 1500;
+
+// Avatar presets: a soft glowing orb with a simple face. Placeholder art until Novum's own character is ready.
+export const LOOKS = [
+  { id: 'blue', name: 'Blue', a: '#5AC8FA', b: '#3B9BFF', c: '#1F4FD8' },
+  { id: 'mint', name: 'Mint', a: '#7CF2C8', b: '#30D158', c: '#0E8A5F' },
+  { id: 'sunset', name: 'Sunset', a: '#FFD27A', b: '#FF9F0A', c: '#E0533D' },
+  { id: 'violet', name: 'Violet', a: '#D7B2FF', b: '#A26BFF', c: '#5B33D6' },
+  { id: 'rose', name: 'Rose', a: '#FFB3C7', b: '#FF6B95', c: '#C23A6B' },
+  { id: 'moon', name: 'Moon', a: '#F2F5FA', b: '#AEB8CC', c: '#5D6880' },
+];
+export const BGS = [
+  { id: 'night', name: 'Night', top: '#0d1a33', bottom: '#04060b' },
+  { id: 'ocean', name: 'Ocean', top: '#06303f', bottom: '#03080d' },
+  { id: 'forest', name: 'Forest', top: '#0b2a1c', bottom: '#030805' },
+  { id: 'plum', name: 'Plum', top: '#2a1238', bottom: '#07040b' },
+  { id: 'ember', name: 'Ember', top: '#36170c', bottom: '#0a0504' },
+  { id: 'graphite', name: 'Graphite', top: '#1c1f26', bottom: '#050506' },
+];
+const lookOf = (id) => LOOKS.find((l) => l.id === id) || LOOKS[0];
+const bgOf = (id) => BGS.find((b) => b.id === id) || BGS[0];
+const MY_REACTIONS = ['❤️', '👍', '😂', '🙌', '🔥', '🤔'];
+const STARTERS = ['I’m craving right now', 'Plan a workout for me', 'How am I doing?', 'Tips for sleeping better'];
+
+export function BotAvatar({ look, size = 72, thinking = false }) {
+  const l = lookOf(look);
+  return html`<span class="bot-av ${thinking ? 'thinking' : ''}" style=${`--a:${l.a};--b:${l.b};--c:${l.c};--size:${size}px`} aria-hidden="true">
+    <svg viewBox="0 0 40 40"><ellipse cx="14.5" cy="18" rx="2.4" ry="3.2" fill="#0b1020" /><ellipse cx="25.5" cy="18" rx="2.4" ry="3.2" fill="#0b1020" />
+      <path d="M14.5 25.5q5.5 4.5 11 0" stroke="#0b1020" stroke-width="2.2" fill="none" stroke-linecap="round" /></svg>
+  </span>`;
+}
+
+/* ---------- what Bot knows about you ---------- */
+const DAY = 864e5;
+export function contextFor(s, now = Date.now()) {
+  const lines = [];
+  const age = S.ageOf(s.profile);
+  if (age) lines.push(`Age: ${age}`);
+  for (const q of s.quits) {
+    const days = Math.floor(S.quitElapsed(q, now) / DAY);
+    const best = Math.floor(S.bestRun(q, now) / DAY);
+    const saved = S.lifetimeSaved(q, now);
+    lines.push(`Quitting ${q.label}: ${days} days free now (best run ${best} days, ${q.resets?.length || 0} restarts)${saved >= 1 ? `, about ${S.money(saved, 0)} saved` : ''}`);
+  }
+  if (!s.quits.length) lines.push('Not quitting anything in Novum (here for fitness and habits).');
+  const week = s.cravings.filter((c) => now - c.t < 7 * DAY);
+  if (week.length) {
+    const tally = {};
+    week.forEach((c) => (c.triggers || []).forEach((t) => { tally[t] = (tally[t] || 0) + 1; }));
+    const top = Object.entries(tally).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => t);
+    lines.push(`Cravings in the last 7 days: ${week.length}, ${week.filter((c) => c.beaten).length} beaten${top.length ? `; common triggers: ${top.join(', ')}` : ''}`);
+  }
+  const days = [...Array(7)].map((_, i) => S.dayKey(new Date(now - i * DAY)));
+  const cis = days.map((k) => s.checkins[k]).filter((c) => c?.mood);
+  if (cis.length) {
+    const moods = cis.map((c) => MOODS[c.mood - 1]?.l).filter(Boolean);
+    const sleeps = cis.map((c) => c.sleep).filter(Boolean);
+    lines.push(`Check-ins in the last 7 days: ${cis.length}; moods (newest first): ${moods.join(', ')}${sleeps.length ? `; average sleep ${(sleeps.reduce((a, b) => a + b, 0) / sleeps.length).toFixed(1)} out of 5` : ''}`);
+    if (!s.checkins[S.dayKey(new Date(now))]?.mood) lines.push('Hasn’t checked in today yet.');
+  }
+  const wos = (s.fitness?.workouts || []).filter((w) => w.end && now - new Date(w.end).getTime() < 28 * DAY);
+  if (wos.length) {
+    const last = wos.reduce((a, b) => (new Date(a.end) > new Date(b.end) ? a : b));
+    const ago = Math.floor((now - new Date(last.end).getTime()) / DAY);
+    lines.push(`Workouts in the last 4 weeks: ${wos.length}; last one "${last.name || 'Workout'}" ${ago === 0 ? 'today' : ago === 1 ? 'yesterday' : `${ago} days ago`}`);
+  } else if (s.fitness?.workouts?.length) lines.push('No workouts logged in the last 4 weeks.');
+  if (s.fitness?.routines?.length) lines.push(`Saved routines: ${s.fitness.routines.slice(0, 5).map((r) => r.name).join(', ')}`);
+  const goals = (s.goals || []).filter((g) => !S.isGoalDone(g, s)).slice(0, 5);
+  if (goals.length) lines.push(`Goals: ${goals.map((g) => g.name).join('; ')}`);
+  if (s.reasons?.length) lines.push(`Their reasons for quitting: ${s.reasons.slice(0, 5).map((r) => (typeof r === 'string' ? r : r.text)).filter(Boolean).join('; ')}`);
+  const soon = (s.events || []).filter((e) => !e.outcome && e.date >= S.dayKey(new Date(now))).slice(0, 2);
+  if (soon.length) lines.push(`Tough days coming up: ${soon.map((e) => `${e.title} on ${S.fmtDate(e.date, { day: 'numeric', month: 'short' })}`).join('; ')}`);
+  return lines.join('\n').slice(0, 3000);
+}
+
+/* ---------- sending ---------- */
+let busy = false;
+async function send(text, onState) {
+  const t = text.trim().slice(0, MAX_LEN);
+  if (!t || busy) return;
+  busy = true; onState({ thinking: true, error: '' });
+  const id = S.uid();
+  S.update((d) => { d.bot.chat.push({ id, role: 'me', text: t, t: Date.now() }); d.bot.chat = d.bot.chat.slice(-KEEP); });
+  await ask(id, onState);
+}
+async function ask(id, onState) {
+  const s = S.getState();
+  const upto = s.bot.chat.findIndex((m) => m.id === id);
+  const recent = s.bot.chat.slice(0, upto + 1).filter((m) => !m.failed || m.id === id).slice(-SEND).map((m) => ({ role: m.role, text: m.text }));
+  try {
+    const r = await A.call('POST', '/bot/chat', { messages: recent, context: s.bot.useData ? contextFor(s) : '', botName: s.bot.name });
+    S.update((d) => {
+      const mine = d.bot.chat.find((m) => m.id === id);
+      if (mine) { delete mine.failed; if (r.reaction) mine.react = r.reaction; }
+      d.bot.chat.push({ id: S.uid(), role: 'bot', text: r.reply, t: Date.now(), ...(r.help && r.help !== 'none' ? { help: r.help } : {}) });
+      d.bot.chat = d.bot.chat.slice(-KEEP);
+    });
+    if (r.reaction) haptic(10);
+    onState({ thinking: false, error: '', left: r.left });
+  } catch (e) {
+    if (e.data?.tooYoung) S.update((d) => { d.bot.blocked = true; });
+    S.update((d) => { const mine = d.bot.chat.find((m) => m.id === id); if (mine) mine.failed = true; });
+    onState({ thinking: false, error: e.message });
+  } finally { busy = false; }
+}
+
+/* ---------- help card ---------- */
+const tel = (n) => `tel:${n.replace(/\s/g, '')}`;
+function HelpCard({ kind }) {
+  if (kind === 'crisis') {
+    return html`<div class="bot-help crisis" role="note">
+      <b>${Icon.lifebuoy()} You don’t have to deal with this alone</b>
+      <p>If you or someone else is in danger right now, call 999.</p>
+      <div class="bot-help-btns">
+        <a class="bh-btn red" href="tel:999">Call 999</a>
+        <a class="bh-btn" href=${tel('116 123')}>Samaritans 116 123</a>
+        <a class="bh-btn" href="sms:85258?body=SHOUT">Text SHOUT to 85258</a>
+      </div>
+    </div>`;
+  }
+  if (kind === 'support') {
+    return html`<div class="bot-help" role="note">
+      <b>${Icon.lifebuoy()} People who can help</b>
+      <div class="bot-help-btns">
+        <a class="bh-btn" href=${tel('0300 123 6600')}>FRANK 0300 123 6600</a>
+        <a class="bh-btn" href="tel:111">NHS 111</a>
+        <a class="bh-btn" href=${tel('116 123')}>Samaritans 116 123</a>
+      </div>
+      <small>Your GP or a pharmacist can help too, and the NHS Stop Smoking Service is free.</small>
+    </div>`;
+  }
+  return html`<div class="bot-help soft" role="note">
+    <b>${Icon.alert()} Worth checking</b>
+    <small>Bot wasn’t sure about this one. A pharmacist, your GP, NHS 111 or FRANK (talktofrank.com) can give you a proper answer.</small>
+  </div>`;
+}
+
+/* ---------- messages ---------- */
+function Bubble({ m, onRetry, look }) {
+  const [picking, setPicking] = useState(false);
+  const mine = m.role === 'me';
+  const react = (e) => { haptic(8); S.update((d) => { const x = d.bot.chat.find((y) => y.id === m.id); if (x) x.react = x.react === e ? undefined : e; }); setPicking(false); };
+  return html`<div class="bot-msg ${mine ? 'me' : 'bot'}">
+    ${!mine && html`<${BotAvatar} look=${look} size=${28} />`}
+    <div class="bot-col">
+      <div class="bot-bubble ${m.failed ? 'failed' : ''} ${m.react ? 'reacted' : ''}">${m.text}
+        ${m.react && html`<span class="bot-react" aria-label=${`Reaction ${m.react}`}>${m.react}</span>`}
+      </div>
+      ${m.failed && html`<button class="bot-retry" onClick=${() => onRetry(m.id)}>${Icon.refresh()} Not sent. Tap to try again</button>`}
+      ${!mine && html`<div class="bot-acts">
+        ${picking
+          ? html`<div class="bot-pick" role="group" aria-label="React">${MY_REACTIONS.map((e) => html`<button class=${m.react === e ? 'on' : ''} onClick=${() => react(e)} aria-label=${`React ${e}`}>${e}</button>`)}</div>`
+          : html`<button class="bot-react-btn" onClick=${() => setPicking(true)} aria-label="Add a reaction">${m.react ? 'Change reaction' : 'React'}</button>`}
+      </div>`}
+      ${!mine && m.help && html`<${HelpCard} kind=${m.help} />`}
+    </div>
+  </div>`;
+}
+
+/* ---------- settings ---------- */
+export function openBotSettings() {
+  openSheet((close) => html`<${BotSettings} close=${close} />`, { tall: true });
+}
+function BotSettings({ close }) {
+  const [s, setS] = useState(S.getState());
+  useEffect(() => S.subscribe(setS), []);
+  const b = s.bot;
+  const set = (patch) => { haptic(6); S.update((d) => Object.assign(d.bot, patch)); };
+  return html`<${SheetBar} title=${`Customise ${b.name}`} right=${html`<button class="link" onClick=${close}>Done</button>`} />
+    <div class="sheet-body">
+      <div class="bot-set-hero" style=${bgStyle(b.bg)}><${BotAvatar} look=${b.look} size=${84} /><b>${b.name}</b></div>
+      <div class="card bot-name-card"><${Field} label="Name"><input maxlength="20" autocapitalize="words" value=${b.name}
+        onChange=${(e) => set({ name: e.target.value.trim().slice(0, 20) || 'Bot' })} /></${Field}></div>
+      <${Group} header="Look">
+        <div class="bot-looks">${LOOKS.map((l) => html`<button class="bot-look ${b.look === l.id ? 'on' : ''}" onClick=${() => set({ look: l.id })} aria-pressed=${b.look === l.id}>
+          <${BotAvatar} look=${l.id} size=${48} /><small>${l.name}</small></button>`)}</div>
+      </${Group}>
+      <${Group} header="Background">
+        <div class="bot-looks">${BGS.map((g) => html`<button class="bot-bgopt ${b.bg === g.id ? 'on' : ''}" onClick=${() => set({ bg: g.id })} aria-pressed=${b.bg === g.id}>
+          <span style=${`background:linear-gradient(${g.top}, ${g.bottom})`}></span><small>${g.name}</small></button>`)}</div>
+      </${Group}>
+      <${Group} header="Personal" footer=${`${b.name} gets a short summary of your quits, cravings, check-ins, workouts and goals, so answers fit you. Turn it off to chat without it.`}>
+        <${Row} icon=${Icon.sliders()} tint="#3B9BFF" title="Use my Novum data"><${Toggle} on=${b.useData} onChange=${(v) => set({ useData: v })} label="Use my Novum data" /></${Row}>
+      </${Group}>
+      <${Group}>
+        <${Row} icon=${Icon.trash()} danger title="Clear chat" onClick=${() => confirmSheet({ title: 'Clear chat?', text: `This deletes your messages with ${b.name} on all your devices.`, confirm: 'Clear chat', onConfirm: () => { S.update((d) => { d.bot.chat = []; }); toast('Chat cleared'); } })} />
+      </${Group}>
+    </div>`;
+}
+const bgStyle = (id) => { const g = bgOf(id); return `background:radial-gradient(120% 70% at 50% 0%, ${g.top}, ${g.bottom} 75%)`; };
+
+/* ---------- the tab ---------- */
+// On phones the keyboard covers the bottom of the screen: lift the message box above it and hide the tab bar
+function useKeyboard() {
+  const [kb, setKb] = useState(0);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return undefined;
+    const on = () => setKb(Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)));
+    vv.addEventListener('resize', on); vv.addEventListener('scroll', on);
+    return () => { vv.removeEventListener('resize', on); vv.removeEventListener('scroll', on); };
+  }, []);
+  useEffect(() => { document.documentElement.classList.toggle('kb-open', kb > 80); return () => document.documentElement.classList.remove('kb-open'); }, [kb > 80]);
+  return kb > 80 ? kb : 0;
+}
+
+export function Bot({ s }) {
+  const b = s.bot;
+  const [st, setSt] = useState({ thinking: busy, error: '', left: null });
+  const [text, setText] = useState('');
+  const kb = useKeyboard();
+  const end = useRef(null);
+  const box = useRef(null);
+  const age = S.ageOf(s.profile);
+  const blocked = b.blocked || (age != null && age < 18);
+  const count = b.chat.length;
+  // Newest message in view: straight away when the tab opens, smoothly as new ones arrive
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    end.current?.scrollIntoView({ block: 'end', behavior: first.current ? 'auto' : 'smooth' });
+    first.current = false;
+  }, [count, st.thinking, kb]);
+  const go = () => { const t = text; setText(''); if (box.current) box.current.style.height = ''; send(t, (x) => setSt((o) => ({ ...o, ...x }))); };
+  const retry = (id) => { if (busy) return; setSt((o) => ({ ...o, thinking: true, error: '' })); busy = true; ask(id, (x) => setSt((o) => ({ ...o, ...x }))); };
+  const status = st.thinking ? 'Thinking…' : !navigator.onLine ? 'Offline' : 'Here for you';
+
+  const head = html`<header class="bot-head">
+    <button class="bot-gear" onClick=${openBotSettings} aria-label=${`Customise ${b.name}`}>${Icon.sliders()}</button>
+    <${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} />
+    <div class="bot-name">${b.name}</div>
+    <div class="bot-status ${st.thinking ? 'busy' : ''}" role="status"><i></i>${status}</div>
+  </header>`;
+
+  let body;
+  if (blocked) {
+    body = html`<div class="bot-intro"><h2>${b.name} is for adults</h2>
+      <p>The AI coach is only for people aged 18 and over, because it talks about health and substances.</p>
+      <p>Everything else in Novum is yours to use. If you need to talk to someone, FRANK (0300 123 6600) and your GP are there for you, and Samaritans (116 123) any time.</p></div>`;
+  } else if (!b.agreedAt) {
+    body = html`<div class="bot-intro">
+      <h2>Meet ${b.name}, your coach</h2>
+      <p>Ask about cravings, quitting, workouts, sleep or habits. ${b.name} knows your Novum progress, so answers fit you.</p>
+      <ul>
+        <li><b>A coach, not a doctor.</b> For medicines or symptoms, talk to a pharmacist, your GP or NHS 111. In an emergency, call 999.</li>
+        <li><b>Honest when unsure.</b> If ${b.name} isn’t certain, it tells you and points you to the right people.</li>
+        <li><b>Private.</b> Replies are written by Claude, an AI from Anthropic. It gets your messages and a short summary of your Novum data (you can turn that off). Your chat is saved in your own encrypted data.</li>
+      </ul>
+      <button class="btn btn-primary block big" onClick=${() => { haptic(10); S.update((d) => { d.bot.agreedAt = Date.now(); }); }}>Start chatting</button>
+    </div>`;
+  } else {
+    body = html`<div class="bot-chat">
+      <p class="bot-note">${b.name} is an AI coach, not a doctor. In an emergency, call 999.</p>
+      ${!count && html`<div class="bot-msg bot"><${BotAvatar} look=${b.look} size=${28} /><div class="bot-col"><div class="bot-bubble">Hi${A.getSession()?.user?.firstName ? ` ${A.getSession().user.firstName}` : ''}! I’m ${b.name}. What’s on your mind today?</div></div></div>
+        <div class="bot-starters">${STARTERS.map((q) => html`<button class="chip" onClick=${() => send(q, (x) => setSt((o) => ({ ...o, ...x })))}>${q}</button>`)}</div>`}
+      ${b.chat.map((m) => html`<${Bubble} key=${m.id} m=${m} look=${b.look} onRetry=${retry} />`)}
+      ${st.thinking && html`<div class="bot-msg bot"><${BotAvatar} look=${b.look} size=${28} thinking /><div class="bot-col"><div class="bot-bubble typing" aria-label="Typing"><i></i><i></i><i></i></div></div></div>`}
+      ${st.error && html`<p class="bot-err">${st.error}</p>`}
+      ${st.left != null && st.left <= 10 && html`<p class="bot-note">${st.left} ${st.left === 1 ? 'message' : 'messages'} left today</p>`}
+      <div ref=${end} class="bot-end"></div>
+    </div>`;
+  }
+
+  const canType = !blocked && !!b.agreedAt;
+  return html`<div class="bot-page">
+    <div class="bot-bg" style=${bgStyle(b.bg)} aria-hidden="true"></div>
+    ${head}
+    ${body}
+    ${canType && html`<form class="bot-compose" style=${kb ? `bottom:${kb}px` : ''} onSubmit=${(e) => { e.preventDefault(); go(); }}>
+      <textarea ref=${box} rows="1" maxlength=${MAX_LEN} placeholder=${`Message ${b.name}`} value=${text} aria-label=${`Message ${b.name}`}
+        onInput=${(e) => { setText(e.target.value); e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; }}
+        onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); go(); } }}></textarea>
+      <button class="bot-send" type="submit" disabled=${!text.trim() || st.thinking} aria-label="Send"><svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    </form>`}
+  </div>`;
+}

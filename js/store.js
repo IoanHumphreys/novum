@@ -37,6 +37,8 @@ export const DEFAULT_PREFS = { milestones: true, checkin: true, checkinAt: '21:0
 //   active: the workout in progress (same shape as a workout, no end; restEnd = when the rest timer ends) · rest: rest timer in seconds
 export const defaultFitness = () => ({ workouts: [], routines: [], custom: [], active: null, rest: 90 });
 
+export const defaultBot = () => ({ name: 'Bot', look: 'blue', bg: 'night', useData: true, agreedAt: 0, chat: [] });
+
 export function defaultState() {
   return {
     version: 2,
@@ -67,6 +69,9 @@ export function defaultState() {
     social: { avatar: null, banner: null, bio: '', visibility: 'buddies' },
     notifyPrefs: { ...DEFAULT_PREFS },
     fitness: defaultFitness(),
+    // Bot, the AI coach: name, look (avatar preset), bg (chat background), useData (send a summary of your data),
+    // agreedAt (read the intro), chat: [{ id, role: 'me' | 'bot', text, t, react, help, failed }] (last 80 kept)
+    bot: defaultBot(),
     createdAt: new Date().toISOString(),
     savedAt: 0,
   };
@@ -110,6 +115,7 @@ export function migrate(s) {
     social: { avatar: null, banner: null, bio: '', visibility: 'buddies', ...(s.social || {}) },
     notifyPrefs: { ...DEFAULT_PREFS, ...(s.notifyPrefs || {}), ...pickPrefs(s.notify) },
     fitness: { ...defaultFitness(), ...(s.fitness || {}) },
+    bot: { ...defaultBot(), ...(s.bot || {}) },
   };
 }
 const pickPrefs = (n) => (n ? Object.fromEntries(Object.keys(DEFAULT_PREFS).filter((k) => k in n).map((k) => [k, n[k]])) : {});

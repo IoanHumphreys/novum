@@ -42,6 +42,7 @@ function Privacy({ close }) {
         <li><b>Brevo</b> sends the emails with your codes. It sees your email address and name.</li>
         <li><b>GitHub</b> hosts the app’s code (no personal data).</li>
         <li><b>DiceBear</b> draws the cartoon avatars. It only gets a random code, never your name.</li>
+        <li><b>Anthropic</b> (Claude) writes Bot’s replies, if you use Bot. It gets your messages, your first name and a short summary of your Novum data (you can turn the summary off). Novum’s server doesn’t keep your chats; they’re saved in your own encrypted data.</li>
         <li><b>Apple or Google</b> deliver notifications to your phone.</li>
       </ul>
       <p>Nothing is sold, used for ads or shared with anyone else.</p>

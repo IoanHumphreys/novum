@@ -13,6 +13,7 @@ import { Home } from './tabs/home.js';
 import { CheckIn } from './tabs/checkin.js';
 import { Progress } from './tabs/progress.js';
 import { Profile } from './tabs/me.js';
+import { Bot, BotAvatar } from './tabs/bot.js';
 import { openActivity, resetActivity, reloadActivityCache, useActivity, ActivityPopup } from './activity.js';
 import { openSos } from './sos.js';
 import { openPlans } from './plans.js';
@@ -42,15 +43,18 @@ try {Object.keys(localStorage).filter((k) => k.startsWith('novum.cardio.live.'))
 const TABS = [
   { id: 'home', label: 'Home', icon: Icon.home },
   { id: 'checkin', label: 'Check-in', icon: Icon.checkin },
+  // Bot, the AI coach: a raised round button in the middle, showing the avatar you picked
+  { id: 'bot', label: 'Bot', raised: true },
   { id: 'fitness', label: 'Fitness', icon: Icon.dumbbell },
   { id: 'progress', label: 'Progress', icon: Icon.progress },
   { id: 'profile', label: 'Profile', icon: Icon.profile },
 ];
 
 /* ============ APP SHELL ============ */
-function TabBar({ tab, go, dot, unread }) {
+function TabBar({ tab, go, dot, unread, bot }) {
   return html`<nav class="tabbar" aria-label="Main">
-    ${TABS.map((t) => html`<button class="tab ${tab === t.id ? 'on' : ''}" aria-current=${tab === t.id ? 'page' : undefined} onClick=${() => go(t.id)}
+    ${TABS.map((t) => t.raised ? html`<button data-tab=${t.id} class="tab tab-raised ${tab === t.id ? 'on' : ''}" aria-current=${tab === t.id ? 'page' : undefined} onClick=${() => go(t.id)} aria-label=${bot.name}>
+      <span class="tab-orb"><${BotAvatar} look=${bot.look} size=${46} /></span><span class="tab-l">${bot.name}</span></button>` : html`<button data-tab=${t.id} class="tab ${tab === t.id ? 'on' : ''}" aria-current=${tab === t.id ? 'page' : undefined} onClick=${() => go(t.id)}
       aria-label=${t.id === 'home' && unread ? `Home, ${unread} new in Activity` : undefined}>
       <span class="tab-ic">${t.icon()}${t.id === 'checkin' && dot && html`<i class="tab-dot"></i>`}${t.id === 'home' && unread > 0 && html`<i class="tab-count">${unread > 9 ? '9+' : unread}</i>`}</span><span class="tab-l">${t.label}</span></button>`)}
   </nav>`;
@@ -139,7 +143,7 @@ function App({ s }) {
     window.addEventListener('hashchange', onHash);
     return () => { clearTimeout(t); window.removeEventListener('hashchange', onHash); };
   }, [s.tourDone]);
-  const Screen = { home: Home, checkin: CheckIn, fitness: Fitness, progress: Progress, profile: Profile }[tab];
+  const Screen = { home: Home, checkin: CheckIn, bot: Bot, fitness: Fitness, progress: Progress, profile: Profile }[tab];
   const needCheckin = !s.checkins[S.dayKey()]?.mood;
   // New milestones get a celebration (checked on open, then every minute)
   useEffect(() => {
@@ -156,9 +160,9 @@ function App({ s }) {
     try { if ('setAppBadge' in navigator) (badgeN ? navigator.setAppBadge(badgeN) : navigator.clearAppBadge()).catch(() => {}); } catch { /* not supported */ }
   }, [badgeN]);
   return html`<div class="app">
-    <main class="screen" key=${tab}><${Screen} s=${s} go=${go} /></main>
+    <main class="screen ${tab === 'bot' ? 'screen-bot' : ''}" key=${tab}><${Screen} s=${s} go=${go} /></main>
     ${s.fitness?.active && html`<button class="fx-bar" onClick=${openLogger}><span class="fx-live-dot"></span><span>${s.fitness.active.name}</span><b>Resume</b></button>`}
-    <${TabBar} tab=${tab} go=${go} dot=${needCheckin} unread=${act.unread || 0} />
+    <${TabBar} tab=${tab} go=${go} dot=${needCheckin} unread=${act.unread || 0} bot=${s.bot} />
     <${ActivityPopup} />
     <${Tour} s=${s} go=${go} />
   </div>`;

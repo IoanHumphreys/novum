@@ -1,4 +1,4 @@
-// A quick tour of the five tabs for people who've just joined. It walks through each tab (switching to it
+// A quick tour of the tabs for people who've just joined. It walks through each tab (switching to it
 // so they can see it behind the card) with an arrow pointing at its icon. Shown once after Day Zero;
 // Profile → Help has "Show the tour again".
 import { useState, useEffect, useLayoutEffect } from '../vendor/preact-htm.js';
@@ -8,6 +8,7 @@ import { html, haptic } from './ui.js';
 const STEPS = [
   { tab: 'home', e: '🏠', t: 'Home', d: 'Your streaks, money saved and what your body is doing right now. Craving? The big “Tap here” button gives you five minutes of guided breathing. The 🔔 at the top shows cheers from buddies.' },
   { tab: 'checkin', e: '✍️', t: 'Check-in', d: 'Twenty seconds a day: mood, cravings and sleep. The red dot means you haven’t checked in yet today. It’s how Novum spots your patterns.' },
+  { tab: 'bot', e: '💬', t: 'Bot', d: 'Your AI coach, in the middle of the bar. Ask about cravings, workouts, sleep or habits: it knows your progress. You can change its look and name.' },
   { tab: 'fitness', e: '🏋️', t: 'Fitness', d: 'Log workouts set by set, follow a starter plan, and keep your goals and habits here too.' },
   { tab: 'progress', e: '📈', t: 'Progress', d: 'Rings, charts and your check-in calendar, so you can see how far you’ve come.' },
   { tab: 'profile', e: '🤝', t: 'Profile', d: 'Add buddies by username, choose what they see, set up notifications and change your avatar. Quitting is easier together.' },
@@ -29,7 +30,7 @@ export function Tour({ s, go }) {
     if (!on) { document.documentElement.classList.remove('touring'); return undefined; }
     document.documentElement.classList.add('touring');
     const place = () => {
-      const el = document.querySelectorAll('.tabbar .tab')[i];
+      const el = document.querySelector(`.tabbar .tab[data-tab="${STEPS[i].tab}"]`);
       if (el) { const r = el.getBoundingClientRect(); setArrow(r.left + r.width / 2); }
     };
     place();
