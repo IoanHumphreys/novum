@@ -1,15 +1,27 @@
-// Check-in tab: a quick daily log in tidy cards (mood, cravings, sleep, notes, habits), a 7-day strip of
+// Check-in tab: a quick daily log on one calm panel (mood, cravings, sleep, notes, habits), the craving SOS button, a 7-day strip of
 // moods, and the full month calendar on its own screen.
 import { useState, useEffect } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
-import { GoalIcon, iconFor } from '../goal-icons.js';
+import { GoalIcon } from '../goal-icons.js';
 import { html, haptic, Icon, Page, openSheet, SheetBar } from '../ui.js';
 import { MOODS, MOOD_COLORS } from '../content.js';
 import { pad2, typeText, toggleTick, NoteBox, SLEEP, SLEEP_COLORS } from '../shared.js';
 import { SosButton } from '../sos.js';
 
 const cravingWord = (v) => (v == null ? 'Not logged' : v === 0 ? 'None' : v <= 3 ? 'Mild' : v <= 6 ? 'Noticeable' : v <= 8 ? 'Strong' : 'Intense');
-const Moon = () => iconFor({ icon: 'moon' })?.s();
+// Craving colour: green when calm, through amber, to red when intense
+const cravingColor = (v) => (v == null ? '#8A93A6' : v <= 2 ? '#30D158' : v <= 4 ? '#A8D84A' : v <= 6 ? '#FFD60A' : v <= 8 ? '#FF9F0A' : '#FF453A');
+// Sleep as a moon that fills in, from a thin crescent (Bad) to a full moon (Great)
+let moonN = 0;
+function MoonPhase({ level }) {
+  const [id] = useState(() => `mp${++moonN}`);
+  const f = level / 5;
+  return html`<svg class="ci-moon" viewBox="0 0 24 24" aria-hidden="true">
+    <defs><mask id=${id}><rect width="24" height="24" fill="#fff" />${f < 1 && html`<circle cx=${12 - 16 * f} cy="12" r="8.6" fill="#000" />`}</mask></defs>
+    <circle cx="12" cy="12" r="8" class="ci-moon-dark" />
+    <circle cx="12" cy="12" r="8" class="ci-moon-lit" mask=${`url(#${id})`} />
+  </svg>`;
+}
 
 export function CheckIn({ s }) {
   const todayKey = S.dayKey();
@@ -22,6 +34,7 @@ export function CheckIn({ s }) {
   const mood = entry.mood;
   const pick = (k) => { setDay(k); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
+  const sec = (title, sub, kids, cls = '') => html`<section class="ci-sec ${cls}"><div class="ci-t"><b>${title}</b>${sub && html`<small>${sub}</small>`}</div>${kids}</section>`;
   return html`<${Page} title="Check-in">
     <div class="ci-day">
       <button class="icon-btn" onClick=${() => shift(-1)} aria-label="Previous day">${Icon.left()}</button>
@@ -29,51 +42,42 @@ export function CheckIn({ s }) {
       <button class="icon-btn" onClick=${() => shift(1)} disabled=${isToday} aria-label="Next day">${Icon.chevron()}</button>
     </div>
 
-    <div class="card ci-mood ${mood ? 'set' : ''}" style=${mood ? `--mc:${MOOD_COLORS[mood - 1]}` : ''}>
-      <div class="ci-h"><span>${isToday ? 'How are you feeling?' : 'How were you feeling?'}</span>
-        ${mood && html`<span class="ci-done">${Icon.check()} ${isToday ? 'Checked in' : 'Logged'}</span>`}</div>
-      <div class="ci-moods">
-        ${MOODS.map((m, i) => html`<button key=${m.v} class="ci-m ${mood === m.v ? 'on' : ''}" style=${`--c:${MOOD_COLORS[i]}`} onClick=${() => { haptic(10); set({ mood: m.v }); }} aria-pressed=${mood === m.v}>
-          <span class="ci-m-e">${m.e}</span><span class="ci-m-l">${m.l}</span></button>`)}
-      </div>
-    </div>
+    <div class="card ci-panel">
+      ${sec(isToday ? 'How are you feeling?' : 'How were you feeling?', mood ? html`<span class="ci-done">${Icon.check()} ${isToday ? 'Checked in' : 'Logged'}</span>` : '', html`
+        <div class="ci-moods ${mood ? 'picked' : ''}">
+          ${MOODS.map((m, i) => html`<button key=${m.v} class="ci-m ${mood === m.v ? 'on' : ''}" style=${`--c:${MOOD_COLORS[i]}`} onClick=${() => { haptic(10); set({ mood: m.v }); }} aria-pressed=${mood === m.v}>
+            <span class="ci-m-e">${m.e}</span><span class="ci-m-l">${m.l}</span></button>`)}
+        </div>`)}
 
-    ${s.quits.length > 0 && html`<div class="ci-sos"><${SosButton} compact /></div>`}
+      ${s.quits.length > 0 && sec('Cravings', '0 none · 10 strongest', s.quits.map((q) => {
+        const v = entry[q.id];
+        const c = cravingColor(v);
+        return html`<div class="ci-crave" key=${q.id} style=${`--c:${c}`}>
+          <div class="ci-crave-top"><span>${q.emoji} ${q.label}</span><span class="ci-crave-v ${v == null ? 'unset' : ''}">${v == null ? 'Slide to log' : html`<b>${v}</b> ${cravingWord(v)}`}</span></div>
+          <input type="range" min="0" max="10" step="1" value=${v ?? 0} style=${`--c:${c};--p:${((v ?? 0) / 10) * 100}%`}
+            class="ci-range ${v == null ? 'unset' : ''}" aria-label=${`${q.label} craving`}
+            onInput=${(e) => { const n = +e.target.value; if (n !== v) { haptic(4); set({ [q.id]: n }); } }} />
+        </div>`;
+      }))}
 
-    ${s.quits.length > 0 && html`<div class="card ci-card">
-      <div class="ci-h"><span>Cravings</span><small>0 none · 10 strongest</small></div>
-      ${s.quits.map((q) => html`<div class="slider-row ci-slider" key=${q.id}>
-        <div class="slider-top"><span>${q.emoji} ${q.label}</span><span class="slider-v" style=${`--c:${q.color}`}><b>${entry[q.id] ?? '–'}</b> ${cravingWord(entry[q.id])}</span></div>
-        <input type="range" min="0" max="10" step="1" value=${entry[q.id] ?? 0} style="--c:${q.color};--p:${((entry[q.id] ?? 0) / 10) * 100}%"
-          class=${entry[q.id] == null ? 'unset' : ''} aria-label=${`${q.label} craving`}
-          onInput=${(e) => { const v = +e.target.value; if (v !== entry[q.id]) { haptic(4); set({ [q.id]: v }); } }} />
-      </div>`)}
-    </div>`}
-
-    <div class="card ci-card">
-      <div class="ci-h"><span>Sleep last night</span></div>
-      <div class="ci-sleep">
+      ${sec('Sleep last night', '', html`<div class="ci-sleep">
         ${SLEEP.map((l, i) => html`<button key=${l} class="ci-s ${entry.sleep === i + 1 ? 'on' : ''}" style=${`--c:${SLEEP_COLORS[i]}`} aria-pressed=${entry.sleep === i + 1}
-          onClick=${() => { haptic(8); set({ sleep: entry.sleep === i + 1 ? undefined : i + 1 }); }}><span class="ci-s-ic"><${Moon} /></span><small>${l}</small></button>`)}
-      </div>
-    </div>
+          onClick=${() => { haptic(8); set({ sleep: entry.sleep === i + 1 ? undefined : i + 1 }); }}><${MoonPhase} level=${i + 1} /><small>${l}</small></button>`)}
+      </div>`)}
 
-    <div class="card ci-card ci-notes">
-      <div class="ci-h"><span>Notes</span><small>Optional</small></div>
-      <${NoteBox} key=${day} value=${entry.note || ''} onSave=${(note) => set({ note })} />
-    </div>
+      ${sec('Notes', 'Optional', html`<div class="ci-note"><${NoteBox} key=${day} value=${entry.note || ''} onSave=${(note) => set({ note })} /></div>`)}
 
-    ${habits.length > 0 && html`<div class="card list ci-habits">
-      <div class="ci-h pad-h"><span>${isToday ? 'Habits today' : 'Habits that day'}</span></div>
-      ${habits.map((g) => {
+      ${habits.length > 0 && sec(isToday ? 'Habits today' : 'Habits that day', '', html`<div class="ci-habits">${habits.map((g) => {
         const done = (g.ticks || []).includes(day);
-        return html`<div class="row" key=${g.id}>
+        return html`<div class="ci-habit" key=${g.id}>
           <span class="row-ic tinted" style=${`--c:${g.color}`}><${GoalIcon} g=${g} /></span>
           <span class="row-main"><span class="row-title">${g.name}</span><span class="row-sub">${typeText(g)}</span></span>
           <button class="tick ${done ? 'on' : ''}" style="--c:${g.color}" aria-pressed=${done} onClick=${() => toggleTick(g.id, day)}>${Icon.check()}</button>
         </div>`;
-      })}
-    </div>`}
+      })}</div>`)}
+    </div>
+
+    ${s.quits.length > 0 && html`<div class="ci-sos"><${SosButton} compact /></div>`}
 
     <${WeekStrip} s=${s} day=${day} onPick=${pick} />
   <//>`;
