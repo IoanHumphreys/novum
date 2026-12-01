@@ -116,7 +116,7 @@ function ExerciseCard({ e, i, s, count }) {
       <button class="row tap" onClick=${() => { c(); setTimeout(() => openExercise(e.x), 350); }}><span class="row-main"><span class="row-title">How to do it and history</span></span><span class="row-chev">${Icon.chevron()}</span></button>
       ${i > 0 && html`<button class="row tap" onClick=${() => { c(); act((w) => { const [x] = w.ex.splice(i, 1); w.ex.splice(i - 1, 0, x); }); }}><span class="row-main"><span class="row-title">Move up</span></span></button>`}
       ${i < count - 1 && html`<button class="row tap" onClick=${() => { c(); act((w) => { const [x] = w.ex.splice(i, 1); w.ex.splice(i + 1, 0, x); }); }}><span class="row-main"><span class="row-title">Move down</span></span></button>`}
-      <button class="row tap" onClick=${() => { c(); setTimeout(() => pickExercises((ids) => ids[0] && act((w) => { w.ex[i] = { x: ids[0], sets: w.ex[i].sets.map(() => ({})) }; }), { title: 'Swap for' }), 350); }}><span class="row-main"><span class="row-title">Swap exercise</span></span></button>
+      <button class="row tap" onClick=${() => { c(); setTimeout(() => pickExercises((ids) => ids[0] && act((w) => { w.ex[i] = { x: ids[0], sets: w.ex[i].sets.map(() => ({})) }; }), { title: 'Swap for', single: true }), 350); }}><span class="row-main"><span class="row-title">Swap exercise</span></span></button>
       <button class="row tap danger" onClick=${() => { c(); act((w) => { w.ex.splice(i, 1); }); }}><span class="row-main"><span class="row-title">Remove from workout</span></span></button>
     </div></div>`);
   const cols = t === 't' ? ['kg', 'Secs'] : t === 'b' ? ['+kg', 'Reps'] : ['kg', 'Reps'];

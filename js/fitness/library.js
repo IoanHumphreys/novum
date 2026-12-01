@@ -21,7 +21,7 @@ function useFilter(s) {
   const bar = html`
     <div class="card search"><span class="search-ic">${Icon.search()}</span><input placeholder="Search exercises" autocapitalize="none" autocorrect="off" spellcheck="false" value=${q} onInput=${(e) => setQ(e.target.value)} /></div>
     <div class="chip-row fx-groups">${[{ id: 'all', label: 'All' }, ...GROUPS].map((x) => html`<button key=${x.id} class="chip ${g === x.id ? 'on' : ''}" onClick=${() => { haptic(); setG(x.id); }}>${x.label}</button>`)}</div>`;
-  return { list, bar };
+  return { list, bar, plain: !words.length && g === 'all' };
 }
 
 const exSub = (e) => `${MUSCLES[e.m]} · ${EQUIPMENT[e.eq]}`;
@@ -76,28 +76,55 @@ function Exercise({ id, close }) {
 }
 
 /* ---------- picker: choose one or more exercises ---------- */
-export function pickExercises(onPick, { title = 'Add exercises' } = {}) {
-  openSheet((close) => html`<${Picker} title=${title} close=${close} onPick=${onPick} />`, { tall: true });
+// Tap exercises to pick them (the circle shows the order), then the bar at the bottom adds them all.
+// With nothing searched: the ones you've used lately first, then everything under muscle headings.
+// single: one tap picks and closes (used for "Swap for").
+export function pickExercises(onPick, { title = 'Add exercises', single = false } = {}) {
+  openSheet((close) => html`<${Picker} title=${title} single=${single} close=${close} onPick=${onPick} />`, { tall: true });
 }
-function Picker({ title, close, onPick }) {
+// Exercises from your latest workouts (newest first), or from your routines if you haven't logged any yet
+function recentIds(s, max = 6) {
+  const out = [];
+  const add = (x) => { if (!out.includes(x) && out.length < max) out.push(x); };
+  [...(s.fitness?.workouts || [])].sort((a, b) => b.start - a.start).forEach((w) => w.ex.forEach((e) => add(e.x)));
+  if (!out.length) (s.fitness?.routines || []).forEach((r) => r.ex.forEach((e) => add(e.x)));
+  return out;
+}
+function Picker({ title, single, close, onPick }) {
   const s = S.getState();
-  const { list, bar } = useFilter(s);
+  const { list, bar, plain } = useFilter(s);
   const [sel, setSel] = useState([]);
-  const toggle = (id) => { haptic(); setSel(sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]); };
-  const add = () => { close(); onPick(sel); };
+  const toggle = (id) => {
+    haptic();
+    if (single) { close(); onPick([id]); return; }
+    setSel(sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]);
+  };
+  const add = () => { haptic(12); close(); onPick(sel); };
+  const row = (e) => html`<button class="row tap ${sel.includes(e.id) ? 'fx-sel' : ''}" key=${e.id} onClick=${() => toggle(e.id)}>
+    <${ExIcon} e=${e} /><span class="row-main"><span class="row-title">${e.n}</span><span class="row-sub">${exSub(e)}</span></span>
+    ${!single && html`<span class="fx-check ${sel.includes(e.id) ? 'on' : ''}">${sel.includes(e.id) ? sel.indexOf(e.id) + 1 : ''}</span>`}
+  </button>`;
+  let body;
+  if (!list.length) {
+    body = html`<div class="card list mt8"><div class="row"><span class="row-main"><span class="row-sub">Nothing matches. You can make your own exercise below.</span></span></div></div>`;
+  } else if (plain) {
+    // Nothing searched and no muscle chosen: recent first, then muscle headings
+    const recent = recentIds(s).map((id) => list.find((e) => e.id === id)).filter(Boolean);
+    const groups = [...GROUPS.map((g) => ({ ...g, ex: list.filter((e) => g.m.includes(e.m)) })), { id: 'other', label: 'Other', ex: list.filter((e) => !GROUPS.some((g) => g.m.includes(e.m))) }].filter((g) => g.ex.length);
+    body = html`
+      ${recent.length > 0 && html`<${Group} header="Recent">${recent.map(row)}<//>`}
+      ${groups.map((g) => html`<${Group} key=${g.id} header=${g.label}>${g.ex.map(row)}<//>`)}`;
+  } else {
+    body = html`<div class="card list mt8">${list.map(row)}</div>`;
+  }
   return html`
-    <${SheetBar} title=${title} left=${html`<button class="link" onClick=${close}>Cancel</button>`}
-      right=${html`<button class="link b" disabled=${!sel.length} onClick=${add}>Add${sel.length ? ` (${sel.length})` : ''}</button>`} />
-    <div class="sheet-body">
+    <${SheetBar} title=${title} left=${html`<button class="link" onClick=${close}>Cancel</button>`} />
+    <div class="sheet-body ${sel.length ? 'fx-pick-room' : ''}">
       ${bar}
-      <div class="card list mt8">
-        ${list.map((e) => html`<button class="row tap ${sel.includes(e.id) ? 'fx-sel' : ''}" key=${e.id} onClick=${() => toggle(e.id)}>
-          <${ExIcon} e=${e} /><span class="row-main"><span class="row-title">${e.n}</span><span class="row-sub">${exSub(e)}</span></span>
-          <span class="fx-check ${sel.includes(e.id) ? 'on' : ''}">${sel.includes(e.id) ? sel.indexOf(e.id) + 1 : ''}</span>
-        </button>`)}
-      </div>
-      <button class="btn btn-plain block" onClick=${() => openCustomEditor((id) => setSel([...sel, id]))}>${Icon.plus()} Make your own exercise</button>
-    </div>`;
+      ${body}
+      <button class="btn btn-plain block" onClick=${() => openCustomEditor((id) => (single ? (close(), onPick([id])) : setSel([...sel, id])))}>${Icon.plus()} Make your own exercise</button>
+    </div>
+    ${!single && sel.length > 0 && html`<div class="fx-pick-bar"><button class="btn btn-primary block big" onClick=${add}>${Icon.plus()} Add ${sel.length} ${sel.length === 1 ? 'exercise' : 'exercises'}</button></div>`}`;
 }
 
 /* ---------- your own exercise ---------- */
