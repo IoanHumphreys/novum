@@ -2261,7 +2261,7 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 @keyframes botPulse { 50% { transform: scale(1.06); } }
 
 .screen-bot { padding-bottom: calc(var(--tabh) + var(--sab) + 124px); }
-.bot-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.bot-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 
 /* Header: avatar at the top middle, with a glass pill under it holding the name and what Bot is doing */
 .bot-head {
@@ -2826,3 +2826,43 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 }
 /* Renu's header is taller with the page picker: keep it solid down past the picker so messages fade out behind it */
 .bot-head { background: linear-gradient(rgba(5, 8, 14, 0.98) 88%, rgba(5, 8, 14, 0)); padding-bottom: 20px; }
+
+/* ============ Ambient UI across the app ============
+   A very faint, slowly drifting light behind every screen: three soft blue and violet glows. Only transform and opacity
+   animate (cheap on phones), nothing sits on top of content, and Reduce Motion stops the drift. */
+.ambient { position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }
+.ambient i { position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; opacity: 0.55; will-change: transform; }
+.ambient i:nth-child(1) { left: -35vmax; top: -40vmax; background: radial-gradient(circle, rgba(59, 155, 255, 0.16), transparent 62%); animation: drift1 38s ease-in-out infinite alternate; }
+.ambient i:nth-child(2) { right: -40vmax; top: 10vh; background: radial-gradient(circle, rgba(140, 100, 255, 0.11), transparent 60%); animation: drift2 46s ease-in-out infinite alternate; }
+.ambient i:nth-child(3) { left: -20vmax; bottom: -55vmax; background: radial-gradient(circle, rgba(90, 200, 250, 0.10), transparent 60%); animation: drift3 52s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(18vw, 14vh) scale(1.12); } }
+@keyframes drift2 { to { transform: translate(-16vw, 22vh) scale(0.92); } }
+@keyframes drift3 { to { transform: translate(22vw, -12vh) scale(1.08); } }
+
+/* Renu: its own slow aurora behind the chat, a little brighter while it's thinking */
+.bot-bg::before, .bot-bg::after { content: ''; position: absolute; width: 120vmax; height: 70vmax; border-radius: 50%; pointer-events: none; transition: opacity 1.2s; will-change: transform; }
+.bot-bg::before { left: -30vmax; top: -25vmax; background: radial-gradient(closest-side, rgba(90, 170, 255, 0.20), transparent); opacity: 0.6; animation: aurora1 24s ease-in-out infinite alternate; }
+.bot-bg::after { right: -40vmax; top: 15vh; background: radial-gradient(closest-side, rgba(150, 110, 255, 0.16), transparent); opacity: 0.5; animation: aurora2 30s ease-in-out infinite alternate; }
+.bot-page.thinking .bot-bg::before, .bot-page.thinking .bot-bg::after { opacity: 1; }
+@keyframes aurora1 { to { transform: translate(14vw, 10vh) rotate(8deg) scale(1.1); } }
+@keyframes aurora2 { to { transform: translate(-12vw, 16vh) rotate(-10deg) scale(0.95); } }
+
+/* Renu's replies glow in: soft light on the words while they're being written, then one light sweep when a reply lands */
+.bot-text.live { text-shadow: 0 0 14px rgba(120, 180, 255, 0.35); }
+.bot-text.live > :last-child { animation: liveGlow 1.6s ease-in-out infinite; }
+@keyframes liveGlow { 50% { text-shadow: 0 0 18px rgba(140, 190, 255, 0.55); } }
+.bot-text.fresh { position: relative; animation: replyIn 0.7s ease-out both; }
+.bot-text.fresh::after { content: ''; position: absolute; inset: -4px -8px; pointer-events: none; border-radius: 12px;
+  background: linear-gradient(100deg, transparent 30%, rgba(160, 205, 255, 0.16) 50%, transparent 70%); background-size: 250% 100%;
+  animation: replySweep 1.4s ease-out 0.15s both; }
+@keyframes replyIn { from { text-shadow: 0 0 16px rgba(140, 190, 255, 0.6); } to { text-shadow: none; } }
+@keyframes replySweep { from { background-position: 120% 0; opacity: 1; } to { background-position: -40% 0; opacity: 0; } }
+
+/* Renu's header slides away while you scroll up through older messages, and back when you scroll down */
+.bot-head { transition: transform 0.32s var(--spring), opacity 0.25s; }
+.bot-head.away { transform: translateY(-105%); opacity: 0; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient i, .bot-bg::before, .bot-bg::after, .bot-text.live > :last-child, .bot-text.fresh, .bot-text.fresh::after { animation: none; }
+  .bot-head { transition: none; }
+}

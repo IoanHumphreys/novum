@@ -297,7 +297,7 @@ function Message({ s, m, onRetry, look, last, onSuggest }) {
   return html`<div class="bot-msg bot">
     <${BotAvatar} look=${look} size=${30} />
     <div class="bot-col">
-      <div class="bot-text"><${Rich} text=${m.text} /></div>
+      <div class=${`bot-text ${Date.now() - (m.t || 0) < 4000 ? 'fresh' : ''}`}><${Rich} text=${m.text} /></div>
       ${m.help && html`<${HelpCard} kind=${m.help} />`}
       ${m.acts?.length > 0 && html`<${Actions} s=${s} m=${m} />`}
       ${(m.learned || []).filter((x) => (s.bot.memory || []).some((y) => y.id === x.id)).map((x) => html`<div class="bot-learned" key=${x.id}>
@@ -467,6 +467,23 @@ export function Bot({ s }) {
   const [text, setText] = useState('');
   const kb = useKeyboard();
   const [page, setPage] = useState('chat');
+  // Scrolling up through older messages slides the header away; scrolling down (or reaching the top) brings it back
+  const [hideHead, setHideHead] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const from = Date.now();
+    // (the first second after opening is ignored: the tab switch moves the scroll position about while it settles)
+    const on = () => {
+      const y = window.scrollY;
+      const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 140;
+      if (Date.now() - from < 1000 || y < 80 || atBottom) setHideHead(false);
+      else if (y < last - 4) setHideHead(true);
+      else if (y > last + 4) setHideHead(false);
+      last = y;
+    };
+    addEventListener('scroll', on, { passive: true });
+    return () => removeEventListener('scroll', on);
+  }, []);
   const end = useRef(null);
   const box = useRef(null);
   const age = S.ageOf(s.profile);
@@ -510,7 +527,7 @@ export function Bot({ s }) {
   // Under Renu's name: pick the page, Chat or Personality (tapping Renu's face opens Personality too)
   const canPick = !blocked && !!b.agreedAt;
   const show = (p) => { if (p === page) return; haptic(); setPage(p); window.scrollTo(0, 0); };
-  const head = html`<header class="bot-head">
+  const head = html`<header class=${`bot-head ${hideHead ? 'away' : ''}`}>
     <span class="bot-aura float ${st.thinking ? 'busy' : ''}" role=${canPick ? 'button' : undefined} tabindex=${canPick ? 0 : undefined} aria-label=${canPick ? `${b.name}: personality` : undefined} onClick=${() => canPick && show('personality')}><${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} alive /></span>
     <div class="bot-who island ${st.thinking ? 'busy' : ''} ${canPick ? 'tappable' : ''}" key=${status} role=${canPick ? 'button' : undefined} tabindex=${canPick ? 0 : undefined} onClick=${() => canPick && show('personality')}>
       <div class="bot-name">${b.name}</div>
@@ -553,7 +570,7 @@ export function Bot({ s }) {
   }
 
   const canType = !blocked && !!b.agreedAt && page === 'chat';
-  return html`<div class="bot-page">
+  return html`<div class=${`bot-page ${st.thinking ? 'thinking' : ''}`}>
     <div class="bot-bg" style=${bgStyle(b.bg)} aria-hidden="true"></div>
     ${head}
     ${body}
