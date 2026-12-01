@@ -5,7 +5,7 @@ import { html, haptic, Icon, openSheet, SheetBar, Group, toast, Empty } from '..
 import { confirmSheet } from '../shared.js';
 import { PROGRAMMES, EXERCISES, exById } from './data.js';
 import * as A from '../api.js';
-import { contextFor } from '../tabs/bot.js';
+import { contextFor, renuOpen } from '../tabs/bot.js';
 import * as FitData from './data.js';
 import { pickExercises, ExIcon, openExercise } from './library.js';
 import { iconFor } from '../goal-icons.js';
@@ -113,7 +113,7 @@ function RoutineEditor({ id, close }) {
   const [ask, setAsk] = useState('');
   const [building, setBuilding] = useState(false);
   const [note, setNote] = useState('');
-  const canAsk = !s.bot?.blocked && !(S.ageOf(s.profile) != null && S.ageOf(s.profile) < 18) && !!s.bot?.agreedAt;
+  const canAsk = renuOpen() && !s.bot?.blocked && !(S.ageOf(s.profile) != null && S.ageOf(s.profile) < 18) && !!s.bot?.agreedAt;
   const build = async (text = ask) => {
     const t = text.trim();
     if (!t || building) return;

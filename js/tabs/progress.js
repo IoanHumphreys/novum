@@ -10,6 +10,7 @@ import { WrappedCard } from '../wrapped-card.js';
 import { iconFor } from '../goal-icons.js';
 import { QuitIcon } from '../shared.js';
 import { closeAllSheets } from '../ui.js';
+import { renuOpen } from './bot.js';
 
 /* ============ RENU'S TAKE ============ */
 // Two short lines on how the last 30 days went, worked out on the phone from your own numbers (no AI, nothing sent)
@@ -42,7 +43,7 @@ function RenuTake({ s }) {
     <div class="ai-k">${Icon.sparkle()} Renu’s take · last 30 days</div>
     ${lines.length ? lines.map((t, i) => html`<p class="rt-line" key=${i} style=${`--i:${i}`}>${t}</p>`)
       : html`<p class="rt-line">Check in, log a workout or ride out a craving, and I’ll sum up how you’re doing here.</p>`}
-    ${s.bot?.agreedAt && !s.bot?.blocked && html`<button class="rt-go" onClick=${() => { haptic(8); closeAllSheets(); location.hash = '#bot'; }}>Talk It Through with Renu ${Icon.chevron()}</button>`}
+    ${renuOpen() && s.bot?.agreedAt && !s.bot?.blocked && html`<button class="rt-go" onClick=${() => { haptic(8); closeAllSheets(); location.hash = '#bot'; }}>Talk It Through with Renu ${Icon.chevron()}</button>`}
   </div>`;
 }
 

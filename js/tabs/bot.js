@@ -119,6 +119,9 @@ export function contextFor(s, now = Date.now(), fit = null) {
   return lines.join('\n').slice(0, 4500);
 }
 
+// For now only the owner can use Renu (the server refuses everyone else too); others see "coming soon"
+export const renuOpen = () => !!A.getSession()?.user?.isAdmin;
+
 /* ---------- sending ---------- */
 let busy = false;
 async function send(text, onState) {
@@ -597,7 +600,8 @@ export function Bot({ s }) {
   const end = useRef(null);
   const box = useRef(null);
   const age = S.ageOf(s.profile);
-  const blocked = b.blocked || (age != null && age < 18);
+  const soon = !renuOpen();
+  const blocked = soon || b.blocked || (age != null && age < 18);
   const count = b.chat.length;
   const onState = (x) => setSt((o) => ({ ...o, ...x }));
   // Newest message in view: straight away when the tab opens, smoothly as new ones arrive
@@ -659,7 +663,11 @@ export function Bot({ s }) {
   </header>`;
 
   let body;
-  if (blocked) {
+  if (soon) {
+    body = html`<div class="bot-intro bot-soon"><h2>${b.name} is coming soon</h2>
+      <p>Your AI coach for cravings, training, sleep and habits is nearly ready. We’re testing it before everyone gets it.</p>
+      <p>Everything else in Renuvia works as normal, and Craving SOS is always there when you need it.</p></div>`;
+  } else if (blocked) {
     body = html`<div class="bot-intro"><h2>${b.name} is for adults</h2>
       <p>The AI coach is only for people aged 18 and over, because it talks about health and substances.</p>
       <p>Everything else in Renuvia is yours to use. If you need to talk to someone, FRANK (0300 123 6600) and your GP are there for you, and Samaritans (116 123) any time.</p></div>`;

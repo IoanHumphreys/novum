@@ -8,7 +8,7 @@ import * as A from '../api.js';
 import { html, haptic, useNow, openSheet, SheetBar, Group, Icon } from '../ui.js';
 import { TRIGGERS } from '../content.js';
 import { DAY } from '../shared.js';
-import { BotAvatar, bgStyle } from './bot.js';
+import { BotAvatar, bgStyle, renuOpen } from './bot.js';
 
 export const CRAVING_SECS = 600;
 const LINE_SECS = 30;
@@ -134,7 +134,7 @@ function CravingMode({ close }) {
       <//>
       <div class="cm-btns">
         <button class="btn btn-primary block big" onClick=${() => save(won, false)}>Done</button>
-        <button class="btn btn-plain block" onClick=${() => save(won, true)}>Talk It Through with ${b.name}</button>
+        ${renuOpen() && html`<button class="btn btn-plain block" onClick=${() => save(won, true)}>Talk It Through with ${b.name}</button>`}
       </div>
     </div>`;
   }
