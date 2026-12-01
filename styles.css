@@ -1951,11 +1951,14 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 .pill.ok { background: rgba(48, 209, 88, .16); color: var(--green); }
 .fx-rt { align-items: flex-start; }
 .fx-rt-c { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; }
-.fx-step { display: inline-flex; align-items: center; background: var(--fill); border-radius: 10px; }
-.fx-step button { width: 32px; height: 32px; font-size: 18px; color: var(--accent); }
-.fx-step button:disabled { color: var(--text-3); }
-.fx-step b { min-width: 20px; text-align: center; font-variant-numeric: tabular-nums; }
-.fx-reps { width: 72px; height: 32px; border: 0; outline: 0; border-radius: 10px; background: var(--fill); text-align: center; font-size: 15px; }
+/* Sets stepper: − number + in one even pill */
+.fx-step { display: inline-flex; align-items: center; gap: 2px; padding: 3px; background: var(--fill); border-radius: 12px; flex: none; }
+.fx-step button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; margin: 0; flex: none; border-radius: 9px; text-align: center;
+  font-size: 19px; font-weight: 600; line-height: 1; color: var(--accent); background: rgba(59, 155, 255, 0.14); }
+.fx-step button:active:not(:disabled) { transform: scale(0.92); }
+.fx-step button:disabled { color: var(--text-3); background: transparent; }
+.fx-step b { min-width: 26px; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; }
+.fx-reps { width: 72px; height: 36px; border: 0; outline: 0; border-radius: 10px; background: var(--fill); text-align: center; font-size: 15px; }
 .fx-rt-m { display: flex; flex-direction: column; }
 .fx-rt-m .icon-btn { width: 36px; height: 36px; }
 /* finished workout */

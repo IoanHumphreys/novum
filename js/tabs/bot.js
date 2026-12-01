@@ -142,7 +142,7 @@ function HelpCard({ kind }) {
   }
   return html`<div class="bot-help soft" role="note">
     <b>${Icon.alert()} Worth checking</b>
-    <small>Bot wasn’t sure about this one. A pharmacist, your GP, NHS 111 or FRANK (talktofrank.com) can give you a proper answer.</small>
+    <small>Nova wasn’t sure about this one. A pharmacist, your GP, NHS 111 or FRANK (talktofrank.com) can give you a proper answer.</small>
   </div>`;
 }
 
@@ -214,7 +214,7 @@ function BotSettings({ close }) {
     <div class="sheet-body">
       <div class="bot-set-hero" style=${bgStyle(b.bg)}><${BotAvatar} look=${b.look} size=${84} /><b>${b.name}</b></div>
       <div class="card bot-name-card"><${Field} label="Name"><input maxlength="20" autocapitalize="words" value=${b.name}
-        onChange=${(e) => set({ name: e.target.value.trim().slice(0, 20) || 'Bot' })} /></${Field}></div>
+        onChange=${(e) => set({ name: e.target.value.trim().slice(0, 20) || 'Nova' })} /></${Field}></div>
       <${Group} header="Look">
         <div class="bot-looks">${LOOKS.map((l) => html`<button class="bot-look ${b.look === l.id ? 'on' : ''}" onClick=${() => set({ look: l.id })} aria-pressed=${b.look === l.id}>
           <${BotAvatar} look=${l.id} size=${48} /><small>${l.name}</small></button>`)}</div>

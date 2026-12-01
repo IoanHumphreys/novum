@@ -8,7 +8,7 @@ import { html, haptic } from './ui.js';
 const STEPS = [
   { tab: 'home', e: '🏠', t: 'Home', d: 'Your streaks, money saved and what your body is doing right now. Craving? The big “Tap here” button gives you five minutes of guided breathing. The 🔔 at the top shows cheers from buddies.' },
   { tab: 'checkin', e: '✍️', t: 'Check-in', d: 'Twenty seconds a day: mood, cravings and sleep. The red dot means you haven’t checked in yet today. It’s how Novum spots your patterns.' },
-  { tab: 'bot', e: '💬', t: 'Bot', d: 'Your AI coach, in the middle of the bar. Ask about cravings, workouts, sleep or habits: it knows your progress. You can change its look and name.' },
+  { tab: 'bot', e: '💬', t: 'Nova', d: 'Your AI coach, in the middle of the bar. Ask about cravings, workouts, sleep or habits: it knows your progress. You can change its look and name.' },
   { tab: 'fitness', e: '🏋️', t: 'Fitness', d: 'Log workouts set by set, follow a starter plan, and keep your goals and habits here too.' },
   { tab: 'profile', e: '🤝', t: 'Profile', d: 'Your Progress is here: charts, Rewind and craving patterns. Add buddies by username, choose what they see, set up notifications and change your avatar. Quitting is easier together.' },
 ];

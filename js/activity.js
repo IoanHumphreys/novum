@@ -310,6 +310,8 @@ function Activity({ close }) {
         onSent=${(c, queued) => setDone((o) => ({ ...o, [x.id]: queued ? 'Will send when you’re back online' : `Sent ${c.e} ${c.l.toLowerCase()}` }))} />`;
     }
     if (x.kind === 'cheer' && x.who.buddy) return html`<button class="act-chip" onClick=${() => act(x, () => A.cheer(x.who.username, 'heart'), `Sent 💙 back to ${x.who.firstName}`)}>💙 Send one back</button>`;
+    // A request you already answered (here, in Buddies, or on another device): no buttons, just what happened
+    if ((x.kind === 'buddy_request' || x.kind === 'follow_request') && x.state && x.state !== 'pending') return x.state === 'accepted' ? html`<div class="act-done">✓ Accepted</div>` : null;
     if (x.kind === 'buddy_request') return html`<div class="act-btns">
       <button class="btn btn-primary sm" onClick=${() => act(x, () => A.buddyRespond(x.who.username, true), `You and ${x.who.firstName} are buddies`)}>Accept</button>
       <button class="btn btn-plain sm" onClick=${() => act(x, () => A.buddyRespond(x.who.username, false), 'Declined')}>Decline</button></div>`;

@@ -44,7 +44,7 @@ const TABS = [
   { id: 'home', label: 'Home', icon: Icon.home },
   { id: 'checkin', label: 'Check-in', icon: Icon.checkin },
   // Bot, the AI coach: a raised round button in the middle, showing the avatar you picked
-  { id: 'bot', label: 'Bot', raised: true },
+  { id: 'bot', label: 'Nova', raised: true },
   { id: 'fitness', label: 'Fitness', icon: Icon.dumbbell },
   { id: 'profile', label: 'Profile', icon: Icon.profile },
 ];
