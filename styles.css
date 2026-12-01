@@ -2751,3 +2751,8 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
   100% { transform: scale(1, 1); }
 }
 @media (prefers-reduced-motion: reduce) { .bot-who.island, .bot-who.island::after { animation: none; } }
+
+/* Admin: the one-off "Novum is now Renuvia" announcement, shown exactly as it'll go out */
+.announce b { display: block; font-size: 16px; margin-bottom: 4px; }
+.announce-k { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 4px 0 6px; }
+.announce-t { white-space: pre-line; font-size: 14px; color: var(--text-2); margin: 0 0 16px; line-height: 1.45; }
