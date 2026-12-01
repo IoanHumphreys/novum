@@ -1,4 +1,5 @@
-import{a as _,c as N,d as z,e as J}from"./c-GZU2OEQR.js";import{h as K}from"./c-TBEVKJG4.js";import{f as M,h as B}from"./c-M6N4V5QE.js";import{b as q}from"./c-YCTPD2QC.js";import{n as j}from"./c-YTNWWML2.js";import{Ba as k,Da as h,Ha as v,Ka as x,Oa as y,Q as E,S as F,T as Y,Ua as P,W as D,b as f,c as H,e as W,f as s}from"./c-FEBJF6YK.js";function G(){let[t,o]=f(F());return H(()=>Y(o),[]),t}function Z(){v(t=>s`<${tt} close=${t} />`,{tall:!0})}function tt({close:t}){let o=G(),u=Date.now(),n=o.fitness.routines;return s`
+/* novum-v99 */
+import{a as _,c as N,d as z,e as J}from"./c-6GZLDESU.js";import{h as K}from"./c-HHULVVJ3.js";import{f as M,h as B}from"./c-VWQ33GDS.js";import{b as q}from"./c-VRCAP766.js";import{n as j}from"./c-OTLJBSFR.js";import{Ba as k,Da as h,Ha as v,Ka as x,Oa as y,Q as E,S as F,T as Y,Ua as P,W as D,b as f,c as H,e as W,f as s}from"./c-7J2Z7LLY.js";function G(){let[t,o]=f(F());return H(()=>Y(o),[]),t}function Z(){v(t=>s`<${tt} close=${t} />`,{tall:!0})}function tt({close:t}){let o=G(),u=Date.now(),n=o.fitness.routines;return s`
     <${x} title="Routines" left=${s`<button class="link" onClick=${()=>O()}>New</button>`} right=${s`<button class="link b" onClick=${t}>Done</button>`} />
     <div class="sheet-body">
       ${n.length?s`<div class="fx-routines">${n.map(c=>s`<${K} key=${c.id} r=${c} s=${o} now=${u} busy=${!!o.fitness.active}

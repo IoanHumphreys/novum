@@ -33,21 +33,27 @@ function previousRelease() {
 const keep = previousRelease();
 for (const f of fs.existsSync(OUT) ? fs.readdirSync(OUT) : []) if (!keep.has(`${OUT}/${f}`)) fs.rmSync(path.join(OUT, f), { force: true });
 
+// Every release gets all-new file names: the release name (sw.js VERSION) goes in a comment at the top of each file, so its
+// fingerprint changes too. A file name is never reused by a later release, so a bad copy of one (once, the site's page was kept
+// as a new release's script on a phone, and dist/ files are cached for a year) can't come back in the next release.
+const RELEASE = (fs.readFileSync('sw.js', 'utf8').match(/const VERSION = '([^']+)'/) || [])[1] || 'dev';
+const stamp = { js: `/* ${RELEASE} */`, css: `/* ${RELEASE} */` };
+
 // The app: js/app.js and everything it imports. Each import('./x.js') becomes its own file.
 const app = await esbuild.build({
   entryPoints: ['js/app.js'], bundle: true, splitting: true, format: 'esm', minify: true,
   target: 'es2020', outdir: OUT, entryNames: '[name]-[hash]', chunkNames: 'c-[hash]',
-  legalComments: 'eof', metafile: true, logLevel: 'warning', charset: 'utf8',
+  legalComments: 'eof', metafile: true, logLevel: 'warning', charset: 'utf8', banner: stamp,
 });
 // boot.js runs first as a plain script (before modules), so it's minified on its own
 const boot = await esbuild.build({
   entryPoints: ['js/boot.js'], bundle: false, minify: true, target: 'es2020',
-  outdir: OUT, entryNames: '[name]-[hash]', metafile: true, logLevel: 'warning', charset: 'utf8',
+  outdir: OUT, entryNames: '[name]-[hash]', metafile: true, logLevel: 'warning', charset: 'utf8', banner: stamp,
 });
 // Styles: minified only (no target, so modern CSS such as color-mix() is left alone)
 const css = await esbuild.build({
   entryPoints: ['styles.css'], bundle: false, minify: true,
-  outdir: OUT, entryNames: '[name]-[hash]', metafile: true, logLevel: 'warning', charset: 'utf8',
+  outdir: OUT, entryNames: '[name]-[hash]', metafile: true, logLevel: 'warning', charset: 'utf8', banner: stamp,
 });
 
 const outs = (r) => Object.keys(r.metafile.outputs).map((p) => p.replace(/\\/g, '/'));
