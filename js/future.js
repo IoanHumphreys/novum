@@ -20,7 +20,7 @@ export function TipCard({ s }) {
     <div class="card tip-card">
       <div class="tip-top"><span class="tip-k">${off ? 'Another tip' : 'Tip of the day'}</span>
         <button class="link sm tip-next" onClick=${() => { haptic(); setOff(off + 1); }} aria-label="Show another tip">Another ↻</button></div>
-      <div class="tip-body" key=${tip.t}><span class="tip-e" aria-hidden="true">${tip.e}</span><p class="tip-t">${tip.t}</p></div>
+      <div class="tip-body" key=${tip.t}><span class="row-ic tinted tip-ic" style="--c:#5AC8FA" aria-hidden="true">${Icon.sparkle()}</span><p class="tip-t">${tip.t}</p></div>
     </div>
   </section>`;
 }

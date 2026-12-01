@@ -22,7 +22,7 @@ const openCredits = lazyOpen(() => import('../credits.js'), 'openCredits');
 import { MyGarden } from '../garden.js';
 import { openLetters } from '../letters.js';
 import { useActivity } from '../activity.js';
-import { firstName, confirmSheet } from '../shared.js';
+import { firstName, confirmSheet, QuitIcon } from '../shared.js';
 import { openWishlist, savedNow } from './home.js';
 import { openAddQuit, openQuitEditor, openTimeline } from '../quits.js';
 import { openReasons } from '../sos.js';
@@ -107,7 +107,7 @@ export function Profile({ s }) {
     <section class="group">
       <button class="card find-card tap" onClick=${() => openPeople('discover')}>
         <span class="row-ic tinted find-ic" style=${`--c:${TINT.social}`}>${Icon.search()}</span>
-        <span class="row-main"><span class="row-title">Find people</span><span class="row-sub">Search by name or @username, or browse public profiles</span></span>
+        <span class="row-main"><span class="row-title">Find people</span><span class="row-sub">Search or browse public profiles</span></span>
         <span class="row-chev">${Icon.chevron()}</span>
       </button>
     </section>
@@ -116,7 +116,7 @@ export function Profile({ s }) {
       ${s.quits.map((q) => {
         const start = S.quitStart(q).getTime();
         const d = Math.floor((now - start) / 864e5);
-        return html`<${Row} key=${q.id} icon=${q.emoji} tint=${q.color} title=${q.label}
+        return html`<${Row} key=${q.id} icon=${html`<${QuitIcon} q=${q} />`} tint=${q.color} title=${q.label}
           detail=${start > now ? 'Quit day soon' : plural(d, 'day')} chevron onClick=${() => openQuitEditor(q.id)} />`;
       })}
       ${s.quits.length < ADDICTIONS.length && html`<${Row} icon=${Icon.plus()} tint=${TINT.tools} title="Add something to quit" chevron onClick=${openAddQuit} />`}

@@ -110,7 +110,7 @@ export function ProfileHeader({ s }) {
   const n = (v) => (v == null ? '·' : v);
   return html`<div class="card ph">
     <button class="ph-banner" aria-label="Change banner" onClick=${() => openBannerPicker(s.social.banner, (b) => S.update((d) => { d.social.banner = b; }))}>
-      <${Banner} b=${s.social.banner} /><span class="ph-banner-edit">🎨</span>
+      <${Banner} b=${s.social.banner} /><span class="ph-banner-edit">${Icon.pencil()}</span>
     </button>
     <div class="ph-top">
       <button class="ph-av" aria-label="Change avatar" onClick=${() => openAvatarPicker(s.social.avatar, (a) => S.update((d) => { d.social.avatar = a; }))}>

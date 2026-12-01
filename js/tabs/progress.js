@@ -76,7 +76,7 @@ function Progress({ s }) {
     <${WrappedCard} s=${s} />
     ${s.quits.length > 0 && html`<button class="card rc-card tap" onClick=${openRecap}>
       <span class="rc-card-ic">📅</span>
-      <span class="row-main"><span class="row-title">Your week</span><span class="row-sub">Check-ins, cravings beaten, money saved and what your body did</span></span>
+      <span class="row-main"><span class="row-title">Your week</span><span class="row-sub">Your last 7 days at a glance</span></span>
       <span class="row-chev">${Icon.chevron()}</span>
     </button>`}
     ${goals27.length > 0 && html`<section class="group">

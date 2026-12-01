@@ -4,9 +4,9 @@
 import { html, haptic, openSheet, SheetBar, Group, Icon } from './ui.js';
 import * as S from './store.js';
 import { MOODS, MOOD_COLORS, healthFor, SLOGAN } from './content.js';
-import { areaIcon } from './shared.js';
-import { PALETTES, DEFAULT_BANNER, paintBanner } from './banner.js';
-import { openImageShare, FONT, spaced, fitFont, roundRect, hexA } from './celebrate.js';
+import { AreaIcon } from './shared.js';
+import { paintBanner } from './banner.js';
+import { openImageShare, FONT, spaced, fitFont, roundRect } from './celebrate.js';
 
 const DAY = 864e5;
 const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -92,7 +92,7 @@ function Recap({ close }) {
       </div>`}
       ${w.body.length > 0 && html`<${Group} header="What your body did this week">
         ${w.body.slice(0, 6).map((x) => html`<div class="row" key=${x.q.id + x.h}>
-          <span class="row-ic tint-ic" style=${`--c:${x.q.color}`}>${areaIcon(x.area)}</span>
+          <span class="row-ic tinted" style=${`--c:${x.q.color}`}><${AreaIcon} area=${x.area} /></span>
           <span class="row-main"><span class="row-title">${x.title}</span><span class="row-sub">${x.text}</span></span>
         </div>`)}
       <//>`}
@@ -107,7 +107,6 @@ export async function drawRecap(s, w) {
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
-  const [, c1, c2] = PALETTES[s.social?.banner?.palette] || PALETTES[DEFAULT_BANNER.palette];
   const bg = ctx.createLinearGradient(0, 0, 0, H);
   bg.addColorStop(0, '#0c1a33'); bg.addColorStop(0.5, '#060a14'); bg.addColorStop(1, '#04060b');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
@@ -124,34 +123,49 @@ export async function drawRecap(s, w) {
   const head = w.longest ? `Day ${w.days} ${w.longest.label} free` : 'My week in Novum';
   fitFont(ctx, head, 900, 92, 940); ctx.fillText(head, 540, 530);
   ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = `600 36px ${FONT}`; ctx.fillText(range(w.from, w.to), 540, 595);
-  // 2×2 stat tiles, each with a gradient in the banner colours
+  // The 7 days as mood dots (same as the Your week screen): filled in the mood's colour, an empty ring if no check-in
+  for (let i = 0; i < 7; i++) {
+    const d = S.addDays(new Date(w.to), i - 6);
+    const mood = s.checkins[S.dayKey(d)]?.mood;
+    const cx = 540 + (i - 3) * 120;
+    ctx.fillStyle = i === 6 ? '#fff' : 'rgba(255,255,255,0.45)'; ctx.font = `700 30px ${FONT}`;
+    ctx.fillText(d.toLocaleDateString('en-GB', { weekday: 'narrow' }), cx, 668);
+    ctx.beginPath(); ctx.arc(cx, 722, 26, 0, Math.PI * 2);
+    if (mood) { ctx.fillStyle = MOOD_COLORS[mood - 1]; ctx.fill(); } else { ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 4; ctx.stroke(); }
+  }
+  // 2×2 stat tiles: calm dark cards, a small coloured dot by each label (no emoji, no colour washes)
   const m = moodOf(w.mood);
   const tiles = [
-    ['✍️', `${w.checkins}/7`, 'check-ins'],
-    ['🛡️', String(w.beaten), w.beaten === 1 ? 'craving beaten' : 'cravings beaten'],
-    ['💷', S.money(w.saved, 0), 'saved'],
-    [m ? m.e : '🙂', m ? m.l : '–', 'average mood'],
+    ['#3B9BFF', 'Check-ins', `${w.checkins}/7`, w.checkins === 7 ? 'every single day' : 'days this week'],
+    ['#30D158', 'Cravings beaten', String(w.beaten), w.sos ? `of ${w.sos} in SOS` : 'this week'],
+    ['#FFD60A', 'Saved', S.money(w.saved, 0), 'this week'],
+    [m ? MOOD_COLORS[m.v - 1] : '#BF5AF2', 'Mood', m ? m.l : '–', 'on average'],
   ];
-  const TW = 440, TH = 300, GX = 60, X0 = (W - TW * 2 - GX) / 2, Y0 = 670;
-  tiles.forEach(([e, big, label], i) => {
+  const TW = 450, TH = 290, GX = 40, X0 = (W - TW * 2 - GX) / 2, Y0 = 800;
+  tiles.forEach(([c, label, big, unit], i) => {
     const x = X0 + (i % 2) * (TW + GX), y = Y0 + Math.floor(i / 2) * (TH + GX);
-    const g = ctx.createLinearGradient(x, y, x + TW, y + TH);
-    g.addColorStop(0, hexA(i % 2 ? c2 : c1, 0.42)); g.addColorStop(1, hexA(i % 2 ? c1 : c2, 0.12));
-    roundRect(ctx, x, y, TW, TH, 48); ctx.fillStyle = g; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.textAlign = 'left'; ctx.font = `64px ${FONT}`; ctx.fillText(e, x + 40, y + 100);
-    ctx.fillStyle = '#fff'; fitFont(ctx, big, 900, 96, TW - 80); ctx.fillText(big, x + 40, y + 205);
-    ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.font = `700 34px ${FONT}`; ctx.fillText(label, x + 40, y + 255);
+    roundRect(ctx, x, y, TW, TH, 44); ctx.fillStyle = '#111620'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.09)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.textAlign = 'left';
+    ctx.beginPath(); ctx.arc(x + 52, y + 70, 12, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.62)'; ctx.font = `700 34px ${FONT}`; ctx.fillText(label, x + 80, y + 82);
+    ctx.fillStyle = '#fff'; fitFont(ctx, big, 800, 92, TW - 80); ctx.fillText(big, x + 40, y + 195);
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.font = `600 30px ${FONT}`; ctx.fillText(unit, x + 40, y + 248);
   });
   // what my body did
   ctx.textAlign = 'center';
-  let y = Y0 + TH * 2 + GX + 90;
+  let y = Y0 + TH * 2 + GX + 100;
   if (w.body.length) {
-    ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = `800 32px ${FONT}`; spaced(ctx, 'MY BODY THIS WEEK', 540, y, 8);
-    ctx.fillStyle = '#fff';
-    for (const x of w.body.slice(0, 2)) { y += 74; const t = `${areaIcon(x.area)} ${x.title}`; fitFont(ctx, t, 800, 52, 940); ctx.fillText(t, 540, y); }
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = `700 36px ${FONT}`; ctx.fillText('My body this week', 540, y);
+    for (const x of w.body.slice(0, 2)) {
+      y += 76;
+      ctx.fillStyle = '#fff'; fitFont(ctx, x.title, 800, 50, 860);
+      const tw = ctx.measureText(x.title).width;
+      ctx.fillText(x.title, 540 + 14, y);
+      ctx.beginPath(); ctx.arc(540 - tw / 2 - 16, y - 16, 10, 0, Math.PI * 2); ctx.fillStyle = x.q.color || '#30D158'; ctx.fill();
+    }
   } else {
-    ctx.fillStyle = '#fff'; ctx.font = `800 52px ${FONT}`; ctx.fillText('One day at a time 💙', 540, y + 40);
+    ctx.fillStyle = '#fff'; ctx.font = `800 52px ${FONT}`; ctx.fillText('One day at a time', 540, y + 40);
   }
   ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = `500 36px ${FONT}`; ctx.fillText(SLOGAN, 540, 1760);
   ctx.fillStyle = '#5aaeff'; ctx.font = `800 36px ${FONT}`; ctx.fillText('novumdaily.com', 540, 1830);

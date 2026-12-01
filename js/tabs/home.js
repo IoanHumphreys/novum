@@ -14,7 +14,7 @@ import { BuddiesSection, refreshBuddies } from '../social.js';
 import { ActivityBell, refreshActivity } from '../activity.js';
 import { Avatar } from '../profile.js';
 import { syncNow } from '../sync.js';
-import { DAY, pad2, NEW_YEAR, fmtLeft, RING_LABEL, ringLeft, milestoneInfo, firstName, stageInfo, areaIcon, typeText, toggleTick, MoodFace } from '../shared.js';
+import { DAY, pad2, NEW_YEAR, fmtLeft, RING_LABEL, ringLeft, milestoneInfo, firstName, stageInfo, typeText, toggleTick, MoodFace, QuitIcon, AreaIcon } from '../shared.js';
 import { openNewYear } from './goals.js';
 import { openAddQuit, openQuitEditor, openTimeline, openSlip } from '../quits.js';
 import { openSos, openReasons } from '../sos.js';
@@ -38,7 +38,7 @@ function openShareChooser(qs) {
       <p class="muted center sheet-intro">Which streak would you like to share?</p>
       <div class="card list">
         ${qs.map((q) => html`<button class="row tap" key=${q.id} onClick=${() => { close(); setTimeout(() => shareQuits([q]), 350); }}>
-          <span class="row-ic tinted" style=${`--c:${q.color}`}>${q.emoji}</span>
+          <span class="row-ic tinted" style=${`--c:${q.color}`}><${QuitIcon} q=${q} /></span>
           <span class="row-main"><span class="row-title">${q.label}</span><span class="row-sub">${d(q)} day${d(q) === 1 ? '' : 's'} free</span></span>
           <span class="row-chev">${Icon.chevron()}</span></button>`)}
         <button class="row tap" onClick=${() => { close(); setTimeout(() => shareQuits(qs), 350); }}>
@@ -107,66 +107,10 @@ export function Home({ s, go }) {
         ${s.quits.length < ADDICTIONS.length && html`<${AddQuitCard} />`}
       </div>` : html`<button class="card add-first tap" onClick=${openAddQuit}>
         <span class="row-ic" style="background:#3B9BFF">${Icon.plus()}</span>
-        <span class="row-main"><span class="row-title">Track something you’re quitting</span><span class="row-sub">Vaping, smoking, alcohol, gambling and more</span></span>
+        <span class="row-main"><span class="row-title">Track something you’re quitting</span><span class="row-sub">Vaping, smoking, alcohol and more</span></span>
         <span class="row-chev">${Icon.chevron()}</span>
       </button>`}
     </section>
-
-    ${hasQuits && html`<section class="group">
-      <h2 class="group-h">When it gets hard</h2>
-      <div class="card support">
-        <button class="sup-sos" onClick=${openSos}>
-          <span class="sos-ic">🫁</span>
-          <span class="row-main"><span class="sos-t">Craving? Tap here</span><span class="sos-s">Five minutes of guided breathing. It will pass.</span></span>
-          <span class="row-chev">${Icon.chevron()}</span>
-        </button>
-        <button class="sup-slip" onClick=${() => openSlip()}>
-          <span class="sup-slip-e">🌱</span><span class="row-main">Slipped up? <b>Reset without the guilt</b></span><span class="row-chev">${Icon.chevron()}</span>
-        </button>
-        <button class="sup-slip" onClick=${openPlans}>
-          <span class="sup-slip-e">🧭</span><span class="row-main">Tough day coming? <b>Plan ahead</b></span><span class="row-chev">${Icon.chevron()}</span>
-        </button>
-        ${s.reasons.length > 0
-          ? html`<button class="sup-why" onClick=${openReasons}>
-              <span class="why-k">Remember why</span>
-              <span class="why-t">“${s.reasons[Math.floor(now / 864e5) % s.reasons.length].text}”</span>
-            </button>`
-          : html`<button class="sup-why add" onClick=${openReasons}>
-              <span class="why-k">Remember why</span>
-              <span class="why-add">+ Add your reasons for quitting</span>
-            </button>`}
-      </div>
-    </section>`}
-
-    <${LetterCard} s=${s} />
-
-    ${hasQuits && html`<${EventsCard} s=${s} />`}
-
-    ${hasQuits && html`<${TipCard} s=${s} />`}
-
-    <${BuddiesSection} />
-
-    ${hasQuits && html`<${WonBack} s=${s} monthly=${monthly} now=${now} />`}
-
-    ${hasQuits && html`<${FutureYou} s=${s} />`}
-
-    ${hasQuits && html`<section class="group">
-      <div class="group-h-row">
-        <h2 class="group-h">Milestones</h2>
-        ${!sameStart && html`<${Segmented} small options=${s.quits.map((q) => ({ value: q.id, label: q.label }))} value=${bq.id} onChange=${setBadgeQuit} />`}
-      </div>
-      <div class="badges">
-        ${MILESTONES.map((m) => {
-          const got = bDays >= m.days;
-          return html`<div class="badge ${got ? 'got' : ''}">
-            <div class="badge-medal">${got ? Icon.check() : m.short}</div>
-            <div class="badge-l">${m.label}</div>
-            <div class="badge-s">${got ? 'Earned' : `in ${fmtLeft(m.days - bDays)}`}</div>
-          </div>`;
-        })}
-      </div>
-      ${sameStart && s.quits.length > 1 && html`<p class="group-f">Counting for all of them, since you stopped at the same time.</p>`}
-    </section>`}
 
     <section class="group">
       <h2 class="group-h">Today</h2>
@@ -193,7 +137,7 @@ export function Home({ s, go }) {
           const h = S.quitElapsed(q, now) / 36e5;
           const st = stageInfo(q, h);
           return html`<button class="row tap body-row" onClick=${() => openTimeline(q.id)}>
-            <span class="row-ic tint-ic" style="--c:${q.color}" title=${st.current ? st.current.area : "Getting started"}>${st.current ? areaIcon(st.current.area) : "🌱"}</span>
+            <span class="row-ic tinted" style="--c:${q.color}" title=${st.current ? st.current.area : "Getting started"}><${AreaIcon} area=${st.current ? st.current.area : 'Long term'} /></span>
             <span class="row-main">
               <span class="row-title">${st.current ? st.current.title : 'Just getting started'}</span>
               <span class="row-sub">${st.current ? st.current.text : 'Your first changes start within hours.'}</span>
@@ -204,6 +148,63 @@ export function Home({ s, go }) {
         })}
       </div>
       <p class="group-f">General information, not medical advice.</p>
+    </section>`}
+
+    ${hasQuits && html`<section class="group">
+      <h2 class="group-h">When it gets hard</h2>
+      <div class="card support">
+        <button class="sup-sos" onClick=${openSos}>
+          <span class="row-ic tinted sos-line" style="--c:#FF9F0A">${Icon.lifebuoy()}</span>
+          <span class="row-main"><span class="sos-t">Having a craving?</span><span class="sos-s">Breathe through it with SOS. It will pass.</span></span>
+          <span class="row-chev">${Icon.chevron()}</span>
+        </button>
+        <button class="sup-slip" onClick=${() => openSlip()}>
+          <span class="row-ic tinted" style="--c:#30D158">${Icon.refresh()}</span><span class="row-main">Slipped up? <b>Reset without the guilt</b></span><span class="row-chev">${Icon.chevron()}</span>
+        </button>
+        <button class="sup-slip" onClick=${openPlans}>
+          <span class="row-ic tinted" style="--c:#5E5CE6">${Icon.calendar()}</span><span class="row-main">Tough day coming? <b>Plan ahead</b></span><span class="row-chev">${Icon.chevron()}</span>
+        </button>
+        ${s.reasons.length > 0
+          ? html`<button class="sup-why" onClick=${openReasons}>
+              <span class="why-k">Remember why</span>
+              <span class="why-t">“${s.reasons[Math.floor(now / 864e5) % s.reasons.length].text}”</span>
+            </button>`
+          : html`<button class="sup-why add" onClick=${openReasons}>
+              <span class="why-k">Remember why</span>
+              <span class="why-add">+ Add your reasons for quitting</span>
+            </button>`}
+      </div>
+    </section>`}
+
+    ${hasQuits && html`<${EventsCard} s=${s} />`}
+
+    <${LetterCard} s=${s} />
+
+    ${hasQuits && html`<${TipCard} s=${s} />`}
+
+    <${BuddiesSection} />
+
+    ${hasQuits && html`<${WonBack} s=${s} monthly=${monthly} now=${now} />`}
+
+    ${hasQuits && html`<${FutureYou} s=${s} />`}
+
+    ${hasQuits && html`<section class="group">
+      <div class="group-h-row">
+        <h2 class="group-h">Milestones</h2>
+        ${!sameStart && html`<${Segmented} small options=${s.quits.map((q) => ({ value: q.id, label: q.label }))} value=${bq.id} onChange=${setBadgeQuit} />`}
+      </div>
+      <div class="badges">
+        ${MILESTONES.map((m, i) => {
+          const got = bDays >= m.days;
+          const next = !got && (i === 0 || bDays >= MILESTONES[i - 1].days);
+          return html`<div class="badge ${got ? 'got' : ''} ${next ? 'next' : ''}">
+            <div class="badge-medal">${got ? Icon.check() : m.short}</div>
+            <div class="badge-l">${m.label}</div>
+            <div class="badge-s">${got ? 'Earned' : `in ${fmtLeft(m.days - bDays)}`}</div>
+          </div>`;
+        })}
+      </div>
+      ${sameStart && s.quits.length > 1 && html`<p class="group-f">Counting for all of them, since you stopped at the same time.</p>`}
     </section>`}
 
     ${toNY > 0 ? html`
@@ -274,7 +275,7 @@ export function QuitCard({ q }) {
   if (startMs > now) {
     const { d, h, m } = S.splitDuration(startMs - now);
     return html`<button class="card quit-card tap" onClick=${() => openQuitEditor(q.id)} style="--qc:${q.color}">
-      <div class="qc-head"><span class="qc-emoji">${q.emoji}</span><span class="qc-label">${q.label}: quit day coming up</span></div>
+      <div class="qc-head"><span class="qc-ic" style=${`--c:${q.color}`}><${QuitIcon} q=${q} /></span><span class="qc-label">${q.label}: quit day coming up</span></div>
       <div class="qc-body"><div class="qc-time">
         <span><b>${d}</b><small>${d === 1 ? 'day' : 'days'}</small></span><span><b>${pad2(h)}</b><small>hrs</small></span><span><b>${pad2(m)}</b><small>min</small></span>
       </div></div>
@@ -286,7 +287,7 @@ export function QuitCard({ q }) {
   const days = ms / DAY;
   const mi = milestoneInfo(days);
   return html`<button class="card quit-card tap" onClick=${() => openQuitEditor(q.id)} style="--qc:${q.color}">
-    <div class="qc-head"><span class="qc-emoji">${q.emoji}</span><span class="qc-label">${q.label} free</span>
+    <div class="qc-head"><span class="qc-ic" style=${`--c:${q.color}`}><${QuitIcon} q=${q} /></span><span class="qc-label">${q.label} free</span>
       ${q.monthly > 0 && html`<span class="qc-saved">${S.money(S.savedFor(q, ms))} saved</span>`}</div>
     <div class="qc-body">
       <div class="qc-time">
@@ -324,7 +325,7 @@ export function WishLine({ s }) {
   const now = useNow(60000);
   const saved = savedNow(s, now);
   const items = [...s.wishlist].sort((a, b) => a.price - b.price);
-  if (!items.length) return html`<div class="wish-line add">🎁 What could it buy? <b>Add something to save for</b></div>`;
+  if (!items.length) return html`<div class="wish-line add"><span class="wish-ic">${Icon.gift()}</span> What could it buy? <b>Add something to save for</b></div>`;
   const got = items.filter((w) => w.price <= saved);
   const next = items.find((w) => w.price > saved);
   return html`<div class="wish-line">

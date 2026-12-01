@@ -21,7 +21,7 @@ export function GoalsBody({ s }) {
   return html`
     <button class="card ny-mini tap" onClick=${openNewYear}>
       <span class="ny-mini-y">2027</span>
-      <span class="row-main"><span class="row-title">New Year ideas</span><span class="row-sub">Ready-made goals you can add in one tap</span></span>
+      <span class="row-main"><span class="row-title">New Year ideas</span><span class="row-sub">Ready-made goals, added in a tap</span></span>
       <span class="row-chev">${Icon.chevron()}</span>
     </button>
 

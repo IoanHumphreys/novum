@@ -4,6 +4,7 @@ import * as S from './store.js';
 import { html, haptic, openSheet, SheetBar, Segmented } from './ui.js';
 import { MILESTONES, healthFor } from './content.js';
 import * as A from './api.js';
+import { GoalIcon } from './goal-icons.js';
 
 export const DAY = 864e5;
 
@@ -140,3 +141,14 @@ export function MoodFace({ level }) {
     <path class="cf-mouth" d=${MOUTHS[level - 1]} />
   </svg>`;
 }
+
+// Line icons instead of emoji (emoji looked cheap next to the calm cards): one for each kind of quit, and one for
+// each part of the body the health timeline talks about. Drawn in currentColor, so a tinted box colours them.
+const QUIT_ICON = { vape: 'wind', weed: 'leaf', cigarettes: 'cigarette-off', alcohol: 'wine-off', gambling: 'shield-check', snus: 'shield-check', energy: 'zap', other: 'sparkles' };
+export const QuitIcon = ({ q }) => html`<${GoalIcon} g=${{ icon: QUIT_ICON[q?.kind] || 'sparkles' }} />`;
+const AREA_LINE = {
+  Appetite: 'utensils', Blood: 'heart-pulse', Body: 'dumbbell', Brain: 'brain', Breathing: 'wind', Circulation: 'heart-pulse', Dreams: 'moon',
+  Energy: 'zap', Fitness: 'footprints', Head: 'brain', Heart: 'heart', Liver: 'shield-check', 'Long term': 'sprout', Lungs: 'wind', Mind: 'brain',
+  Mood: 'smile', Safety: 'shield-check', Senses: 'sparkles', 'Sleep & mood': 'bed', Sleep: 'bed', Stomach: 'utensils',
+};
+export const AreaIcon = ({ area }) => html`<${GoalIcon} g=${{ icon: AREA_LINE[area] || 'sprout' }} />`;

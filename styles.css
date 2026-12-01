@@ -2628,3 +2628,56 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .ci-seg.cur small { color: var(--text); }
 .ci-seg:active { transform: scale(.9); }
 .ci-crave-top { margin-bottom: 10px; }
+
+/* ============ One look across the app (Dec 2026) ============ */
+/* 1. Buttons: soft corners everywhere (between square and fully round), like Nova's buttons and message box.
+      Small chips 10px; little labels/tags 7px. Progress bars and avatars stay round. */
+.btn, .btn.sm, .btn.big, .btn.block, .ub-go, .toast-btn, .fx-hero-btn, .wr-tease-btn { border-radius: 14px; }
+.btn.sm, .ub-go, .toast-btn, .wr-tease-btn { border-radius: 11px; }
+.chip, .cheer-pill, .act-chip, .status-chip { border-radius: 10px; }
+.pill, .schip, .status-tag, .together, .ph-vis, .bio-tag, .fx-plan-tags span, .ig-perks span { border-radius: 7px; }
+
+/* 3. Section headings: bold, sentence case, white (like the Check-in panel), instead of small grey capitals */
+.group-h { margin: 0 0 10px 4px; font-size: 19px; font-weight: 700; text-transform: none; letter-spacing: -0.01em; color: var(--text); }
+.sheet .group-h { font-size: 17px; margin-bottom: 8px; }
+.mini-h, .bs-h, .st-h, .act-gh { font-size: 16px; font-weight: 700; text-transform: none; letter-spacing: -0.01em; color: var(--text); }
+
+/* 4. Icon boxes in two sizes: 32px in rows, 40px on cards (12px corners); small label icons 28px */
+.row-ic { width: 32px; height: 32px; border-radius: 9px; }
+.find-card .find-ic, .cc-ic, .sos-line, .bwo-ic, .bs-ic { width: 40px; height: 40px; border-radius: 12px; }
+.find-card .find-ic .ic, .cc-ic .ic, .sos-line .ic, .bwo-ic .ic, .bs-ic .ic { width: 21px; height: 21px; }
+.fy-kic, .rc-ic { width: 28px; height: 28px; border-radius: 8px; }
+.fy-kic .ic, .rc-ic .ic { width: 16px; height: 16px; }
+.bp-ic { width: 32px; height: 32px; border-radius: 9px; }
+
+/* 2. Home: quit icons and the support card without emoji */
+.qc-ic { width: 26px; height: 26px; flex: none; border-radius: 8px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
+.qc-ic .ic { width: 15px; height: 15px; }
+.sup-sos { background: none; }
+.sup-sos:active, .sup-slip:active { background: var(--card-2); }
+.sup-slip .row-ic { width: 32px; height: 32px; }
+
+/* 5. Milestones: small calm circles (a tinted tick when earned, the next one outlined), no glow */
+.badge { width: 76px; padding: 12px 6px 10px; }
+.badge-medal { width: 38px; height: 38px; margin-bottom: 7px; font-size: 13px; border: 1.5px solid var(--fill-2); }
+.badge.got .badge-medal { background: rgba(48, 209, 88, 0.15); color: #30D158; border: 1.5px solid rgba(48, 209, 88, 0.35); box-shadow: none; }
+.badge.got .badge-medal .ic { width: 18px; height: 18px; stroke-width: 2.6; }
+.badge.next .badge-medal { border-color: var(--accent); color: var(--accent); }
+.badge-l { font-size: 13px; }
+.badge-s { font-size: 11.5px; }
+/* 8. Card subtitles stay on one line */
+.find-card .row-sub, .rc-card .row-sub, .add-first .row-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Labels inside cards in sentence case too (no small capitals), the tip without its emoji or colour wash */
+.tip-k, .why-k, .ev-k, .spc-k, .sos-card-k, .fx-hero-k { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 700; }
+.tip-card { background: var(--card); }
+.tip-ic { width: 32px; height: 32px; margin-top: 2px; }
+/* What you've won back: plain card, labels in sentence case, gift as a line icon */
+.wb-card.money-card { background: var(--card); box-shadow: none; }
+.wb-card .kicker { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 700; color: var(--text-2); }
+.wish-ic { display: inline-grid; place-items: center; width: 22px; height: 22px; vertical-align: -5px; color: #FFD60A; }
+.wish-ic .ic { width: 17px; height: 17px; }
+.ph-banner-edit .ic { width: 17px; height: 17px; }
+
+/* Mood dots (Profile Progress card, Your week, Check-in's last 7 days): softer, darker versions of the mood colours, no glow.
+   The full colours were too bright next to the calm cards. */
+.pc-day i.has, .rc-day i.has, .ci-wd.has i { background: color-mix(in srgb, var(--c) 58%, #141a26); box-shadow: none; }

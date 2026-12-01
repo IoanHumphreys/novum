@@ -89,7 +89,7 @@ export function BuddiesSection() {
     </div>`)}
     ${none ? html`<button class="card buddy-empty tap" onClick=${openBuddies}>
         <span class="buddy-e">🤝</span>
-        <span class="row-main"><span class="row-title">Quit with a mate</span><span class="row-sub">Add friends by username, see each other’s streaks and send a cheer when it gets hard.</span></span>
+        <span class="row-main"><span class="row-title">Quit with a mate</span><span class="row-sub">Add friends and cheer each other on</span></span>
         <span class="row-chev">${Icon.chevron()}</span>
       </button>`
     : d.buddies.length > 0 && html`<div class="card list">
