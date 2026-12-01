@@ -15,7 +15,7 @@ if (window.top !== window.self) {
   let sent = 0;
   // The release this phone has (newest "renuvia-vNN" offline copy), so the admin page can group errors by version
   const version = () => (window.caches ? caches.keys().then((ks) => ks.filter((k) => /^(?:novum|renuvia)-v\d+$/.test(k)).sort((a, b) => b.split('-v')[1] - a.split('-v')[1])[0] || 'none') : Promise.resolve('none')).catch(() => 'none');
-  const send = (place, message, detail) => version().then((v) => fetch('https://novum-push.ioanrhyshumph.workers.dev/errors', {
+  const send = (place, message, detail) => version().then((v) => fetch('https://api.renuvia.app/errors', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
     body: JSON.stringify({ place, version: v, message: String(message || 'Unknown').slice(0, 300), detail: `${String(detail || '').slice(0, 900)}\n${location.href}` }),
   })).catch(() => {});
@@ -90,7 +90,7 @@ if ('serviceWorker' in navigator) {
       if (Date.now() - last < 864e5) return;
       localStorage.setItem('novum.swReportAt', String(Date.now()));
     } catch { return; }
-    fetch('https://novum-push.ioanrhyshumph.workers.dev/errors', {
+    fetch('https://api.renuvia.app/errors', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
       body: JSON.stringify({ place: 'sw', version: 'page', message, detail: `${String(detail || '').slice(0, 900)}\n${location.href}` }),
     }).catch(() => {});
