@@ -91,7 +91,7 @@ export function CheckIn({ s }) {
     </div>
 
     ${s.quits.length > 0 && html`<button class="card ci-sos tap" onClick=${() => { haptic(); openSos(); }}>
-      <span class="row-ic tinted" style="--c:#FF9F0A">${Icon.lifebuoy()}</span>
+      <span class="row-ic tinted" style="--c:#5AC8FA"><${GoalIcon} g=${{ icon: 'waves' }} /></span>
       <span class="row-main"><span class="row-title">Having a craving?</span><span class="row-sub">Breathe through it with SOS</span></span>
       <span class="row-chev">${Icon.chevron()}</span>
     </button>`}

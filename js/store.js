@@ -37,7 +37,7 @@ export const DEFAULT_PREFS = { milestones: true, checkin: true, checkinAt: '21:0
 //   active: the workout in progress (same shape as a workout, no end; restEnd = when the rest timer ends) · rest: rest timer in seconds
 export const defaultFitness = () => ({ workouts: [], routines: [], custom: [], active: null, rest: 90 });
 
-export const defaultBot = () => ({ v: 2, name: 'Nova', look: 'blue', bg: 'night', useData: true, agreedAt: 0, chat: [] });
+export const defaultBot = () => ({ v: 3, name: 'Renu', look: 'blue', bg: 'night', useData: true, agreedAt: 0, chat: [] });
 
 export function defaultState() {
   return {
@@ -115,8 +115,8 @@ export function migrate(s) {
     social: { avatar: null, banner: null, bio: '', visibility: 'buddies', ...(s.social || {}) },
     notifyPrefs: { ...DEFAULT_PREFS, ...(s.notifyPrefs || {}), ...pickPrefs(s.notify) },
     fitness: { ...defaultFitness(), ...(s.fitness || {}) },
-    // v2: the coach's default name changed from Bot to Nova (a name you chose yourself is kept)
-    bot: { ...defaultBot(), ...(s.bot || {}), ...(s.bot && !s.bot.v ? { v: 2, name: s.bot.name === 'Bot' ? 'Nova' : s.bot.name } : {}) },
+    // The coach's default name: Bot, then Nova (v2), now Renu (v3). A name you chose yourself is kept.
+    bot: { ...defaultBot(), ...(s.bot || {}), ...(s.bot && (s.bot.v || 0) < 3 ? { v: 3, name: ['Bot', 'Nova'].includes(s.bot.name) || !s.bot.name ? 'Renu' : s.bot.name } : {}) },
   };
 }
 const pickPrefs = (n) => (n ? Object.fromEntries(Object.keys(DEFAULT_PREFS).filter((k) => k in n).map((k) => [k, n[k]])) : {});

@@ -116,7 +116,7 @@ export function Home({ s, go }) {
       <h2 class="group-h">Today</h2>
       <button class="card checkin-card tap" onClick=${() => go('checkin')}>
         ${ci && ci.mood ? html`
-          <span class="cc-face" style=${`--c:${MOOD_COLORS[ci.mood - 1]}`}><${MoodFace} level=${ci.mood} /></span>
+          <span class="row-ic tinted cc-ic" style="--c:#3B9BFF">${Icon.check()}</span>
           <span class="cc-main"><b>Checked in · feeling ${MOODS[ci.mood - 1].l.toLowerCase()}</b>
             <span>${s.quits.map((q) => `${q.label} craving ${ci[q.id] ?? '–'}/10`).join(' · ')}</span></span>`
         : html`
@@ -154,7 +154,7 @@ export function Home({ s, go }) {
       <h2 class="group-h">When it gets hard</h2>
       <div class="card support">
         <button class="sup-sos" onClick=${openSos}>
-          <span class="row-ic tinted sos-line" style="--c:#FF9F0A">${Icon.lifebuoy()}</span>
+          <span class="row-ic tinted sos-line" style="--c:#5AC8FA"><${GoalIcon} g=${{ icon: 'waves' }} /></span>
           <span class="row-main"><span class="sos-t">Having a craving?</span><span class="sos-s">Breathe through it with SOS. It will pass.</span></span>
           <span class="row-chev">${Icon.chevron()}</span>
         </button>

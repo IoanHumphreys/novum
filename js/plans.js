@@ -61,7 +61,7 @@ function PlanEditor({ trigger, close }) {
 
 /* ---------- one tough day ---------- */
 export function openEvent(ev, onDone) { openSheet((close) => html`<${EventEditor} ev=${ev} close=${() => { close(); onDone?.(); }} />`, { tall: true }); }
-// ev without an id is a new tough day filled in for you (from Nova); with an id it's one you're editing
+// ev without an id is a new tough day filled in for you (from Renu); with an id it's one you're editing
 function EventEditor({ ev, close }) {
   const editing = !!ev?.id;
   const [f, setF] = useState(ev || { title: '', emoji: '🎉', date: S.dayKey(S.addDays(new Date(), 1)), trigger: '', plan: '' });

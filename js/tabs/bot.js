@@ -134,15 +134,15 @@ async function askAgain(id, onState) {
     onState({ thinking: false, live: '', error: e.message });
   } finally { busy = false; }
 }
-// The app's exercise library, sent so Nova's workouts only use exercises the app knows (same text every time, so the server caches it)
+// The app's exercise library, sent so Renu's workouts only use exercises the app knows (same text every time, so the server caches it)
 let library = '';
-// (the fitness code loads when Nova first needs it: Nova itself loads at start, the exercise library needn't)
+// (the fitness code loads when Renu first needs it: Renu itself loads at start, the exercise library needn't)
 const fitData = () => import('../fitness/data.js');
 const startWorkout = (r) => import('../fitness/logger.js').then((m) => m.startWorkout(r));
 const libraryText = async () => library || (library = (await fitData()).EXERCISES.map((e) => `${e.id}: ${e.n}`).join('\n'));
 
-/* ---------- buttons under Nova's replies ---------- */
-// Nova suggests, the person taps: nothing happens without a tap. One-off actions remember they're done.
+/* ---------- buttons under Renu's replies ---------- */
+// Renu suggests, the person taps: nothing happens without a tap. One-off actions remember they're done.
 const markDone = (msgId, i, extra = {}) => S.update((d) => { const a = d.bot.chat.find((m) => m.id === msgId)?.acts?.[i]; if (a) Object.assign(a, { done: true }, extra); });
 const findRoutine = (s, name) => s.fitness.routines.find((r) => r.name.trim().toLowerCase() === String(name).trim().toLowerCase());
 const ACT_LOOK = {
@@ -181,7 +181,7 @@ function Actions({ s, m }) {
     })}</div>`}`;
 }
 const repsText = (r) => String(r || '').replace(/(\d)\s*-\s*(\d)/g, '$1–$2');
-// A workout Nova wrote, as a card: the exercises with sets × reps, then Save (to your routines) and Start
+// A workout Renu wrote, as a card: the exercises with sets × reps, then Save (to your routines) and Start
 function WorkoutCard({ s, m, a, i }) {
   const [fit, setFit] = useState(null);
   useEffect(() => { fitData().then(setFit).catch(() => {}); }, []);
@@ -235,7 +235,7 @@ function HelpCard({ kind }) {
   }
   return html`<div class="bot-help soft" role="note">
     <b>${Icon.alert()} Worth checking</b>
-    <small>Nova wasn’t sure about this one. A pharmacist, your GP, NHS 111 or FRANK (talktofrank.com) can give you a proper answer.</small>
+    <small>Renu wasn’t sure about this one. A pharmacist, your GP, NHS 111 or FRANK (talktofrank.com) can give you a proper answer.</small>
   </div>`;
 }
 
@@ -315,7 +315,7 @@ function BotSettings({ close }) {
     <div class="sheet-body">
       <div class="bot-set-hero" style=${bgStyle(b.bg)}><${BotAvatar} look=${b.look} size=${84} /><b>${b.name}</b></div>
       <div class="card bot-name-card"><${Field} label="Name"><input maxlength="20" autocapitalize="words" value=${b.name}
-        onChange=${(e) => set({ name: e.target.value.trim().slice(0, 20) || 'Nova' })} /></${Field}></div>
+        onChange=${(e) => set({ name: e.target.value.trim().slice(0, 20) || 'Renu' })} /></${Field}></div>
       <${Group} header="Look">
         <div class="bot-looks">${LOOKS.map((l) => html`<button class="bot-look ${b.look === l.id ? 'on' : ''}" onClick=${() => set({ look: l.id })} aria-pressed=${b.look === l.id}>
           <${BotAvatar} look=${l.id} size=${48} /><small>${l.name}</small></button>`)}</div>
@@ -432,7 +432,7 @@ export function Bot({ s }) {
   const go = () => { const t = text; setText(''); if (box.current) box.current.style.height = ''; ask(t); };
   const retry = (id) => { if (busy) return; onState({ thinking: true, error: '' }); busy = true; askAgain(id, onState); };
   const status = statusFor(st.thinking);
-  // Nova's follow-up ideas for its latest reply sit just above the message box, only while you're at the
+  // Renu's follow-up ideas for its latest reply sit just above the message box, only while you're at the
   // bottom of the chat: scrolling up to read older messages hides them, coming back down shows them again
   const atEnd = useAtEnd();
   const lastMsg = b.chat[b.chat.length - 1];

@@ -41,7 +41,7 @@ export async function call(method, path, body) {
   return data;
 }
 
-// A reply that arrives as it's written (Nova): the server sends one JSON object per line, and onLine gets
+// A reply that arrives as it's written (Renu): the server sends one JSON object per line, and onLine gets
 // each one as soon as it lands. Errors before the stream starts come back like call()'s.
 export async function stream(path, body, onLine) {
   const s = getSession();

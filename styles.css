@@ -2756,3 +2756,11 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .announce b { display: block; font-size: 16px; margin-bottom: 4px; }
 .announce-k { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 4px 0 6px; }
 .announce-t { white-space: pre-line; font-size: 14px; color: var(--text-2); margin: 0 0 16px; line-height: 1.45; }
+
+/* Home "Today": the check-in card and the Start training card share one layout, so their icons line up in one column */
+.checkin-card, .fx-home { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; text-align: left; }
+.checkin-card .cc-ic, .fx-home .fx-home-ic { width: 40px; height: 40px; border-radius: 12px; flex: none; }
+.checkin-card .cc-ic .ic, .fx-home .fx-home-ic .ic { width: 21px; height: 21px; }
+/* "When it gets hard": all three rows use the same 40px icon box, so they line up */
+.sup-slip .row-ic { width: 40px; height: 40px; border-radius: 12px; }
+.sup-slip .row-ic .ic { width: 21px; height: 21px; }

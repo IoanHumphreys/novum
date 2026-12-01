@@ -1,7 +1,7 @@
-// Craving mode: ride out a craving with Nova. A calm full-height screen: Nova breathes with you (in 4, hold 4,
-// out 6, the same rhythm as Craving SOS), a ring counts down 10 minutes, and a short line from Nova changes
-// every half minute. Say "It's passed" any time; at the end Nova asks how it went. It's logged like an SOS
-// craving, and Nova leaves a note in your chat so the conversation can carry on from there.
+// Craving mode: ride out a craving with Renu. A calm full-height screen: Renu breathes with you (in 4, hold 4,
+// out 6, the same rhythm as Craving SOS), a ring counts down 10 minutes, and a short line from Renu changes
+// every half minute. Say "It's passed" any time; at the end Renu asks how it went. It's logged like an SOS
+// craving, and Renu leaves a note in your chat so the conversation can carry on from there.
 import { useState, useEffect, useRef } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
 import * as A from '../api.js';
@@ -18,7 +18,7 @@ export function openCravingMode() {
   openSheet((close) => html`<${CravingMode} close=${close} />`, { tall: true });
 }
 
-// What Nova says while you wait: some from your own data, some simple things to try. Shuffled a little each time.
+// What Renu says while you wait: some from your own data, some simple things to try. Shuffled a little each time.
 function linesFor(s) {
   const top = [...s.quits].sort((a, b) => S.quitElapsed(b) - S.quitElapsed(a))[0];
   const days = top ? Math.floor(S.quitElapsed(top) / DAY) : 0;
@@ -81,7 +81,7 @@ function CravingMode({ close }) {
   const secs = () => Math.round((Date.now() - started) / 1000);
   const finish = (beaten) => { haptic(15); if (beaten) A.sosPulse('beaten').catch(() => {}); setStep(beaten ? 'won' : 'slip'); };
   const more = () => { haptic(10); setT0(Date.now()); setTotal(300); setStep('ride'); };
-  // Save the craving, and leave a note from Nova in the chat (written here, so no message is used up)
+  // Save the craving, and leave a note from Renu in the chat (written here, so no message is used up)
   const save = (beaten, talk) => {
     const n = s.cravings.filter((c) => c.beaten).length + (beaten ? 1 : 0);
     const mins = Math.max(1, Math.round(secs() / 60));
