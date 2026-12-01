@@ -2883,3 +2883,24 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .ru-n { font-size: 11px; color: var(--text-3); }
 .ru-d { font-size: 11px; color: var(--text-3); }
 .ru-why { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--text-2); }
+
+/* ---------- Renu: Stop, Copy, Edit (v121) ---------- */
+.bot-send.stop { opacity: 1; background: rgba(255, 255, 255, 0.16); box-shadow: none; }
+.bot-send.stop .ic { width: 20px; height: 20px; }
+.bot-copy { display: inline-grid; place-items: center; width: 30px; height: 28px; border-radius: 10px; color: var(--text-3); opacity: 0.75; }
+.bot-copy .ic { width: 15px; height: 15px; }
+.bot-copy:active { background: rgba(255, 255, 255, 0.07); color: var(--text); }
+.bot-edit { align-self: flex-end; display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 4px 8px; font-size: 12.5px; font-weight: 600; color: var(--text-3); border-radius: 10px; }
+.bot-edit .ic { width: 13px; height: 13px; }
+.bot-edit:active { background: rgba(255, 255, 255, 0.07); }
+.bot-stopped { display: block; margin-top: 6px; font-size: 12.5px; color: var(--text-3); }
+
+/* ---------- Renu's header, v121: the face sits a little over the top of its name island, for more room to read the chat ---------- */
+.bot-head { padding-top: calc(var(--sat) + 4px); }
+.bot-head .bot-aura { z-index: 2; }
+.bot-head .bot-who.island { margin-top: -14px; padding-top: 14px; }
+.bot-head .bot-pages { margin-top: 7px; }
+
+/* Home's title: the same RENUVIA wordmark as the foot of Profile (spaced capitals), scaled up (v121) */
+.large-title.brand { letter-spacing: 0.22em; font-size: 28px; font-weight: 700; }
+.nav-title.brand { letter-spacing: 0.3em; font-size: 15px; }

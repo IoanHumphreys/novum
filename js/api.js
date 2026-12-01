@@ -42,8 +42,10 @@ export async function call(method, path, body) {
 }
 
 // A reply that arrives as it's written (Renu): the server sends one JSON object per line, and onLine gets
-// each one as soon as it lands. Errors before the stream starts come back like call()'s.
-export async function stream(path, body, onLine) {
+// each one as soon as it lands. Errors before the stream starts come back like call()'s. Aborting `signal` (Stop)
+// throws an error with .stopped set.
+const stoppedError = () => { const e = new Error('Stopped'); e.stopped = true; return e; };
+export async function stream(path, body, onLine, signal) {
   const s = getSession();
   let res;
   try {
@@ -51,8 +53,10 @@ export async function stream(path, body, onLine) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(s?.token ? { Authorization: `Bearer ${s.token}` } : {}) },
       body: JSON.stringify(body),
+      signal,
     });
   } catch {
+    if (signal?.aborted) throw stoppedError();
     const e = new Error('Can’t reach Renuvia. Check your connection and try again.');
     e.offline = true;
     throw e;
@@ -81,6 +85,7 @@ export async function stream(path, body, onLine) {
       flush(false);
     }
   } catch {
+    if (signal?.aborted) throw stoppedError();
     const e = new Error('The connection dropped. Try again.');
     e.offline = true;
     throw e;

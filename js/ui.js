@@ -243,18 +243,18 @@ function usePullToRefresh(onRefresh) {
   return { pull, busy };
 }
 
-export function Page({ title, eyebrow, sub, right, titleRight, children, onRefresh }) {
+export function Page({ title, eyebrow, sub, right, titleRight, children, onRefresh, brand }) {
   const { pull, busy } = usePullToRefresh(onRefresh);
   return html`<div class="page">
     ${onRefresh && html`<div class="ptr ${busy ? 'busy' : ''} ${pull >= 64 ? 'ready' : ''}" style=${`height:${pull}px;opacity:${Math.min(1, pull / 48)}`} aria-hidden=${!busy}>
       <svg viewBox="0 0 24 24" style=${busy ? '' : `transform:rotate(${pull * 4}deg)`}><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg>
     </div>`}
     <header class="nav">
-      <div class="nav-inner"><div class="nav-title">${title}</div><div class="nav-right">${right}</div></div>
+      <div class="nav-inner"><div class=${`nav-title ${brand ? "brand" : ""}`}>${title}</div><div class="nav-right">${right}</div></div>
     </header>
     <div class="lt">
       ${eyebrow && html`<div class="eyebrow">${eyebrow}</div>`}
-      ${titleRight ? html`<div class="lt-row"><h1 class="large-title">${title}</h1>${titleRight}</div>` : html`<h1 class="large-title">${title}</h1>`}
+      ${titleRight ? html`<div class="lt-row"><h1 class=${`large-title ${brand ? "brand" : ""}`}>${title}</h1>${titleRight}</div>` : html`<h1 class=${`large-title ${brand ? "brand" : ""}`}>${title}</h1>`}
       ${sub && html`<div class="lt-sub">${sub}</div>`}
     </div>
     ${children}

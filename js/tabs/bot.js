@@ -52,7 +52,32 @@ export function BotAvatar({ look, size = 72, thinking = false, alive = false }) 
 
 /* ---------- what Bot knows about you ---------- */
 const DAY = 864e5;
-export function contextFor(s, now = Date.now()) {
+// What they actually lifted, so Renu can suggest real progress ("add 2.5 kg to your bench"): the last three workouts
+// with their working sets, and the best set for the exercises they do most. Needs the fitness code (fit).
+function workoutDetail(s, fit, now) {
+  const done = fit.history(s).filter((w) => w.end);
+  if (!done.length) return [];
+  const lines = ['Their last workouts (newest first, working sets as kg × reps):'];
+  for (const w of done.slice(0, 3)) {
+    const ago = Math.floor((now - new Date(w.end).getTime()) / DAY);
+    const ex = w.ex.slice(0, 8).map((e) => {
+      const x = fit.exById(e.x, s);
+      const sets = e.sets.filter((z) => z.d && !z.w);
+      return sets.length ? `${x.n} ${sets.slice(0, 5).map((z) => fit.setText(z, x.t)).join(', ')}` : '';
+    }).filter(Boolean);
+    if (ex.length) lines.push(`- ${w.name || 'Workout'}, ${ago === 0 ? 'today' : ago === 1 ? 'yesterday' : `${ago} days ago`}: ${ex.join('; ')}`);
+  }
+  const count = {};
+  for (const w of done.slice(0, 30)) for (const e of w.ex) count[e.x] = (count[e.x] || 0) + 1;
+  const bests = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id]) => {
+    const b = fit.bestSet(s, id);
+    const x = fit.exById(id, s);
+    return b ? `${x.n} ${fit.setText(b.set, x.t)}` : '';
+  }).filter(Boolean);
+  if (bests.length) lines.push(`Best sets ever: ${bests.join('; ')}`);
+  return lines.length > 1 ? lines : [];
+}
+export function contextFor(s, now = Date.now(), fit = null) {
   const lines = [];
   const age = S.ageOf(s.profile);
   if (age) lines.push(`Age: ${age}`);
@@ -84,13 +109,14 @@ export function contextFor(s, now = Date.now()) {
     const ago = Math.floor((now - new Date(last.end).getTime()) / DAY);
     lines.push(`Workouts in the last 4 weeks: ${wos.length}; last one "${last.name || 'Workout'}" ${ago === 0 ? 'today' : ago === 1 ? 'yesterday' : `${ago} days ago`}`);
   } else if (s.fitness?.workouts?.length) lines.push('No workouts logged in the last 4 weeks.');
+  if (fit) lines.push(...workoutDetail(s, fit, now));
   if (s.fitness?.routines?.length) lines.push(`Saved routines: ${s.fitness.routines.slice(0, 10).map((r) => r.name).join(', ')}`);
   const goals = (s.goals || []).filter((g) => !S.isGoalDone(g, s)).slice(0, 5);
   if (goals.length) lines.push(`Goals: ${goals.map((g) => g.name).join('; ')}`);
   if (s.reasons?.length) lines.push(`Their reasons for quitting: ${s.reasons.slice(0, 5).map((r) => (typeof r === 'string' ? r : r.text)).filter(Boolean).join('; ')}`);
   const soon = (s.events || []).filter((e) => !e.outcome && e.date >= S.dayKey(new Date(now))).slice(0, 2);
   if (soon.length) lines.push(`Tough days coming up: ${soon.map((e) => `${e.title} on ${S.fmtDate(e.date, { day: 'numeric', month: 'short' })}`).join('; ')}`);
-  return lines.join('\n').slice(0, 3000);
+  return lines.join('\n').slice(0, 4500);
 }
 
 /* ---------- sending ---------- */
@@ -123,20 +149,22 @@ async function askAgain(id, onState, again = false) {
   const { list, roll, rollUpto } = windowFor(s.bot.chat, s.bot.summary, id);
   const autos = (s.bot.memory || []).filter((m) => m.auto);
   const tidy = s.bot.learn !== false && (s.bot.memory || []).length >= MEMORY_MAX && autos.length >= 4 && !(Date.now() - (s.bot.tidyAt || 0) < DAY);
+  // The reply arrives as it's written: show it growing (st.live), then save the finished one
+  let live = '';
+  const ctrl = new AbortController();
+  current = { id, ctrl };
   try {
-    // The reply arrives as it's written: show it growing (st.live), then save the finished one
-    let live = '';
     let r = null;
     let failed = null;
     let dropped = false;
-    await A.stream('/bot/stream', { reqId: id, messages: list.map((m) => ({ role: m.role, text: m.text })), context: s.bot.useData ? contextFor(s) : '', botName: s.bot.name, library: await libraryText(),
+    await A.stream('/bot/stream', { reqId: id, messages: list.map((m) => ({ role: m.role, text: m.text })), context: s.bot.useData ? contextFor(s, Date.now(), await fitData().catch(() => null)) : '', botName: s.bot.name, library: await libraryText(),
       style: s.bot.style, focus: s.bot.focus || [], memory: (s.bot.memory || []).map((m) => m.text), learn: s.bot.learn !== false,
       summary: s.bot.summary?.text || '', ...(roll ? { rollBefore: roll.text.slice(0, 80) } : {}), ...(tidy ? { tidy: autos.map((m) => m.text) } : {}) }, (l) => {
       if (l.t === 'd') { live += l.x; onState({ live }); }
       else if (l.t === 'reset') { live = ''; onState({ live }); }
       else if (l.t === 'done') r = l;
       else if (l.t === 'error') failed = new Error(l.error);
-    }).catch((e) => { if (!e.offline || again || !navigator.onLine) throw e; dropped = true; });
+    }, ctrl.signal).catch((e) => { if (e.stopped || !e.offline || again || !navigator.onLine) throw e; dropped = true; });
     if (!r && !failed && !again && (dropped || live)) {
       // The connection dropped part way: ask once more. The server finished the reply anyway and hands it over free.
       onState({ live: '' });
@@ -167,10 +195,29 @@ async function askAgain(id, onState, again = false) {
     if (r.reaction) haptic(10);
     onState({ thinking: false, live: '', error: '', left: r.left });
   } catch (e) {
+    // Stopped: keep what Renu had written so far, marked as stopped
+    if (e.stopped) {
+      S.update((d) => {
+        const mine = d.bot.chat.find((m) => m.id === id);
+        if (mine) delete mine.failed;
+        if (live.trim()) d.bot.chat.push({ id: S.uid(), rid: id, role: 'bot', text: live.trim(), t: Date.now(), stopped: true });
+        d.bot.chat = d.bot.chat.slice(-KEEP);
+      });
+      onState({ thinking: false, live: '', error: '' });
+      return;
+    }
     if (e.data?.tooYoung) S.update((d) => { d.bot.blocked = true; });
     S.update((d) => { const mine = d.bot.chat.find((m) => m.id === id); if (mine) mine.failed = true; });
     onState({ thinking: false, live: '', error: e.message });
-  } finally { busy = false; }
+  } finally { busy = false; if (current?.id === id) current = null; }
+}
+// Stop: tell the server to stop writing (it stops paying for the rest), then let go of the reply
+let current = null;
+function stopReply() {
+  if (!current) return;
+  haptic(10);
+  A.call('POST', '/bot/stop', { reqId: current.id }).catch(() => {});
+  current.ctrl.abort();
 }
 // The app's exercise library, sent so Renu's workouts only use exercises the app knows (same text every time, so the server caches it)
 let library = '';
@@ -301,7 +348,7 @@ export function Rich({ text }) {
       : html`<ol class="rt-ol">${b.items.map((x, i) => html`<li><span class="rt-n">${i + 1}</span><span>${inline(x)}</span></li>`)}</ol>`));
 }
 
-function Message({ s, m, onRetry, look, last, onSuggest }) {
+function Message({ s, m, onRetry, look, last, editable, onEdit }) {
   const [picking, setPicking] = useState(false);
   // Tapping anywhere outside the open reaction picker closes it
   const acts = useRef(null);
@@ -319,13 +366,14 @@ function Message({ s, m, onRetry, look, last, onSuggest }) {
           ${m.react && html`<span class="bot-react" aria-label=${`Reaction ${m.react}`}>${m.react}</span>`}
         </div>
         ${m.failed && html`<button class="bot-retry" onClick=${() => onRetry(m.id)}>${Icon.refresh()} Not sent. Tap to try again</button>`}
+        ${editable && !m.failed && html`<button class="bot-edit" onClick=${() => onEdit(m)}><${Pencil} /> Edit</button>`}
       </div>
     </div>`;
   }
   return html`<div class="bot-msg bot">
     <${BotAvatar} look=${look} size=${30} />
     <div class="bot-col">
-      <div class=${`bot-text ${Date.now() - (m.t || 0) < 4000 ? 'fresh' : ''}`}><${Rich} text=${m.text} /></div>
+      <div class=${`bot-text ${Date.now() - (m.t || 0) < 4000 ? 'fresh' : ''}`}><${Rich} text=${m.text} />${m.stopped && html`<span class="bot-stopped">Stopped</span>`}</div>
       ${m.help && html`<${HelpCard} kind=${m.help} />`}
       ${m.acts?.length > 0 && html`<${Actions} s=${s} m=${m} />`}
       ${(m.learned || []).filter((x) => (s.bot.memory || []).some((y) => y.id === x.id)).map((x) => html`<div class="bot-learned" key=${x.id}>
@@ -337,6 +385,7 @@ function Message({ s, m, onRetry, look, last, onSuggest }) {
           ? html`<div class="bot-pick" role="group" aria-label="React">${MY_REACTIONS.map((e) => html`<button class=${m.react === e ? 'on' : ''} onClick=${() => react(e)} aria-label=${`React ${e}`}>${e}</button>`)}</div>`
           : !m.react && html`<button class="bot-react-btn" onClick=${() => setPicking(true)} aria-label="Add a reaction"><${Smile} /> React</button>`}
         ${!picking && m.rid && (last || m.vote) && html`<${Vote} m=${m} />`}
+        ${!picking && html`<button class="bot-copy" aria-label="Copy reply" onClick=${() => copyReply(m.text)}><${CopyIc} /></button>`}
       </div>
       ${m.vote === -1 && !m.why && html`<div class="bot-why" role="group" aria-label="What was wrong?">
         <span>What was wrong?</span>${WHY.map(([k, l]) => html`<button key=${k} onClick=${() => vote(m, -1, k)}>${l}</button>`)}</div>`}
@@ -362,6 +411,23 @@ function Vote({ m }) {
     <button class=${m.vote === -1 ? 'on' : ''} aria-pressed=${m.vote === -1} aria-label="Not a good reply" onClick=${() => vote(m, -1)}>${thumb(true)}</button>
   </span>`;
 }
+// Copy a reply as plain text (the app turns off text selection, so this is the way to copy)
+async function copyReply(text) {
+  const plain = String(text).replace(/\*\*(.+?)\*\*/g, '$1');
+  let ok = false;
+  try { await navigator.clipboard.writeText(plain); ok = true; } catch {
+    // Older phones (or no clipboard permission): the old way, through a hidden text box
+    const ta = Object.assign(document.createElement('textarea'), { value: plain, readOnly: true });
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;user-select:text;-webkit-user-select:text';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, plain.length);
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+  }
+  if (ok) { haptic(8); toast('Copied'); } else toast('Couldn’t copy on this phone');
+}
+const CopyIc = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg>`;
+const Pencil = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>`;
+const StopIc = () => html`<svg viewBox="0 0 24 24" class="ic"><rect x="6" y="6" width="12" height="12" rx="3" fill="currentColor"/></svg>`;
 const Smile = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>`;
 const Moon = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>`;
 
@@ -578,7 +644,14 @@ export function Bot({ s }) {
   // anything typed always goes to Renu
   const ask = (q) => send(q, onState);
   const tapSuggestion = (q) => { const go = shortcutFor(q); if (go) { haptic(10); go(); } else ask(q); };
-  const go = () => { const t = text; setText(''); if (box.current) box.current.style.height = ''; ask(t); };
+  const go = () => { if (st.thinking || !text.trim()) return; const t = text; setText(''); if (box.current) box.current.style.height = ''; ask(t); };
+  // Edit: their latest message goes back in the box (and it and Renu's reply to it come out of the chat), to fix and send again
+  const edit = (m) => {
+    haptic(8);
+    S.update((d) => { const i = d.bot.chat.findIndex((x) => x.id === m.id); if (i >= 0) d.bot.chat.splice(i); });
+    setText(m.text);
+    requestAnimationFrame(() => { const ta = box.current; if (!ta) return; ta.focus(); ta.style.height = ''; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; ta.setSelectionRange(ta.value.length, ta.value.length); });
+  };
   const retry = (id) => { if (busy) return; onState({ thinking: true, error: '' }); busy = true; askAgain(id, onState); };
   const status = statusFor(st.thinking);
   // Renu's follow-up ideas for its latest reply sit just above the message box, only while you're at the
@@ -620,9 +693,11 @@ export function Bot({ s }) {
     body = html`<${Personality} s=${s} />`;
   } else {
     const lastId = b.chat[b.chat.length - 1]?.id;
+    const lastMineId = [...b.chat].reverse().find((m) => m.role === 'me')?.id;
     body = html`<div class="bot-chat">
       ${!count && html`<${Welcome} s=${s} name=${b.name} onAsk=${ask} />`}
-      ${b.chat.map((m) => html`<${Message} key=${m.id} s=${s} m=${m} look=${b.look} onRetry=${retry} last=${m.id === lastId && !st.thinking} onSuggest=${ask} />`)}
+      ${b.chat.map((m) => html`<${Message} key=${m.id} s=${s} m=${m} look=${b.look} onRetry=${retry} last=${m.id === lastId && !st.thinking}
+        editable=${m.id === lastMineId && !st.thinking} onEdit=${edit} />`)}
       ${st.thinking && html`<div class="bot-msg bot"><${BotAvatar} look=${b.look} size=${30} thinking /><div class="bot-col">${st.live
         ? html`<div class="bot-text live" aria-live="polite"><${Rich} text=${st.live} /></div>`
         : html`<div class="bot-typing" aria-label="Typing"><i></i><i></i><i></i></div>`}</div></div>`}
@@ -643,7 +718,7 @@ export function Bot({ s }) {
         <textarea ref=${box} rows="1" maxlength=${MAX_LEN} placeholder=${`Talk to ${b.name}`} value=${text} aria-label=${`Talk to ${b.name}`}
           onInput=${(e) => { setText(e.target.value); e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; }}
           onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); go(); } }}></textarea>
-        <button class="bot-send" type="submit" disabled=${!text.trim() || st.thinking} aria-label="Send"><svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+        ${st.thinking ? html`<button class="bot-send stop" type="button" onClick=${stopReply} aria-label="Stop">${StopIc()}</button>` : html`<button class="bot-send" type="submit" disabled=${!text.trim()} aria-label="Send"><svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>`}
       </div>
     </form>`}
   </div>`;
