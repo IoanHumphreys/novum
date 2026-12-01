@@ -65,7 +65,8 @@ function loadTurnstile() {
   }
   return tsScript;
 }
-function useTurnstile() {
+// action: which screen this is ('signup' or 'login'); the server checks it matches
+function useTurnstile(action) {
   const box = useRef();
   const st = useRef({ key: '', id: null, token: '', waiters: [] });
   useEffect(() => {
@@ -76,7 +77,7 @@ function useTurnstile() {
       const ts = await loadTurnstile();
       if (dead || !box.current) return;
       st.current.id = ts.render(box.current, {
-        sitekey: c.turnstileSiteKey, appearance: 'interaction-only', theme: 'dark',
+        sitekey: c.turnstileSiteKey, action, appearance: 'interaction-only', theme: 'dark',
         callback: (t) => { st.current.token = t; st.current.waiters.splice(0).forEach((f) => f(t)); },
         'expired-callback': () => { st.current.token = ''; },
         'error-callback': () => { st.current.token = ''; },
@@ -184,7 +185,7 @@ function SignUp({ back, toLogin }) {
   }[step];
   const signupAge = /^\d{4}-\d{2}-\d{2}$/.test(f.dob) ? S.ageOf({ dob: f.dob }) : null;
 
-  const ts = useTurnstile();
+  const ts = useTurnstile('signup');
   const sendCode = async () => {
     const token = await ts.getToken();
     let r;
@@ -378,7 +379,7 @@ function LogInForm({ back, toSignup, forgot }) {
   const focusRef = useAutoFocus(0);
   // Bot check: runs invisibly while you type. The server only insists on it after a few tries, and then
   // we wait for it and try again by ourselves.
-  const ts = useTurnstile();
+  const ts = useTurnstile('login');
   const submit = async (e) => {
     e.preventDefault();
     if (!loginId.trim() || !pw || busy) return;
