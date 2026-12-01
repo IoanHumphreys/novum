@@ -413,8 +413,10 @@ export function Bot({ s }) {
   const head = html`<header class="bot-head">
     <button class="bot-gear" onClick=${openBotSettings} aria-label=${`Customise ${b.name}`}>${Icon.sliders()}</button>
     <span class="bot-aura float ${st.thinking ? 'busy' : ''}"><${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} alive /></span>
-    <div class="bot-who"><div class="bot-name">${b.name}</div></div>
-    <div class="bot-status ${st.thinking ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status"><i class="bs-dot"></i>${status}</div>
+    <div class="bot-who">
+      <div class="bot-name">${b.name}</div>
+      <div class="bot-status ${st.thinking ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status">${status}</div>
+    </div>
   </header>`;
 
   let body;
@@ -453,7 +455,7 @@ export function Bot({ s }) {
     ${body}
     ${canType && html`<form class="bot-compose" style=${kb ? `bottom:${kb}px` : ''} onSubmit=${(e) => { e.preventDefault(); go(); }}>
       <div class="bot-field">
-        <textarea ref=${box} rows="1" maxlength=${MAX_LEN} placeholder=${`Message ${b.name}`} value=${text} aria-label=${`Message ${b.name}`}
+        <textarea ref=${box} rows="1" maxlength=${MAX_LEN} placeholder=${`Talk to ${b.name}`} value=${text} aria-label=${`Talk to ${b.name}`}
           onInput=${(e) => { setText(e.target.value); e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; }}
           onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); go(); } }}></textarea>
         <button class="bot-send" type="submit" disabled=${!text.trim() || st.thinking} aria-label="Send"><svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>

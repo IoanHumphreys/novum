@@ -2267,16 +2267,15 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
   background: linear-gradient(rgba(6, 9, 15, 0.92) 55%, rgba(6, 9, 15, 0));
 }
 .bot-head .bot-av { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
-.bot-who { /* the name in a small glass pill */
-  position: relative; z-index: 1; margin-top: 6px; padding: 4px 14px 5px; text-align: center;
+.bot-who {
+  position: relative; z-index: 1; margin-top: 6px; padding: 3px 12px 4px; text-align: center;
   display: flex; flex-direction: column; align-items: center; gap: 1px;
   background: rgba(38, 42, 52, 0.82); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
   border: 0.5px solid rgba(255, 255, 255, 0.1); border-radius: 12px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 .bot-name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: #fff; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bot-status { display: inline-flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 13px; font-weight: 500; color: #5AB0FF; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
-.bs-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
-.bot-status.busy .bs-dot { animation: botBlink 1s ease-in-out infinite; }
+.bot-status { font-size: 12.5px; color: #5AB0FF; }
+.bot-status.busy { animation: botBlink 1.2s ease-in-out infinite; }
 .bot-status.off { color: var(--text-3); }
 .bot-gear { position: absolute; right: 14px; top: calc(var(--sat) + 14px); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
   background: rgba(38, 42, 52, 0.82); border: 0.5px solid rgba(255, 255, 255, 0.1); color: var(--text); }
@@ -2512,3 +2511,12 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .bot-aura.float { animation: bvFloat 4.5s ease-in-out infinite; }
 @keyframes bvFloat { 50% { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .bot-av.alive .bv-eye, .bot-av.alive .bv-eyes, .bot-aura.float { animation: none; } }
+
+/* Nova screen: buttons have soft corners (between square and fully round), matching the message box */
+.bot-sug, .bot-btn, .bot-react-btn, .bot-mine, .bh-btn { border-radius: 11px; }
+.bot-pick { border-radius: 14px; }
+.bot-pick button { border-radius: 10px; }
+.bwo-btns button, .bwo-saved { border-radius: 13px; }
+.bot-btn .bb-ic { border-radius: 8px; }
+.cm .btn, .cm .chip { border-radius: 14px; }
+.cm .chip { border-radius: 11px; }
