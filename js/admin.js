@@ -68,6 +68,8 @@ function Admin({ close }) {
           })}
         <//>`}
 
+        ${d.renu && html`<${RenuUsage} r=${d.renu} />`}
+
         <${Backups} list=${d.backups || []} />
 
         ${d.errors?.length > 0 && html`<${Group} header="Errors (last 14 days)" footer="“App” errors happened on someone’s phone; “server” errors on Renuvia’s server. Send me the message if one keeps happening.">
@@ -83,6 +85,33 @@ function Admin({ close }) {
           </div>`) : html`<div class="row"><span class="row-main"><span class="row-sub">No emails in the last week.</span></span></div>`}
         <//>`}
     </div>`;
+}
+
+/* ---------- Renu: what the AI coach costs, and what people think of it ---------- */
+const usd = (n) => (n >= 1 ? `$${n.toFixed(2)}` : n >= 0.01 ? `${(n * 100).toFixed(1)}¢` : n > 0 ? `${(n * 100).toFixed(2)}¢` : '$0');
+const toks = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
+const WHY_LABEL = { unhelpful: 'Not helpful', wrong: 'Wrong', long: 'Too long', style: 'Not my style' };
+export function RenuUsage({ r }) {
+  if (!r.tracked) return html`<${Group} header="Renu" footer="Starts counting after the server update (migration 0015)."><//>`;
+  const max = Math.max(...r.days.map((x) => x.cost), 0.000001);
+  const v = r.votes;
+  const rated = v.up + v.down;
+  return html`<${Group} header="Renu (7 days)" footer=${`Estimated at Claude Opus 5.5’s list prices. “From cache” is chat Renu had already read, at a small fraction of the price. ${r.total.reused ? `${r.total.reused} retr${r.total.reused === 1 ? 'y' : 'ies'} after a dropped connection got the saved reply for free.` : ''}`}>
+    <div class="tiles admin-tiles">
+      <div class="tile"><span class="tile-k">Cost</span><b>${usd(r.total.cost)}</b><span class="tile-u">${usd(r.perReply)} a reply</span></div>
+      <div class="tile"><span class="tile-k">Replies</span><b>${r.total.replies}</b><span class="tile-u">from ${r.people} ${r.people === 1 ? 'person' : 'people'}</span></div>
+      <div class="tile"><span class="tile-k">From cache</span><b>${r.cacheShare == null ? '–' : pct(r.cacheShare)}</b><span class="tile-u">of ${toks(r.total.input + r.total.cached + r.total.written)} tokens in · ${toks(r.total.output)} out</span></div>
+      <div class="tile ${rated && v.down / rated > 0.3 ? 'warn' : ''}"><span class="tile-k">Thumbs (30 days)</span><b>${rated ? pct(v.up / rated) : '–'}</b><span class="tile-u">${rated ? `${v.up} up · ${v.down} down` : 'no votes yet'}</span></div>
+    </div>
+    <div class="card pad">
+      <div class="ah-h">Cost per day</div>
+      <div class="ru-bars">${r.days.map((x) => html`<div class="ru-bar" key=${x.day} title=${`${x.replies} replies, ${usd(x.cost)}`}>
+        <span class="ru-n">${x.replies || ''}</span><span class="ru-col" style=${`height:${(x.cost / max) * 100}%`}></span><span class="ru-d">${dayName(x.day)}</span></div>`)}</div>
+      ${v.down > 0 && html`<div class="ah-h" style="margin-top:14px">Why thumbs down</div>
+        <div class="ru-why">${Object.entries(v.reasons).filter(([, n]) => n).map(([k, n]) => html`<span key=${k}>${WHY_LABEL[k]} <b>${n}</b></span>`)}
+          ${v.down - Object.values(v.reasons).reduce((a, n) => a + n, 0) > 0 && html`<span>No reason <b>${v.down - Object.values(v.reasons).reduce((a, n) => a + n, 0)}</b></span>`}</div>`}
+    </div>
+  <//>`;
 }
 
 /* ---------- health check: is Renuvia working for people? ---------- */

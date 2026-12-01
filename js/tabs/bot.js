@@ -103,26 +103,54 @@ async function send(text, onState) {
   S.update((d) => { d.bot.chat.push({ id, role: 'me', text: t, t: Date.now() }); d.bot.chat = d.bot.chat.slice(-KEEP); });
   await askAgain(id, onState);
 }
-async function askAgain(id, onState) {
+// Saving tokens: Renu keeps its own short summary of the chat (s.bot.summary: { text, upto: id of the last message
+// it covers}), and only the messages after that are sent. When ROLL_AT of them have piled up, Renu is asked to fold
+// all but the newest KEEP_AFTER into the summary. In between, the start of every request is the same as the last
+// one, so the server reads it from the API's cache.
+const ROLL_AT = 14;
+const KEEP_AFTER = 6;
+// When the notes Renu picked up from chats fill the list, it merges them (at most once a day)
+const MEMORY_MAX = 12;
+export function windowFor(chat, summary, id) {
+  const upto = chat.findIndex((m) => m.id === id);
+  const from = summary?.upto ? chat.findIndex((m) => m.id === summary.upto) + 1 : 0;
+  const list = chat.slice(Math.max(0, from), upto + 1).filter((m) => !m.failed || m.id === id).slice(-SEND);
+  const roll = list.length >= ROLL_AT ? list[list.length - KEEP_AFTER] : null;
+  return { list, roll, rollUpto: roll ? list[list.length - KEEP_AFTER - 1].id : null };
+}
+async function askAgain(id, onState, again = false) {
   const s = S.getState();
-  const upto = s.bot.chat.findIndex((m) => m.id === id);
-  const recent = s.bot.chat.slice(0, upto + 1).filter((m) => !m.failed || m.id === id).slice(-SEND).map((m) => ({ role: m.role, text: m.text }));
+  const { list, roll, rollUpto } = windowFor(s.bot.chat, s.bot.summary, id);
+  const autos = (s.bot.memory || []).filter((m) => m.auto);
+  const tidy = s.bot.learn !== false && (s.bot.memory || []).length >= MEMORY_MAX && autos.length >= 4 && !(Date.now() - (s.bot.tidyAt || 0) < DAY);
   try {
     // The reply arrives as it's written: show it growing (st.live), then save the finished one
     let live = '';
     let r = null;
     let failed = null;
-    await A.stream('/bot/stream', { messages: recent, context: s.bot.useData ? contextFor(s) : '', botName: s.bot.name, library: await libraryText(),
-      style: s.bot.style, focus: s.bot.focus || [], memory: (s.bot.memory || []).map((m) => m.text), learn: s.bot.learn !== false }, (l) => {
+    let dropped = false;
+    await A.stream('/bot/stream', { reqId: id, messages: list.map((m) => ({ role: m.role, text: m.text })), context: s.bot.useData ? contextFor(s) : '', botName: s.bot.name, library: await libraryText(),
+      style: s.bot.style, focus: s.bot.focus || [], memory: (s.bot.memory || []).map((m) => m.text), learn: s.bot.learn !== false,
+      summary: s.bot.summary?.text || '', ...(roll ? { rollBefore: roll.text.slice(0, 80) } : {}), ...(tidy ? { tidy: autos.map((m) => m.text) } : {}) }, (l) => {
       if (l.t === 'd') { live += l.x; onState({ live }); }
       else if (l.t === 'reset') { live = ''; onState({ live }); }
       else if (l.t === 'done') r = l;
       else if (l.t === 'error') failed = new Error(l.error);
-    });
+    }).catch((e) => { if (!e.offline || again || !navigator.onLine) throw e; dropped = true; });
+    if (!r && !failed && !again && (dropped || live)) {
+      // The connection dropped part way: ask once more. The server finished the reply anyway and hands it over free.
+      onState({ live: '' });
+      await new Promise((ok) => setTimeout(ok, 1500));
+      return await askAgain(id, onState, true);
+    }
     if (!r) throw failed || new Error(`${s.bot.name} couldn’t answer that. Try again.`);
     S.update((d) => {
       const mine = d.bot.chat.find((m) => m.id === id);
       if (mine) { delete mine.failed; if (r.reaction) mine.react = r.reaction; }
+      if (r.summary && rollUpto) d.bot.summary = { text: r.summary, upto: rollUpto };
+      // Tidied notes replace the ones it picked up by itself (the ones you added stay exactly as they are)
+      if (tidy) d.bot.tidyAt = Date.now();
+      if (r.tidy?.length && d.bot.learn !== false) d.bot.memory = [...(d.bot.memory || []).filter((m) => !m.auto), ...r.tidy.map((text) => ({ id: S.uid(), text, auto: true }))];
       // Things the coach picked up from this chat go into "Things it remembers" (marked as from chat). At most 12 in all:
       // when full, the oldest ones it learned by itself make room first, then the oldest of yours.
       const learned = d.bot.learn === false ? [] : (r.remember || []).map((text) => ({ id: S.uid(), text, auto: true }));
@@ -131,7 +159,7 @@ async function askAgain(id, onState) {
         while (mem.length > 12) { const i = mem.findIndex((x) => x.auto && !learned.includes(x)); mem.splice(i >= 0 ? i : 0, 1); }
         d.bot.memory = mem;
       }
-      d.bot.chat.push({ id: S.uid(), role: 'bot', text: r.reply, t: Date.now(), ...(r.help && r.help !== 'none' ? { help: r.help } : {}),
+      d.bot.chat.push({ id: S.uid(), rid: id, role: 'bot', text: r.reply, t: Date.now(), ...(r.help && r.help !== 'none' ? { help: r.help } : {}),
         ...(r.suggestions?.length ? { sug: r.suggestions } : {}), ...(r.actions?.length ? { acts: r.actions } : {}),
         ...(learned.length ? { learned: learned.map((x) => ({ id: x.id, text: x.text })) } : {}) });
       d.bot.chat = d.bot.chat.slice(-KEEP);
@@ -308,9 +336,31 @@ function Message({ s, m, onRetry, look, last, onSuggest }) {
         ${picking
           ? html`<div class="bot-pick" role="group" aria-label="React">${MY_REACTIONS.map((e) => html`<button class=${m.react === e ? 'on' : ''} onClick=${() => react(e)} aria-label=${`React ${e}`}>${e}</button>`)}</div>`
           : !m.react && html`<button class="bot-react-btn" onClick=${() => setPicking(true)} aria-label="Add a reaction"><${Smile} /> React</button>`}
+        ${!picking && m.rid && (last || m.vote) && html`<${Vote} m=${m} />`}
       </div>
+      ${m.vote === -1 && !m.why && html`<div class="bot-why" role="group" aria-label="What was wrong?">
+        <span>What was wrong?</span>${WHY.map(([k, l]) => html`<button key=${k} onClick=${() => vote(m, -1, k)}>${l}</button>`)}</div>`}
     </div>
   </div>`;
+}
+
+// Thumbs up / down on a reply: only the vote (and a reason for a thumbs down) goes to the server, never the words,
+// so the admin page can show how Renu is doing
+const WHY = [['unhelpful', 'Not helpful'], ['wrong', 'Wrong'], ['long', 'Too long'], ['style', 'Not my style']];
+function vote(m, v, why) {
+  haptic(8);
+  const next = why ? v : m.vote === v ? 0 : v;
+  S.update((d) => { const x = d.bot.chat.find((y) => y.id === m.id); if (x) { x.vote = next || undefined; x.why = why || undefined; } });
+  if (why) toast('Thanks. That helps Renu get better');
+  else if (next === -1) requestAnimationFrame(() => document.querySelector('.bot-end')?.scrollIntoView({ block: 'end', behavior: 'smooth' }));
+  A.call('POST', '/bot/feedback', { reqId: m.rid, vote: next, ...(why ? { reason: why } : {}) }).catch(() => {});
+}
+function Vote({ m }) {
+  const thumb = (down) => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style=${down ? 'transform:rotate(180deg)' : ''}><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zM7 10l4-7a2.5 2.5 0 0 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.3l-1.3 8A2 2 0 0 1 17.4 21H7"/></svg>`;
+  return html`<span class="bot-vote">
+    <button class=${m.vote === 1 ? 'on' : ''} aria-pressed=${m.vote === 1} aria-label="Good reply" onClick=${() => vote(m, 1)}>${thumb(false)}</button>
+    <button class=${m.vote === -1 ? 'on' : ''} aria-pressed=${m.vote === -1} aria-label="Not a good reply" onClick=${() => vote(m, -1)}>${thumb(true)}</button>
+  </span>`;
 }
 const Smile = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>`;
 const Moon = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>`;
@@ -396,7 +446,7 @@ function Personality({ s }) {
         <${Row} icon=${Icon.sliders()} tint="#3B9BFF" title="Use my Renuvia data"><${Toggle} on=${b.useData} onChange=${(v) => set({ useData: v })} label="Use my Renuvia data" /></${Row}>
       </${Group}>
       <${Group}>
-        <${Row} icon=${Icon.trash()} danger title="Clear chat" onClick=${() => confirmSheet({ title: 'Clear chat?', text: `This deletes your messages with ${b.name} on all your devices.`, confirm: 'Clear chat', onConfirm: () => { S.update((d) => { d.bot.chat = []; }); toast('Chat cleared'); } })} />
+        <${Row} icon=${Icon.trash()} danger title="Clear chat" onClick=${() => confirmSheet({ title: 'Clear chat?', text: `This deletes your messages with ${b.name} on all your devices.`, confirm: 'Clear chat', onConfirm: () => { S.update((d) => { d.bot.chat = []; delete d.bot.summary; }); toast('Chat cleared'); } })} />
       </${Group}>
     </div>`;
 }
@@ -433,6 +483,16 @@ function useKeyboard() {
 
 // The line under Bot's name: what it's doing right now
 const statusFor = (thinking) => (thinking ? 'Thinking…' : !navigator.onLine ? 'Offline' : 'Progress over Perfection');
+
+// Suggestions that open part of the app straight away (Renu is told to write these exactly; the patterns allow a little leeway)
+export function shortcutFor(q) {
+  const t = String(q).toLowerCase().replace(/[’']/g, '');
+  if (/^(do|start|open)?\s*(todays|my|a)?\s*check.?in( now)?$/.test(t)) return () => { location.hash = '#checkin'; };
+  if (/^(start|open)\s+craving mode$/.test(t)) return () => openCravingMode();
+  if (/^(start|open)\s+(the\s+)?breathing( exercise)?$/.test(t)) return () => openSos();
+  if (/^(open|show)\s+my\s+(workouts|routines|training)$/.test(t)) return () => { location.hash = '#fitness'; };
+  return null;
+}
 
 // Shown before the first message: a greeting, today at a glance, and four ways to start
 const STARTS = [
@@ -514,7 +574,10 @@ export function Bot({ s }) {
     const t = setTimeout(fix, 320);
     return () => { cancelAnimationFrame(f); clearTimeout(t); };
   }, [kb]);
+  // A tapped suggestion that's an app shortcut opens that screen without asking Renu (saves a message);
+  // anything typed always goes to Renu
   const ask = (q) => send(q, onState);
+  const tapSuggestion = (q) => { const go = shortcutFor(q); if (go) { haptic(10); go(); } else ask(q); };
   const go = () => { const t = text; setText(''); if (box.current) box.current.style.height = ''; ask(t); };
   const retry = (id) => { if (busy) return; onState({ thinking: true, error: '' }); busy = true; askAgain(id, onState); };
   const status = statusFor(st.thinking);
@@ -575,7 +638,7 @@ export function Bot({ s }) {
     ${head}
     ${body}
     ${canType && html`<form class=${`bot-compose ${st.thinking ? 'thinking' : ''}`} style=${kb ? `bottom:${kb}px` : ''} onSubmit=${(e) => { e.preventDefault(); go(); }}>
-      ${sugs.length > 0 && html`<div class=${`bot-sugs dock ${atEnd ? "" : "away"}`} key=${lastMsg.id} aria-hidden=${!atEnd}>${sugs.map((q) => html`<button type="button" class="bot-sug" onClick=${() => ask(q)}>${q}</button>`)}</div>`}
+      ${sugs.length > 0 && html`<div class=${`bot-sugs dock ${atEnd ? "" : "away"}`} key=${lastMsg.id} aria-hidden=${!atEnd}>${sugs.map((q) => html`<button type="button" class="bot-sug" onClick=${() => tapSuggestion(q)}>${q}</button>`)}</div>`}
       <div class="bot-field">
         <textarea ref=${box} rows="1" maxlength=${MAX_LEN} placeholder=${`Talk to ${b.name}`} value=${text} aria-label=${`Talk to ${b.name}`}
           onInput=${(e) => { setText(e.target.value); e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; }}
