@@ -2826,17 +2826,3 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 }
 /* Renu's header is taller with the page picker: keep it solid down past the picker so messages fade out behind it */
 .bot-head { background: linear-gradient(rgba(5, 8, 14, 0.98) 88%, rgba(5, 8, 14, 0)); padding-bottom: 20px; }
-
-/* Renu's header, compact: smaller face, tighter pill and picker, less padding, so more of the chat fits */
-.bot-head { padding: calc(var(--sat) + 6px) 16px 10px; transition: padding .25s; }
-.bot-head .bot-av { transition: width .25s, height .25s; }
-.bot-who.island { margin-top: 4px; padding: 4px 14px 5px; }
-.bot-who.island .bot-name { font-size: 14px; }
-.bot-who.island .bot-status { font-size: 12px; max-height: 18px; transition: max-height .25s, opacity .2s; }
-.bot-pages { margin-top: 6px; padding: 2px; border-radius: 11px; }
-.bot-pages button { min-height: 28px; padding: 0 14px; font-size: 13.5px; border-radius: 9px; }
-/* scrolled into the chat: slimmer still */
-.bot-head.compact { padding-top: calc(var(--sat) + 4px); padding-bottom: 8px; }
-.bot-head.compact .bot-av { width: 32px !important; height: 32px !important; }
-.bot-head.compact .bot-who.island .bot-status { max-height: 0; opacity: 0; }
-.bot-head.compact .bot-who.island { padding: 3px 12px; }
