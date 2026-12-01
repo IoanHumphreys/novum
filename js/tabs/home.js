@@ -123,13 +123,11 @@ export function Home({ s, go }) {
             <span>${s.quits.map((q) => `${q.label} craving ${ci[q.id] ?? '–'}/10`).join(' · ')}</span></span>`
         : html`
           <span class="row-ic tinted cc-ic" style="--c:#3B9BFF">${Icon.checkin()}</span>
-          <span class="cc-main"><b>How are you today?</b><span>Log mood, cravings and sleep. It takes 20 seconds.</span></span>`}
+          <span class="cc-main"><b>How are you today?</b><span>Mood, cravings and sleep in 20 seconds</span></span>`}
         <span class="row-chev">${Icon.chevron()}</span>
       </button>
       ${hasQuits && html`<div class="mt8"><${WorkoutCard} s=${s} go=${go} /></div>`}
-      ${habits.length > 0 && html`<div class="card list mt8">
-        ${habits.map((g) => html`<${HabitTickRow} key=${g.id} g=${g} />`)}
-      </div>`}
+      ${habits.map((g) => html`<div class="mt8" key=${g.id}><${HabitTickRow} g=${g} /></div>`)}
       <div class="mt8"><${DayOneCard} /></div>
     </section>
 
@@ -315,10 +313,11 @@ export function QuitCard({ q }) {
 export function HabitTickRow({ g }) {
   const done = (g.ticks || []).includes(S.dayKey());
   const st = S.habitStreak(g);
-  return html`<div class="row">
-    <span class="row-ic tinted" style=${`--c:${g.color}`}><${GoalIcon} g=${g} /></span>
-    <span class="row-main"><span class="row-title">${g.name}</span>
-      <span class="row-sub">${st.value > 0 ? `🔥 ${st.value} ${st.unit} streak` : typeText(g)}</span></span>
+  // A card the same size as the others under Today (check-in, Day One)
+  return html`<div class="card checkin-card habit-card">
+    <span class="row-ic tinted cc-ic" style=${`--c:${g.color}`}><${GoalIcon} g=${g} /></span>
+    <span class="cc-main"><b>${g.name}</b>
+      <span>${st.value > 0 ? `${st.value} ${st.unit} streak` : typeText(g)}</span></span>
     <button class="tick ${done ? 'on' : ''}" style="--c:${g.color}" aria-pressed=${done} aria-label=${`Mark ${g.name} done today`}
       onClick=${(e) => { e.stopPropagation(); toggleTick(g.id); }}>${Icon.check()}</button>
   </div>`;

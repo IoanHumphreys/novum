@@ -3051,3 +3051,12 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .prog-sheet .lung .btn-primary, .prog-sheet .btn-primary { background: rgba(255, 255, 255, 0.92); color: #0b0f17; box-shadow: none; }
 .prog-sheet .bar-t i { background: linear-gradient(90deg, #5AC8FA, #A26BFF); }
 @media (prefers-reduced-motion: reduce) { .rt-line { animation: none; } }
+
+/* Today's cards all the same size: check-in, habits, Day One (v127) */
+.habit-card { min-height: 72px; }
+.habit-card .tick { flex: none; }
+.dayone-card .d1-ic { width: 40px; height: 40px; }
+.dayone-card .d1-ic.row-ic .ic { width: 21px; height: 21px; }
+.dayone-card { gap: 14px; }
+.checkin-card .cc-main span, .dayone-card .cc-main span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.checkin-card .cc-main, .dayone-card .cc-main { min-width: 0; }

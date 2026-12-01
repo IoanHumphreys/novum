@@ -116,7 +116,7 @@ export function DayOneCard() {
   return html`<button class="card dayone-card tap" onClick=${openDayOne}>
     ${t ? html`<${Thumb} blob=${t.thumb} cls="d1-ic" />` : html`<span class="row-ic tinted d1-ic" style="--c:#AEB6C6">${Icon.camera()}</span>`}
     <span class="cc-main"><b>Day One</b>
-      <span>${t ? `Today’s photo saved · ${n} ${n === 1 ? 'day' : 'days'} so far` : 'Add today’s photo, seen through your eyes'}</span></span>
+      <span>${t ? `Today’s photo saved · ${n} ${n === 1 ? 'day' : 'days'} so far` : 'Add today’s photo'}</span></span>
     <span class="row-chev">${Icon.chevron()}</span>
   </button>`;
 }
