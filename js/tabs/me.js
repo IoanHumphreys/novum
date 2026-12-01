@@ -63,14 +63,13 @@ function StatsStrip({ s }) {
   </div>`;
 }
 
-// Opens the full Progress screen. Shows your mood for the last 14 days as little bars (empty days stay faint).
+// Opens the full Progress screen. The little bars are your mood over the last 14 days (empty days stay faint).
 function ProgressCard({ s }) {
   const days = Array.from({ length: 14 }, (_, i) => s.checkins[S.dayKey(S.addDays(new Date(), i - 13))]?.mood ?? null);
   const logged = days.filter((v) => v != null);
-  const sub = logged.length >= 3 ? 'Your mood over the last 2 weeks' : 'Charts, your week, Rewind and craving patterns';
   return html`<button class="card find-card prog-card tap" onClick=${openProgress}>
     <span class="row-ic tinted find-ic" style=${`--c:${TINT.health}`}>${Icon.progress()}</span>
-    <span class="row-main"><span class="row-title">Progress</span><span class="row-sub">${sub}</span></span>
+    <span class="row-main"><span class="row-title">Progress</span><span class="row-sub">Rewind, your week, charts and craving patterns</span></span>
     ${logged.length >= 3 && html`<span class="prog-spark" aria-hidden="true">${days.map((v) => html`<i class=${v == null ? 'off' : ''} style=${`height:${v == null ? 12 : 20 + v * 16}%`}></i>`)}</span>`}
     <span class="row-chev">${Icon.chevron()}</span>
   </button>`;

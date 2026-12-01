@@ -1,5 +1,5 @@
-import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j as Wa,k as te,m as ja,n as Ce,p as ps,q as Ha,r as Ka,v as za,x as _a}from"./c-6CHTNWH4.js";import{f as sn}from"./c-JO33LDOH.js";import{a as en,b as Rt,c as At}from"./c-ZKU4WJYE.js";import{d as an}from"./c-VZGU7LEP.js";import{a as ms,e as Qa,g as Ua,h as Va,i as vt,m as Ja,n as Xa,o as bs,p as Ot,q as Ee,u as Za,v as tn}from"./c-PCV2SS7L.js";import{d as Ae,j as De}from"./c-PER5UMOI.js";import{a as H,b as st,c as Lt,d as pt,e as ls,f as rs,g as Bt,h as we,i as Ta,j as Ma,k as cs,l as Se,m as Pt,n as it,o as ds,q as Fa,r as Na}from"./c-LLNR2WE5.js";import{c as Ya,d as $s,e as hs,f as Ga}from"./c-W4XGHIZU.js";import{$ as ye,A as ga,B as fa,E as es,G as ya,W as ss,aa as ka,ba as wa,c as nt,d as ca,ea as as,f as Ze,fa as Sa,ga as ns,i as da,j as ua,p as pa,q as $a,r as fe,s as ha,t as ts,u as ma,y as ba,z as va}from"./c-YJQ2UKYE.js";import{$ as Zs,A as Qs,Aa as os,Ba as D,Ca as _,D as he,Da as g,E as Us,F as Ke,Fa as Ct,G as wt,Ga as Ca,H as R,Ha as x,I as Ut,Ia as Xt,J as Vt,K as Jt,Ka as T,L as tt,La as Zt,M as Vs,Ma as Q,N as ze,Na as ot,O as J,Oa as E,P as j,Pa as B,Q as et,Qa as Y,R as Js,Ra as is,S as N,Sa as Aa,T as yt,Ta as Da,Ua as M,V as _e,Va as ke,W as L,Wa as Ea,X as me,Xa as bt,_ as Xs,aa as X,b as v,ba as P,c as G,ca as ta,d as Rs,da as Qe,e as mt,ea,f as e,fa as sa,ga as V,h as pe,ha as Ue,i as $e,ia as be,j as Ft,ja as aa,k as Ws,ka as na,l as js,m as dt,ma as oa,n as Nt,o as Ys,oa as It,p as Gs,pa as Ve,q as Hs,qa as ve,r as Ks,ra as Je,s as ut,sa as ge,t as zs,ta as qt,u as _s,ua as ia,v as Qt,va as la,w as He,wa as St,xa as ra,y as xt,za as Xe}from"./c-ZWYCWOD3.js";var ys=t=>`novum.sync:${t}`,fs=new Set,ee={state:"idle",at:0,error:""},Wt=null,Fe=null,vs=!1,Te=!1,Me=null,ks=()=>{try{return JSON.parse(localStorage.getItem(ys(Wt)))||{version:0,dirty:!1}}catch{return{version:0,dirty:!1}}},ws=t=>{try{localStorage.setItem(ys(Wt),JSON.stringify(t))}catch{}},gs=t=>{ee={...ee,...t},fs.forEach(a=>a(ee))},on=()=>ee,ln=t=>(fs.add(t),()=>fs.delete(t));async function nn(t){let a=await Ze("PUT","/data",{data:N(),baseVersion:t.version});ws({version:a.version,dirty:!1})}async function lt(){if(!(!Wt||!nt())){if(vs){Te=!0;return}vs=!0,gs({state:"syncing"});try{let t=ks(),a=await Ze("GET","/data");if(a.version>t.version){let n=N();!t.dirty||(a.data?.savedAt||0)>=(n.savedAt||0)?(me(a.data,{remote:!0}),t={version:a.version,dirty:!1},ws(t)):(t={version:a.version,dirty:!0},await nn(t))}else(t.dirty||a.version===0)&&await nn({...t,version:a.version});gs({state:"synced",at:Date.now(),error:""})}catch(t){t.status===409?Te=!0:gs({state:t.offline?"offline":"error",error:t.message})}finally{vs=!1,Te&&(Te=!1,setTimeout(lt,300))}}}var rn=()=>{document.visibilityState==="visible"&&lt()};function gi(t){return Ne(),Wt=t,Me=yt((a,n)=>{if(n.remote)return;let s=ks();s.dirty||ws({...s,dirty:!0}),clearTimeout(Fe),Fe=setTimeout(lt,2e3)}),window.addEventListener("online",lt),document.addEventListener("visibilitychange",rn),lt()}function Ne(){Me&&Me(),Me=null,clearTimeout(Fe),window.removeEventListener("online",lt),document.removeEventListener("visibilitychange",rn),Wt=null,ee={state:"idle",at:0,error:""}}async function cn(){clearTimeout(Fe),Wt&&ks().dirty&&await lt()}function Ss(t){try{localStorage.removeItem(ys(t)),localStorage.removeItem(`novum.activity.${t}`)}catch{}}var Yn=bt(()=>import("./c-UZ2SQB3X.js"),"openRecap");function xe(){x(t=>e`<${T} title="Progress" right=${e`<button class="link b" onClick=${t}>Done</button>`} />
-    <div class="sheet-body"><${Gn} /></div>`,{tall:!0})}function Gn(){let[t,a]=v(N());return G(()=>yt(a),[]),e`<${Hn} s=${t} />`}function Hn({s:t}){let[a,n]=v(30),s=Date.now(),o=t.goals.filter(f=>f.period==="2027"),i=Nt.map(f=>{let q=o.filter(Z=>Z.category===f.id);return q.length?{...f,pct:q.reduce((Z,ct)=>Z+St(ct,t).pct,0)/q.length,n:q.length}:null}).filter(Boolean),l=o.length?o.reduce((f,q)=>f+St(q,t).pct,0)/o.length:0,c=Lt.getTime(),d=s>=c?Math.min(365,Math.floor((s-c)/H)+1):0,r=Math.ceil((c-s)/H),b=t.goals.map(f=>St(f,t)).filter(f=>f.pct>=1).length,u=t.goals.filter(f=>f.type==="habit").reduce((f,q)=>Math.max(f,qt(q).value),0),h=t.quits.reduce((f,q)=>f+V(q,P(q,s)),0),p=Array.from({length:a},(f,q)=>R(tt(new Date,q-a+1))),S=p.map(f=>t.checkins[f]?.mood??null),w=t.quits.map(f=>({name:f.label,color:f.color,values:p.map(q=>t.checkins[q]?.[f.id]??null)})),m=(()=>{let f=Object.keys(t.checkins).sort().filter(Et=>t.quits.some(ft=>t.checkins[Et][ft.id]!=null));if(f.length<6)return null;let q=Et=>{let ft=Et.flatMap(Tt=>t.quits.map(kt=>t.checkins[Tt][kt.id]).filter(kt=>kt!=null));return ft.reduce((Tt,kt)=>Tt+kt,0)/ft.length},Z=Math.min(7,Math.floor(f.length/2)),ct=q(f.slice(0,Z)),ht=q(f.slice(-Z));if(ct===0)return null;let at=Math.round((ht-ct)/ct*100);return at<0?`Cravings are down ${-at}% compared with your first check-ins.`:at>0?`Cravings are up ${at}% on your first check-ins. Tough patches are normal. Keep going.`:"Cravings are holding steady."})(),k={};t.cravings.forEach(f=>(f.triggers||[]).forEach(q=>{k[q]=(k[q]||0)+1}));let y=Object.entries(k).sort((f,q)=>q[1]-f[1]).slice(0,6),C=Array(24).fill(0);t.cravings.forEach(f=>{C[new Date(f.t).getHours()]++});let A=C.indexOf(Math.max(...C)),O=`${st(A)}:00–${st((A+1)%24)}:00`,K=new Set([...Object.keys(t.checkins),...t.goals.flatMap(f=>f.ticks||[])]),z=Array.from({length:12},(f,q)=>{let Z=new Date(2027,q+1,0).getDate(),ct=0;for(let ht=1;ht<=Z;ht++)K.has(`2027-${st(q+1)}-${st(ht)}`)&&ct++;return{m:q,pct:ct/Z,future:new Date(2027,q,1)>s}});return e`<div class="prog-sheet">
+import{a as xa,b as Ia,c as qa,d as Ba,e as us,f as La,g as Pa,h as Oa,i as Ra,j as Wa,k as te,m as ja,n as Ce,p as ps,q as Ha,r as Ka,v as za,x as _a}from"./c-XD5N2M4D.js";import{f as sn}from"./c-V32ZFPYO.js";import{a as en,b as Rt,c as At}from"./c-IRPEPNAZ.js";import{d as an}from"./c-NZASV7VS.js";import{a as ms,e as Qa,g as Ua,h as Va,i as vt,m as Ja,n as Xa,o as bs,p as Ot,q as Ee,u as Za,v as tn}from"./c-IR5MKED6.js";import{d as Ae,j as De}from"./c-IAYB2TJW.js";import{a as H,b as st,c as Bt,d as pt,e as ls,f as rs,g as Lt,h as we,i as Ta,j as Ma,k as cs,l as Se,m as Pt,n as it,o as ds,q as Fa,r as Na}from"./c-CZ5W7DHR.js";import{c as Ya,d as $s,e as hs,f as Ga}from"./c-2PX5VBMK.js";import{$ as ye,A as ga,B as fa,E as es,G as ya,W as ss,aa as ka,ba as wa,c as nt,d as ca,ea as as,f as Ze,fa as Sa,ga as ns,i as da,j as ua,p as pa,q as $a,r as fe,s as ha,t as ts,u as ma,y as ba,z as va}from"./c-YJQ2UKYE.js";import{$ as Zs,A as Qs,Aa as os,Ba as D,Ca as _,D as he,Da as g,E as Us,F as Ke,Fa as Ct,G as wt,Ga as Ca,H as R,Ha as x,I as Ut,Ia as Xt,J as Vt,K as Jt,Ka as T,L as tt,La as Zt,M as Vs,Ma as Q,N as ze,Na as ot,O as J,Oa as E,P as j,Pa as L,Q as et,Qa as Y,R as Js,Ra as is,S as N,Sa as Aa,T as yt,Ta as Da,Ua as M,V as _e,Va as ke,W as B,Wa as Ea,X as me,Xa as bt,_ as Xs,aa as X,b as v,ba as P,c as G,ca as ta,d as Rs,da as Qe,e as mt,ea,f as e,fa as sa,ga as V,h as pe,ha as Ue,i as $e,ia as be,j as Ft,ja as aa,k as Ws,ka as na,l as js,m as dt,ma as oa,n as Nt,o as Ys,oa as It,p as Gs,pa as Ve,q as Hs,qa as ve,r as Ks,ra as Je,s as ut,sa as ge,t as zs,ta as qt,u as _s,ua as ia,v as Qt,va as la,w as He,wa as St,xa as ra,y as xt,za as Xe}from"./c-K6DM4FYK.js";var ys=t=>`novum.sync:${t}`,fs=new Set,ee={state:"idle",at:0,error:""},Wt=null,Fe=null,vs=!1,Te=!1,Me=null,ks=()=>{try{return JSON.parse(localStorage.getItem(ys(Wt)))||{version:0,dirty:!1}}catch{return{version:0,dirty:!1}}},ws=t=>{try{localStorage.setItem(ys(Wt),JSON.stringify(t))}catch{}},gs=t=>{ee={...ee,...t},fs.forEach(a=>a(ee))},on=()=>ee,ln=t=>(fs.add(t),()=>fs.delete(t));async function nn(t){let a=await Ze("PUT","/data",{data:N(),baseVersion:t.version});ws({version:a.version,dirty:!1})}async function lt(){if(!(!Wt||!nt())){if(vs){Te=!0;return}vs=!0,gs({state:"syncing"});try{let t=ks(),a=await Ze("GET","/data");if(a.version>t.version){let n=N();!t.dirty||(a.data?.savedAt||0)>=(n.savedAt||0)?(me(a.data,{remote:!0}),t={version:a.version,dirty:!1},ws(t)):(t={version:a.version,dirty:!0},await nn(t))}else(t.dirty||a.version===0)&&await nn({...t,version:a.version});gs({state:"synced",at:Date.now(),error:""})}catch(t){t.status===409?Te=!0:gs({state:t.offline?"offline":"error",error:t.message})}finally{vs=!1,Te&&(Te=!1,setTimeout(lt,300))}}}var rn=()=>{document.visibilityState==="visible"&&lt()};function gi(t){return Ne(),Wt=t,Me=yt((a,n)=>{if(n.remote)return;let s=ks();s.dirty||ws({...s,dirty:!0}),clearTimeout(Fe),Fe=setTimeout(lt,2e3)}),window.addEventListener("online",lt),document.addEventListener("visibilitychange",rn),lt()}function Ne(){Me&&Me(),Me=null,clearTimeout(Fe),window.removeEventListener("online",lt),document.removeEventListener("visibilitychange",rn),Wt=null,ee={state:"idle",at:0,error:""}}async function cn(){clearTimeout(Fe),Wt&&ks().dirty&&await lt()}function Ss(t){try{localStorage.removeItem(ys(t)),localStorage.removeItem(`novum.activity.${t}`)}catch{}}var Yn=bt(()=>import("./c-Q3PSY7LZ.js"),"openRecap");function xe(){x(t=>e`<${T} title="Progress" right=${e`<button class="link b" onClick=${t}>Done</button>`} />
+    <div class="sheet-body"><${Gn} /></div>`,{tall:!0})}function Gn(){let[t,a]=v(N());return G(()=>yt(a),[]),e`<${Hn} s=${t} />`}function Hn({s:t}){let[a,n]=v(30),s=Date.now(),o=t.goals.filter(f=>f.period==="2027"),i=Nt.map(f=>{let q=o.filter(Z=>Z.category===f.id);return q.length?{...f,pct:q.reduce((Z,ct)=>Z+St(ct,t).pct,0)/q.length,n:q.length}:null}).filter(Boolean),l=o.length?o.reduce((f,q)=>f+St(q,t).pct,0)/o.length:0,c=Bt.getTime(),d=s>=c?Math.min(365,Math.floor((s-c)/H)+1):0,r=Math.ceil((c-s)/H),b=t.goals.map(f=>St(f,t)).filter(f=>f.pct>=1).length,u=t.goals.filter(f=>f.type==="habit").reduce((f,q)=>Math.max(f,qt(q).value),0),h=t.quits.reduce((f,q)=>f+V(q,P(q,s)),0),p=Array.from({length:a},(f,q)=>R(tt(new Date,q-a+1))),S=p.map(f=>t.checkins[f]?.mood??null),w=t.quits.map(f=>({name:f.label,color:f.color,values:p.map(q=>t.checkins[q]?.[f.id]??null)})),m=(()=>{let f=Object.keys(t.checkins).sort().filter(Et=>t.quits.some(ft=>t.checkins[Et][ft.id]!=null));if(f.length<6)return null;let q=Et=>{let ft=Et.flatMap(Tt=>t.quits.map(kt=>t.checkins[Tt][kt.id]).filter(kt=>kt!=null));return ft.reduce((Tt,kt)=>Tt+kt,0)/ft.length},Z=Math.min(7,Math.floor(f.length/2)),ct=q(f.slice(0,Z)),ht=q(f.slice(-Z));if(ct===0)return null;let at=Math.round((ht-ct)/ct*100);return at<0?`Cravings are down ${-at}% compared with your first check-ins.`:at>0?`Cravings are up ${at}% on your first check-ins. Tough patches are normal. Keep going.`:"Cravings are holding steady."})(),k={};t.cravings.forEach(f=>(f.triggers||[]).forEach(q=>{k[q]=(k[q]||0)+1}));let y=Object.entries(k).sort((f,q)=>q[1]-f[1]).slice(0,6),C=Array(24).fill(0);t.cravings.forEach(f=>{C[new Date(f.t).getHours()]++});let A=C.indexOf(Math.max(...C)),O=`${st(A)}:00–${st((A+1)%24)}:00`,K=new Set([...Object.keys(t.checkins),...t.goals.flatMap(f=>f.ticks||[])]),z=Array.from({length:12},(f,q)=>{let Z=new Date(2027,q+1,0).getDate(),ct=0;for(let ht=1;ht<=Z;ht++)K.has(`2027-${st(q+1)}-${st(ht)}`)&&ct++;return{m:q,pct:ct/Z,future:new Date(2027,q,1)>s}});return e`<div class="prog-sheet">
     <${an} s=${t} />
     ${t.quits.length>0&&e`<button class="card rc-card tap" onClick=${Yn}>
       <span class="rc-card-ic">📅</span>
@@ -98,7 +98,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
         </div>`)}
         <p class="tiny muted sl-note">${u}</p>
       </div>
-    </section>`}`}var Ms=()=>{let t=nt()?.user?.id;return t?`novum.activity.${t}`:""};function Qn(){try{let t=JSON.parse(localStorage.getItem(Ms())||"null");return t&&Array.isArray(t.items)?t:null}catch{return null}}function vn(t){try{Ms()&&localStorage.setItem(Ms(),JSON.stringify({items:t.items,unread:t.unread,at:Date.now()}))}catch{}}var gn=()=>{let t=Qn();return t?{items:t.items,unread:t.unread,loaded:!0,cachedAt:t.at}:{items:[],unread:0,loaded:!1}},W=gn(),ae=new Set,oe=0,se=null,Ie=new Set,Yt=()=>Ie.forEach(t=>t(W));function $t(){return se||(W={...W,refreshing:!0},Yt(),se=(async()=>{try{let t=await ye(),a=t.items.filter(n=>!ae.has(n.id));W={...t,items:a,unread:a.filter(n=>!n.read).length,loaded:!0,error:""},oe=Date.now(),vn(W)}catch(t){W={...W,loaded:!0,error:t.offline?"You’re offline.":"Couldn’t load your activity right now."}}return W={...W,refreshing:!1},se=null,Yt(),W})(),se)}function Li(){W={items:[],unread:0,loaded:!1},oe=0,jt=null,Yt()}function Bi(){W=gn(),oe=0,jt=null,Yt()}var fn=45e3,Le=null,yn=()=>{document.visibilityState==="visible"&&Date.now()-oe>5e3&&$t()};function Un(){Le||(Le=setInterval(()=>{document.visibilityState==="visible"&&$t()},fn),document.addEventListener("visibilitychange",yn))}function Vn(){clearInterval(Le),Le=null,document.removeEventListener("visibilitychange",yn)}function ie(){let[t,a]=v(W);return G(()=>(Ie.add(a),Un(),Date.now()-oe>fn&&$t(),()=>{Ie.delete(a),Ie.size||Vn()}),[]),t}var jt=null,Fs=!1;function Pi(){let t=ie(),[a,n]=v(null);if(G(()=>{if(!t.loaded||t.error)return;if(jt===null){jt=new Set(t.items.map(l=>l.id));return}let i=t.items.filter(l=>!jt.has(l.id)&&!l.read);t.items.forEach(l=>jt.add(l.id)),i.length&&!Fs&&(D(12),n({x:i[0],more:i.length-1,at:Date.now()}))},[t.items]),G(()=>{if(!a)return;let i=setTimeout(()=>n(null),6e3);return()=>clearTimeout(i)},[a]),!a)return null;let{x:s,more:o}=a;return e`<button class="act-pop" key=${a.at} role="status" onClick=${()=>{D(),n(null),En()}}>
+    </section>`}`}var Ms=()=>{let t=nt()?.user?.id;return t?`novum.activity.${t}`:""};function Qn(){try{let t=JSON.parse(localStorage.getItem(Ms())||"null");return t&&Array.isArray(t.items)?t:null}catch{return null}}function vn(t){try{Ms()&&localStorage.setItem(Ms(),JSON.stringify({items:t.items,unread:t.unread,at:Date.now()}))}catch{}}var gn=()=>{let t=Qn();return t?{items:t.items,unread:t.unread,loaded:!0,cachedAt:t.at}:{items:[],unread:0,loaded:!1}},W=gn(),ae=new Set,oe=0,se=null,Ie=new Set,Yt=()=>Ie.forEach(t=>t(W));function $t(){return se||(W={...W,refreshing:!0},Yt(),se=(async()=>{try{let t=await ye(),a=t.items.filter(n=>!ae.has(n.id));W={...t,items:a,unread:a.filter(n=>!n.read).length,loaded:!0,error:""},oe=Date.now(),vn(W)}catch(t){W={...W,loaded:!0,error:t.offline?"You’re offline.":"Couldn’t load your activity right now."}}return W={...W,refreshing:!1},se=null,Yt(),W})(),se)}function Bi(){W={items:[],unread:0,loaded:!1},oe=0,jt=null,Yt()}function Li(){W=gn(),oe=0,jt=null,Yt()}var fn=45e3,Be=null,yn=()=>{document.visibilityState==="visible"&&Date.now()-oe>5e3&&$t()};function Un(){Be||(Be=setInterval(()=>{document.visibilityState==="visible"&&$t()},fn),document.addEventListener("visibilitychange",yn))}function Vn(){clearInterval(Be),Be=null,document.removeEventListener("visibilitychange",yn)}function ie(){let[t,a]=v(W);return G(()=>(Ie.add(a),Un(),Date.now()-oe>fn&&$t(),()=>{Ie.delete(a),Ie.size||Vn()}),[]),t}var jt=null,Fs=!1;function Pi(){let t=ie(),[a,n]=v(null);if(G(()=>{if(!t.loaded||t.error)return;if(jt===null){jt=new Set(t.items.map(l=>l.id));return}let i=t.items.filter(l=>!jt.has(l.id)&&!l.read);t.items.forEach(l=>jt.add(l.id)),i.length&&!Fs&&(D(12),n({x:i[0],more:i.length-1,at:Date.now()}))},[t.items]),G(()=>{if(!a)return;let i=setTimeout(()=>n(null),6e3);return()=>clearTimeout(i)},[a]),!a)return null;let{x:s,more:o}=a;return e`<button class="act-pop" key=${a.at} role="status" onClick=${()=>{D(),n(null),En()}}>
     <${vt} a=${s.who.avatar} name=${s.who.firstName} size=${38} />
     <span class="act-pop-t">${Dn(s)}${o>0&&e` <span class="muted">and ${o} more</span>`}</span>
     <span class="act-pop-x" aria-label="Dismiss" onClick=${i=>{i.stopPropagation(),n(null)}}>${g.plus()}</span>
@@ -167,7 +167,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
           </div>
         </section>`):e`<${ke} rows=${5} avatar />`}
       ${a.items.length>0&&e`<p class="muted center tiny act-foot">Swipe left to clear, right to mark as read or unread. Kept for 60 days.</p>`}
-    </div>`}var Gt=[{tab:"home",e:"🏠",t:"Home",d:"Your streaks, money saved and what your body is doing right now. Craving? The big “Tap here” button gives you five minutes of guided breathing. The 🔔 at the top shows cheers from buddies."},{tab:"checkin",e:"✍️",t:"Check-in",d:"Twenty seconds a day: mood, cravings and sleep. The red dot means you haven’t checked in yet today. It’s how Novum spots your patterns."},{tab:"bot",e:"💬",t:"Bot",d:"Your AI coach, in the middle of the bar. Ask about cravings, workouts, sleep or habits: it knows your progress. You can change its look and name."},{tab:"fitness",e:"🏋️",t:"Fitness",d:"Log workouts set by set, follow a starter plan, and keep your goals and habits here too."},{tab:"profile",e:"🤝",t:"Profile",d:"Your Progress is here: charts, Rewind and craving patterns. Add buddies by username, choose what they see, set up notifications and change your avatar. Quitting is easier together."}],Ns=new Set,xs=!1;function Tn(){xs=!0,Ns.forEach(t=>t(!0))}function ji({s:t,go:a}){let[n,s]=v(!t.tourDone||xs),[o,i]=v(0),[l,c]=v(null);if(G(()=>{let u=h=>{i(0),s(h)};return Ns.add(u),()=>Ns.delete(u)},[]),G(()=>{n&&a(Gt[o].tab,{quiet:!0})},[n,o]),Rs(()=>{if(!n){document.documentElement.classList.remove("touring");return}document.documentElement.classList.add("touring");let u=()=>{let h=document.querySelector(`.tabbar .tab[data-tab="${Gt[o].tab}"]`);if(h){let p=h.getBoundingClientRect();c(p.left+p.width/2)}};return u(),window.addEventListener("resize",u),()=>{window.removeEventListener("resize",u),document.documentElement.classList.remove("touring")}},[n,o]),!n)return null;let d=Gt[o],r=o===Gt.length-1,$=()=>{D(15),xs=!1,s(!1),a("home",{quiet:!0}),N().tourDone||L(u=>{u.tourDone=!0})},b=()=>{D(),r?$():i(o+1)};return e`<div class="tour" role="dialog" aria-modal="true" aria-label="Novum tour">
+    </div>`}var Gt=[{tab:"home",e:"🏠",t:"Home",d:"Your streaks, money saved and what your body is doing right now. Craving? The big “Tap here” button gives you five minutes of guided breathing. The 🔔 at the top shows cheers from buddies."},{tab:"checkin",e:"✍️",t:"Check-in",d:"Twenty seconds a day: mood, cravings and sleep. The red dot means you haven’t checked in yet today. It’s how Novum spots your patterns."},{tab:"bot",e:"💬",t:"Bot",d:"Your AI coach, in the middle of the bar. Ask about cravings, workouts, sleep or habits: it knows your progress. You can change its look and name."},{tab:"fitness",e:"🏋️",t:"Fitness",d:"Log workouts set by set, follow a starter plan, and keep your goals and habits here too."},{tab:"profile",e:"🤝",t:"Profile",d:"Your Progress is here: charts, Rewind and craving patterns. Add buddies by username, choose what they see, set up notifications and change your avatar. Quitting is easier together."}],Ns=new Set,xs=!1;function Tn(){xs=!0,Ns.forEach(t=>t(!0))}function ji({s:t,go:a}){let[n,s]=v(!t.tourDone||xs),[o,i]=v(0),[l,c]=v(null);if(G(()=>{let u=h=>{i(0),s(h)};return Ns.add(u),()=>Ns.delete(u)},[]),G(()=>{n&&a(Gt[o].tab,{quiet:!0})},[n,o]),Rs(()=>{if(!n){document.documentElement.classList.remove("touring");return}document.documentElement.classList.add("touring");let u=()=>{let h=document.querySelector(`.tabbar .tab[data-tab="${Gt[o].tab}"]`);if(h){let p=h.getBoundingClientRect();c(p.left+p.width/2)}};return u(),window.addEventListener("resize",u),()=>{window.removeEventListener("resize",u),document.documentElement.classList.remove("touring")}},[n,o]),!n)return null;let d=Gt[o],r=o===Gt.length-1,$=()=>{D(15),xs=!1,s(!1),a("home",{quiet:!0}),N().tourDone||B(u=>{u.tourDone=!0})},b=()=>{D(),r?$():i(o+1)};return e`<div class="tour" role="dialog" aria-modal="true" aria-label="Novum tour">
     <div class="tour-dim" onClick=${b}></div>
     <div class="tour-card" key=${o}>
       <div class="tour-top"><span class="tour-e">${d.e}</span><span class="tour-step">${o+1} of ${Gt.length}</span>
@@ -188,18 +188,18 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
     <div class="sheet-body">
       <p class="muted center sheet-intro">Deciding what you’ll do <i>before</i> a craving hits makes you far more likely to stick to it.</p>
       <${E} header="Tough days coming up" footer="Novum reminds you the evening before and on the morning, then asks how it went.">
-        ${i.map(c=>e`<${B} key=${c.id} icon=${c.emoji} iconBg="#FF9F0A" title=${c.title} detail=${c.date===o?"Today":Mn(c.date)} chevron
-          onClick=${()=>Be(c,s)} />`)}
-        <${B} icon=${g.plus()} iconBg="#FF9F0A" title="Add a tough day" chevron onClick=${()=>Be(null,s)} />
+        ${i.map(c=>e`<${L} key=${c.id} icon=${c.emoji} iconBg="#FF9F0A" title=${c.title} detail=${c.date===o?"Today":Mn(c.date)} chevron
+          onClick=${()=>Le(c,s)} />`)}
+        <${L} icon=${g.plus()} iconBg="#FF9F0A" title="Add a tough day" chevron onClick=${()=>Le(null,s)} />
       <//>
       <${E} header="If-then plans" footer="When you use Craving SOS and say what set it off, your plan shows straight away.">
-        ${l.map(c=>e`<${B} key=${c} icon="🧭" iconBg="#5E5CE6" title=${`If: ${c.toLowerCase()}`} sub=${`Then: ${a.plans[c]}`} chevron onClick=${()=>Is(c,s)} />`)}
+        ${l.map(c=>e`<${L} key=${c} icon="🧭" iconBg="#5E5CE6" title=${`If: ${c.toLowerCase()}`} sub=${`Then: ${a.plans[c]}`} chevron onClick=${()=>Is(c,s)} />`)}
         ${ut.filter(c=>!a.plans[c]).length>0&&e`<div class="plan-add">
           <span class="plan-add-k">Add a plan for…</span>
           <div class="chip-row">${ut.filter(c=>!a.plans[c]).map(c=>e`<button key=${c} class="chip" style="--c:#5E5CE6" onClick=${()=>Is(c,s)}>${c}</button>`)}</div>
         </div>`}
       <//>
-    </div>`}function Is(t,a){x(n=>e`<${lo} trigger=${t} close=${()=>{n(),a?.()}} />`)}function lo({trigger:t,close:a}){let[n,s]=v(N().plans[t]||""),o=()=>{D(12),L(i=>{i.plans={...i.plans},n.trim()?i.plans[t]=n.trim().slice(0,120):delete i.plans[t]}),M(n.trim()?"Plan saved 🧭":"Plan removed"),a()};return e`
+    </div>`}function Is(t,a){x(n=>e`<${lo} trigger=${t} close=${()=>{n(),a?.()}} />`)}function lo({trigger:t,close:a}){let[n,s]=v(N().plans[t]||""),o=()=>{D(12),B(i=>{i.plans={...i.plans},n.trim()?i.plans[t]=n.trim().slice(0,120):delete i.plans[t]}),M(n.trim()?"Plan saved 🧭":"Plan removed"),a()};return e`
     <${T} title=${`If: ${t.toLowerCase()}`} left=${e`<button class="link" onClick=${a}>Cancel</button>`} right=${e`<button class="link b" onClick=${o}>Save</button>`} />
     <div class="sheet-body">
       <${E} header="Then I’ll…">
@@ -208,8 +208,8 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
       <${E} header="Ideas">
         <div class="chip-row">${(he[t]||he.Other).map(i=>e`<button key=${i} class="chip ${n===i?"on":""}" style="--c:#5E5CE6" onClick=${()=>{D(),s(i)}}>${i}</button>`)}</div>
       <//>
-      ${N().plans[t]&&e`<button class="btn btn-plain danger block" onClick=${()=>{s(""),L(i=>{i.plans={...i.plans},delete i.plans[t]}),M("Plan removed"),a()}}>Remove this plan</button>`}
-    </div>`}function Be(t,a){x(n=>e`<${ro} ev=${t} close=${()=>{n(),a?.()}} />`,{tall:!0})}function ro({ev:t,close:a}){let[n,s]=v(t||{title:"",emoji:"🎉",date:R(tt(new Date,1)),trigger:"",plan:""}),o=r=>$=>s({...n,[r]:$.target.value}),i=n.title.trim()&&n.date,l=()=>{if(!i)return;D(12);let r={...n,title:n.title.trim().slice(0,40),plan:(n.plan||"").trim().slice(0,160)};L($=>{t?$.events=$.events.map(b=>b.id===t.id?{...b,...r}:b):$.events=[...$.events,{...r,id:et(),outcome:null}]}),M(t?"Saved":"Added. You’ll get a reminder the evening before 📅"),a()},c=n.trigger?he[n.trigger]||[]:[],d=n.trigger&&N().plans[n.trigger];return e`
+      ${N().plans[t]&&e`<button class="btn btn-plain danger block" onClick=${()=>{s(""),B(i=>{i.plans={...i.plans},delete i.plans[t]}),M("Plan removed"),a()}}>Remove this plan</button>`}
+    </div>`}function Le(t,a){x(n=>e`<${ro} ev=${t} close=${()=>{n(),a?.()}} />`,{tall:!0})}function ro({ev:t,close:a}){let[n,s]=v(t||{title:"",emoji:"🎉",date:R(tt(new Date,1)),trigger:"",plan:""}),o=r=>$=>s({...n,[r]:$.target.value}),i=n.title.trim()&&n.date,l=()=>{if(!i)return;D(12);let r={...n,title:n.title.trim().slice(0,40),plan:(n.plan||"").trim().slice(0,160)};B($=>{t?$.events=$.events.map(b=>b.id===t.id?{...b,...r}:b):$.events=[...$.events,{...r,id:et(),outcome:null}]}),M(t?"Saved":"Added. You’ll get a reminder the evening before 📅"),a()},c=n.trigger?he[n.trigger]||[]:[],d=n.trigger&&N().plans[n.trigger];return e`
     <${T} title=${t?"Tough day":"Add a tough day"} left=${e`<button class="link" onClick=${a}>Cancel</button>`} right=${e`<button class="link b" disabled=${!i} onClick=${l}>Save</button>`} />
     <div class="sheet-body">
       <${E} header="What’s happening?">
@@ -227,30 +227,30 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
         <textarea class="note" rows="3" maxlength="160" placeholder="e.g. Leave by 11, stick to soft drinks, text Amy if it gets hard" value=${n.plan} onInput=${o("plan")}></textarea>
         ${c.length>0&&e`<div class="chip-row pad-chips">${c.map(r=>e`<button key=${r} class="chip" style="--c:#FF9F0A" onClick=${()=>{D(),s({...n,plan:n.plan?`${n.plan.replace(/[.\s]*$/,"")}. ${r}`:r})}}>＋ ${r}</button>`)}</div>`}
       <//>
-      ${t&&e`<button class="btn btn-plain danger block" onClick=${()=>{L(r=>{r.events=r.events.filter($=>$.id!==t.id)}),M("Removed"),a()}}>Delete</button>`}
-    </div>`}function Fn({s:t}){let a=R(),n=R(tt(new Date,-3)),s=R(tt(new Date,14)),o=t.events.filter(d=>!d.outcome&&d.date<a&&d.date>=n),i=t.events.filter(d=>!d.outcome&&d.date===a),l=t.events.filter(d=>!d.outcome&&d.date>a&&d.date<=s).sort((d,r)=>d.date.localeCompare(r.date));if(!o.length&&!i.length&&!l.length)return null;let c=(d,r)=>{D(r==="quit"?20:10),L($=>{$.events=$.events.map(b=>b.id===d.id?{...b,outcome:r}:b)}),M(r==="quit"?`You got through ${d.title} 💪 That’s huge.`:"Thanks for being honest. Next time, adjust the plan.")};return e`<section class="group">
+      ${t&&e`<button class="btn btn-plain danger block" onClick=${()=>{B(r=>{r.events=r.events.filter($=>$.id!==t.id)}),M("Removed"),a()}}>Delete</button>`}
+    </div>`}function Fn({s:t}){let a=R(),n=R(tt(new Date,-3)),s=R(tt(new Date,14)),o=t.events.filter(d=>!d.outcome&&d.date<a&&d.date>=n),i=t.events.filter(d=>!d.outcome&&d.date===a),l=t.events.filter(d=>!d.outcome&&d.date>a&&d.date<=s).sort((d,r)=>d.date.localeCompare(r.date));if(!o.length&&!i.length&&!l.length)return null;let c=(d,r)=>{D(r==="quit"?20:10),B($=>{$.events=$.events.map(b=>b.id===d.id?{...b,outcome:r}:b)}),M(r==="quit"?`You got through ${d.title} 💪 That’s huge.`:"Thanks for being honest. Next time, adjust the plan.")};return e`<section class="group">
     <div class="group-h-row"><h2 class="group-h">Plan ahead</h2><button class="link sm" onClick=${le}>See all</button></div>
     <div class="stack">
       ${o.map(d=>e`<div class="card ev-card ask" key=${d.id}>
         <div class="ev-top"><span class="ev-e">${d.emoji}</span><span class="row-main"><b>How did ${d.title} go?</b><small>${Mn(d.date)}</small></span></div>
         <div class="act-btns"><button class="btn btn-primary sm" onClick=${()=>c(d,"quit")}>Stayed quit 💪</button><button class="btn btn-plain sm" onClick=${()=>c(d,"slip")}>I slipped</button></div>
       </div>`)}
-      ${i.map(d=>e`<button class="card ev-card today tap" key=${d.id} onClick=${()=>Be(d)}>
+      ${i.map(d=>e`<button class="card ev-card today tap" key=${d.id} onClick=${()=>Le(d)}>
         <div class="ev-top"><span class="ev-e">${d.emoji}</span><span class="row-main"><span class="ev-k">Today</span><b>${d.title}</b></span></div>
         ${d.plan?e`<p class="ev-plan"><span>Your plan</span>${d.plan}</p>`:e`<p class="ev-plan empty">No plan yet. Tap to add one.</p>`}
       </button>`)}
-      ${l.length>0&&e`<div class="card list">${l.map(d=>{let r=Vs(new Date,Ut(d.date));return e`<${B} key=${d.id} icon=${d.emoji} iconBg="#FF9F0A" title=${d.title} detail=${r===1?"Tomorrow":`in ${r} days`} chevron onClick=${()=>Be(d)} />`})}</div>`}
+      ${l.length>0&&e`<div class="card list">${l.map(d=>{let r=Vs(new Date,Ut(d.date));return e`<${L} key=${d.id} icon=${d.emoji} iconBg="#FF9F0A" title=${d.title} detail=${r===1?"Tomorrow":`in ${r} days`} chevron onClick=${()=>Le(d)} />`})}</div>`}
     </div>
   </section>`}function Nn({s:t,picked:a,onPick:n}){let s=a.map(i=>t.plans[i]&&{t:i,p:t.plans[i]}).filter(Boolean)[0],o=[...ut].sort((i,l)=>(t.plans[l]?1:0)-(t.plans[i]?1:0));return e`<div class="sos-plan">
     <div class="sos-plan-k">What set it off?</div>
     <div class="sos-plan-chips">${o.map(i=>e`<button key=${i} class="chip sm ${a.includes(i)?"on":""} ${t.plans[i]?"has":""}" style="--c:#5E5CE6" onClick=${()=>{D(),n(i)}}>${t.plans[i]?"🧭 ":""}${i}</button>`)}</div>
     ${s?e`<div class="card sos-plan-card" key=${s.t}><span class="spc-k">Your plan for ${s.t.toLowerCase()}</span><b>${s.p}</b></div>`:a.length>0?e`<button class="link sm sos-plan-add" onClick=${()=>Is(a[0])}>No plan for ${a[0].toLowerCase()} yet. Make one for next time</button>`:null}
-  </div>`}var co=Ea(()=>import("./c-5FBHZ7MF.js"),"FlowGame",()=>e`<div class="lazy-wait" role="status">Loading the puzzle…</div>`),uo=300,po=["Breathe in","Hold","Breathe out"];function sl({compact:t}){return e`<button class="sos tap ${t?"compact":""}" onClick=${re}>
+  </div>`}var co=Ea(()=>import("./c-OZGJ7GEI.js"),"FlowGame",()=>e`<div class="lazy-wait" role="status">Loading the puzzle…</div>`),uo=300,po=["Breathe in","Hold","Breathe out"];function sl({compact:t}){return e`<button class="sos tap ${t?"compact":""}" onClick=${re}>
     <span class="sos-ic">🫁</span>
     <span class="row-main"><span class="sos-t">Craving? Tap here</span>
       ${!t&&e`<span class="sos-s">Breathe through it for 5 minutes. It will pass.</span>`}</span>
     <span class="row-chev">${g.chevron()}</span>
-  </button>`}function re(){x(t=>e`<${$o} close=${t} />`,{tall:!0})}function $o({close:t}){let a=N(),[n]=v(Date.now()),s=_(250),[o,i]=v("ride"),[l,c]=v("breathe"),[d,r]=v(!0),[$,b]=v(a.quits.map(F=>F.id)),[u,h]=v([]),[p,S]=v([]),[w,m]=v(0),k=(s-n)/1e3,y=Math.max(0,uo-Math.floor(k)),C=k%14,A=C<4?0:C<8?1:2,O=mt(A);G(()=>{o==="ride"&&O.current!==A&&(O.current=A,D(A===0?12:6))},[A]);let[K]=v(()=>{let F=a.quits,rt=F.reduce((U,Mt)=>U+V(Mt,P(Mt)),0),Kt=[...zs].sort(()=>Math.random()-.5).slice(0,4),zt=a.reasons.map(U=>({k:"Your reason",e:"💙",t:U.text})),_t=[{k:"Money saved",e:"💷",t:`${j(rt)} so far. This craving wants to take that back.`}];F.forEach(U=>{let Mt=P(U)/H,Ge=Bt(Mt);_t.push({k:`${U.label} free`,e:U.emoji,t:`${Math.floor(Mt)} days in.${Ge.next?` ${Ge.next.label} in ${pt(Ge.next.days-Mt)}. Don’t reset the clock for five minutes of nothing.`:""}`})}),Kt.forEach(U=>_t.push({k:"Try this now",e:U.e,t:U.t}));let Ye=[];for(let U=0;U<Math.max(zt.length,_t.length);U++)zt[U]&&Ye.push(zt[U]),_t[U]&&Ye.push(_t[U]);return Ye}),z=K[Math.floor(k/9)%K.length],[f,q]=v(null);G(()=>{ns("open").then(q).catch(()=>{})},[]);let[Z,ct]=v(""),[ht]=v(()=>Ia(a)),at=mo(),Et=F=>{D(15),r(F),m(Math.round(k)),i("log"),F&&ns("beaten").catch(()=>{})},ft=(F,rt,Kt)=>{D(),rt(F.includes(Kt)?F.filter(zt=>zt!==Kt):[...F,Kt])},Tt=()=>{let F=a.cravings.filter(rt=>rt.beaten).length+(d?1:0);L(rt=>rt.cravings.push({id:et(),t:Date.now(),quitIds:$,triggers:u,beaten:d,secs:w})),p.forEach(rt=>be(rt)),t(),M(d?`Craving beaten. That’s ${F} 🛡️`:p.length?"Counter restarted. Go again.":"Logged. Keep going.")};if(o==="log")return e`
+  </button>`}function re(){x(t=>e`<${$o} close=${t} />`,{tall:!0})}function $o({close:t}){let a=N(),[n]=v(Date.now()),s=_(250),[o,i]=v("ride"),[l,c]=v("breathe"),[d,r]=v(!0),[$,b]=v(a.quits.map(F=>F.id)),[u,h]=v([]),[p,S]=v([]),[w,m]=v(0),k=(s-n)/1e3,y=Math.max(0,uo-Math.floor(k)),C=k%14,A=C<4?0:C<8?1:2,O=mt(A);G(()=>{o==="ride"&&O.current!==A&&(O.current=A,D(A===0?12:6))},[A]);let[K]=v(()=>{let F=a.quits,rt=F.reduce((U,Mt)=>U+V(Mt,P(Mt)),0),Kt=[...zs].sort(()=>Math.random()-.5).slice(0,4),zt=a.reasons.map(U=>({k:"Your reason",e:"💙",t:U.text})),_t=[{k:"Money saved",e:"💷",t:`${j(rt)} so far. This craving wants to take that back.`}];F.forEach(U=>{let Mt=P(U)/H,Ge=Lt(Mt);_t.push({k:`${U.label} free`,e:U.emoji,t:`${Math.floor(Mt)} days in.${Ge.next?` ${Ge.next.label} in ${pt(Ge.next.days-Mt)}. Don’t reset the clock for five minutes of nothing.`:""}`})}),Kt.forEach(U=>_t.push({k:"Try this now",e:U.e,t:U.t}));let Ye=[];for(let U=0;U<Math.max(zt.length,_t.length);U++)zt[U]&&Ye.push(zt[U]),_t[U]&&Ye.push(_t[U]);return Ye}),z=K[Math.floor(k/9)%K.length],[f,q]=v(null);G(()=>{ns("open").then(q).catch(()=>{})},[]);let[Z,ct]=v(""),[ht]=v(()=>Ia(a)),at=mo(),Et=F=>{D(15),r(F),m(Math.round(k)),i("log"),F&&ns("beaten").catch(()=>{})},ft=(F,rt,Kt)=>{D(),rt(F.includes(Kt)?F.filter(zt=>zt!==Kt):[...F,Kt])},Tt=()=>{let F=a.cravings.filter(rt=>rt.beaten).length+(d?1:0);B(rt=>rt.cravings.push({id:et(),t:Date.now(),quitIds:$,triggers:u,beaten:d,secs:w})),p.forEach(rt=>be(rt)),t(),M(d?`Craving beaten. That’s ${F} 🛡️`:p.length?"Counter restarted. Go again.":"Logged. Keep going.")};if(o==="log")return e`
       <${T} title=${d?"Craving beaten":"That’s okay"} right=${e`<button class="link b" onClick=${Tt}>Save</button>`} />
       <div class="sheet-body">
         <div class="sos-done">
@@ -288,7 +288,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
       </div>
       <div class="sos-tools">
         <${Pe} ic="🧩" c="#845EF7" label="Puzzle" onClick=${()=>c("game")} />
-        ${ht&&e`<${Pe} ic="💌" c="#FF375F" label="Letter" dot=${!ht.openedAt} onClick=${()=>La(ht.id)} />`}
+        ${ht&&e`<${Pe} ic="💌" c="#FF375F" label="Letter" dot=${!ht.openedAt} onClick=${()=>Ba(ht.id)} />`}
         <${Pe} ic="🧭" c="#5E5CE6" label="My plan" on=${Z==="plan"} onClick=${()=>ct(Z==="plan"?"":"plan")} />
         ${at.can&&e`<${Pe} ic="🤝" c="#30D158" label=${at.asked?"Asked":at.busy?"Asking…":"Buddies"} on=${!!at.asked} onClick=${at.go} />`}
       </div>
@@ -307,7 +307,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
         <button class="btn btn-primary block big ${y===0?"glow":""}" onClick=${()=>Et(!0)}>I beat it 💪</button>
         <button class="btn btn-plain block" onClick=${()=>Et(!1)}>I gave in</button>
       </div>
-    </div>`}function Ht(){x(t=>e`<${ho} close=${t} />`,{tall:!0})}function ho({close:t}){let a=N(),[n,s]=v(""),o=l=>{l=l.trim(),l&&(D(10),L(c=>c.reasons.push({id:et(),text:l})),s(""))},i=new Set(a.reasons.map(l=>l.text));return e`
+    </div>`}function Ht(){x(t=>e`<${ho} close=${t} />`,{tall:!0})}function ho({close:t}){let a=N(),[n,s]=v(""),o=l=>{l=l.trim(),l&&(D(10),B(c=>c.reasons.push({id:et(),text:l})),s(""))},i=new Set(a.reasons.map(l=>l.text));return e`
     <${T} title="My reasons" right=${e`<button class="link b" onClick=${t}>Done</button>`} />
     <div class="sheet-body">
       <p class="muted center sheet-intro">Why did you quit? Write it in your own words. These show up in Craving SOS and on Home, when you need them most.</p>
@@ -319,7 +319,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
         ${a.reasons.map(l=>e`<div class="row" key=${l.id}>
           <span class="row-ic" style="background:#3B9BFF">💙</span>
           <span class="row-main"><span class="row-title">${l.text}</span></span>
-          <button class="icon-btn muted" aria-label="Delete reason" onClick=${()=>L(c=>{c.reasons=c.reasons.filter(d=>d.id!==l.id)})}>${g.trash()}</button>
+          <button class="icon-btn muted" aria-label="Delete reason" onClick=${()=>B(c=>{c.reasons=c.reasons.filter(d=>d.id!==l.id)})}>${g.trash()}</button>
         </div>`)}
       <//>`}
       <${E} header="Ideas" footer="Tap to add. Edit later by deleting and rewriting in your own words.">
@@ -352,7 +352,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
     ${t.goals.length===0?e`<${Da} emoji="🎯" title="No goals yet"
         text="Set goals for 2027 or any date. Habits you tick daily, targets you work towards, and one-off milestones."
         action=${e`<div class="empty-actions"><button class="btn btn-primary" onClick=${Oe}>Browse ideas</button>
-          <button class="btn btn-tinted" onClick=${()=>Ls()}>Create your own</button></div>`} />`:e`
+          <button class="btn btn-tinted" onClick=${()=>Bs()}>Create your own</button></div>`} />`:e`
       <div class="pad-x mb12"><${Q} options=${[{value:"active",label:"Active"},{value:"done",label:"Complete"},{value:"all",label:"All"}]} value=${a} onChange=${n} /></div>
       ${o.length===0&&e`<p class="muted center pad">${a==="done"?"Nothing complete yet. You’ll get there.":"Everything’s complete. Time for a new goal?"}</p>`}
       ${Nt.map(i=>{let l=o.filter(({g:c})=>c.category===i.id);return l.length?e`<${E} key=${i.id} header=${i.label}>
@@ -365,7 +365,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
     </span>
     ${t.type==="habit"?e`<button class="tick ${n?"on":""}" style="--c:${t.color}" aria-pressed=${n} aria-label="Done today"
           onClick=${s=>{s.stopPropagation(),Pt(t.id)}}>${g.check()}</button>`:e`<span class="row-detail">${Math.round(a.pct*100)}%</span><span class="row-chev">${g.chevron()}</span>`}
-  </div>`}function xn(t){x(a=>e`<${go} id=${t} close=${a} />`,{tall:!0})}function go({id:t,close:a}){let n=N(),s=n.goals.find(u=>u.id===t),[o,i]=v("");if(!s)return e`<${T} title="Goal" right=${e`<button class="link b" onClick=${a}>Done</button>`} />`;let l=St(s,n),c=Ys(s.category),d=R(),r=()=>it({title:"Delete goal",text:`Delete “${s.name}”? Its history will be removed too.`,confirm:"Delete goal",onConfirm:()=>{a(),L(u=>{u.goals=u.goals.filter(h=>h.id!==t)}),M("Goal deleted")}}),$=()=>{let u=parseFloat(o);Number.isNaN(u)||(D(12),L(h=>{let p=h.goals.find(S=>S.id===t);p.entries=[...p.entries||[],{id:et(),date:d,value:u}]}),i(""))},b=null;if(s.type==="habit"){let u=(s.ticks||[]).includes(d),h=qt(s),p=la(s),S=p.filter(y=>y.done).length,w=ze(new Date),m=Array.from({length:12},(y,C)=>tt(w,-7*(11-C))),k=new Set(s.ticks||[]);b=e`
+  </div>`}function xn(t){x(a=>e`<${go} id=${t} close=${a} />`,{tall:!0})}function go({id:t,close:a}){let n=N(),s=n.goals.find(u=>u.id===t),[o,i]=v("");if(!s)return e`<${T} title="Goal" right=${e`<button class="link b" onClick=${a}>Done</button>`} />`;let l=St(s,n),c=Ys(s.category),d=R(),r=()=>it({title:"Delete goal",text:`Delete “${s.name}”? Its history will be removed too.`,confirm:"Delete goal",onConfirm:()=>{a(),B(u=>{u.goals=u.goals.filter(h=>h.id!==t)}),M("Goal deleted")}}),$=()=>{let u=parseFloat(o);Number.isNaN(u)||(D(12),B(h=>{let p=h.goals.find(S=>S.id===t);p.entries=[...p.entries||[],{id:et(),date:d,value:u}]}),i(""))},b=null;if(s.type==="habit"){let u=(s.ticks||[]).includes(d),h=qt(s),p=la(s),S=p.filter(y=>y.done).length,w=ze(new Date),m=Array.from({length:12},(y,C)=>tt(w,-7*(11-C))),k=new Set(s.ticks||[]);b=e`
       <button class="btn block big ${u?"btn-done":"btn-primary"}" style="--c:${s.color}" onClick=${()=>Pt(t)}>
         ${u?e`${g.check()} Done today`:"Mark done today"}</button>
       <div class="stats3">
@@ -391,12 +391,12 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
       ${u.length>0&&e`<${E} header="History">
         ${u.slice(0,30).map(h=>e`<div class="row" key=${h.id}>
           <span class="row-main"><span class="row-title">${s.mode==="level"?"":"+"}${h.value}${s.unit?" "+s.unit:""}</span><span class="row-sub">${J(h.date)}</span></span>
-          <button class="icon-btn muted" aria-label="Delete entry" onClick=${()=>L(p=>{let S=p.goals.find(w=>w.id===t);S.entries=S.entries.filter(w=>w.id!==h.id)})}>${g.trash()}</button>
+          <button class="icon-btn muted" aria-label="Delete entry" onClick=${()=>B(p=>{let S=p.goals.find(w=>w.id===t);S.entries=S.entries.filter(w=>w.id!==h.id)})}>${g.trash()}</button>
         </div>`)}
-      <//>`}`}else if(s.type==="quit"){let u=n.quits.find(h=>h.id===s.quitId)||n.quits[0];b=e`<div class="card pad info">${u.emoji} Linked to your ${u.label.toLowerCase()} counter. Every day you stay ${u.label.toLowerCase()} free ${s.period==="2027"?`from ${J(ra(s,u))} to the end of 2027 `:""}fills this ring, including the days before you added this goal.</div>`}else b=e`<button class="btn block big ${s.done?"btn-done":"btn-primary"}" style="--c:${s.color}"
-      onClick=${()=>{D(15),L(u=>{let h=u.goals.find(p=>p.id===t);h.done=!h.done,h.doneDate=h.done?d:null}),s.done||M("Milestone complete 🎉")}}>
+      <//>`}`}else if(s.type==="quit"){let u=n.quits.find(h=>h.id===s.quitId)||n.quits[0];b=e`<div class="card pad info">${u.emoji} Linked to your ${u.label.toLowerCase()} counter. Every day you stay ${u.label} free ${s.period==="2027"?`from ${J(ra(s,u))} to the end of 2027 `:""}fills this ring, including the days before you added this goal.</div>`}else b=e`<button class="btn block big ${s.done?"btn-done":"btn-primary"}" style="--c:${s.color}"
+      onClick=${()=>{D(15),B(u=>{let h=u.goals.find(p=>p.id===t);h.done=!h.done,h.doneDate=h.done?d:null}),s.done||M("Milestone complete 🎉")}}>
       ${s.done?e`${g.check()} Completed`:"Mark as complete"}</button>`;return e`
-    <${T} left=${e`<button class="link" onClick=${()=>Ls(s)}>Edit</button>`}
+    <${T} left=${e`<button class="link" onClick=${()=>Bs(s)}>Edit</button>`}
       right=${e`<button class="link b" onClick=${a}>Done</button>`} />
     <div class="sheet-body">
       <div class="detail-hero">
@@ -410,7 +410,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
       </div>
       ${b}
       <button class="btn btn-plain danger block mt16" onClick=${r}>Delete goal</button>
-    </div>`}function Ls(t){x(a=>e`<${fo} goal=${t} close=${a} />`,{tall:!0})}function fo({goal:t={},close:a}){let n=!!t.id,[s,o]=v(()=>({name:"",icon:"target",emoji:"🎯",color:"#3B9BFF",category:"habits",type:"habit",perWeek:7,remindAt:"",period:"2027",end:"2027-12-31",mode:"sum",auto:"",unit:"",target:"",startValue:"",quitId:N().quits[0]?.id||"",...t})),i=u=>o(h=>({...h,...u})),l=N(),c=s.auto==="weight"?"weight":s.mode==="level"?"level":s.unit==="£"?"money":"sum",d=u=>i(u==="money"?{auto:"",unit:"£",mode:"sum"}:u==="weight"?{auto:"weight",unit:"kg",mode:"level",startValue:s.startValue===""?+(It(l.profile)||0).toFixed(1):s.startValue}:{auto:"",mode:u,unit:s.auto||s.unit==="£"?"":s.unit}),r=s.type!=="numeric"||s.target!==""&&!Number.isNaN(parseFloat(s.target)),$=s.name.trim()&&r&&(s.period==="2027"||s.end),b=()=>{if(!$)return;D(15);let u={...s,name:s.name.trim(),target:s.target===""?"":parseFloat(s.target),startValue:s.startValue===""?"":parseFloat(s.startValue)};L(h=>{if(n){let p=h.goals.findIndex(S=>S.id===t.id);p>=0&&(h.goals[p]={...h.goals[p],...u})}else h.goals.push({ticks:[],entries:[],...u,id:et(),start:R(),createdAt:new Date().toISOString()})}),a(),M(n?"Goal updated":"Goal added")};return e`
+    </div>`}function Bs(t){x(a=>e`<${fo} goal=${t} close=${a} />`,{tall:!0})}function fo({goal:t={},close:a}){let n=!!t.id,[s,o]=v(()=>({name:"",icon:"target",emoji:"🎯",color:"#3B9BFF",category:"habits",type:"habit",perWeek:7,remindAt:"",period:"2027",end:"2027-12-31",mode:"sum",auto:"",unit:"",target:"",startValue:"",quitId:N().quits[0]?.id||"",...t})),i=u=>o(h=>({...h,...u})),l=N(),c=s.auto==="weight"?"weight":s.mode==="level"?"level":s.unit==="£"?"money":"sum",d=u=>i(u==="money"?{auto:"",unit:"£",mode:"sum"}:u==="weight"?{auto:"weight",unit:"kg",mode:"level",startValue:s.startValue===""?+(It(l.profile)||0).toFixed(1):s.startValue}:{auto:"",mode:u,unit:s.auto||s.unit==="£"?"":s.unit}),r=s.type!=="numeric"||s.target!==""&&!Number.isNaN(parseFloat(s.target)),$=s.name.trim()&&r&&(s.period==="2027"||s.end),b=()=>{if(!$)return;D(15);let u={...s,name:s.name.trim(),target:s.target===""?"":parseFloat(s.target),startValue:s.startValue===""?"":parseFloat(s.startValue)};B(h=>{if(n){let p=h.goals.findIndex(S=>S.id===t.id);p>=0&&(h.goals[p]={...h.goals[p],...u})}else h.goals.push({ticks:[],entries:[],...u,id:et(),start:R(),createdAt:new Date().toISOString()})}),a(),M(n?"Goal updated":"Goal added")};return e`
     <${T} title=${n?"Edit goal":"New goal"}
       left=${e`<button class="link" onClick=${a}>Cancel</button>`}
       right=${e`<button class="link b" disabled=${!$} onClick=${b}>${n?"Save":"Add"}</button>`} />
@@ -462,7 +462,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
         ${s.period==="date"&&e`<${Y} label="Finish by"><input type="date" value=${s.end} min=${R()} onInput=${u=>i({end:u.target.value})} /><//>`}
       <//>
       <button class="btn btn-primary block big" disabled=${!$} onClick=${b}>${n?g.check():g.plus()} ${n?"Save changes":"Add goal"}</button>
-    </div>`}function Oe(){x(t=>e`<${yo} close=${t} />`,{tall:!0})}function yo({close:t}){let a=N(),n=Math.ceil((Lt-Date.now())/H),s=new Set(a.goals.map(c=>c.preset).filter(Boolean)),o=c=>{D(15),L(d=>d.goals.push({ticks:[],entries:[],...c.make(d),preset:c.key,id:et(),start:R(),createdAt:new Date().toISOString()})),M("Added to your goals")},i=c=>{let d=N().goals.find($=>$.preset===c.key);if(!d)return;let r=()=>{D(10),L($=>{$.goals=$.goals.filter(b=>b.preset!==c.key)}),M("Removed from your goals")};(d.ticks||[]).length||(d.entries||[]).length||d.done?it({title:"Remove goal",text:`Remove “${d.name}”? Its progress so far will be deleted.`,confirm:"Remove",onConfirm:r}):r()},l=c=>c.type==="habit"?`${c.perWeek>=7?"Daily":c.perWeek+"× a week"} habit`:c.type==="numeric"?c.unit==="£"?`Log what you save · target £${Number(c.target).toLocaleString("en-GB")}`:c.auto==="weight"?`Target ${c.target} kg · edit to suit you`:`Target · ${c.target} ${c.unit}`:c.type==="quit"?"Linked to your quit counter":"One-off milestone";return e`
+    </div>`}function Oe(){x(t=>e`<${yo} close=${t} />`,{tall:!0})}function yo({close:t}){let a=N(),n=Math.ceil((Bt-Date.now())/H),s=new Set(a.goals.map(c=>c.preset).filter(Boolean)),o=c=>{D(15),B(d=>d.goals.push({ticks:[],entries:[],...c.make(d),preset:c.key,id:et(),start:R(),createdAt:new Date().toISOString()})),M("Added to your goals")},i=c=>{let d=N().goals.find($=>$.preset===c.key);if(!d)return;let r=()=>{D(10),B($=>{$.goals=$.goals.filter(b=>b.preset!==c.key)}),M("Removed from your goals")};(d.ticks||[]).length||(d.entries||[]).length||d.done?it({title:"Remove goal",text:`Remove “${d.name}”? Its progress so far will be deleted.`,confirm:"Remove",onConfirm:r}):r()},l=c=>c.type==="habit"?`${c.perWeek>=7?"Daily":c.perWeek+"× a week"} habit`:c.type==="numeric"?c.unit==="£"?`Log what you save · target £${Number(c.target).toLocaleString("en-GB")}`:c.auto==="weight"?`Target ${c.target} kg · edit to suit you`:`Target · ${c.target} ${c.unit}`:c.type==="quit"?"Linked to your quit counter":"One-off milestone";return e`
     <${T} right=${e`<button class="link b" onClick=${t}>Done</button>`} />
     <div class="sheet-body">
       <div class="ny-hero">
@@ -471,21 +471,21 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
         <p class="muted">${n>0?`${n} days until 1 January. `:""}Tap <b>+</b> to add a goal as it is (tap the tick to remove it), or tap a goal to change it first.</p>
       </div>
       ${Nt.map(c=>{let d=[...Hs(a),...Ks].filter(r=>r.make(a).category===c.id);return d.length?e`<${E} key=${c.id} header=${c.label}>
-          ${d.map(r=>{let $=r.make(a),b=s.has(r.key),u=a.goals.find(h=>h.preset===r.key);return e`<div class="row tap" key=${r.key} role="button" onClick=${()=>u?xn(u.id):Ls({...$,preset:r.key})}>
+          ${d.map(r=>{let $=r.make(a),b=s.has(r.key),u=a.goals.find(h=>h.preset===r.key);return e`<div class="row tap" key=${r.key} role="button" onClick=${()=>u?xn(u.id):Bs({...$,preset:r.key})}>
               <span class="row-ic tinted" style=${`--c:${$.color}`}><${At} g=${$} /></span>
               <span class="row-main"><span class="row-title">${$.name}</span><span class="row-sub">${l($)}</span></span>
               <button class="add-pill ${b?"on":""}" aria-pressed=${b} aria-label=${b?`Remove ${$.name}`:`Add ${$.name}`}
                 onClick=${h=>{h.stopPropagation(),b?i(r):o(r)}}>${b?g.check():g.plus()}</button>
             </div>`})}
         <//>`:null})}
-    </div>`}var Re=t=>{let a=t.trim();return a&&a[0].toUpperCase()+a.slice(1)},Bs=["✨","🍄","❄️","💊","💉","🌿","🍃","💨","🚬","🍺","🍷","🥃","🎰","🎲","📱","🎮","💻","☕","🥤","⚡","🍫","🍬","🍔","🛒","💳","🔞","🧠","🔥","🚫","🌱"],ko=["#3B9BFF","#5AC8FA","#30D158","#A2D96A","#FFD60A","#FF9F0A","#FF453A","#FF375F","#BF5AF2","#AC8E68"];function In({emoji:t,color:a,onEmoji:n,onColor:s}){let o=Bs.includes(t)?Bs:[t,...Bs];return e`<div class="ql">
+    </div>`}var Re=t=>{let a=t.trim();return a&&a[0].toUpperCase()+a.slice(1)},Ls=["✨","🍄","❄️","💊","💉","🌿","🍃","💨","🚬","🍺","🍷","🥃","🎰","🎲","📱","🎮","💻","☕","🥤","⚡","🍫","🍬","🍔","🛒","💳","🔞","🧠","🔥","🚫","🌱"],ko=["#3B9BFF","#5AC8FA","#30D158","#A2D96A","#FFD60A","#FF9F0A","#FF453A","#FF375F","#BF5AF2","#AC8E68"];function In({emoji:t,color:a,onEmoji:n,onColor:s}){let o=Ls.includes(t)?Ls:[t,...Ls];return e`<div class="ql">
     <div class="ql-grid" role="radiogroup" aria-label="Icon">
       ${o.map(i=>e`<button key=${i} role="radio" aria-checked=${i===t} class="ql-e ${i===t?"on":""}" style="--c:${a}" onClick=${()=>{D(6),n(i)}}>${i}</button>`)}
     </div>
     <div class="ql-cols" role="radiogroup" aria-label="Colour">
       ${ko.map(i=>e`<button key=${i} role="radio" aria-checked=${i===a} aria-label=${i} class="ql-c ${i===a?"on":""}" style="--c:${i}" onClick=${()=>{D(6),s(i)}}></button>`)}
     </div>
-  </div>`}function ce(){x(t=>e`<${wo} close=${t} />`,{tall:!0})}function wo({close:t}){let a=N(),n=new Set(a.quits.map(A=>A.kind)),s=Ft.filter(A=>A.custom||!n.has(A.kind)),[o,i]=v(null),[l,c]=v(""),[d,r]=v(Jt(new Date)),[$,b]=v(""),[u,h]=v("month"),[p,S]=v("✨"),[w,m]=v("#5AC8FA"),k=o?Ws(o):null,y=o&&d&&(o!=="other"||l.trim()),C=()=>{D(15),L(A=>A.quits.push({id:o==="other"&&n.has("other")?`other-${et()}`:o,kind:o,label:o==="other"?Re(l).slice(0,24):k.label,emoji:o==="other"?p:k.emoji,color:o==="other"?w:k.color,start:d,monthly:Qe(parseFloat($)||0,u),costPer:u,best:0,resets:[]})),t(),M(`${o==="other"?Re(l):k.label} added`)};return e`
+  </div>`}function ce(){x(t=>e`<${wo} close=${t} />`,{tall:!0})}function wo({close:t}){let a=N(),n=new Set(a.quits.map(A=>A.kind)),s=Ft.filter(A=>A.custom||!n.has(A.kind)),[o,i]=v(null),[l,c]=v(""),[d,r]=v(Jt(new Date)),[$,b]=v(""),[u,h]=v("month"),[p,S]=v("✨"),[w,m]=v("#5AC8FA"),k=o?Ws(o):null,y=o&&d&&(o!=="other"||l.trim()),C=()=>{D(15),B(A=>A.quits.push({id:o==="other"&&n.has("other")?`other-${et()}`:o,kind:o,label:o==="other"?Re(l).slice(0,24):k.label,emoji:o==="other"?p:k.emoji,color:o==="other"?w:k.color,start:d,monthly:Qe(parseFloat($)||0,u),costPer:u,best:0,resets:[]})),t(),M(`${o==="other"?Re(l):k.label} added`)};return e`
     <${T} title="Add something to quit" left=${e`<button class="link" onClick=${t}>Cancel</button>`} right=${e`<button class="link b" disabled=${!y} onClick=${C}>Add</button>`} />
     <div class="sheet-body">
       <div class="pick-grid">
@@ -502,7 +502,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
           <${In} emoji=${p} color=${w} onEmoji=${S} onColor=${m} />
         <//>`}
         <button class="btn btn-primary block big" disabled=${!y} onClick=${C}>Add</button>`}
-    </div>`}function de(t){x(a=>e`<${Co} id=${t} close=${a} />`,{tall:!0})}function So(t){x(a=>e`<${Ao} id=${t} close=${a} />`,{tall:!0})}function Co({id:t,close:a}){let[n,s]=v(N());G(()=>yt(s),[]);let o=_(3e4),i=n.quits.find(p=>p.id===t);if(!i)return e`<${T} title="Removed" right=${e`<button class="link b" onClick=${a}>Done</button>`} />`;let l=P(i,o),c=l/H,d=X(i).getTime()>o,r=Bt(c),$=Math.max(i.best||0,l),b=V(i,l),u=Math.floor(l%H/36e5),h=(p,S,w)=>e`<button class="qv-act" onClick=${w}><span style=${`--c:${i.color}`}>${p}</span><small>${S}</small></button>`;return e`
+    </div>`}function de(t){x(a=>e`<${Co} id=${t} close=${a} />`,{tall:!0})}function So(t){x(a=>e`<${Ao} id=${t} close=${a} />`,{tall:!0})}function Co({id:t,close:a}){let[n,s]=v(N());G(()=>yt(s),[]);let o=_(3e4),i=n.quits.find(p=>p.id===t);if(!i)return e`<${T} title="Removed" right=${e`<button class="link b" onClick=${a}>Done</button>`} />`;let l=P(i,o),c=l/H,d=X(i).getTime()>o,r=Lt(c),$=Math.max(i.best||0,l),b=V(i,l),u=Math.floor(l%H/36e5),h=(p,S,w)=>e`<button class="qv-act" onClick=${w}><span style=${`--c:${i.color}`}>${p}</span><small>${S}</small></button>`;return e`
     <${T} title=${`${i.emoji} ${i.label}`} right=${e`<button class="link b" onClick=${a}>Done</button>`} />
     <div class="sheet-body">
       <div class="qv-hero" style=${`--c:${i.color}`}>
@@ -529,7 +529,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
           <span class="row-sub">Quit ${J(X(i),{day:"numeric",month:"short"})} · ${sa(i)} · ${wt(i)} min a day</span></span>
         <span class="row-chev">${g.chevron()}</span>
       </button>
-    </div>`}function Ao({id:t,close:a}){let s=N().quits.find(K=>K.id===t),[o,i]=v(s?.start||""),[l,c]=v(ea(s)),[d,r]=v(s?.costPer||"month"),[$,b]=v(String(s?wt(s):20)),[u,h]=v(s?.emoji||"✨"),[p,S]=v(s?.color||"#5AC8FA"),[w,m]=v(s?.label||"");if(!s)return e`<${T} title="Removed" right=${e`<button class="link b" onClick=${a}>Done</button>`} />`;let k=Jt(tt(new Date,60)),y=s.kind==="other",C=o&&!Number.isNaN(Vt(o).getTime())&&o<=k&&!(parseFloat(l)<0)&&(!y||w.trim()),A=()=>{C&&(D(12),L(K=>{let z=K.quits.find(q=>q.id===t);z.start=o,z.emoji=u,z.color=p,y&&(z.label=Re(w).slice(0,24)),z.monthly=Qe(parseFloat(l)||0,d),z.costPer=d;let f=parseFloat($);Number.isFinite(f)&&f>=0&&(z.minutes=Math.min(1440,f))}),a())},O=()=>it({title:`Remove ${s.label}`,danger:!0,text:`This removes the ${s.label.toLowerCase()} counter, its milestones and its money tracking. Check-ins and goals stay.`,confirm:"Remove",onConfirm:()=>{Xt(),L(K=>{K.quits=K.quits.filter(z=>z.id!==t)}),M(`${s.label} removed`)}});return e`
+    </div>`}function Ao({id:t,close:a}){let s=N().quits.find(K=>K.id===t),[o,i]=v(s?.start||""),[l,c]=v(ea(s)),[d,r]=v(s?.costPer||"month"),[$,b]=v(String(s?wt(s):20)),[u,h]=v(s?.emoji||"✨"),[p,S]=v(s?.color||"#5AC8FA"),[w,m]=v(s?.label||"");if(!s)return e`<${T} title="Removed" right=${e`<button class="link b" onClick=${a}>Done</button>`} />`;let k=Jt(tt(new Date,60)),y=s.kind==="other",C=o&&!Number.isNaN(Vt(o).getTime())&&o<=k&&!(parseFloat(l)<0)&&(!y||w.trim()),A=()=>{C&&(D(12),B(K=>{let z=K.quits.find(q=>q.id===t);z.start=o,z.emoji=u,z.color=p,y&&(z.label=Re(w).slice(0,24)),z.monthly=Qe(parseFloat(l)||0,d),z.costPer=d;let f=parseFloat($);Number.isFinite(f)&&f>=0&&(z.minutes=Math.min(1440,f))}),a())},O=()=>it({title:`Remove ${s.label}`,danger:!0,text:`This removes the ${s.label.toLowerCase()} counter, its milestones and its money tracking. Check-ins and goals stay.`,confirm:"Remove",onConfirm:()=>{Xt(),B(K=>{K.quits=K.quits.filter(z=>z.id!==t)}),M(`${s.label} removed`)}});return e`
     <${T} title="Edit details" left=${e`<button class="link" onClick=${a}>Cancel</button>`} right=${e`<button class="link b" disabled=${!C} onClick=${A}>Save</button>`} />
     <div class="sheet-body">
       <div class="ql-hero"><span class="ql-big" style="--c:${p}">${u}</span><b>${y&&Re(w)||s.label}</b></div>
@@ -606,7 +606,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
         <button class="link sm tip-next" onClick=${()=>{D(),n(a+1)}} aria-label="Show another tip">Another ↻</button></div>
       <div class="tip-body" key=${l.t}><span class="tip-e" aria-hidden="true">${l.e}</span><p class="tip-t">${l.t}</p></div>
     </div>
-  </section>`}var To=[{value:182,label:"6 months"},{value:365,label:"1 year"}];function Mo(t,a,n=Date.now()){let s=n+a*Dt,o=t.quits.reduce(($,b)=>$+V(b,P(b,n)),0),i=t.quits.reduce(($,b)=>$+V(b,P(b,s)),0),l=[],c=[];for(let $ of t.quits){let b=P($,n),u=P($,s);for(let p of dt($)||[])p.h*36e5>b&&p.h*36e5<=u&&l.push({q:$,x:p});let h=$e.filter(p=>p.days*Dt>b&&p.days*Dt<=u).pop();h&&c.push({q:$,m:h,days:Math.floor(u/Dt)})}let d=[...t.wishlist].sort(($,b)=>$.price-b.price).filter($=>$.price>o&&$.price<=i),r=Math.max(0,...t.quits.map($=>Math.floor(P($,s)/Dt)));return{at:s,savedNow:o,savedThen:i,gain:i-o,unlocks:l,milestones:c,wishes:d,days:r}}function Ln({s:t}){let a=_(6e4),[n,s]=v(182);if(!t.quits.length)return null;let o=Mo(t,n,a),i=new Date(o.at).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),l=o.unlocks.slice(-4);return e`<section class="group">
+  </section>`}var To=[{value:182,label:"6 months"},{value:365,label:"1 year"}];function Mo(t,a,n=Date.now()){let s=n+a*Dt,o=t.quits.reduce(($,b)=>$+V(b,P(b,n)),0),i=t.quits.reduce(($,b)=>$+V(b,P(b,s)),0),l=[],c=[];for(let $ of t.quits){let b=P($,n),u=P($,s);for(let p of dt($)||[])p.h*36e5>b&&p.h*36e5<=u&&l.push({q:$,x:p});let h=$e.filter(p=>p.days*Dt>b&&p.days*Dt<=u).pop();h&&c.push({q:$,m:h,days:Math.floor(u/Dt)})}let d=[...t.wishlist].sort(($,b)=>$.price-b.price).filter($=>$.price>o&&$.price<=i),r=Math.max(0,...t.quits.map($=>Math.floor(P($,s)/Dt)));return{at:s,savedNow:o,savedThen:i,gain:i-o,unlocks:l,milestones:c,wishes:d,days:r}}function Bn({s:t}){let a=_(6e4),[n,s]=v(182);if(!t.quits.length)return null;let o=Mo(t,n,a),i=new Date(o.at).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),l=o.unlocks.slice(-4);return e`<section class="group">
     <div class="group-h-row"><h2 class="group-h">Future you</h2>
       <${Q} small options=${To} value=${n} onChange=${s} /></div>
     <div class="card fy-card">
@@ -626,14 +626,14 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
       ${o.wishes.length>0&&e`<div class="fy-wish">🎁 Enough for ${o.wishes[o.wishes.length-1].emoji} <b>${o.wishes[o.wishes.length-1].name}</b>${o.wishes.length>1?` and ${o.wishes.length-1} more on your list`:""}</div>`}
     </div>
     <p class="group-f">Based on what you used to spend. Health changes are typical timings, not medical advice.</p>
-  </section>`}function Bn(t,a=Date.now()){let n=t.quits.reduce((o,i)=>o+P(i,a)/Dt*wt(i),0),s=t.quits.filter(o=>X(o).getTime()<=a).reduce((o,i)=>o+wt(i),0);return{hours:n/60,perDay:s}}var Pn=t=>t>=60?`${Math.floor(t/60)}h${t%60?` ${Math.round(t%60)}m`:""}`:`${Math.round(t)} min`;function On(){D(),x(t=>e`<${Fo} close=${t} />`)}function Fo({close:t}){let a=N(),[n,s]=v(Object.fromEntries(a.quits.map(i=>[i.id,String(wt(i))]))),o=()=>{D(12),L(i=>{i.quits.forEach(l=>{let c=parseFloat(n[l.id]);Number.isFinite(c)&&c>=0&&(l.minutes=Math.min(1440,c))})}),t()};return e`
+  </section>`}function Ln(t,a=Date.now()){let n=t.quits.reduce((o,i)=>o+P(i,a)/Dt*wt(i),0),s=t.quits.filter(o=>X(o).getTime()<=a).reduce((o,i)=>o+wt(i),0);return{hours:n/60,perDay:s}}var Pn=t=>t>=60?`${Math.floor(t/60)}h${t%60?` ${Math.round(t%60)}m`:""}`:`${Math.round(t)} min`;function On(){D(),x(t=>e`<${Fo} close=${t} />`)}function Fo({close:t}){let a=N(),[n,s]=v(Object.fromEntries(a.quits.map(i=>[i.id,String(wt(i))]))),o=()=>{D(12),B(i=>{i.quits.forEach(l=>{let c=parseFloat(n[l.id]);Number.isFinite(c)&&c>=0&&(l.minutes=Math.min(1440,c))})}),t()};return e`
     <${T} title="Time it took" left=${e`<button class="link" onClick=${t}>Cancel</button>`} right=${e`<button class="link b" onClick=${o}>Save</button>`} />
     <div class="sheet-body">
       <p class="muted center sheet-intro">Roughly how many minutes a day did each one take? Buying, using, being away, recovering. A middle guess is fine.</p>
       <div class="card list">${a.quits.map(i=>e`<label class="field" key=${i.id}><span class="field-l">${i.emoji} ${i.label}</span>
         <span class="field-c"><input type="number" inputmode="numeric" min="0" max="1440" value=${n[i.id]} onInput=${l=>s({...n,[i.id]:l.target.value})} /> min</span></label>`)}</div>
       <p class="muted center tiny mt12">As a guide: nicotine usually takes 10–30 minutes a day, cannabis 10–45.</p>
-    </div>`}var No=bt(()=>import("./c-WBRA6EAY.js"),"startWorkout"),xo=bt(()=>import("./c-WBRA6EAY.js"),"openLogger");function Os(t){let a=Date.now(),n=Math.min(...t.map(s=>P(s,a)/H));De(Ae(t,n,t.reduce((s,o)=>s+V(o,P(o,a)),0)))}function Io(t){let a=Date.now(),n=o=>Math.floor(P(o,a)/H),s=Math.floor(Math.min(...t.map(o=>P(o,a)))/H);x(o=>e`<${T} title="Share a streak" right=${e`<button class="link b" onClick=${o}>Cancel</button>`} />
+    </div>`}var No=bt(()=>import("./c-ZKUTCERV.js"),"startWorkout"),xo=bt(()=>import("./c-ZKUTCERV.js"),"openLogger");function Os(t){let a=Date.now(),n=Math.min(...t.map(s=>P(s,a)/H));De(Ae(t,n,t.reduce((s,o)=>s+V(o,P(o,a)),0)))}function Io(t){let a=Date.now(),n=o=>Math.floor(P(o,a)/H),s=Math.floor(Math.min(...t.map(o=>P(o,a)))/H);x(o=>e`<${T} title="Share a streak" right=${e`<button class="link b" onClick=${o}>Cancel</button>`} />
     <div class="sheet-body">
       <p class="muted center sheet-intro">Which streak would you like to share?</p>
       <div class="card list">
@@ -650,7 +650,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
     <span class="row-ic tinted fx-home-ic" style="--c:#30D158">${l&&!s?g.check():g.dumbbell()}</span>
     <span class="row-main"><span class="row-title">${c}</span><span class="row-sub">${d}</span></span>
     <span class="btn btn-tinted sm">${r}</span>
-  </button>`}function Gl({s:t,go:a}){let n=_(6e4),s=R(),o=t.checkins[s],i=t.quits.reduce((C,A)=>C+(A.monthly||0),0),l=new Date(n).getHours(),c=l<5?"Up late":l<12?"Good morning":l<18?"Good afternoon":"Good evening",d=t.goals.filter(C=>C.type==="habit"),r=t.quits.length>0,$=r&&t.quits.every(C=>C.start===t.quits[0].start),[b,u]=v(null),h=t.quits.find(C=>C.id===b)||t.quits[0],p=h?P(h,n)/H:0,S=Math.ceil((Lt-n)/H),w=t.quits.filter(C=>dt(C)),m=t.quits.filter(C=>P(C,n)>0),k=()=>{D(),m.length===1?Os(m):Io(m)},y=()=>Promise.all([Promise.resolve(lt()).catch(()=>{}),Ot(),$t()]);return e`<${Zt} title="Novum" eyebrow=${new Date(n).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}
+  </button>`}function Gl({s:t,go:a}){let n=_(6e4),s=R(),o=t.checkins[s],i=t.quits.reduce((C,A)=>C+(A.monthly||0),0),l=new Date(n).getHours(),c=l<5?"Up late":l<12?"Good morning":l<18?"Good afternoon":"Good evening",d=t.goals.filter(C=>C.type==="habit"),r=t.quits.length>0,$=r&&t.quits.every(C=>C.start===t.quits[0].start),[b,u]=v(null),h=t.quits.find(C=>C.id===b)||t.quits[0],p=h?P(h,n)/H:0,S=Math.ceil((Bt-n)/H),w=t.quits.filter(C=>dt(C)),m=t.quits.filter(C=>P(C,n)>0),k=()=>{D(),m.length===1?Os(m):Io(m)},y=()=>Promise.all([Promise.resolve(lt()).catch(()=>{}),Ot(),$t()]);return e`<${Zt} title="Novum" eyebrow=${new Date(n).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}
       sub=${pe} titleRight=${e`<${kn} />`} onRefresh=${y}>
     <p class="greet"><button class="greet-av" aria-label="Your profile" onClick=${()=>a("profile")}><${vt} a=${t.social?.avatar} name=${we()} size=${36} /></button><span>${c}${we()?`, ${we()}`:""}.</span></p>
     <${_a} />
@@ -662,7 +662,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
         <button class="link sm b share-link" onClick=${k}>${g.share()} Share</button></div>`:e`<h2 class="group-h">${r?"Your streaks":"Get started"}</h2>`}
       ${r?e`<div class="stack">
         ${t.quits.map(C=>e`<${Po} key=${C.id} q=${C} />`)}
-        ${t.quits.length<Ft.length&&e`<${Bo} />`}
+        ${t.quits.length<Ft.length&&e`<${Lo} />`}
       </div>`:e`<button class="card add-first tap" onClick=${ce}>
         <span class="row-ic" style="background:#3B9BFF">${g.plus()}</span>
         <span class="row-main"><span class="row-title">Track something you’re quitting</span><span class="row-sub">Vaping, smoking, alcohol, gambling and more</span></span>
@@ -704,7 +704,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
 
     ${r&&e`<${qo} s=${t} monthly=${i} now=${n} />`}
 
-    ${r&&e`<${Ln} s=${t} />`}
+    ${r&&e`<${Bn} s=${t} />`}
 
     ${r&&e`<section class="group">
       <div class="group-h-row">
@@ -763,13 +763,13 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
       </button>`:e`<button class="card ny-card tap" onClick=${xe}>
         <div class="ny-year">2027</div><div class="ny-t">See your year at a glance</div><span class="btn btn-primary sm">Open</span>
       </button>`}
-  <//>`}function qo({s:t,monthly:a,now:n}){let s=Bn(t,n);if(!(a>0)&&!s.perDay)return null;let o=s.hours>=10?Math.round(s.hours):s.hours.toFixed(1),i=t.quits.filter(c=>c.monthly>0),l=i.length>0&&i.every(c=>c.costPer==="week");return e`<section class="group">
+  <//>`}function qo({s:t,monthly:a,now:n}){let s=Ln(t,n);if(!(a>0)&&!s.perDay)return null;let o=s.hours>=10?Math.round(s.hours):s.hours.toFixed(1),i=t.quits.filter(c=>c.monthly>0),l=i.length>0&&i.every(c=>c.costPer==="week");return e`<section class="group">
     <h2 class="group-h">What you’ve won back</h2>
     <div class="card money-card wb-card">
       <div class="wb-cols">
         ${a>0&&e`<button class="wb-col tap" onClick=${We}>
           <span class="kicker">${g.pound()} Money</span>
-          <${Lo} quits=${t.quits} />
+          <${Bo} quits=${t.quits} />
           <span class="mc-sub">${l?`${j(a/ta,0)} a week`:`${j(a,0)} a month`} · ${j(a*12,0)} a year</span>
         </button>`}
         ${s.perDay>0&&e`<button class="wb-col tap" onClick=${On}>
@@ -780,7 +780,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
       </div>
       ${a>0&&e`<button class="wb-wish tap" onClick=${We}><${Ro} s=${t} /></button>`}
     </div>
-  </section>`}function Lo({quits:t}){let a=_(1e3);return e`<div class="mc-big">${j(t.reduce((n,s)=>n+V(s,P(s,a)),0))}</div>`}function Bo(){return e`<button class="card quit-card qc-add tap" onClick=${ce} aria-label="Add something else to quit">
+  </section>`}function Bo({quits:t}){let a=_(1e3);return e`<div class="mc-big">${j(t.reduce((n,s)=>n+V(s,P(s,a)),0))}</div>`}function Lo(){return e`<button class="card quit-card qc-add tap" onClick=${ce} aria-label="Add something else to quit">
     <div class="qc-head"><span class="qc-add-ic">${g.plus()}</span><span class="qc-label">Quitting something else?</span></div>
     <div class="qc-body">
       <div class="qc-time" aria-hidden="true">
@@ -795,7 +795,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
         <span><b>${$}</b><small>${$===1?"day":"days"}</small></span><span><b>${st(b)}</b><small>hrs</small></span><span><b>${st(u)}</b><small>min</small></span>
       </div></div>
       <div class="qc-foot">Your counter starts ${X(t).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}. You’ve got this.</div>
-    </button>`}let s=P(t,a),{d:o,h:i,m:l,s:c}=Ue(s),d=s/H,r=Bt(d);return e`<button class="card quit-card tap" onClick=${()=>de(t.id)} style="--qc:${t.color}">
+    </button>`}let s=P(t,a),{d:o,h:i,m:l,s:c}=Ue(s),d=s/H,r=Lt(d);return e`<button class="card quit-card tap" onClick=${()=>de(t.id)} style="--qc:${t.color}">
     <div class="qc-head"><span class="qc-emoji">${t.emoji}</span><span class="qc-label">${t.label} free</span>
       ${t.monthly>0&&e`<span class="qc-saved">${j(V(t,s))} saved</span>`}</div>
     <div class="qc-body">
@@ -820,7 +820,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
     ${o.length>0&&e`<div class="wl-got">✓ That’s ${o[o.length-1].emoji} ${o[o.length-1].name}${o.length>1?` and ${o.length-1} more`:""}</div>`}
     ${i&&e`<div class="wl-next"><span>Next: ${i.emoji} ${i.name}</span><b>${Math.floor(n/i.price*100)}%</b></div>
       <div class="wl-bar"><i style="width:${Math.min(100,n/i.price*100)}%"></i></div>`}
-  </div>`}function We(){x(t=>e`<${Wo} close=${t} />`,{tall:!0})}function Wo({close:t}){let a=N(),n=_(1e3),s=je(a,n),[o,i]=v("🎁"),[l,c]=v(""),[d,r]=v(""),$=[...a.wishlist].sort((p,S)=>p.price-S.price),b=new Set(a.wishlist.map(p=>p.name.toLowerCase())),u=p=>{D(10),L(S=>{S.wishlist.push({id:et(),emoji:p.emoji||"🎁",name:p.name.trim().slice(0,40),price:+p.price})})},h=l.trim()&&parseFloat(d)>0;return e`
+  </div>`}function We(){x(t=>e`<${Wo} close=${t} />`,{tall:!0})}function Wo({close:t}){let a=N(),n=_(1e3),s=je(a,n),[o,i]=v("🎁"),[l,c]=v(""),[d,r]=v(""),$=[...a.wishlist].sort((p,S)=>p.price-S.price),b=new Set(a.wishlist.map(p=>p.name.toLowerCase())),u=p=>{D(10),B(S=>{S.wishlist.push({id:et(),emoji:p.emoji||"🎁",name:p.name.trim().slice(0,40),price:+p.price})})},h=l.trim()&&parseFloat(d)>0;return e`
     <${T} title="What it could buy" right=${e`<button class="link b" onClick=${t}>Done</button>`} />
     <div class="sheet-body">
       <div class="wish-hero"><div class="kicker">Saved by quitting</div><div class="mc-big">${j(s)}</div>
@@ -832,7 +832,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
               <span class="row-sub">${S>=1?"✓ You could buy this now":`${j(p.price-s,0)} to go · ${Math.floor(S*100)}%`}</span>
               <span class="wl-bar"><i style="width:${S*100}%;${S>=1?"background:var(--green)":""}"></i></span></span>
             <span class="row-detail">${j(p.price,0)}</span>
-            <button class="icon-btn muted" aria-label=${`Remove ${p.name}`} onClick=${()=>L(w=>{w.wishlist=w.wishlist.filter(m=>m.id!==p.id)})}>${g.trash()}</button>
+            <button class="icon-btn muted" aria-label=${`Remove ${p.name}`} onClick=${()=>B(w=>{w.wishlist=w.wishlist.filter(m=>m.id!==p.id)})}>${g.trash()}</button>
           </div>`})}
       <//>`}
       <${E} header="Add your own">
@@ -851,14 +851,14 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
           <span class="add-pill">${g.plus()}</span>
         </button>`)}
       <//>`}
-    </div>`}var jo=bt(()=>import("./c-P6GHWINC.js"),"openAdmin"),Yo=bt(()=>import("./c-4SVQCJRD.js"),"openPrivacy"),Go=bt(()=>import("./c-YPMRUGES.js"),"openCredits"),I={tools:"#3B9BFF",health:"#30D158",social:"#FF9F0A",settings:"#A2A8B8",danger:"#FF453A"};function Ho(){let[t,a]=v(on());G(()=>ln(a),[]),_(3e4);let s={syncing:"Saving…",synced:`Saved to your account ${(i=>{let l=Math.round((Date.now()-i)/6e4);return l<1?"just now":l<60?`${l} min ago`:`${Math.round(l/60)} hr ago`})(t.at)}`,offline:"Offline. Changes save when you’re back online",error:t.error||"Couldn’t save. Tap to retry",idle:"Waiting to save"}[t.state],o={syncing:g.refresh,synced:g.cloud,offline:g.wifiOff,error:g.alert,idle:g.cloud}[t.state]();return e`<${B} icon=${o} tint=${t.state==="error"?I.danger:I.settings} title="Account sync" sub=${s} onClick=${()=>{D(),lt()}} />`}function Wn(){let[t,a]=v(N());return G(()=>yt(n=>a(n)),[]),t}var Ko=(t,a)=>`${t} ${a}${t===1?"":"s"}`;function zo({s:t}){let a=_(6e4),n=t.quits.filter(l=>X(l).getTime()<=a),s=n.length?Math.max(...n.map(l=>Math.floor(P(l,a)/864e5))):0,o=je(t,a),i=oa(t);return e`<div class="pstats">
+    </div>`}var jo=bt(()=>import("./c-GP7SHHPK.js"),"openAdmin"),Yo=bt(()=>import("./c-LQC5RKMI.js"),"openPrivacy"),Go=bt(()=>import("./c-RBFARZWW.js"),"openCredits"),I={tools:"#3B9BFF",health:"#30D158",social:"#FF9F0A",settings:"#A2A8B8",danger:"#FF453A"};function Ho(){let[t,a]=v(on());G(()=>ln(a),[]),_(3e4);let s={syncing:"Saving…",synced:`Saved to your account ${(i=>{let l=Math.round((Date.now()-i)/6e4);return l<1?"just now":l<60?`${l} min ago`:`${Math.round(l/60)} hr ago`})(t.at)}`,offline:"Offline. Changes save when you’re back online",error:t.error||"Couldn’t save. Tap to retry",idle:"Waiting to save"}[t.state],o={syncing:g.refresh,synced:g.cloud,offline:g.wifiOff,error:g.alert,idle:g.cloud}[t.state]();return e`<${L} icon=${o} tint=${t.state==="error"?I.danger:I.settings} title="Account sync" sub=${s} onClick=${()=>{D(),lt()}} />`}function Wn(){let[t,a]=v(N());return G(()=>yt(n=>a(n)),[]),t}var Ko=(t,a)=>`${t} ${a}${t===1?"":"s"}`;function zo({s:t}){let a=_(6e4),n=t.quits.filter(l=>X(l).getTime()<=a),s=n.length?Math.max(...n.map(l=>Math.floor(P(l,a)/864e5))):0,o=je(t,a),i=oa(t);return e`<div class="pstats">
     <div><b>${s}</b><span>${s===1?"day free":"days free"}</span></div>
     <div><b>${j(o,0)}</b><span>saved</span></div>
     <div><b>${i}</b><span>check-in streak</span></div>
-  </div>`}function _o({s:t}){let a=Array.from({length:14},(o,i)=>t.checkins[R(tt(new Date,i-13))]?.mood??null),n=a.filter(o=>o!=null),s=n.length>=3?"Your mood over the last 2 weeks":"Charts, your week, Rewind and craving patterns";return e`<button class="card find-card prog-card tap" onClick=${xe}>
+  </div>`}function _o({s:t}){let a=Array.from({length:14},(s,o)=>t.checkins[R(tt(new Date,o-13))]?.mood??null),n=a.filter(s=>s!=null);return e`<button class="card find-card prog-card tap" onClick=${xe}>
     <span class="row-ic tinted find-ic" style=${`--c:${I.health}`}>${g.progress()}</span>
-    <span class="row-main"><span class="row-title">Progress</span><span class="row-sub">${s}</span></span>
-    ${n.length>=3&&e`<span class="prog-spark" aria-hidden="true">${a.map(o=>e`<i class=${o==null?"off":""} style=${`height:${o==null?12:20+o*16}%`}></i>`)}</span>`}
+    <span class="row-main"><span class="row-title">Progress</span><span class="row-sub">Rewind, your week, charts and craving patterns</span></span>
+    ${n.length>=3&&e`<span class="prog-spark" aria-hidden="true">${a.map(s=>e`<i class=${s==null?"off":""} style=${`height:${s==null?12:20+s*16}%`}></i>`)}</span>`}
     <span class="row-chev">${g.chevron()}</span>
   </button>`}function $r({s:t}){let[a,n]=v(0),s=async()=>{await Promise.all([Promise.resolve(lt()).catch(()=>{}),$a().catch(()=>{}),Ot(),$t()]),n(w=>w+1)},o=t.profile,i=nt()?.user||{},l=It(o),c=ve(l,o.heightCm),d=Je(c),r=t.quits.filter(w=>dt(w)),$=Ee(),b=_(6e4),u=te(),h=ie(),p=[...new Set(h.items.filter(w=>w.kind==="cheer"&&w.data?.kind==="water"&&b-w.at<7*864e5).map(w=>w.who.firstName))],S=e`<button class="icon-btn gear-btn" aria-label="Account settings" onClick=${ai}>${g.gear()}</button>`;return e`<${Zt} title="Profile" titleRight=${S} onRefresh=${s}>
     <${Ja} key=${a} s=${t} />
@@ -875,33 +875,33 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
     </section>
 
     <${E} header="Your quits">
-      ${t.quits.map(w=>{let m=X(w).getTime(),k=Math.floor((b-m)/864e5);return e`<${B} key=${w.id} icon=${w.emoji} tint=${w.color} title=${w.label}
+      ${t.quits.map(w=>{let m=X(w).getTime(),k=Math.floor((b-m)/864e5);return e`<${L} key=${w.id} icon=${w.emoji} tint=${w.color} title=${w.label}
           detail=${m>b?"Quit day soon":Ko(k,"day")} chevron onClick=${()=>de(w.id)} />`})}
-      ${t.quits.length<Ft.length&&e`<${B} icon=${g.plus()} tint=${I.tools} title="Add something to quit" chevron onClick=${ce} />`}
+      ${t.quits.length<Ft.length&&e`<${L} icon=${g.plus()} tint=${I.tools} title="Add something to quit" chevron onClick=${ce} />`}
     <//>
 
     <${E} header="Staying quit">
-      <${B} icon=${g.heart()} tint=${I.tools} title="My reasons" detail=${t.reasons.length||"Add"} chevron onClick=${Ht} />
-      <${B} icon=${g.mail()} tint=${I.tools} title="Letters to future you" detail=${(t.letters||[]).length||"Write one"} chevron onClick=${qa} />
-      <${B} icon=${g.calendar()} tint=${I.tools} title="Plan ahead" detail=${Object.keys(t.plans||{}).length+(t.events||[]).filter(w=>!w.outcome&&w.date>=R()).length||"Add"} chevron onClick=${le} />
-      ${t.quits.some(w=>w.monthly>0)&&e`<${B} icon=${g.gift()} tint=${I.tools} title="Saving for" detail=${t.wishlist.length||"Add"} chevron onClick=${We} />`}
+      <${L} icon=${g.heart()} tint=${I.tools} title="My reasons" detail=${t.reasons.length||"Add"} chevron onClick=${Ht} />
+      <${L} icon=${g.mail()} tint=${I.tools} title="Letters to future you" detail=${(t.letters||[]).length||"Write one"} chevron onClick=${qa} />
+      <${L} icon=${g.calendar()} tint=${I.tools} title="Plan ahead" detail=${Object.keys(t.plans||{}).length+(t.events||[]).filter(w=>!w.outcome&&w.date>=R()).length||"Add"} chevron onClick=${le} />
+      ${t.quits.some(w=>w.monthly>0)&&e`<${L} icon=${g.gift()} tint=${I.tools} title="Saving for" detail=${t.wishlist.length||"Add"} chevron onClick=${We} />`}
     <//>
 
     <${E} header="Health">
-      ${r.length>0&&e`<${B} icon=${g.pulse()} tint=${I.health} title="Recovery timeline" chevron onClick=${()=>ue(r[0].id)} />`}
-      <${B} icon=${g.person()} tint=${I.health} title="Body" chevron onClick=${Qo}
+      ${r.length>0&&e`<${L} icon=${g.pulse()} tint=${I.health} title="Recovery timeline" chevron onClick=${()=>ue(r[0].id)} />`}
+      <${L} icon=${g.person()} tint=${I.health} title="Body" chevron onClick=${Qo}
         detail=${e`<span class="body-detail">${l?`${l.toFixed(1)} kg`:"Add weight"}${c&&e`<span class="pill sm ${d.tone}">BMI ${c.toFixed(1)}</span>`}</span>`} />
     <//>
 
     <${E} header="Friends">
-      <${B} icon=${g.users()} tint=${I.social} title="Buddies" detail=${$.loaded?$.incoming.length?`${$.incoming.length} new`:$.buddies.length||"Add":""} chevron onClick=${tn} />    <//>
+      <${L} icon=${g.users()} tint=${I.social} title="Buddies" detail=${$.loaded?$.incoming.length?`${$.incoming.length} new`:$.buddies.length||"Add":""} chevron onClick=${tn} />    <//>
 
 
     <${E} header="Settings">
-      <${B} icon=${g.bell()} tint=${I.settings} title="Notifications" detail=${us()?u.enabled?"On":"Off":"Not set up"} chevron onClick=${Vo} />
-      <${B} icon=${g.shield()} tint=${I.settings} title="Your data & privacy" chevron onClick=${Xo} />
-      <${B} icon=${g.compass()} tint=${I.settings} title="Show the tour again" chevron onClick=${Tn} />
-      ${i.isAdmin&&e`<${B} icon=${g.sliders()} tint=${I.settings} title="Admin" chevron onClick=${jo} />`}
+      <${L} icon=${g.bell()} tint=${I.settings} title="Notifications" detail=${us()?u.enabled?"On":"Off":"Not set up"} chevron onClick=${Vo} />
+      <${L} icon=${g.shield()} tint=${I.settings} title="Your data & privacy" chevron onClick=${Xo} />
+      <${L} icon=${g.compass()} tint=${I.settings} title="Show the tour again" chevron onClick=${Tn} />
+      ${i.isAdmin&&e`<${L} icon=${g.sliders()} tint=${I.settings} title="Admin" chevron onClick=${jo} />`}
     <//>
 
     <div class="about">
@@ -914,8 +914,8 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
     <${T} title="Body" right=${e`<button class="link b" onClick=${t}>Done</button>`} />
     <div class="sheet-body">
       <${E}>
-        <${B} icon=${g.ruler()} tint=${I.health} title="Age and height" detail=${`${l??"–"} · ${n.heightCm?`${n.heightCm} cm`:"–"}`} chevron onClick=${ei} />
-        <${B} icon=${g.scale()} tint=${I.health} title="Weight" detail=${s?`${s.toFixed(1)} kg`:"Add"} chevron onClick=${qs} />
+        <${L} icon=${g.ruler()} tint=${I.health} title="Age and height" detail=${`${l??"–"} · ${n.heightCm?`${n.heightCm} cm`:"–"}`} chevron onClick=${ei} />
+        <${L} icon=${g.scale()} tint=${I.health} title="Weight" detail=${s?`${s.toFixed(1)} kg`:"Add"} chevron onClick=${qs} />
       <//>
       <${E} footer="BMI is a rough guide. It doesn’t tell muscle from fat, so use it alongside how you feel and perform.">
         <div class="bmi">
@@ -931,18 +931,18 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
     <div class="sheet-body">
       <${E} footer="Your data is encrypted and saved to your Novum account, so it follows you to any device you log in on.">
         <${Ho} />
-        <${B} icon=${g.doc()} tint=${I.settings} title="Privacy notice" sub="What’s stored, who can see it, your rights" chevron onClick=${Yo} />
-        <${B} icon=${g.star()} tint=${I.settings} title="Credits & licences" sub="The artists and code Novum is built with" chevron onClick=${Go} />
+        <${L} icon=${g.doc()} tint=${I.settings} title="Privacy notice" sub="What’s stored, who can see it, your rights" chevron onClick=${Yo} />
+        <${L} icon=${g.star()} tint=${I.settings} title="Credits & licences" sub="The artists and code Novum is built with" chevron onClick=${Go} />
       <//>
       <${E} header="Backups">
-        <${B} icon=${g.share()} tint=${I.tools} title="Export a copy" sub="Everything: account, profile, check-ins, goals" chevron onClick=${ti} />
-        <${B} icon=${g.download()} tint=${I.tools} title="Restore from a file" sub="Replaces your account’s data" chevron onClick=${()=>a.current.click()} />
+        <${L} icon=${g.share()} tint=${I.tools} title="Export a copy" sub="Everything: account, profile, check-ins, goals" chevron onClick=${ti} />
+        <${L} icon=${g.download()} tint=${I.tools} title="Restore from a file" sub="Replaces your account’s data" chevron onClick=${()=>a.current.click()} />
         <input type="file" accept="application/json,.json" ref=${a} onChange=${n} hidden />
       <//>
       <${E} footer="Clears every counter, check-in, goal and note and takes you back to Day Zero. Your login stays the same.">
-        <${B} icon=${g.undo()} tint=${I.danger} title="Start over" danger onClick=${()=>it({title:"Start over",text:"This clears every counter, check-in, goal and note in your account and takes you back to Day Zero. Your login stays the same.",confirm:"Clear and start over",onConfirm:()=>{Xt(),me(Js()),M("Fresh start")}})} />
+        <${L} icon=${g.undo()} tint=${I.danger} title="Start over" danger onClick=${()=>it({title:"Start over",text:"This clears every counter, check-in, goal and note in your account and takes you back to Day Zero. Your login stays the same.",confirm:"Clear and start over",onConfirm:()=>{Xt(),me(Js()),M("Fresh start")}})} />
       <//>
-    </div>`}async function ti(){let t=nt()?.user||{},a=Xs({firstName:t.firstName,lastName:t.lastName,username:t.username,email:t.email,dob:t.dob,memberSince:t.createdAt?new Date(t.createdAt).toISOString():""}),n=`novum-backup-${R()}.json`,s=new File([a],n,{type:"application/json"});try{if(navigator.canShare&&navigator.canShare({files:[s]})){await navigator.share({files:[s],title:"Novum backup"});return}}catch(i){if(i.name==="AbortError")return}let o=document.createElement("a");o.href=URL.createObjectURL(s),o.download=n,document.body.appendChild(o),o.click(),setTimeout(()=>{URL.revokeObjectURL(o.href),o.remove()},1e3),M("Backup saved")}function ei(){x(t=>e`<${si} close=${t} />`)}function si({close:t}){let a=N().profile,[n,s]=v(a.dob||""),[o,i]=v(a.heightCm?String(a.heightCm):""),l=/^\d{4}-\d{2}-\d{2}$/.test(n)&&Ut(n)<new Date,c=l&&+o>=100&&+o<=250,d=async()=>{if(n!==a.dob)try{await fe({dob:n})}catch(r){M(r.message);return}L(r=>{r.profile.dob=n,r.profile.heightCm=Math.round(+o)}),D(12),t()};return e`
+    </div>`}async function ti(){let t=nt()?.user||{},a=Xs({firstName:t.firstName,lastName:t.lastName,username:t.username,email:t.email,dob:t.dob,memberSince:t.createdAt?new Date(t.createdAt).toISOString():""}),n=`novum-backup-${R()}.json`,s=new File([a],n,{type:"application/json"});try{if(navigator.canShare&&navigator.canShare({files:[s]})){await navigator.share({files:[s],title:"Novum backup"});return}}catch(i){if(i.name==="AbortError")return}let o=document.createElement("a");o.href=URL.createObjectURL(s),o.download=n,document.body.appendChild(o),o.click(),setTimeout(()=>{URL.revokeObjectURL(o.href),o.remove()},1e3),M("Backup saved")}function ei(){x(t=>e`<${si} close=${t} />`)}function si({close:t}){let a=N().profile,[n,s]=v(a.dob||""),[o,i]=v(a.heightCm?String(a.heightCm):""),l=/^\d{4}-\d{2}-\d{2}$/.test(n)&&Ut(n)<new Date,c=l&&+o>=100&&+o<=250,d=async()=>{if(n!==a.dob)try{await fe({dob:n})}catch(r){M(r.message);return}B(r=>{r.profile.dob=n,r.profile.heightCm=Math.round(+o)}),D(12),t()};return e`
     <${T} title="Age and height" left=${e`<button class="link" onClick=${t}>Cancel</button>`} right=${e`<button class="link b" disabled=${!c} onClick=${d}>Save</button>`} />
     <div class="sheet-body">
       <${E} footer=${l?`${Ve({dob:n})} years old`:""}>
@@ -956,15 +956,15 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
         <${Y} label="First name"><input autocomplete="given-name" autocapitalize="words" value=${n.firstName} onInput=${u=>s({...n,firstName:os(u.target.value)})} /><//>
         <${Y} label="Last name"><input autocomplete="family-name" autocapitalize="words" value=${n.lastName} onInput=${u=>s({...n,lastName:os(u.target.value)})} /><//>
         <${Y} label="Username"><input autocapitalize="none" autocorrect="off" spellcheck="false" value=${n.username} onInput=${r("username")} /><//>
-        <${B} title="Email" detail=${a.email} chevron onClick=${ii} />
+        <${L} title="Email" detail=${a.email} chevron onClick=${ii} />
       <//>
       <${E}>
-        <${B} icon=${g.key()} tint=${I.settings} title="Change password" chevron onClick=${ri} />
-        <${B} icon=${g.phone()} tint=${I.settings} title="Logged-in devices" chevron onClick=${hi} />
-        <${B} icon=${g.logout()} tint=${I.settings} title="Log out" chevron onClick=${b} />
+        <${L} icon=${g.key()} tint=${I.settings} title="Change password" chevron onClick=${ri} />
+        <${L} icon=${g.phone()} tint=${I.settings} title="Logged-in devices" chevron onClick=${hi} />
+        <${L} icon=${g.logout()} tint=${I.settings} title="Log out" chevron onClick=${b} />
       <//>
       <${E} footer="Deletes your account and all your data from Novum’s server. This can’t be undone.">
-        <${B} icon=${g.trash()} tint=${I.danger} title="Delete account" danger onClick=${di} />
+        <${L} icon=${g.trash()} tint=${I.danger} title="Delete account" danger onClick=${di} />
       <//>
     </div>`}async function oi(){let t=nt()?.user?.id;try{await cn()}catch{}try{await Ce()}catch{}ps(),Ne(),await pa(),_e({wipe:!0}),t&&Ss(t)}function ii(){x(t=>e`<${li} close=${t} />`)}function li({close:t}){let[a,n]=v(""),[s,o]=v("email"),[i,l]=v(""),[c,d]=v(0),[r,$]=v(""),[b,u]=v(!1),h=a.trim().toLowerCase(),p=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(h)&&h!==(nt()?.user?.email||"").toLowerCase(),S=async k=>{await fe({email:h,emailToken:k}),D(20),M("Email updated"),t()},w=async()=>{u(!0),$("");try{(await da(h,nt()?.user?.firstName)).skipped?await S():(d(Date.now()),o("code"))}catch(k){$(k.message)}u(!1)},m=async(k=i)=>{if(!(b||k.length!==6)){u(!0),$("");try{let y=await ua(h,k);await S(y.emailToken)}catch(y){$(y.message),l(""),u(!1)}}};return e`
     <${T} title="Change email" left=${e`<button class="link" onClick=${t}>Cancel</button>`} />
@@ -1007,7 +1007,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
             <${Ya} on=${s} set=${o} /></div><//>
         <//>
         <button class="btn btn-danger block" disabled=${!a||c} onClick=${k}>${c?"Checking…":"Continue"}</button>`}
-    </div>`}function qs(){x(t=>e`<${pi} close=${t} />`,{tall:!0})}function pi({close:t}){let a=N(),[n,s]=v(""),[o,i]=v(R()),l=[...a.profile.weights].sort((d,r)=>r.date.localeCompare(d.date)),c=()=>{let d=parseFloat(n);d>20&&d<400&&(D(12),L(r=>{r.profile.weights=r.profile.weights.filter($=>$.date!==o),r.profile.weights.push({date:o,kg:d})}),s(""),M("Weight logged"))};return e`
+    </div>`}function qs(){x(t=>e`<${pi} close=${t} />`,{tall:!0})}function pi({close:t}){let a=N(),[n,s]=v(""),[o,i]=v(R()),l=[...a.profile.weights].sort((d,r)=>r.date.localeCompare(d.date)),c=()=>{let d=parseFloat(n);d>20&&d<400&&(D(12),B(r=>{r.profile.weights=r.profile.weights.filter($=>$.date!==o),r.profile.weights.push({date:o,kg:d})}),s(""),M("Weight logged"))};return e`
     <${T} title="Weight" right=${e`<button class="link b" onClick=${t}>Done</button>`} />
     <div class="sheet-body">
       <${E}>
@@ -1020,7 +1020,7 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
         ${l.map(d=>e`<div class="row" key=${d.date}>
           <span class="row-main"><span class="row-title">${d.kg.toFixed(1)} kg</span><span class="row-sub">${J(d.date)}</span></span>
           <span class="row-detail">BMI ${ve(d.kg,a.profile.heightCm).toFixed(1)}</span>
-          ${l.length>1&&e`<button class="icon-btn muted" aria-label="Delete entry" onClick=${()=>L(r=>{r.profile.weights=r.profile.weights.filter($=>$.date!==d.date)})}>${g.trash()}</button>`}
+          ${l.length>1&&e`<button class="icon-btn muted" aria-label="Delete entry" onClick=${()=>B(r=>{r.profile.weights=r.profile.weights.filter($=>$.date!==d.date)})}>${g.trash()}</button>`}
         </div>`)}
       <//>
     </div>`}var $i=t=>{let a=Math.floor((Date.now()-t)/6e4);if(a<2)return"active now";if(a<60)return`${a} min ago`;let n=Math.floor(a/60);if(n<24)return`${n} hr${n===1?"":"s"} ago`;let s=Math.floor(n/24);return`${s} day${s===1?"":"s"} ago`};function hi(){x(t=>e`<${mi} close=${t} />`,{tall:!0})}function mi({close:t}){let[a,n]=v(null),[s,o]=v(""),i=async()=>{o("");try{n(await va())}catch(r){o(r.message)}};G(()=>{i()},[]);let l=async r=>{D();try{await ga(r.id),M(`Logged out of ${r.device}`),i()}catch($){M($.message)}},c=()=>it({title:"Log out other devices",confirm:"Log out others",text:"Every other phone or computer is logged out and will need your password (and an email code) to get back in. This one stays logged in.",onConfirm:async()=>{try{await fa(),M("Other devices logged out"),i()}catch(r){M(r.message)}}}),d=a?a.sessions.filter(r=>!r.current).length:0;return e`
@@ -1037,13 +1037,13 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
         </div>`)}
       <//>
       ${d>0&&e`<button class="btn btn-plain danger block" onClick=${c}>Log out all other devices</button>`}`}
-    </div>`}function bi({s:t,header:a="Notifications"}){let n=t.notifyPrefs,[s,o]=v(te()),[i,l]=v(!1),[c,d]=v(""),r=p=>L(S=>{S.notifyPrefs={...S.notifyPrefs,...p}}),$=us(),[,b]=v(0);G(()=>{let p=()=>{document.visibilityState==="visible"&&(o(te()),b(S=>S+1))};return document.addEventListener("visibilitychange",p),()=>document.removeEventListener("visibilitychange",p)},[]);let u=async p=>{if(!i){d(""),l(!0);try{p?(await ja(),M("Notifications on 🔔")):(await Ce(),M("Notifications off"))}catch(S){d(S.message)}o(te()),l(!1)}},h;return $?Oa()&&!Pa()?h="On iPhone, notifications only work once Novum is on your Home Screen. Open it from there, then switch this on.":Ba()?Ra()==="denied"&&!s.enabled?h=Wa("denied"):h="On or off for this phone. Reminder times follow your account. Novum’s server only uses your quit times, reminder times, habit ticks and the dates of tough days you plan for to time these.":h="This browser doesn’t support push notifications.":h="Notifications aren’t set up on the server yet.",e`<${E} header=${a} footer=${c?e`<span class="err">${c}</span>`:h}>
+    </div>`}function bi({s:t,header:a="Notifications"}){let n=t.notifyPrefs,[s,o]=v(te()),[i,l]=v(!1),[c,d]=v(""),r=p=>B(S=>{S.notifyPrefs={...S.notifyPrefs,...p}}),$=us(),[,b]=v(0);G(()=>{let p=()=>{document.visibilityState==="visible"&&(o(te()),b(S=>S+1))};return document.addEventListener("visibilitychange",p),()=>document.removeEventListener("visibilitychange",p)},[]);let u=async p=>{if(!i){d(""),l(!0);try{p?(await ja(),M("Notifications on 🔔")):(await Ce(),M("Notifications off"))}catch(S){d(S.message)}o(te()),l(!1)}},h;return $?Oa()&&!Pa()?h="On iPhone, notifications only work once Novum is on your Home Screen. Open it from there, then switch this on.":La()?Ra()==="denied"&&!s.enabled?h=Wa("denied"):h="On or off for this phone. Reminder times follow your account. Novum’s server only uses your quit times, reminder times, habit ticks and the dates of tough days you plan for to time these.":h="This browser doesn’t support push notifications.":h="Notifications aren’t set up on the server yet.",e`<${E} header=${a} footer=${c?e`<span class="err">${c}</span>`:h}>
     <div class="row">
       <span class="row-ic tinted" style=${`--c:${I.tools}`}>${g.bell()}</span>
       <span class="row-main"><span class="row-title">Notifications on this phone</span>${i&&e`<span class="row-sub">Working…</span>`}</span>
       ${$?e`<${ot} on=${s.enabled} label="Notifications" onChange=${u} />`:e`<span class="row-detail">Not set up</span>`}
     </div>
-    ${Ka()&&e`<${B} icon=${g.phone()} tint=${I.tools} title=${Ha().kind==="inapp"?"Open Novum in Safari":"Add to Home Screen"} sub="Needed for notifications. Shows you how" chevron onClick=${za} />`}
+    ${Ka()&&e`<${L} icon=${g.phone()} tint=${I.tools} title=${Ha().kind==="inapp"?"Open Novum in Safari":"Add to Home Screen"} sub="Needed for notifications. Shows you how" chevron onClick=${za} />`}
     ${s.enabled&&$&&e`
       <div class="row">
         <span class="row-ic tinted" style=${`--c:${I.tools}`}>${g.medal()}</span>
@@ -1078,4 +1078,4 @@ import{a as xa,b as Ia,c as qa,d as La,e as us,f as Ba,g as Pa,h as Oa,i as Ra,j
         <span class="row-main"><span class="row-title">Heads-up before tough times</span><span class="row-sub">Learns when cravings usually hit and nudges you 20 minutes before</span></span>
         <${ot} on=${n.nudges!==!1} label="Heads-up before tough times" onChange=${p=>r({nudges:p})} />
       </div>`}
-  <//>`}export{gi as a,Ne as b,xe as c,Li as d,Bi as e,ie as f,Pi as g,En as h,ji as i,le as j,sl as k,re as l,$r as m,ul as n,Ls as o,Gl as p};
+  <//>`}export{gi as a,Ne as b,xe as c,Bi as d,Li as e,ie as f,Pi as g,En as h,ji as i,le as j,sl as k,re as l,$r as m,ul as n,Bs as o,Gl as p};

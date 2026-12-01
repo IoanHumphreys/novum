@@ -69,7 +69,7 @@ function Recap({ close }) {
     <div class="sheet-body">
       <div class="rc-hero" style=${`--b1:${c1};--b2:${c2}`}>
         <div class="kicker">${range(w.from, w.to)}</div>
-        <div class="rc-big">${w.longest ? html`Day <b>${w.days}</b> ${w.longest.label.toLowerCase()} free` : 'Your week in Novum'}</div>
+        <div class="rc-big">${w.longest ? html`Day <b>${w.days}</b> ${w.longest.label} free` : 'Your week in Novum'}</div>
         <p class="rc-sub">${w.beaten ? `You beat ${w.beaten} craving${w.beaten === 1 ? '' : 's'} this week. That’s strength.` : w.checkins >= 5 ? 'You showed up nearly every day. That’s how change sticks.' : 'Every day you keep going counts. Here’s how this one went.'}</p>
       </div>
       <div class="tiles rc-tiles">
@@ -87,7 +87,7 @@ function Recap({ close }) {
           <span class="row-main"><span class="row-title">${x.title}</span><span class="row-sub">${x.text}</span></span>
         </div>`)}
       <//>`}
-      ${w.nextUp && html`<p class="group-f rc-next">Next up: <b>${w.nextUp.title.toLowerCase()}</b> (${w.nextUp.q.label.toLowerCase()}), ${new Date(w.nextUp.at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}.</p>`}
+      ${w.nextUp && html`<p class="group-f rc-next">Next up: <b>${w.nextUp.title.toLowerCase()}</b> (${w.nextUp.q.label}), ${new Date(w.nextUp.at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}.</p>`}
       <button class="btn btn-primary block big mt8" onClick=${share}>Share my week</button>
     </div>`;
 }
@@ -112,7 +112,7 @@ export async function drawRecap(s, w) {
   ctx.restore();
   ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = `800 40px ${FONT}`; spaced(ctx, 'MY WEEK', 540, 420, 12);
   ctx.fillStyle = '#fff';
-  const head = w.longest ? `Day ${w.days} ${w.longest.label.toLowerCase()} free` : 'My week in Novum';
+  const head = w.longest ? `Day ${w.days} ${w.longest.label} free` : 'My week in Novum';
   fitFont(ctx, head, 900, 92, 940); ctx.fillText(head, 540, 530);
   ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = `600 36px ${FONT}`; ctx.fillText(range(w.from, w.to), 540, 595);
   // 2×2 stat tiles, each with a gradient in the banner colours

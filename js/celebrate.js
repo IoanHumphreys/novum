@@ -9,7 +9,7 @@ import { paintBanner } from './banner.js';
 
 const DAY = 864e5;
 const joinNames = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
-export const freeOf = (quits) => (quits.length === 1 ? `${quits[0].label.toLowerCase()} free` : `free of ${joinNames(quits.map((q) => q.label.toLowerCase()))}`);
+export const freeOf = (quits) => (quits.length === 1 ? `${quits[0].label} free` : `free of ${joinNames(quits.map((q) => q.label))}`);
 
 /* ---------- which milestones are new ---------- */
 // Returns the celebration to show (or null) and records every milestone reached so none repeat.

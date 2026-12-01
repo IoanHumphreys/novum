@@ -2238,41 +2238,34 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 .screen-bot { padding-bottom: calc(var(--tabh) + var(--sab) + 110px); }
 .bot-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 
-/* Header: big avatar with a glowing ring; shrinks to a slim bar when you scroll */
+/* Header: avatar at the top middle, with a glass pill under it holding the name and what Bot is doing */
 .bot-head {
-  position: sticky; top: 0; z-index: 5; margin: 0 -16px; padding: calc(var(--sat) + 14px) 16px 14px;
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  transition: padding 0.35s var(--spring), background 0.3s;
+  position: sticky; top: 0; z-index: 5; margin: 0 -16px 6px; padding: calc(var(--sat) + 10px) 16px 12px;
+  display: flex; flex-direction: column; align-items: center;
+  background: linear-gradient(rgba(6, 9, 15, 0.92) 55%, rgba(6, 9, 15, 0));
 }
-.bot-head.small {
-  flex-direction: row; justify-content: center; gap: 10px; padding: calc(var(--sat) + 8px) 64px 8px;
-  background: rgba(8, 11, 18, 0.78); backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  border-bottom: 0.5px solid var(--sep);
+.bot-head .bot-av { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
+.bot-who {
+  position: relative; z-index: 1; margin-top: -10px; min-width: 128px; padding: 6px 18px 7px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  background: rgba(38, 42, 52, 0.82); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: 0.5px solid rgba(255, 255, 255, 0.1); border-radius: 16px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
-.bot-aura { position: relative; display: grid; place-items: center; padding: 6px; border-radius: 50%; transition: transform 0.35s var(--spring); }
+.bot-name { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: #fff; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bot-status { font-size: 13.5px; color: #5AB0FF; }
+.bot-status.busy { animation: botBlink 1.2s ease-in-out infinite; }
+.bot-status.off { color: var(--text-3); }
+.bot-gear { position: absolute; right: 14px; top: calc(var(--sat) + 14px); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(38, 42, 52, 0.82); border: 0.5px solid rgba(255, 255, 255, 0.1); color: var(--text); }
+.bot-aura { position: relative; display: grid; place-items: center; padding: 4px; border-radius: 50%; }
 .bot-aura::before {
   content: ''; position: absolute; inset: 0; border-radius: 50%; padding: 2px;
   background: conic-gradient(from 0deg, rgba(90, 200, 250, 0.9), rgba(162, 107, 255, 0.7), rgba(59, 155, 255, 0.15), rgba(90, 200, 250, 0.9));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
-  animation: botSpin 8s linear infinite; opacity: 0.8;
+  animation: botSpin 1.4s linear infinite; opacity: 0; transition: opacity 0.3s;
 }
-.bot-aura::after { content: ''; position: absolute; inset: -14px; border-radius: 50%; background: radial-gradient(closest-side, rgba(59, 155, 255, 0.28), transparent); z-index: -1; animation: botBreathe 4s ease-in-out infinite; }
-.bot-aura.busy::before { animation-duration: 1.4s; opacity: 1; }
+.bot-aura.busy::before { opacity: 1; }
 @keyframes botSpin { to { transform: rotate(360deg); } }
-@keyframes botBreathe { 50% { transform: scale(1.12); opacity: 0.6; } }
-.bot-head.small .bot-aura { padding: 3px; }
-.bot-head.small .bot-aura::after { display: none; }
-.bot-head.small .bot-av { --size: 34px !important; }
-.bot-who { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.bot-head.small .bot-who { align-items: flex-start; gap: 1px; }
-.bot-name { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
-.bot-head.small .bot-name { font-size: 16px; }
-.bot-gear { position: absolute; right: 12px; top: calc(var(--sat) + 12px); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.08); color: var(--text-2); }
-.bot-head.small .bot-gear { top: calc(var(--sat) + 8px); }
-.bot-status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); background: rgba(255, 255, 255, 0.07); padding: 4px 11px; border-radius: 999px; }
-.bot-head.small .bot-status { background: none; padding: 0; font-size: 12px; }
-.bot-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
-.bot-status.busy i { background: var(--accent); box-shadow: 0 0 6px var(--accent); animation: botBlink 1s ease-in-out infinite; }
 @keyframes botBlink { 50% { opacity: 0.3; } }
 
 /* First visit and the adults-only screen */
@@ -2397,10 +2390,6 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .bot-look small, .bot-bgopt small { font-size: 12px; color: var(--text-2); }
 .bot-bgopt span { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--sep); }
 /* With messages: the big avatar starts the conversation and scrolls away under the slim bar */
-.bot-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 0 10px; text-align: center; }
-.bot-hero .bot-aura { margin-bottom: 6px; }
-.bot-hero b { font-size: 20px; }
-.bot-hero small { font-size: 12.5px; color: var(--text-3); max-width: 260px; }
 
 /* Profile: Progress card with a 14-day mood spark */
 .prog-card .row-main { min-width: 0; }

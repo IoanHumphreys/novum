@@ -27,7 +27,7 @@ function unlockText(l, s) {
   if (l.unlock?.type === 'date') return `Opens ${fmt(S.parseDay(l.unlock.date))}`;
   const q = s.quits.find((x) => x.id === l.unlock?.quitId) || s.quits[0];
   const m = MILESTONES.find((x) => x.days === l.unlock?.days);
-  return `Opens at ${m ? m.label : `${l.unlock?.days} days`}${q ? ` ${q.label.toLowerCase()} free` : ''}`;
+  return `Opens at ${m ? m.label : `${l.unlock?.days} days`}${q ? ` ${q.label} free` : ''}`;
 }
 
 /* ---------- Home: a letter has just unlocked ---------- */
@@ -111,7 +111,7 @@ function Write({ close }) {
       <${Group} header="When should it open?">
         <div class="pad"><${Segmented} options=${[...(q0 && nextMs.length ? [{ value: 'days', label: 'Milestone' }] : []), { value: 'date', label: 'Date' }, { value: 'sos', label: 'In SOS' }]} value=${type} onChange=${setType} /></div>
         ${type === 'days' && html`<div class="chip-row pad-chips">${nextMs.map((m) => html`<button key=${m.days} class="chip ${days === m.days ? 'on' : ''}" style="--c:#FF375F" onClick=${() => { haptic(); setDays(m.days); }}>${m.label}</button>`)}</div>
-          <p class="group-f in">Opens when you reach ${MILESTONES.find((m) => m.days === days)?.label} ${q0.label.toLowerCase()} free. A slip moves it later, never sooner.</p>`}
+          <p class="group-f in">Opens when you reach ${MILESTONES.find((m) => m.days === days)?.label} ${q0.label} free. A slip moves it later, never sooner.</p>`}
         ${type === 'date' && html`<label class="field"><span class="field-l">Open on</span><span class="field-c"><input type="date" min=${S.dayKey(S.addDays(new Date(), 1))} value=${date} onInput=${(e) => setDate(e.target.value)} /></span></label>`}
         ${type === 'sos' && html`<p class="group-f in">Shows up in Craving SOS as “Open a letter from past you”. You can open it as often as you need.</p>`}
       <//>

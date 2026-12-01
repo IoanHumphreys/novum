@@ -248,18 +248,8 @@ function useKeyboard() {
   return kb > 80 ? kb : 0;
 }
 
-// The line under Bot's name: what it's doing, or something about your day
-function statusFor(s, thinking, now = new Date()) {
-  if (thinking) return 'Thinking…';
-  if (!navigator.onLine) return 'Offline';
-  const todayKey = S.dayKey(now);
-  const workedOut = (s.fitness?.workouts || []).some((w) => w.end && S.dayKey(new Date(w.end)) === todayKey);
-  if (workedOut) return 'Nice workout today';
-  if (now.getHours() >= 18 && !s.checkins[todayKey]?.mood) return 'You haven’t checked in today';
-  const days = Math.max(0, ...s.quits.map((q) => Math.floor(S.quitElapsed(q) / DAY)));
-  if (days >= 1) return `Proud of your ${days} ${days === 1 ? 'day' : 'days'} free`;
-  return 'Here for you';
-}
+// The line under Bot's name: what it's doing right now
+const statusFor = (thinking) => (thinking ? 'Thinking…' : !navigator.onLine ? 'Offline' : 'Here for you');
 
 // Shown before the first message: a greeting, today at a glance, and four ways to start
 const STARTS = [
@@ -279,7 +269,7 @@ function Welcome({ s, name, onAsk }) {
     <h2>Hi${first ? ` ${first}` : ''}</h2>
     <p>I’m ${name}. Ask me anything about cravings, training, sleep or habits.</p>
     <div class="bot-today">
-      ${top && html`<div><b>${days}</b><small>${days === 1 ? 'day' : 'days'} ${top.label.toLowerCase()} free</small></div>`}
+      ${top && html`<div><b>${days}</b><small>${days === 1 ? 'day' : 'days'} ${top.label} free</small></div>`}
       <div><b class=${checked ? 'ok' : ''}>${checked ? 'Done' : 'Not yet'}</b><small>Check-in today</small></div>
       <div><b>${wos}</b><small>${wos === 1 ? 'workout' : 'workouts'} this week</small></div>
     </div>
@@ -305,19 +295,17 @@ export function Bot({ s }) {
     if (count) end.current?.scrollIntoView({ block: 'end', behavior: first.current ? 'auto' : 'smooth' });
     first.current = false;
   }, [count, st.thinking, kb]);
-  // Once there are messages the top is a slim bar, and the big avatar sits at the start of the chat instead
-  const small = count > 0 && !blocked && !!b.agreedAt;
   const ask = (q) => send(q, onState);
   const go = () => { const t = text; setText(''); if (box.current) box.current.style.height = ''; ask(t); };
   const retry = (id) => { if (busy) return; onState({ thinking: true, error: '' }); busy = true; askAgain(id, onState); };
-  const status = statusFor(s, st.thinking);
+  const status = statusFor(st.thinking);
 
-  const head = html`<header class="bot-head ${small ? 'small' : ''}">
+  const head = html`<header class="bot-head">
     <button class="bot-gear" onClick=${openBotSettings} aria-label=${`Customise ${b.name}`}>${Icon.sliders()}</button>
-    <span class="bot-aura ${st.thinking ? 'busy' : ''}"><${BotAvatar} look=${b.look} size=${72} thinking=${st.thinking} /></span>
+    <span class="bot-aura ${st.thinking ? 'busy' : ''}"><${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} /></span>
     <div class="bot-who">
       <div class="bot-name">${b.name}</div>
-      <div class="bot-status ${st.thinking ? 'busy' : ''}" role="status"><i></i>${status}</div>
+      <div class="bot-status ${st.thinking ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status">${status}</div>
     </div>
   </header>`;
 
@@ -339,10 +327,7 @@ export function Bot({ s }) {
   } else {
     const lastId = b.chat[b.chat.length - 1]?.id;
     body = html`<div class="bot-chat">
-      ${!count ? html`<${Welcome} s=${s} name=${b.name} onAsk=${ask} />` : html`<div class="bot-hero">
-        <span class="bot-aura"><${BotAvatar} look=${b.look} size=${64} /></span>
-        <b>${b.name}</b><small>Your AI coach. Not a doctor: in an emergency, call 999.</small>
-      </div>`}
+      ${!count && html`<${Welcome} s=${s} name=${b.name} onAsk=${ask} />`}
       ${b.chat.map((m) => html`<${Message} key=${m.id} m=${m} look=${b.look} onRetry=${retry} last=${m.id === lastId && !st.thinking} onSuggest=${ask} />`)}
       ${st.thinking && html`<div class="bot-msg bot"><${BotAvatar} look=${b.look} size=${30} thinking /><div class="bot-col"><div class="bot-typing" aria-label="Typing"><i></i><i></i><i></i></div></div></div>`}
       ${st.error && html`<p class="bot-err">${st.error}</p>`}
