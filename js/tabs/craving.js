@@ -9,8 +9,6 @@ import { html, haptic, useNow, openSheet, SheetBar, Group, Icon } from '../ui.js
 import { TRIGGERS } from '../content.js';
 import { DAY } from '../shared.js';
 import { BotAvatar, bgStyle } from './bot.js';
-import { useBreathVoice, breathVoiceOn } from '../sos.js';
-import { canSpeak, unlockSpeech, hush } from '../voice.js';
 
 export const CRAVING_SECS = 600;
 const LINE_SECS = 30;
@@ -75,10 +73,6 @@ function CravingMode({ close }) {
   const { phase, scale } = breath((now - started) / 1000);
   const line = left <= 60 && step === 'ride' ? 'Last minute. You’ve done the hard part.' : lines[Math.floor(el / LINE_SECS) % lines.length];
 
-  // Renu talks you through the breathing (remembered with Craving SOS's setting)
-  const [talk, setTalk] = useState(() => canSpeak() && breathVoiceOn());
-  useBreathVoice(talk && step === 'ride', (now - started) / 1000);
-  const toggleTalk = () => { haptic(8); const v = !talk; if (v) unlockSpeech(); else hush(); try { localStorage.setItem('renuvia.breathVoice', v ? '1' : '0'); } catch { /* private mode */ } setTalk(v); };
   const lastPhase = useRef(phase);
   useEffect(() => { if (step === 'ride' && lastPhase.current !== phase) { lastPhase.current = phase; haptic(phase === 0 ? 12 : 6); } }, [phase]);
   useEffect(() => { A.sosPulse('open').catch(() => {}); }, []);
@@ -117,7 +111,6 @@ function CravingMode({ close }) {
         <div class="cm-phase" role="status">${PHASES[phase]}</div>
         <div class="cm-left">${clock(left)} left</div>
         <p class="cm-line" key=${line}>${line}</p>
-        ${canSpeak() && html`<button class=${`cm-voice ${talk ? "on" : ""}`} aria-pressed=${talk} onClick=${toggleTalk}>${Icon.headphones()} ${talk ? "Voice On" : "Talk Me Through It"}</button>`}
         <div class="cm-btns">
           <button class="btn btn-primary block big" onClick=${() => finish(true)}>${Icon.check()} It’s Passed</button>
           <button class="btn btn-plain block" onClick=${() => finish(false)}>I Didn’t Make It</button>

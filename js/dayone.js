@@ -6,7 +6,15 @@ import * as S from './store.js';
 import * as A from './api.js';
 import { html, haptic, Icon, openSheet, SheetBar, toast } from './ui.js';
 import { confirmSheet } from './shared.js';
-import { keepAwake } from './voice.js';
+
+// Keep the screen on while a time-lapse is made (it's recorded in real time, and phones pause apps when the screen locks)
+let lock = null;
+async function keepAwake(on) {
+  try {
+    if (on && !lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener?.('release', () => { lock = null; }); }
+    else if (!on && lock) { await lock.release(); lock = null; }
+  } catch { lock = null; }
+}
 
 /* ---------- storage ---------- */
 const DB = 'renuvia-dayone';

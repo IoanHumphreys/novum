@@ -10,29 +10,6 @@ import { useBuddies } from './social.js';
 import { Avatar } from './profile.js';
 import { SosPlan } from './plans.js';
 import { sosLetter, openLetter } from './letters.js';
-import { canSpeak, say, hush, unlockSpeech, breathCue, keepAwake } from './voice.js';
-
-// "Talk me through it": the breathing said aloud (in your headphones or glasses if they're connected). Remembered on
-// this phone. Asking Renu out loud to "start breathing" turns it on for that time.
-const TALK_KEY = 'renuvia.breathVoice';
-export const breathVoiceOn = () => { try { return localStorage.getItem(TALK_KEY) === '1' || sessionStorage.getItem(TALK_KEY) === '1'; } catch { return false; } };
-export function talkBreathingOnce() { try { sessionStorage.setItem(TALK_KEY, '1'); } catch { /* private mode */ } }
-// Says the cue for this second of the breathing cycle (once per second), while `on`
-export function useBreathVoice(on, elapsedSecs) {
-  const last = useRef(-1);
-  const sec = Math.floor(elapsedSecs);
-  useEffect(() => {
-    if (!on || sec === last.current) return;
-    last.current = sec;
-    const cue = breathCue(sec);
-    if (cue) say(cue, { interrupt: true, rate: cue.length > 12 ? 0.95 : 0.9 });
-  }, [on, sec]);
-  useEffect(() => { if (!on) return undefined; keepAwake(true); return () => { hush(); keepAwake(false); }; }, [on]);
-}
-
-// The puzzle's code loads the first time someone opens it (it's cached for offline use either way)
-const FlowGame = lazy(() => import('./game.js'), 'FlowGame', () => html`<div class="lazy-wait" role="status">Loading the puzzle…</div>`);
-
 /* ============ CRAVING SOS ============ */
 export const SOS_SECS = 300;
 
@@ -60,21 +37,12 @@ export function Sos({ close }) {
   const [triggers, setTriggers] = useState([]);
   const [restart, setRestart] = useState([]);
   const [secs, setSecs] = useState(0);
-  const [talk, setTalk] = useState(() => canSpeak() && breathVoiceOn());
   const el = (now - t0) / 1000;
   const left = Math.max(0, SOS_SECS - Math.floor(el));
   const cyc = el % 14;
   const phase = cyc < 4 ? 0 : cyc < 8 ? 1 : 2;
   const lastPhase = useRef(phase);
   useEffect(() => { if (step === 'ride' && lastPhase.current !== phase) { lastPhase.current = phase; haptic(phase === 0 ? 12 : 6); } }, [phase]);
-  useBreathVoice(talk && step === 'ride' && mode === 'breathe' && left > 0, el);
-  const toggleTalk = () => {
-    const v = !talk;
-    if (v) unlockSpeech(); else hush();
-    try { localStorage.setItem(TALK_KEY, v ? '1' : '0'); sessionStorage.removeItem(TALK_KEY); } catch { /* private mode */ }
-    setTalk(v);
-  };
-
   // Cards that rotate under the breathing circle
   const [cards] = useState(() => {
     const sel = s.quits;
@@ -160,7 +128,6 @@ export function Sos({ close }) {
         <div><div class="sos-card-k">${card.k}</div><div class="sos-card-t">${card.t}</div></div>
       </div>
       <div class="sos-tools">
-        ${canSpeak() && html`<${SosTool} ic=${Icon.headphones()} c="#5AC8FA" label=${talk ? 'Voice on' : 'Talk me through'} on=${talk} onClick=${toggleTalk} />`}
         <${SosTool} ic="🧩" c="#845EF7" label="Puzzle" onClick=${() => setMode('game')} />
         ${letter && html`<${SosTool} ic="💌" c="#FF375F" label="Letter" dot=${!letter.openedAt} onClick=${() => openLetter(letter.id)} />`}
         <${SosTool} ic="🧭" c="#5E5CE6" label="My plan" on=${tool === 'plan'} onClick=${() => setTool(tool === 'plan' ? '' : 'plan')} />

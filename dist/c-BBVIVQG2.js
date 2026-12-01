@@ -1,4 +1,4 @@
-import{Ha as a,Ka as t,f as e}from"./c-CXTOVRCJ.js";function r(){a(o=>e`<${i} close=${o} />`,{tall:!0})}var n="27 November 2026";function i({close:o}){return e`
+import{Ha as a,Ka as t,f as e}from"./c-ODXY7OLM.js";function r(){a(o=>e`<${i} close=${o} />`,{tall:!0})}var n="27 November 2026";function i({close:o}){return e`
     <${t} title="Privacy" right=${e`<button class="link b" onClick=${o}>Done</button>`} />
     <div class="sheet-body privacy">
       <p class="pv-lead">Renuvia is a small, free app run by one person for friends. This explains, in plain English, what it stores and who can see it. Last updated ${n}.</p>
@@ -31,7 +31,7 @@ import{Ha as a,Ka as t,f as e}from"./c-CXTOVRCJ.js";function r(){a(o=>e`<${i} cl
         <li><b>Brevo</b> sends the emails with your codes. It sees your email address and name.</li>
         <li><b>GitHub</b> hosts the app’s code (no personal data).</li>
         <li><b>DiceBear</b> draws the cartoon avatars. It only gets a random code, never your name.</li>
-        <li><b>Anthropic</b> (Claude) writes Renu’s replies (Renuvia’s AI coach), if you use it. It gets your messages, your first name, your coach settings (style, focus and the things it remembers, including notes it picks up from your chats, which you can turn off) and a short summary of your Renuvia data (you can turn the summary off). Renuvia’s server doesn’t keep your chats; they’re saved in your own encrypted data. If you talk to Renu, your phone turns your speech into text (on iPhone, Apple may process it) and Renuvia only gets the text, never a recording. It keeps each reply for 10 minutes, so it can hand it over again if your connection drops, and then only counts (how long replies were, and your thumbs up or down if you give one), never the words.</li>
+        <li><b>Anthropic</b> (Claude) writes Renu’s replies (Renuvia’s AI coach), if you use it. It gets your messages, your first name, your coach settings (style, focus and the things it remembers, including notes it picks up from your chats, which you can turn off) and a short summary of your Renuvia data (you can turn the summary off). Renuvia’s server doesn’t keep your chats; they’re saved in your own encrypted data. Day One photos stay on your phone only: they’re never uploaded to Renuvia or included in backups. It keeps each reply for 10 minutes, so it can hand it over again if your connection drops, and then only counts (how long replies were, and your thumbs up or down if you give one), never the words.</li>
         <li><b>Apple or Google</b> deliver notifications to your phone.</li>
       </ul>
       <p>Nothing is sold, used for ads or shared with anyone else.</p>

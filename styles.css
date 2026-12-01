@@ -2910,16 +2910,6 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .bot-head { pointer-events: none; }
 .bot-head > * { pointer-events: auto; }
 
-/* ---------- Renu voice (v122) ---------- */
-.bot-hands { flex: none; width: 38px; height: 38px; margin-left: -4px; border-radius: 13px; display: grid; place-items: center; color: var(--text-3); transition: color .2s, background .2s; }
-.bot-hands .ic { width: 20px; height: 20px; }
-.bot-hands.on { color: #5AC8FA; background: rgba(90, 200, 250, 0.12); }
-.bot-send.mic { background: rgba(255, 255, 255, 0.12); box-shadow: none; }
-.bot-send.mic .ic { width: 20px; height: 20px; }
-.bot-send.mic.on { background: linear-gradient(160deg, #4aa8ff, #2f7dff); box-shadow: 0 0 0 0 rgba(74, 168, 255, 0.5); animation: micPulse 1.4s ease-out infinite; }
-@keyframes micPulse { 0% { box-shadow: 0 0 0 0 rgba(74, 168, 255, 0.45); } 100% { box-shadow: 0 0 0 12px rgba(74, 168, 255, 0); } }
-@media (prefers-reduced-motion: reduce) { .bot-send.mic.on { animation: none; } }
-
 /* ---------- Fitness, calm (v123): one plain dark Up next card with a soft white button, grey line icons on the tiles ---------- */
 .fx-hero { background: var(--card); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
 .fx-hero-k { color: var(--text-3); letter-spacing: .06em; }
@@ -2949,43 +2939,6 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 @keyframes heroDrift { to { transform: translate(8%, -6%) rotate(8deg) scale(1.08); } }
 .fx-hero-k { color: #8fd3ff; }
 @media (prefers-reduced-motion: reduce) { .fx-hero::before, .fx-hero::after { animation: none; } }
-
-/* Breathing said aloud: the switch in craving mode, and the icon in Craving SOS's tools (v124) */
-.cm-voice { display: inline-flex; align-items: center; gap: 7px; margin: 4px auto 10px; padding: 7px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--text-2); background: rgba(255, 255, 255, 0.06); }
-.cm-voice .ic { width: 17px; height: 17px; }
-.cm-voice.on { color: #8fd3ff; background: rgba(90, 200, 250, 0.12); }
-.sos-tool-ic .ic { width: 22px; height: 22px; }
-
-/* Workout coach audio and logging by voice (v124) */
-.fx-voice { display: flex; gap: 8px; margin: 2px 0 12px; }
-.fx-voice-b { display: inline-flex; align-items: center; gap: 6px; }
-.fx-voice-b .ic { width: 16px; height: 16px; }
-.chip.fx-voice-b.on { color: #8fd3ff; background: rgba(90, 200, 250, 0.12); box-shadow: none; }
-.fx-voice-b.listening { animation: botBlink 1.2s ease-in-out infinite; }
-
-/* ---------- Renu hands-free: a calm full screen (v124) ---------- */
-.hf { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-  padding: calc(var(--sat) + 24px) 28px calc(env(safe-area-inset-bottom) + 28px); text-align: center; animation: hfIn .35s ease both; }
-.hf-bg { position: absolute; inset: 0; z-index: -1; }
-.hf-orb { position: relative; display: grid; place-items: center; width: 210px; height: 210px; border-radius: 50%; margin-bottom: 6px; }
-.hf-orb::before { content: ''; position: absolute; inset: 0; border-radius: 50%; padding: 2px; opacity: .35; transition: opacity .4s;
-  background: conic-gradient(from var(--spin, 0deg), rgba(90, 200, 250, 0.9), rgba(162, 107, 255, 0.8), rgba(59, 155, 255, 0.1), rgba(90, 200, 250, 0.9));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: composeSpin 6s linear infinite; }
-.hf-orb.listening::before, .hf-orb.speaking::before, .hf-orb.thinking::before { opacity: 1; animation-duration: 2.4s; }
-.hf-orb.listening .bot-av { animation: hfBreathe 1.6s ease-in-out infinite; }
-.hf-orb.speaking .bot-av { animation: hfTalk .5s ease-in-out infinite alternate; }
-.hf-status { font-size: 15px; font-weight: 600; color: #8fd3ff; min-height: 20px; }
-.hf-caption { font-size: 21px; line-height: 1.4; font-weight: 500; color: var(--text); max-width: 34ch; min-height: 3.2em; margin: 0; }
-.hf-btns { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: min(320px, 100%); margin-top: 18px; }
-.hf-btns .btn .ic { width: 18px; height: 18px; margin-right: 6px; }
-.hf-tip { color: var(--text-3); font-size: 13px; }
-@keyframes hfIn { from { opacity: 0; transform: scale(.98); } }
-@keyframes hfBreathe { 50% { transform: scale(1.06); } }
-@keyframes hfTalk { to { transform: scale(1.03) translateY(-2px); } }
-.bot-page:has(.hf) .bot-compose { visibility: hidden; }
-.coach-voice { gap: 12px; }
-.coach-voice .btn { flex: none; }
-@media (prefers-reduced-motion: reduce) { .hf, .hf-orb::before, .hf-orb .bot-av { animation: none !important; } }
 
 /* ---------- Day One (v124) ---------- */
 .dayone-card { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; text-align: left; }
@@ -3019,3 +2972,29 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .d1-tl-t { text-align: center; color: var(--text-2); margin: 0 0 12px; }
 .d1-prog { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
 .d1-prog i { display: block; height: 100%; background: linear-gradient(90deg, #5AC8FA, #A26BFF); transition: width .25s; }
+
+/* ---------- Renuvia Rewind cards, AI-native like Start Workout (v125): a dark card, a slow light round the edge and a faint
+   aurora inside, instead of the bright blue-pink gradient ---------- */
+.wr-tease, .wr-card { background: var(--card); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08); isolation: isolate; color: var(--text); }
+.wr-tease > *, .wr-card > * { position: relative; z-index: 1; }
+.wr-tease-glow { display: none; }
+.wr-tease::before, .wr-card::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 2;
+  background: conic-gradient(from var(--spin, 0deg), rgba(90, 200, 250, 0.75), rgba(162, 107, 255, 0.6), rgba(59, 155, 255, 0.08) 40%, rgba(59, 155, 255, 0.08) 70%, rgba(90, 200, 250, 0.75));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: composeSpin 7s linear infinite;
+}
+.wr-tease::after, .wr-card::after {
+  content: ''; position: absolute; inset: -30%; pointer-events: none; z-index: 0; opacity: 0.6;
+  background: radial-gradient(35% 45% at 25% 30%, rgba(90, 200, 250, 0.22), transparent 70%),
+    radial-gradient(40% 50% at 80% 75%, rgba(162, 107, 255, 0.22), transparent 70%);
+  animation: heroDrift 14s ease-in-out infinite alternate;
+}
+.wr-tease-k, .wr-card-k { color: #8fd3ff; opacity: 1; }
+.wr-tease-t, .wr-tease-n b { color: var(--text); }
+.wr-tease-n div { background: rgba(255, 255, 255, 0.05); }
+.wr-tease-n span, .wr-tease-f { color: var(--text-2); }
+.wr-tease-btn { background: rgba(255, 255, 255, 0.92); color: #0b0f17; font-weight: 650; border-radius: 12px; }
+.wr-card-s { color: var(--text-2); opacity: 1; }
+.wr-card .btn { background: rgba(255, 255, 255, 0.92); color: #0b0f17; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .wr-tease::before, .wr-tease::after, .wr-card::before, .wr-card::after { animation: none; } }
