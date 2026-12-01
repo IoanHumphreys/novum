@@ -2700,3 +2700,23 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 /* Nova's suggested messages: calm grey glass with soft white text (the bright blue was too loud) */
 .bot-sug, .bot-sugs.dock .bot-sug { color: rgba(235, 240, 250, 0.88); background: rgba(34, 39, 50, 0.92); border: 0.5px solid rgba(255, 255, 255, 0.12); }
 .bot-sug:active, .bot-sugs.dock .bot-sug:active { background: rgba(52, 58, 72, 0.95); }
+
+/* Nova's name and status in a Dynamic Island-style pill: solid black, and when the status changes (Thinking…, back to
+   Progress over Perfection) it widens with a springy pop and settles. A pulsing dot shows while Nova is thinking. */
+.bot-who.island {
+  background: #000; border: 0.5px solid rgba(255, 255, 255, 0.08); border-radius: 22px; padding: 7px 18px 8px;
+  backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  animation: islandPop 0.55s var(--spring) both; transform-origin: center top;
+}
+.bot-who.island .bot-name { font-size: 15px; }
+.bot-who.island .bot-status { display: inline-flex; align-items: center; gap: 0; font-size: 12.5px; font-weight: 500; animation: none; }
+.island-dot { width: 0; height: 7px; border-radius: 50%; background: currentColor; opacity: 0; transition: width 0.3s, margin 0.3s, opacity 0.3s; }
+.bot-who.island.busy { padding: 7px 24px 8px; }
+.bot-who.island.busy .island-dot { width: 7px; margin-right: 7px; opacity: 1; box-shadow: 0 0 8px currentColor; animation: botBlink 1s ease-in-out infinite; }
+@keyframes islandPop { 0% { transform: scale(0.86, 0.9); opacity: 0.6; } 55% { transform: scale(1.06, 1.02); opacity: 1; } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .bot-who.island { animation: none; } }
+
+/* Check-in cravings: five steps like the sleep row (a wave that grows), the picked one in a soft tinted box */
+.ci-waves .ci-s small { white-space: nowrap; font-size: 12px; }
+.ci-wave-line { fill: none; stroke: #8A93A6; stroke-width: 1.8; stroke-linecap: round; transition: stroke .25s; }
+.ci-s.on .ci-wave-line { stroke: var(--c); }

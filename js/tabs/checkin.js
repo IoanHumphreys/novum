@@ -11,6 +11,18 @@ import { openSos } from '../sos.js';
 const cravingWord = (v) => (v == null ? 'Not logged' : v === 0 ? 'None' : v <= 3 ? 'Mild' : v <= 6 ? 'Noticeable' : v <= 8 ? 'Strong' : 'Intense');
 // Craving colour: green when calm, through amber, to red when intense
 const cravingColor = (v) => (v == null ? '#8A93A6' : v <= 2 ? '#30D158' : v <= 4 ? '#A8D84A' : v <= 6 ? '#FFD60A' : v <= 8 ? '#FF9F0A' : '#FF453A');
+// Cravings in five steps, like the sleep row: a wave in a circle that grows from flat (None) to big (Intense).
+// Saved as 0, 2, 5, 7 or 10 on the 0-10 scale the charts use; an older in-between number lights up its nearest step.
+const CRAVE_STEPS = [{ l: 'None', v: 0 }, { l: 'Mild', v: 2 }, { l: 'Noticeable', v: 5 }, { l: 'Strong', v: 7 }, { l: 'Intense', v: 10 }];
+const stepOf = (v) => (v == null ? -1 : v === 0 ? 0 : v <= 3 ? 1 : v <= 6 ? 2 : v <= 8 ? 3 : 4);
+const WAVE_AMP = [0, 1.6, 3, 4.4, 5.8];
+function Wave({ level }) {
+  const a = WAVE_AMP[level];
+  return html`<svg class="ci-moon ci-wave" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="8" class="ci-moon-dark" />
+    <path d=${`M5.6 12 q2.1 ${-a} 4.27 0 t4.27 0 t4.27 0`} class="ci-wave-line" />
+  </svg>`;
+}
 // Sleep as a moon that fills in, from a thin crescent (Bad) to a full moon (Great)
 let moonN = 0;
 function MoonPhase({ level }) {
@@ -49,15 +61,14 @@ export function CheckIn({ s }) {
             <${MoodFace} level=${m.v} /><span class="ci-m-l">${m.l}</span></button>`)}
         </div>`)}
 
-      ${s.quits.length > 0 && sec('Cravings', '0 none · 10 strongest', s.quits.map((q) => {
+      ${s.quits.length > 0 && sec('Cravings', '', s.quits.map((q) => {
         const v = entry[q.id];
         const c = cravingColor(v);
         return html`<div class="ci-crave" key=${q.id} style=${`--c:${c}`}>
-          <div class="ci-crave-top"><span>${q.label}</span><span class="ci-crave-v ${v == null ? 'unset' : ''}">${v == null ? 'Tap to log' : html`<b>${v}</b> ${cravingWord(v)}`}</span></div>
-          <div class="ci-bar" role="radiogroup" aria-label=${`${q.label} craving, 0 none to 10 strongest`}>
-            ${Array.from({ length: 11 }, (_, n) => html`<button key=${n} class="ci-seg ${v != null && n <= v ? 'on' : ''} ${v === n ? 'cur' : ''}"
-              role="radio" aria-checked=${v === n} aria-label=${`${n}, ${cravingWord(n)}`}
-              onClick=${() => { haptic(6); set({ [q.id]: n }); }}><i></i><small>${n}</small></button>`)}
+          <div class="ci-crave-top"><span>${q.label}</span></div>
+          <div class="ci-sleep ci-waves" role="radiogroup" aria-label=${`${q.label} craving`}>
+            ${CRAVE_STEPS.map((x, i) => { const on = stepOf(v) === i; return html`<button key=${x.l} class="ci-s ${on ? 'on' : ''}" style=${`--c:${cravingColor(x.v)}`}
+              role="radio" aria-checked=${on} onClick=${() => { haptic(8); set({ [q.id]: on ? undefined : x.v }); }}><${Wave} level=${i} /><small>${x.l}</small></button>`; })}
           </div>
         </div>`;
       }))}

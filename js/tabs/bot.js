@@ -364,7 +364,7 @@ function useKeyboard() {
 }
 
 // The line under Bot's name: what it's doing right now
-const statusFor = (thinking) => (thinking ? 'Thinking…' : !navigator.onLine ? 'Offline' : 'Here for you');
+const statusFor = (thinking) => (thinking ? 'Thinking…' : !navigator.onLine ? 'Offline' : 'Progress over Perfection');
 
 // Shown before the first message: a greeting, today at a glance, and four ways to start
 const STARTS = [
@@ -441,9 +441,9 @@ export function Bot({ s }) {
   const head = html`<header class="bot-head">
     <button class="bot-gear" onClick=${openBotSettings} aria-label=${`Customise ${b.name}`}>${Icon.sliders()}</button>
     <span class="bot-aura float ${st.thinking ? 'busy' : ''}"><${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} alive /></span>
-    <div class="bot-who">
+    <div class="bot-who island ${st.thinking ? 'busy' : ''}" key=${status}>
       <div class="bot-name">${b.name}</div>
-      <div class="bot-status ${st.thinking ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status">${status}</div>
+      <div class="bot-status ${st.thinking ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status"><i class="island-dot" aria-hidden="true"></i>${status}</div>
     </div>
   </header>`;
 
