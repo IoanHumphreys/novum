@@ -2720,3 +2720,34 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .ci-waves .ci-s small { white-space: nowrap; font-size: 12px; }
 .ci-wave-line { fill: none; stroke: #8A93A6; stroke-width: 1.8; stroke-linecap: round; transition: stroke .25s; }
 .ci-s.on .ci-wave-line { stroke: var(--c); }
+
+/* Nova's pill, v107: back to the frosted grey glass colour, and alive like a bubble. It keeps slowly warping (corners
+   morph, a gentle wobble), a faint sheen drifts across, and a status change squishes it and springs it back. */
+.bot-who.island {
+  background: rgba(38, 42, 52, 0.82); border: 0.5px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden; position: relative;
+  animation: islandPoke 0.75s var(--spring) both, bubbleWarp 7s ease-in-out 0.75s infinite;
+}
+.bot-who.island::after {
+  content: ''; position: absolute; inset: -40% -20%; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.09) 50%, transparent 62%);
+  animation: bubbleSheen 6s ease-in-out infinite;
+}
+.bot-who.island > * { position: relative; z-index: 1; }
+@keyframes bubbleWarp {
+  0%, 100% { border-radius: 22px 24px 22px 24px / 24px 22px 24px 22px; transform: scale(1, 1); }
+  25% { border-radius: 26px 20px 25px 21px / 20px 26px 21px 25px; transform: scale(1.025, 0.975); }
+  50% { border-radius: 21px 26px 20px 26px / 26px 21px 26px 20px; transform: scale(0.985, 1.02); }
+  75% { border-radius: 25px 22px 26px 20px / 21px 25px 20px 26px; transform: scale(1.015, 0.99); }
+}
+@keyframes bubbleSheen { 0% { transform: translateX(-60%); } 55%, 100% { transform: translateX(60%); } }
+@keyframes islandPoke {
+  0% { transform: scale(0.8, 0.86); opacity: 0.6; }
+  35% { transform: scale(1.1, 0.92); opacity: 1; }
+  55% { transform: scale(0.95, 1.06); }
+  75% { transform: scale(1.03, 0.98); }
+  100% { transform: scale(1, 1); }
+}
+@media (prefers-reduced-motion: reduce) { .bot-who.island, .bot-who.island::after { animation: none; } }
