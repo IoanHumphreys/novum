@@ -100,18 +100,21 @@ export const Icon = {
 export const Vis = ({ pub }) => html`<span class="vis">${pub ? Icon.eye() : Icon.lock()}${pub ? 'Public' : 'Private'}</span>`;
 
 /* ---------- progress rings ---------- */
-export function Ring({ pct = 0, size = 64, stroke = 8, color = '#3B9BFF', children, className = '' }) {
+// live: a small glowing tip on the moving end of the ring that gently breathes (streak rings on Home)
+export function Ring({ pct = 0, size = 64, stroke = 8, color = '#3B9BFF', children, className = '', live = false }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const [p, setP] = useState(0);
   useEffect(() => { const id = requestAnimationFrame(() => setP(pct)); return () => cancelAnimationFrame(id); }, [pct]);
   const v = Math.max(0, Math.min(1, p));
-  return html`<div class="ring ${className}" style="width:${size}px;height:${size}px">
+  const a = v * 2 * Math.PI - Math.PI / 2;
+  return html`<div class="ring ${live ? 'ring-live' : ''} ${className}" style="width:${size}px;height:${size}px;--rc:${color}">
     <svg width=${size} height=${size} viewBox="0 0 ${size} ${size}" aria-hidden="true">
       <circle cx=${size / 2} cy=${size / 2} r=${r} fill="none" stroke=${color} stroke-opacity="0.2" stroke-width=${stroke} />
       <circle class="ring-fg" cx=${size / 2} cy=${size / 2} r=${r} fill="none" stroke=${color} stroke-width=${stroke}
         stroke-linecap="round" stroke-dasharray=${c} stroke-dashoffset=${c * (1 - v)}
         transform="rotate(-90 ${size / 2} ${size / 2})" style=${v < 0.002 ? 'opacity:0' : ''} />
+      ${live && v > 0.002 && v < 0.999 && html`<circle class="ring-tip" cx=${size / 2 + r * Math.cos(a)} cy=${size / 2 + r * Math.sin(a)} r=${stroke / 2} fill="#fff" />`}
     </svg>
     ${children != null && html`<div class="ring-c">${children}</div>`}
   </div>`;
@@ -428,4 +431,27 @@ export function lazy(importer, name, fallback = null) {
 // that loads admin.js the first time it's called, then opens it. Rarely used screens stay out of the start-up.
 export function lazyOpen(importer, name) {
   return (...args) => importer().then((m) => m[name](...args)).catch((e) => { if (!loadFailed(e)) toast('Couldn’t open this. Check your connection and try again.'); });
+}
+
+/* ---------- tap glow ---------- */
+// A quick soft light that blooms from where your finger touched a main button or card, then fades (about half a
+// second). Skipped with Reduce Motion. Added as a temporary element so it never clashes with a card's own effects.
+const GLOW_ON = '.btn, .card.tap, .bot-send, .bot-btn, .bwo-btns button, .bot-sug, .ci-sos, .sup-sos, .sup-slip';
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest?.(GLOW_ON);
+    if (!el || el.disabled || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const box = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    const glow = document.createElement('span');
+    glow.className = 'tap-glow';
+    const d = Math.max(box.width, box.height) * 2.2;
+    glow.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - box.left - d / 2}px;top:${e.clientY - box.top - d / 2}px`;
+    const fixPos = cs.position === 'static';
+    const fixClip = cs.overflow === 'visible';
+    if (fixPos) el.style.position = 'relative';
+    if (fixClip) el.style.overflow = 'hidden';
+    el.appendChild(glow);
+    setTimeout(() => { glow.remove(); if (fixPos) el.style.position = ''; if (fixClip) el.style.overflow = ''; }, 650);
+  }, { passive: true });
 }

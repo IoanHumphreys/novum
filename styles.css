@@ -2789,3 +2789,40 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .bot-pages button { min-height: 32px; padding: 0 16px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--text-2); transition: background .2s, color .2s; }
 .bot-pages button.on { background: rgba(255, 255, 255, 0.12); color: var(--text); }
 .bot-personality { padding-bottom: 24px; animation: botIn 0.35s var(--spring) both; }
+
+/* ============ Ambient touches: glow tied to a moment, never a permanent wash ============ */
+/* Tap glow: a soft light blooming from your finger */
+.tap-glow { position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle, rgba(140, 200, 255, 0.28) 0%, rgba(90, 160, 255, 0.12) 35%, transparent 65%);
+  transform: scale(0.2); opacity: 1; animation: tapGlow 0.6s cubic-bezier(.2, .7, .3, 1) forwards; }
+@keyframes tapGlow { to { transform: scale(1); opacity: 0; } }
+
+/* Renu thinking: a gradient light slowly circling the message box border while it writes */
+.bot-compose.thinking .bot-field { position: relative; border-color: transparent; }
+.bot-compose.thinking .bot-field::before {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--spin, 0deg), rgba(90, 200, 250, 0.9), rgba(162, 107, 255, 0.8), rgba(59, 155, 255, 0.15), rgba(90, 200, 250, 0.9));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: composeSpin 2.4s linear infinite; }
+.bot-compose.thinking .bot-field::after { content: ''; position: absolute; inset: -8px; border-radius: 26px; pointer-events: none; z-index: -1;
+  background: radial-gradient(60% 80% at 50% 100%, rgba(90, 160, 255, 0.22), transparent 70%); animation: botBlink 2.4s ease-in-out infinite; }
+@property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes composeSpin { to { --spin: 360deg; } }
+
+/* Streak rings on Home: the moving end breathes a soft glow; a milestone reached gives one burst of light */
+.ring-live .ring-fg { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--rc) 60%, transparent)); }
+.ring-live .ring-tip { filter: drop-shadow(0 0 4px var(--rc)); animation: tipBreathe 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes tipBreathe { 50% { opacity: 0.55; transform: scale(0.8); } }
+.ring-burst { position: relative; }
+.ring-burst::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rc) 80%, transparent), 0 0 24px 6px color-mix(in srgb, var(--rc) 55%, transparent);
+  animation: ringBurst 1.6s cubic-bezier(.2, .7, .3, 1) 0.4s both; }
+@keyframes ringBurst { 0% { transform: scale(0.85); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
+
+/* The Renu island can be tapped too (opens Personality) */
+.bot-who.island.tappable { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+  .bot-compose.thinking .bot-field::before, .bot-compose.thinking .bot-field::after, .ring-live .ring-tip, .ring-burst::after { animation: none; }
+}
+/* Renu's header is taller with the page picker: keep it solid down past the picker so messages fade out behind it */
+.bot-head { background: linear-gradient(rgba(5, 8, 14, 0.98) 88%, rgba(5, 8, 14, 0)); padding-bottom: 20px; }

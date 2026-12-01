@@ -68,6 +68,7 @@ function WorkoutCard({ s, go }) {
   </button>`;
 }
 
+const seenBurst = new Set();
 export function Home({ s, go }) {
   // Only the counters tick every second (inside QuitCard/MoneyTicker); the rest refreshes each minute
   const now = useNow(60000);
@@ -286,6 +287,9 @@ export function QuitCard({ q }) {
   const { d, h, m, s: sec } = S.splitDuration(ms);
   const days = ms / DAY;
   const mi = milestoneInfo(days);
+  // A milestone reached in the last day: one light burst around the ring, once per app launch
+  const burst = !!mi.prev && days - mi.prev.days < 1 && !seenBurst.has(`${q.id}:${mi.prev.days}`);
+  if (burst) seenBurst.add(`${q.id}:${mi.prev.days}`);
   return html`<button class="card quit-card tap" onClick=${() => openQuitEditor(q.id)} style="--qc:${q.color}">
     <div class="qc-head"><span class="qc-ic" style=${`--c:${q.color}`}><${QuitIcon} q=${q} /></span><span class="qc-label">${q.label} free</span>
       ${q.monthly > 0 && html`<span class="qc-saved">${S.money(S.savedFor(q, ms))} saved</span>`}</div>
@@ -296,7 +300,7 @@ export function QuitCard({ q }) {
         <span><b>${pad2(m)}</b><small>min</small></span>
         <span class="qc-sec"><b>${pad2(sec)}</b><small>sec</small></span>
       </div>
-      <${Ring} pct=${mi.pct} size=${70} stroke=${8} color=${q.color}>
+      <${Ring} pct=${mi.pct} size=${70} stroke=${8} color=${q.color} live className=${burst ? 'ring-burst' : ''}>
         ${mi.next
           ? html`<span class="ring-txt" aria-label=${`Next milestone ${RING_LABEL[mi.next.days]}, ${ringLeft(mi.next.days - days)} to go`}><small>next</small><b>${RING_LABEL[mi.next.days]}</b><small>in ${ringLeft(mi.next.days - days)}</small></span>`
           : html`<span class="ring-txt">🏆</span>`}
