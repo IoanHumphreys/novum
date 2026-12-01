@@ -105,7 +105,7 @@ function CravingMode({ close }) {
       <div class="cm-orb" aria-hidden="true">
         <svg class="cm-ring" viewBox="0 0 260 260"><circle cx="130" cy="130" r=${R} class="cm-track" />
           <circle cx="130" cy="130" r=${R} class="cm-prog" stroke-dasharray=${C} stroke-dashoffset=${C * (1 - left / total)} /></svg>
-        <span class="cm-av" style=${`transform:scale(${step === 'ask' ? 1 : scale})`}><${BotAvatar} look=${b.look} size=${150} /></span>
+        <span class="cm-av" style=${`transform:scale(${step === 'ask' ? 1 : scale})`}><${BotAvatar} look=${b.look} size=${150} alive /></span>
       </div>
       ${step === 'ride' ? html`
         <div class="cm-phase" role="status">${PHASES[phase]}</div>

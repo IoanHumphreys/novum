@@ -37,11 +37,16 @@ const lookOf = (id) => LOOKS.find((l) => l.id === id) || LOOKS[0];
 const bgOf = (id) => BGS.find((b) => b.id === id) || BGS[0];
 const MY_REACTIONS = ['❤️', '👍', '😂', '🙌', '🔥', '🤔'];
 
-export function BotAvatar({ look, size = 72, thinking = false }) {
+// alive: the face moves on its own (blinks, glances left and right). Thinking: eyes look up to the side and the
+// smile becomes a small "o", wherever the avatar is shown.
+export function BotAvatar({ look, size = 72, thinking = false, alive = false }) {
   const l = lookOf(look);
-  return html`<span class="bot-av ${thinking ? 'thinking' : ''}" style=${`--a:${l.a};--b:${l.b};--c:${l.c};--size:${size}px`} aria-hidden="true">
-    <svg viewBox="0 0 40 40"><ellipse cx="14.5" cy="18" rx="2.4" ry="3.2" fill="#0b1020" /><ellipse cx="25.5" cy="18" rx="2.4" ry="3.2" fill="#0b1020" />
-      <path d="M14.5 25.5q5.5 4.5 11 0" stroke="#0b1020" stroke-width="2.2" fill="none" stroke-linecap="round" /></svg>
+  return html`<span class="bot-av ${thinking ? 'thinking' : ''} ${alive ? 'alive' : ''}" style=${`--a:${l.a};--b:${l.b};--c:${l.c};--size:${size}px`} aria-hidden="true">
+    <svg viewBox="0 0 40 40">
+      <g class="bv-eyes"><ellipse class="bv-eye" cx="14.5" cy="18" rx="2.4" ry="3.2" fill="#0b1020" /><ellipse class="bv-eye" cx="25.5" cy="18" rx="2.4" ry="3.2" fill="#0b1020" /></g>
+      <path class="bv-smile" d="M14.5 25.5q5.5 4.5 11 0" stroke="#0b1020" stroke-width="2.2" fill="none" stroke-linecap="round" />
+      <ellipse class="bv-o" cx="20" cy="27" rx="2" ry="2.3" fill="#0b1020" />
+    </svg>
   </span>`;
 }
 
@@ -407,11 +412,9 @@ export function Bot({ s }) {
 
   const head = html`<header class="bot-head">
     <button class="bot-gear" onClick=${openBotSettings} aria-label=${`Customise ${b.name}`}>${Icon.sliders()}</button>
-    <span class="bot-aura ${st.thinking ? 'busy' : ''}"><${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} /></span>
-    <div class="bot-who">
-      <div class="bot-name">${b.name}</div>
-      <div class="bot-status ${st.thinking ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status">${status}</div>
-    </div>
+    <span class="bot-aura float ${st.thinking ? 'busy' : ''}"><${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} alive /></span>
+    <div class="bot-who"><div class="bot-name">${b.name}</div></div>
+    <div class="bot-status ${st.thinking ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status"><i class="bs-dot"></i>${status}</div>
   </header>`;
 
   let body;
