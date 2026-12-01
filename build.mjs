@@ -44,6 +44,8 @@ const app = await esbuild.build({
   entryPoints: ['js/app.js'], bundle: true, splitting: true, format: 'esm', minify: true,
   target: 'es2020', outdir: OUT, entryNames: '[name]-[hash]', chunkNames: 'c-[hash]',
   legalComments: 'eof', metafile: true, logLevel: 'warning', charset: 'utf8', banner: stamp,
+  // The release name, shown at the bottom of Profile (with whether the offline copy is running)
+  define: { __RELEASE__: JSON.stringify(RELEASE) },
 });
 // boot.js runs first as a plain script (before modules), so it's minified on its own
 const boot = await esbuild.build({

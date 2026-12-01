@@ -83,10 +83,28 @@ if ('serviceWorker' in navigator) {
     // An app file that fails to load: no need to wait the 8 seconds
     addEventListener('error', (e) => { if (e.target && /\/dist\//.test(e.target.src || e.target.href || '')) setTimeout(repair, 300); }, true);
   }
+  // The offline copy isn't running: say why (at most once a day per phone), so it shows on the admin error list as "sw"
+  const swProblem = (message, detail) => {
+    try {
+      const last = +localStorage.getItem('novum.swReportAt') || 0;
+      if (Date.now() - last < 864e5) return;
+      localStorage.setItem('novum.swReportAt', String(Date.now()));
+    } catch { return; }
+    fetch('https://novum-push.ioanrhyshumph.workers.dev/errors', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({ place: 'sw', version: 'page', message, detail: `${String(detail || '').slice(0, 900)}\n${location.href}` }),
+    }).catch(() => {});
+  };
   addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').then((reg) => {
       // Check for updates whenever the app comes back to the foreground
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
-    }).catch((e) => console.warn('SW failed', e));
+      // 20 seconds in, online, and still no offline copy in charge: report what state the worker is in
+      setTimeout(() => {
+        if (navigator.serviceWorker.controller || !navigator.onLine) return;
+        const st = (w) => (w ? w.state : '-');
+        swProblem('Offline copy not running', `active: ${st(reg.active)}, waiting: ${st(reg.waiting)}, installing: ${st(reg.installing)}`);
+      }, 20000);
+    }).catch((e) => { console.warn('SW failed', e); swProblem('Offline copy could not register', `${e && e.name}: ${e && e.message}`); });
   });
 }

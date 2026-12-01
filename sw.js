@@ -1,6 +1,6 @@
 // Novum service worker: keeps a complete copy of one release of the app for instant, offline starts.
 // Bump VERSION when you deploy changes: phones then download the whole new release and drop the old one.
-const VERSION = 'novum-v101';
+const VERSION = 'novum-v102';
 // Cartoon avatars from DiceBear are kept here (separately, so updates don't wipe them) for instant, offline loading
 const AVATARS = 'novum-avatars-2'; // renamed so any broken copies kept by the old version are dropped
 // Images from other sites that are cached: host → [cache, how many to keep]
@@ -9,43 +9,43 @@ const ASSETS = [
   // Written by build.mjs: edit the icons here, the rest is replaced on every build
   './',
   'manifest.json',
-  'dist/styles-PVAMBSAP.css',
-  'dist/boot-7B7CFKJ2.js',
-  'dist/app-34BZKFUS.js',
-  'dist/c-4JSJLOF4.js',
-  'dist/c-6E26CEYV.js',
-  'dist/c-6LJA3TH5.js',
-  'dist/c-7QLDM62I.js',
-  'dist/c-A7IP5FAY.js',
-  'dist/c-AKXOW2I4.js',
-  'dist/c-BIGI42YY.js',
-  'dist/c-GYHYPGDD.js',
-  'dist/c-HTQ32A5X.js',
-  'dist/c-IGJH62ND.js',
-  'dist/c-IHAFJTU2.js',
-  'dist/c-IYTTZMFJ.js',
-  'dist/c-K6COD34R.js',
-  'dist/c-KNSUVUWB.js',
-  'dist/c-KYVNNRO4.js',
-  'dist/c-NQE6QFFV.js',
-  'dist/c-OKHIKORS.js',
-  'dist/c-ONOQSPJK.js',
-  'dist/c-QJFHOS67.js',
-  'dist/c-RBG6SWLO.js',
-  'dist/c-RIRGNORH.js',
-  'dist/c-RXH65CDT.js',
-  'dist/c-TBP2DH4W.js',
-  'dist/c-TDXI46SY.js',
-  'dist/c-UEKXUZL7.js',
-  'dist/c-WBMYL3LH.js',
-  'dist/c-WKNXFIMH.js',
-  'dist/c-X6QSHZVG.js',
-  'dist/c-XP7YTKGN.js',
-  'dist/c-YHJ4LIAV.js',
-  'dist/c-YZRK6MWK.js',
-  'dist/c-Z5EXUVFL.js',
-  'dist/c-ZLY6N32D.js',
-  'dist/c-ZT7J3XI3.js',
+  'dist/styles-ATZG2V5J.css',
+  'dist/boot-VNAVMPV3.js',
+  'dist/app-6AWX7EHK.js',
+  'dist/c-223ZQLSG.js',
+  'dist/c-26WLVIFM.js',
+  'dist/c-2IL6NVQ3.js',
+  'dist/c-2KZNU4WJ.js',
+  'dist/c-2MBRSZH2.js',
+  'dist/c-3MNTD3SJ.js',
+  'dist/c-4MOJ7ECS.js',
+  'dist/c-4MOVYR6I.js',
+  'dist/c-4RRQZNEF.js',
+  'dist/c-5DCHVVFX.js',
+  'dist/c-A775YRT3.js',
+  'dist/c-CKDJ3SFJ.js',
+  'dist/c-EV6LPKQX.js',
+  'dist/c-FUY3AG5R.js',
+  'dist/c-G6F3PAMT.js',
+  'dist/c-HBM5CQKS.js',
+  'dist/c-IIFCIDB2.js',
+  'dist/c-IQTYTD7I.js',
+  'dist/c-JKBRVPVW.js',
+  'dist/c-JTDUZ3HK.js',
+  'dist/c-L3C42BVD.js',
+  'dist/c-MCQDGHIM.js',
+  'dist/c-O26D7GV5.js',
+  'dist/c-O5QNCYTS.js',
+  'dist/c-PZWK4FKM.js',
+  'dist/c-QAJENTAI.js',
+  'dist/c-S6LSJ27H.js',
+  'dist/c-SRLWDRZ3.js',
+  'dist/c-WCQDP4VX.js',
+  'dist/c-WJ5IMH5A.js',
+  'dist/c-WXF3UMFU.js',
+  'dist/c-XG7AJQDA.js',
+  'dist/c-ZM4YC36V.js',
+  'dist/c-ZRQHVGHJ.js',
   'icons/icon-192-v3.png',
   'icons/icon-512-v3.png',
   'icons/maskable-512-v3.png',
@@ -60,19 +60,31 @@ const ASSETS = [
 const wrongKind = (url, res) => {
   try { return /\.(js|css)(\?|$)/.test(String(url)) && /text\/html/i.test(res.headers.get('content-type') || ''); } catch { return false; }
 };
+// Problems installing the offline copy go to the same error list as the app's startup problems
+const swReport = (message, detail) => fetch('https://novum-push.ioanrhyshumph.workers.dev/errors', {
+  method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ place: 'sw', version: VERSION, message, detail: `${String(detail || '').slice(0, 900)}\n${self.navigator.userAgent}` }),
+}).catch(() => {});
 self.addEventListener('install', (e) => {
   // cache: 'reload' bypasses the browser's HTTP cache so a new version gets fresh files. Every file is checked;
   // if any is missing or wrong the install fails and the phone keeps the working version, trying again later.
   // (Everything is downloaded and checked first, then saved one by one: two installs at once, say a first visit
   // plus an update check, could otherwise trip over each other saving the same file.)
+  // If it fails, the reason (which files, and what came back) is sent to the admin error list, place "sw".
   e.waitUntil((async () => {
+    const bad = [];
     const got = await Promise.all(ASSETS.map(async (u) => {
-      const res = await fetch(new Request(u, { cache: 'reload' }));
-      if (!res.ok || wrongKind(u, res)) throw new Error(`Couldn't get ${u}`);
-      return [u, res];
+      try {
+        const res = await fetch(new Request(u, { cache: 'reload' }));
+        if (!res.ok || wrongKind(u, res)) bad.push(`${u}: ${res.status} ${res.headers.get('content-type') || ''}${res.redirected ? ' (redirected)' : ''}`);
+        return [u, res];
+      } catch (err) { bad.push(`${u}: ${err && err.message}`); return null; }
     }));
-    const c = await caches.open(VERSION);
-    for (const [u, res] of got) await c.put(u, res);
+    if (bad.length) { await swReport('Offline copy failed to download', bad.slice(0, 8).join('\n')); throw new Error('install failed'); }
+    try {
+      const c = await caches.open(VERSION);
+      for (const [u, res] of got) await c.put(u, res);
+    } catch (err) { await swReport('Offline copy failed to save', String(err && (err.stack || err.message))); throw err; }
     await self.skipWaiting();
   })());
 });

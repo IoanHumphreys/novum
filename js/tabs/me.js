@@ -150,9 +150,24 @@ export function Profile({ s }) {
       <img src="icons/icon-192-v3.png" alt="" width="56" height="56" />
       <b>NOVUM</b>
       <span>${SLOGAN}</span>
-      <span class="tiny">Version 2.0</span>
+      <${AppStatus} />
     </div>
   <//>`;
+}
+
+// Which release this is (set by the build), and whether the offline copy (service worker) is running. If it isn't,
+// the app still works online but can't open offline or show the update banner.
+function AppStatus() {
+  const [on, setOn] = useState(!!navigator.serviceWorker?.controller);
+  useEffect(() => {
+    const sw = navigator.serviceWorker;
+    if (!sw) return undefined;
+    const f = () => setOn(!!sw.controller);
+    sw.addEventListener('controllerchange', f);
+    return () => sw.removeEventListener('controllerchange', f);
+  }, []);
+  const n = String(typeof __RELEASE__ !== 'undefined' ? __RELEASE__ : 'dev').replace('novum-v', '');
+  return html`<span class="tiny">Version ${n} · ${on ? 'Offline copy ready' : 'Offline copy not running'}</span>`;
 }
 
 /* ---------- body: age, height, weight and BMI ---------- */
