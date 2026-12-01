@@ -119,11 +119,11 @@ function Art({ kind }) {
       <span>Add to Reading List ${G.book()}</span><span>Add Bookmark ${G.book()}</span><span class="on">Add to Home Screen ${G.addSq()}</span></div></div>`;
     case 'add': return html`<div class="ig-art"><div class="ig-menu">
       <span class="ig-head"><em>Cancel</em><b>Add to Home Screen</b>${hot(html`<b class="ig-add">Add</b>`)}</span>
-      <span class="ig-app"><img src="icons/icon-192-v3.png" alt="" width="28" height="28" />Renuvia</span>
+      <span class="ig-app"><img src="icons/icon-192-v4.png" alt="" width="28" height="28" />Renuvia</span>
       <span>Open as Web App <i class="ig-tog"></i></span></div></div>`;
     case 'home': return html`<div class="ig-art"><div class="ig-home">
       ${['#FF9F0A', '#30D158', '#5AC8FA'].map((c) => html`<i style="background:${c}"></i>`)}
-      <img class="ig-hot" src="icons/icon-192-v3.png" alt="" width="40" height="40" /></div></div>`;
+      <img class="ig-hot" src="icons/icon-192-v4.png" alt="" width="40" height="40" /></div></div>`;
     case 'inapp': return html`<div class="ig-art"><div class="ig-bar top"><span class="ig-url">renuvia.app</span>${hot(G.dots())}</div></div>`;
     case 'browser': return html`<div class="ig-art"><div class="ig-menu"><span>Copy link ${G.copy()}</span><span class="on">Open in browser ${G.compass()}</span></div></div>`;
     case 'kebab': return html`<div class="ig-art"><div class="ig-bar top"><span class="ig-url">renuvia.app</span>${hot(G.kebab())}</div></div>`;
@@ -173,7 +173,7 @@ export function InstallGuide({ onSkip, skipLabel = 'Not now', compact }) {
   const title = env.kind === 'inapp' ? 'Open Renuvia in Safari' : 'Add Renuvia to your Home Screen';
   return html`<div class="ig ${compact ? 'compact' : ''}">
     ${!compact && html`<div class="ig-hero">
-      <img src="icons/icon-192-v3.png" alt="" width="72" height="72" class="wl-logo" />
+      <img src="icons/icon-192-v4.png" alt="" width="72" height="72" class="wl-logo" />
       <h1 class="auth-title center">${title}</h1>
       <p class="wiz-sub center">${env.kind === 'inapp'
         ? 'You’re inside another app’s browser. Open Renuvia in Safari so you can add it to your Home Screen.'

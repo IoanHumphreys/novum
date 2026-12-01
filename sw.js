@@ -1,6 +1,6 @@
 // Renuvia service worker: keeps a complete copy of one release of the app for instant, offline starts.
 // Bump VERSION when you deploy changes: phones then download the whole new release and drop the old one.
-const VERSION = 'renuvia-v109';
+const VERSION = 'renuvia-v110';
 // Cartoon avatars from DiceBear are kept here (separately, so updates don't wipe them) for instant, offline loading
 const AVATARS = 'novum-avatars-2'; // renamed so any broken copies kept by the old version are dropped
 // Images from other sites that are cached: host → [cache, how many to keep]
@@ -11,14 +11,16 @@ const ASSETS = [
   'manifest.json',
   'dist/styles-PWINCGJ6.css',
   'dist/boot-CEYGHKDQ.js',
-  'dist/app-EQRFIILA.js',
+  'dist/app-NUQRG4GL.js',
   'dist/c-3KZZ4VWP.js',
   'dist/c-4S3KPLZI.js',
+  'dist/c-5FRJ7TSN.js',
   'dist/c-5YG3QPF5.js',
+  'dist/c-6RRGQT24.js',
+  'dist/c-6V2JUXRH.js',
   'dist/c-AWC26XLB.js',
   'dist/c-BYNW3GJG.js',
   'dist/c-D62GAUCM.js',
-  'dist/c-DOOD23TI.js',
   'dist/c-EBM45PNK.js',
   'dist/c-F4FGVP6I.js',
   'dist/c-GIQMSC6L.js',
@@ -26,31 +28,29 @@ const ASSETS = [
   'dist/c-HM4Q5HPW.js',
   'dist/c-IC6YGU2N.js',
   'dist/c-IJQQL65R.js',
-  'dist/c-ITYQRCAN.js',
   'dist/c-JLP3OZUH.js',
-  'dist/c-JTBYNPYQ.js',
   'dist/c-JWR2KOUX.js',
   'dist/c-LJP6AXIJ.js',
   'dist/c-LZOIEAM2.js',
   'dist/c-M2W2QENZ.js',
+  'dist/c-M4QKQSAZ.js',
   'dist/c-M6N4V5QE.js',
   'dist/c-MMSQTUBE.js',
   'dist/c-MRJ3ZIKL.js',
   'dist/c-PVHXHRJE.js',
   'dist/c-QFCYVCY7.js',
   'dist/c-QGEEBS6L.js',
-  'dist/c-RLWF46NC.js',
   'dist/c-TPS7NS4Q.js',
   'dist/c-TWLMAA7C.js',
   'dist/c-UN3VNR2R.js',
   'dist/c-WABRLVDX.js',
   'dist/c-WHG4VL4O.js',
   'dist/c-XQ5XXSRQ.js',
-  'icons/icon-192-v3.png',
-  'icons/icon-512-v3.png',
-  'icons/maskable-512-v3.png',
-  'icons/apple-touch-icon-v3.png',
-  'icons/favicon-32-v3.png',
+  'icons/icon-192-v4.png',
+  'icons/icon-512-v4.png',
+  'icons/maskable-512-v4.png',
+  'icons/apple-touch-icon-v4.png',
+  'icons/favicon-32-v4.png',
 ];
 
 // A response that can't be the file asked for: the site's page (HTML) sent back for a script or a stylesheet.
@@ -106,8 +106,8 @@ self.addEventListener('push', (e) => {
   const show = self.registration.showNotification(data.title || 'Renuvia', {
     body: data.body || '',
     tag: data.tag,
-    icon: 'icons/icon-192-v3.png',
-    badge: 'icons/icon-192-v3.png',
+    icon: 'icons/icon-192-v4.png',
+    badge: 'icons/icon-192-v4.png',
     data: { url: data.url || './' },
   });
   // The number on the Renuvia icon: unseen activity (+1 for a check-in reminder), worked out by the server

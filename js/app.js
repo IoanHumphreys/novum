@@ -183,7 +183,7 @@ function UpdateBanner() {
   if (!show) return null;
   // A dark glass card above the tab bar: the app icon, a short message, Update, and × to deal with it later
   return html`<div class="update-bar" role="status">
-    <img src="icons/icon-192-v3.png" alt="" width="40" height="40" class="ub-ic" />
+    <img src="icons/icon-192-v4.png" alt="" width="40" height="40" class="ub-ic" />
     <span class="ub-t"><b>Update ready</b><small>A new version of Renuvia is waiting</small></span>
     <button class="ub-go" onClick=${() => { haptic(10); location.reload(); }}>Update</button>
     <button class="ub-x" aria-label="Later" onClick=${() => setShow(false)}>${Icon.plus()}</button>

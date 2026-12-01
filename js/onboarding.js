@@ -110,7 +110,7 @@ export function AuthScreen() {
     <div class="wl-hero">
       <div class="wl-mark">
         <svg class="wl-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" /><circle class="fg" cx="60" cy="60" r="54" /></svg>
-        <img src="icons/icon-192-v3.png" alt="" width="84" height="84" class="wl-logo" />
+        <img src="icons/icon-192-v4.png" alt="" width="84" height="84" class="wl-logo" />
       </div>
       <h1 class="wl-name">RENUVIA</h1>
       <p class="wl-tag">${SLOGAN_WORDS.map((w, i) => html`<span>${i === SLOGAN_WORDS.length - 1 ? html`<b>${w}</b>` : w}</span>`)}</p>
