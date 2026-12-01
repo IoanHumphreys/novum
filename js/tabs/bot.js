@@ -328,6 +328,20 @@ export const bgStyle = (id) => { const g = bgOf(id); return `background:radial-g
 
 /* ---------- the tab ---------- */
 // On phones the keyboard covers the bottom of the screen: lift the message box above it and hide the tab bar
+// True while the chat is scrolled to (or near) the newest message
+function useAtEnd() {
+  const [at, setAt] = useState(true);
+  useEffect(() => {
+    let raf = 0;
+    const check = () => { raf = 0; setAt(window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 140); };
+    const on = () => { if (!raf) raf = requestAnimationFrame(check); };
+    window.addEventListener('scroll', on, { passive: true });
+    const t = setTimeout(on, 120); // where the chat ends up once it has opened
+    window.addEventListener('resize', on);
+    return () => { clearTimeout(t); window.removeEventListener('scroll', on); window.removeEventListener('resize', on); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+  return at;
+}
 function useKeyboard() {
   const [kb, setKb] = useState(0);
   useEffect(() => {
@@ -385,7 +399,9 @@ export function Bot({ s }) {
   // Newest message in view: straight away when the tab opens, smoothly as new ones arrive
   const first = useRef(true);
   useLayoutEffect(() => {
-    if (count) end.current?.scrollIntoView({ block: 'end', behavior: first.current ? 'auto' : 'smooth' });
+    // (on opening, wait a frame: the tab switch puts back the old scroll position after this runs)
+    if (count && first.current) requestAnimationFrame(() => end.current?.scrollIntoView({ block: 'end' }));
+    else if (count) end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
     first.current = false;
   }, [count, st.thinking]);
   // While a reply is being written, follow it down, unless they've scrolled up to read something
@@ -408,7 +424,9 @@ export function Bot({ s }) {
   const go = () => { const t = text; setText(''); if (box.current) box.current.style.height = ''; ask(t); };
   const retry = (id) => { if (busy) return; onState({ thinking: true, error: '' }); busy = true; askAgain(id, onState); };
   const status = statusFor(st.thinking);
-  // Nova's follow-up ideas for its latest reply sit just above the message box
+  // Nova's follow-up ideas for its latest reply sit just above the message box, only while you're at the
+  // bottom of the chat: scrolling up to read older messages hides them, coming back down shows them again
+  const atEnd = useAtEnd();
   const lastMsg = b.chat[b.chat.length - 1];
   const sugs = !st.thinking && !blocked && b.agreedAt && lastMsg?.role === 'bot' && lastMsg.sug?.length ? lastMsg.sug : [];
 
@@ -456,7 +474,7 @@ export function Bot({ s }) {
     ${head}
     ${body}
     ${canType && html`<form class="bot-compose" style=${kb ? `bottom:${kb}px` : ''} onSubmit=${(e) => { e.preventDefault(); go(); }}>
-      ${sugs.length > 0 && html`<div class="bot-sugs dock" key=${lastMsg.id}>${sugs.map((q) => html`<button type="button" class="bot-sug" onClick=${() => ask(q)}>${q}</button>`)}</div>`}
+      ${sugs.length > 0 && html`<div class=${`bot-sugs dock ${atEnd ? "" : "away"}`} key=${lastMsg.id} aria-hidden=${!atEnd}>${sugs.map((q) => html`<button type="button" class="bot-sug" onClick=${() => ask(q)}>${q}</button>`)}</div>`}
       <div class="bot-field">
         <textarea ref=${box} rows="1" maxlength=${MAX_LEN} placeholder=${`Talk to ${b.name}`} value=${text} aria-label=${`Talk to ${b.name}`}
           onInput=${(e) => { setText(e.target.value); e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; }}
