@@ -61,7 +61,9 @@ function PlanEditor({ trigger, close }) {
 
 /* ---------- one tough day ---------- */
 export function openEvent(ev, onDone) { openSheet((close) => html`<${EventEditor} ev=${ev} close=${() => { close(); onDone?.(); }} />`, { tall: true }); }
+// ev without an id is a new tough day filled in for you (from Nova); with an id it's one you're editing
 function EventEditor({ ev, close }) {
+  const editing = !!ev?.id;
   const [f, setF] = useState(ev || { title: '', emoji: '🎉', date: S.dayKey(S.addDays(new Date(), 1)), trigger: '', plan: '' });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const ok = f.title.trim() && f.date;
@@ -70,16 +72,16 @@ function EventEditor({ ev, close }) {
     haptic(12);
     const clean = { ...f, title: f.title.trim().slice(0, 40), plan: (f.plan || '').trim().slice(0, 160) };
     S.update((d) => {
-      if (ev) d.events = d.events.map((x) => (x.id === ev.id ? { ...x, ...clean } : x));
+      if (editing) d.events = d.events.map((x) => (x.id === ev.id ? { ...x, ...clean } : x));
       else d.events = [...d.events, { ...clean, id: S.uid(), outcome: null }];
     });
-    toast(ev ? 'Saved' : 'Added. You’ll get a reminder the evening before 📅');
+    toast(editing ? 'Saved' : 'Added. You’ll get a reminder the evening before 📅');
     close();
   };
   const ideas = f.trigger ? PLAN_IDEAS[f.trigger] || [] : [];
   const fromPlan = f.trigger && S.getState().plans[f.trigger];
   return html`
-    <${SheetBar} title=${ev ? 'Tough day' : 'Add a tough day'} left=${html`<button class="link" onClick=${close}>Cancel</button>`} right=${html`<button class="link b" disabled=${!ok} onClick=${save}>Save</button>`} />
+    <${SheetBar} title=${editing ? 'Tough day' : 'Add a tough day'} left=${html`<button class="link" onClick=${close}>Cancel</button>`} right=${html`<button class="link b" disabled=${!ok} onClick=${save}>Save</button>`} />
     <div class="sheet-body">
       <${Group} header="What’s happening?">
         <div class="ev-title"><input class="ev-emoji-in" aria-label="Emoji" maxlength="4" value=${f.emoji} onInput=${set('emoji')} />
@@ -96,7 +98,7 @@ function EventEditor({ ev, close }) {
         <textarea class="note" rows="3" maxlength="160" placeholder="e.g. Leave by 11, stick to soft drinks, text Amy if it gets hard" value=${f.plan} onInput=${set('plan')}></textarea>
         ${ideas.length > 0 && html`<div class="chip-row pad-chips">${ideas.map((x) => html`<button key=${x} class="chip" style="--c:#FF9F0A" onClick=${() => { haptic(); setF({ ...f, plan: f.plan ? `${f.plan.replace(/[.\s]*$/, '')}. ${x}` : x }); }}>＋ ${x}</button>`)}</div>`}
       <//>
-      ${ev && html`<button class="btn btn-plain danger block" onClick=${() => { S.update((d) => { d.events = d.events.filter((x) => x.id !== ev.id); }); toast('Removed'); close(); }}>Delete</button>`}
+      ${editing && html`<button class="btn btn-plain danger block" onClick=${() => { S.update((d) => { d.events = d.events.filter((x) => x.id !== ev.id); }); toast('Removed'); close(); }}>Delete</button>`}
     </div>`;
 }
 

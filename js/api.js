@@ -41,6 +41,54 @@ export async function call(method, path, body) {
   return data;
 }
 
+// A reply that arrives as it's written (Nova): the server sends one JSON object per line, and onLine gets
+// each one as soon as it lands. Errors before the stream starts come back like call()'s.
+export async function stream(path, body, onLine) {
+  const s = getSession();
+  let res;
+  try {
+    res = await fetch(serverURL() + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(s?.token ? { Authorization: `Bearer ${s.token}` } : {}) },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    const e = new Error('Can’t reach Novum. Check your connection and try again.');
+    e.offline = true;
+    throw e;
+  }
+  if (!res.ok || !res.body) {
+    let data = {};
+    try { data = await res.json(); } catch { /* empty body */ }
+    const e = new Error(data.error || `Something went wrong (${res.status}).`);
+    e.status = res.status; e.data = data;
+    if (res.status === 401 && s?.token) setSession(null);
+    throw e;
+  }
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  const flush = (all) => {
+    const parts = buf.split('\n');
+    buf = all ? '' : parts.pop();
+    for (const p of parts) if (p.trim()) { try { onLine(JSON.parse(p)); } catch { /* a broken line: skip it */ } }
+  };
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      flush(false);
+    }
+  } catch {
+    const e = new Error('The connection dropped. Try again.');
+    e.offline = true;
+    throw e;
+  }
+  buf += dec.decode();
+  flush(true);
+}
+
 export async function signup(fields) {
   const r = await call('POST', '/auth/signup', { ...fields, device: deviceLabel() });
   setSession({ token: r.token, user: r.user });

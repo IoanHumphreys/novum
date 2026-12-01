@@ -7,6 +7,10 @@ import * as A from '../api.js';
 import { html, haptic, Icon, openSheet, SheetBar, Group, Row, Field, Toggle, toast } from '../ui.js';
 import { MOODS } from '../content.js';
 import { confirmSheet } from '../shared.js';
+import { openSos } from '../sos.js';
+import { openEvent } from '../plans.js';
+// Craving mode loads the first time it's opened
+const openCravingMode = () => import('./craving.js').then((m) => m.openCravingMode()).catch(() => toast('Couldn’t open craving mode. Check your connection.'));
 
 const KEEP = 80;          // messages saved on the phone
 const SEND = 20;          // recent messages sent with each question
@@ -75,7 +79,7 @@ export function contextFor(s, now = Date.now()) {
     const ago = Math.floor((now - new Date(last.end).getTime()) / DAY);
     lines.push(`Workouts in the last 4 weeks: ${wos.length}; last one "${last.name || 'Workout'}" ${ago === 0 ? 'today' : ago === 1 ? 'yesterday' : `${ago} days ago`}`);
   } else if (s.fitness?.workouts?.length) lines.push('No workouts logged in the last 4 weeks.');
-  if (s.fitness?.routines?.length) lines.push(`Saved routines: ${s.fitness.routines.slice(0, 5).map((r) => r.name).join(', ')}`);
+  if (s.fitness?.routines?.length) lines.push(`Saved routines: ${s.fitness.routines.slice(0, 10).map((r) => r.name).join(', ')}`);
   const goals = (s.goals || []).filter((g) => !S.isGoalDone(g, s)).slice(0, 5);
   if (goals.length) lines.push(`Goals: ${goals.map((g) => g.name).join('; ')}`);
   if (s.reasons?.length) lines.push(`Their reasons for quitting: ${s.reasons.slice(0, 5).map((r) => (typeof r === 'string' ? r : r.text)).filter(Boolean).join('; ')}`);
@@ -99,21 +103,105 @@ async function askAgain(id, onState) {
   const upto = s.bot.chat.findIndex((m) => m.id === id);
   const recent = s.bot.chat.slice(0, upto + 1).filter((m) => !m.failed || m.id === id).slice(-SEND).map((m) => ({ role: m.role, text: m.text }));
   try {
-    const r = await A.call('POST', '/bot/chat', { messages: recent, context: s.bot.useData ? contextFor(s) : '', botName: s.bot.name });
+    // The reply arrives as it's written: show it growing (st.live), then save the finished one
+    let live = '';
+    let r = null;
+    let failed = null;
+    await A.stream('/bot/stream', { messages: recent, context: s.bot.useData ? contextFor(s) : '', botName: s.bot.name, library: await libraryText() }, (l) => {
+      if (l.t === 'd') { live += l.x; onState({ live }); }
+      else if (l.t === 'reset') { live = ''; onState({ live }); }
+      else if (l.t === 'done') r = l;
+      else if (l.t === 'error') failed = new Error(l.error);
+    });
+    if (!r) throw failed || new Error(`${s.bot.name} couldn’t answer that. Try again.`);
     S.update((d) => {
       const mine = d.bot.chat.find((m) => m.id === id);
       if (mine) { delete mine.failed; if (r.reaction) mine.react = r.reaction; }
-      d.bot.chat.push({ id: S.uid(), role: 'bot', text: r.reply, t: Date.now(), ...(r.help && r.help !== 'none' ? { help: r.help } : {}), ...(r.suggestions?.length ? { sug: r.suggestions } : {}) });
+      d.bot.chat.push({ id: S.uid(), role: 'bot', text: r.reply, t: Date.now(), ...(r.help && r.help !== 'none' ? { help: r.help } : {}),
+        ...(r.suggestions?.length ? { sug: r.suggestions } : {}), ...(r.actions?.length ? { acts: r.actions } : {}) });
       d.bot.chat = d.bot.chat.slice(-KEEP);
     });
     if (r.reaction) haptic(10);
-    onState({ thinking: false, error: '', left: r.left });
+    onState({ thinking: false, live: '', error: '', left: r.left });
   } catch (e) {
     if (e.data?.tooYoung) S.update((d) => { d.bot.blocked = true; });
     S.update((d) => { const mine = d.bot.chat.find((m) => m.id === id); if (mine) mine.failed = true; });
-    onState({ thinking: false, error: e.message });
+    onState({ thinking: false, live: '', error: e.message });
   } finally { busy = false; }
 }
+// The app's exercise library, sent so Nova's workouts only use exercises the app knows (same text every time, so the server caches it)
+let library = '';
+// (the fitness code loads when Nova first needs it: Nova itself loads at start, the exercise library needn't)
+const fitData = () => import('../fitness/data.js');
+const startWorkout = (r) => import('../fitness/logger.js').then((m) => m.startWorkout(r));
+const libraryText = async () => library || (library = (await fitData()).EXERCISES.map((e) => `${e.id}: ${e.n}`).join('\n'));
+
+/* ---------- buttons under Nova's replies ---------- */
+// Nova suggests, the person taps: nothing happens without a tap. One-off actions remember they're done.
+const markDone = (msgId, i, extra = {}) => S.update((d) => { const a = d.bot.chat.find((m) => m.id === msgId)?.acts?.[i]; if (a) Object.assign(a, { done: true }, extra); });
+const findRoutine = (s, name) => s.fitness.routines.find((r) => r.name.trim().toLowerCase() === String(name).trim().toLowerCase());
+const ACT_LOOK = {
+  craving_mode: { icon: () => Icon.lifebuoy(), c: '#FF9F0A', label: 'Ride it out' },
+  breathe: { icon: () => html`<${Lungs} />`, c: '#5AC8FA', label: 'Start breathing' },
+  log_craving: { icon: () => Icon.shield(), c: '#30D158', label: 'Log craving beaten', done: 'Logged' },
+  check_in: { icon: () => Icon.checkin(), c: '#A26BFF', label: 'Check in now' },
+  start_routine: { icon: () => Icon.dumbbell(), c: '#30D158', label: 'Start workout' },
+  plan_ahead: { icon: () => Icon.calendar(), c: '#5E5CE6', label: 'Plan for it' },
+};
+function runAct(s, m, a, i) {
+  haptic(10);
+  if (a.type === 'craving_mode') openCravingMode();
+  else if (a.type === 'breathe') openSos();
+  else if (a.type === 'check_in') location.hash = '#checkin';
+  else if (a.type === 'start_routine') { const r = findRoutine(s, a.name); if (r) startWorkout(r); else toast('That routine isn’t saved any more'); }
+  else if (a.type === 'plan_ahead') openEvent({ title: a.name, emoji: '📅', date: a.date && a.date >= S.dayKey() ? a.date : S.dayKey(S.addDays(new Date(), 1)), trigger: '', plan: a.note || '' });
+  else if (a.type === 'log_craving') {
+    const total = s.cravings.filter((c) => c.beaten).length + 1;
+    S.update((d) => d.cravings.push({ id: S.uid(), t: Date.now(), quitIds: d.quits.map((q) => q.id), triggers: [], beaten: true, secs: 0 }));
+    markDone(m.id, i);
+    toast(`Craving beaten. That’s ${total} 🛡️`);
+  }
+}
+function Actions({ s, m }) {
+  const acts = (m.acts || []).map((a, i) => ({ a, i }));
+  const buttons = acts.filter(({ a }) => a.type !== 'save_routine' && ACT_LOOK[a.type] && (a.type !== 'start_routine' || findRoutine(s, a.name)));
+  const workouts = acts.filter(({ a }) => a.type === 'save_routine' && a.exercises?.length);
+  if (!buttons.length && !workouts.length) return null;
+  return html`
+    ${workouts.map(({ a, i }) => html`<${WorkoutCard} key=${i} s=${s} m=${m} a=${a} i=${i} />`)}
+    ${buttons.length > 0 && html`<div class="bot-btns">${buttons.map(({ a, i }) => {
+      const look = ACT_LOOK[a.type];
+      return html`<button key=${i} class="bot-btn ${a.done ? 'done' : ''}" style=${`--c:${look.c}`} disabled=${a.done} onClick=${() => runAct(s, m, a, i)}>
+        <span class="bb-ic">${a.done ? Icon.check() : look.icon()}</span>${a.done ? look.done || 'Done' : a.label || look.label}</button>`;
+    })}</div>`}`;
+}
+const repsText = (r) => String(r || '').replace(/(\d)\s*-\s*(\d)/g, '$1–$2');
+// A workout Nova wrote, as a card: the exercises with sets × reps, then Save (to your routines) and Start
+function WorkoutCard({ s, m, a, i }) {
+  const [fit, setFit] = useState(null);
+  useEffect(() => { fitData().then(setFit).catch(() => {}); }, []);
+  const nameOf = (id) => (fit ? fit.exById(id, s).n : '…');
+  const saved = a.rid && s.fitness.routines.find((r) => r.id === a.rid);
+  const sets = a.exercises.reduce((n, e) => n + e.sets, 0);
+  const asRoutine = () => saved || { name: a.name, ex: a.exercises.map((e) => ({ x: e.id, sets: e.sets, reps: e.reps })) };
+  const save = () => {
+    haptic(15);
+    const rid = S.uid();
+    S.update((d) => { d.fitness.routines.push({ id: rid, name: a.name, ex: a.exercises.map((e) => ({ x: e.id, sets: e.sets, reps: e.reps })) }); });
+    markDone(m.id, i, { rid });
+    toast('Saved to your routines in Fitness');
+  };
+  return html`<div class="bot-wo">
+    <div class="bwo-head"><span class="bwo-ic">${Icon.dumbbell()}</span>
+      <div><b>${a.name}</b><small>${a.exercises.length} ${a.exercises.length === 1 ? 'exercise' : 'exercises'} · ${sets} sets</small></div></div>
+    <ol class="bwo-list">${a.exercises.map((e, n) => html`<li key=${n}><span class="bwo-n">${n + 1}</span><span class="bwo-name">${nameOf(e.id)}</span><span class="bwo-sets">${e.sets} × ${repsText(e.reps) || '—'}</span></li>`)}</ol>
+    <div class="bwo-btns">
+      ${saved ? html`<span class="bwo-saved">${Icon.check()} Saved</span>` : html`<button class="bwo-save" onClick=${save}>Save as routine</button>`}
+      <button class="bwo-start" disabled=${!!s.fitness.active} onClick=${() => { haptic(12); startWorkout(asRoutine()); }}>Start now</button>
+    </div>
+  </div>`;
+}
+const Lungs = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v7M12 11c-1.5 1.5-3 2-4 2M12 11c1.5 1.5 3 2 4 2"/><path d="M8 7.5C5 8 3.5 12 3.5 16c0 2 1 3.5 3 3.5S10 18 10 15.5V10M16 7.5c3 .5 4.5 4.5 4.5 8.5 0 2-1 3.5-3 3.5S14 18 14 15.5V10"/></svg>`;
 
 /* ---------- help card ---------- */
 const tel = (n) => `tel:${n.replace(/\s/g, '')}`;
@@ -170,7 +258,7 @@ export function Rich({ text }) {
       : html`<ol class="rt-ol">${b.items.map((x, i) => html`<li><span class="rt-n">${i + 1}</span><span>${inline(x)}</span></li>`)}</ol>`));
 }
 
-function Message({ m, onRetry, look, last, onSuggest }) {
+function Message({ s, m, onRetry, look, last, onSuggest }) {
   const [picking, setPicking] = useState(false);
   const react = (e) => { haptic(8); S.update((d) => { const x = d.bot.chat.find((y) => y.id === m.id); if (x) x.react = x.react === e ? undefined : e; }); setPicking(false); };
   if (m.role === 'me') {
@@ -188,6 +276,7 @@ function Message({ m, onRetry, look, last, onSuggest }) {
     <div class="bot-col">
       <div class="bot-text"><${Rich} text=${m.text} /></div>
       ${m.help && html`<${HelpCard} kind=${m.help} />`}
+      ${m.acts?.length > 0 && html`<${Actions} s=${s} m=${m} />`}
       <div class="bot-acts">
         ${m.react && !picking && html`<button class="bot-mine" onClick=${() => setPicking(true)} aria-label=${`Your reaction ${m.react}. Change it`}>${m.react}</button>`}
         ${picking
@@ -231,7 +320,7 @@ function BotSettings({ close }) {
       </${Group}>
     </div>`;
 }
-const bgStyle = (id) => { const g = bgOf(id); return `background:radial-gradient(120% 70% at 50% 0%, ${g.top}, ${g.bottom} 75%)`; };
+export const bgStyle = (id) => { const g = bgOf(id); return `background:radial-gradient(120% 70% at 50% 0%, ${g.top}, ${g.bottom} 75%)`; };
 
 /* ---------- the tab ---------- */
 // On phones the keyboard covers the bottom of the screen: lift the message box above it and hide the tab bar
@@ -253,7 +342,7 @@ const statusFor = (thinking) => (thinking ? 'Thinking…' : !navigator.onLine ? 
 
 // Shown before the first message: a greeting, today at a glance, and four ways to start
 const STARTS = [
-  { q: 'I’m craving right now', t: 'I’m craving', sub: 'Get through it', icon: () => Icon.lifebuoy(), c: '#FF9F0A' },
+  { open: () => openCravingMode(), t: 'I’m craving', sub: 'Ride it out together', icon: () => Icon.lifebuoy(), c: '#FF9F0A' },
   { q: 'Plan a workout for me', t: 'Plan a workout', sub: 'Fits your routines', icon: () => Icon.dumbbell(), c: '#30D158' },
   { q: 'How am I doing?', t: 'How am I doing?', sub: 'A look at your week', icon: () => Icon.progress(), c: '#3B9BFF' },
   { q: 'Tips for sleeping better', t: 'Sleep better', sub: 'Simple tips tonight', icon: () => html`<${Moon} />`, c: '#A26BFF' },
@@ -273,7 +362,7 @@ function Welcome({ s, name, onAsk }) {
       <div><b class=${checked ? 'ok' : ''}>${checked ? 'Done' : 'Not yet'}</b><small>Check-in today</small></div>
       <div><b>${wos}</b><small>${wos === 1 ? 'workout' : 'workouts'} this week</small></div>
     </div>
-    <div class="bot-starts">${STARTS.map((x) => html`<button class="bot-start" style=${`--c:${x.c}`} onClick=${() => onAsk(x.q)}>
+    <div class="bot-starts">${STARTS.map((x) => html`<button class="bot-start" style=${`--c:${x.c}`} onClick=${() => (x.open ? x.open() : onAsk(x.q))}>
       <span class="bs-ic">${x.icon()}</span><b>${x.t}</b><small>${x.sub}</small></button>`)}</div>
   </div>`;
 }
@@ -294,7 +383,23 @@ export function Bot({ s }) {
   useLayoutEffect(() => {
     if (count) end.current?.scrollIntoView({ block: 'end', behavior: first.current ? 'auto' : 'smooth' });
     first.current = false;
-  }, [count, st.thinking, kb]);
+  }, [count, st.thinking]);
+  // While a reply is being written, follow it down, unless they've scrolled up to read something
+  useLayoutEffect(() => {
+    if (st.live && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 220) end.current?.scrollIntoView({ block: 'end' });
+  }, [st.live]);
+  // Keyboard opening or closing: jump (no slide) so the newest message sits just above the message box.
+  // iPhones also draw the typing cursor where the box was before it moved up, until you type: setting the
+  // selection again makes Safari redraw the cursor inside the box.
+  useLayoutEffect(() => {
+    if (count) end.current?.scrollIntoView({ block: 'end' });
+    const ta = box.current;
+    if (!ta || document.activeElement !== ta) return undefined;
+    const fix = () => { if (document.activeElement === ta) { const a = ta.selectionStart; const z = ta.selectionEnd; ta.setSelectionRange(a, z); } };
+    const f = requestAnimationFrame(fix);
+    const t = setTimeout(fix, 320);
+    return () => { cancelAnimationFrame(f); clearTimeout(t); };
+  }, [kb]);
   const ask = (q) => send(q, onState);
   const go = () => { const t = text; setText(''); if (box.current) box.current.style.height = ''; ask(t); };
   const retry = (id) => { if (busy) return; onState({ thinking: true, error: '' }); busy = true; askAgain(id, onState); };
@@ -328,8 +433,10 @@ export function Bot({ s }) {
     const lastId = b.chat[b.chat.length - 1]?.id;
     body = html`<div class="bot-chat">
       ${!count && html`<${Welcome} s=${s} name=${b.name} onAsk=${ask} />`}
-      ${b.chat.map((m) => html`<${Message} key=${m.id} m=${m} look=${b.look} onRetry=${retry} last=${m.id === lastId && !st.thinking} onSuggest=${ask} />`)}
-      ${st.thinking && html`<div class="bot-msg bot"><${BotAvatar} look=${b.look} size=${30} thinking /><div class="bot-col"><div class="bot-typing" aria-label="Typing"><i></i><i></i><i></i></div></div></div>`}
+      ${b.chat.map((m) => html`<${Message} key=${m.id} s=${s} m=${m} look=${b.look} onRetry=${retry} last=${m.id === lastId && !st.thinking} onSuggest=${ask} />`)}
+      ${st.thinking && html`<div class="bot-msg bot"><${BotAvatar} look=${b.look} size=${30} thinking /><div class="bot-col">${st.live
+        ? html`<div class="bot-text live" aria-live="polite"><${Rich} text=${st.live} /></div>`
+        : html`<div class="bot-typing" aria-label="Typing"><i></i><i></i><i></i></div>`}</div></div>`}
       ${st.error && html`<p class="bot-err">${st.error}</p>`}
       ${st.left != null && st.left <= 10 && html`<p class="bot-note">${st.left} ${st.left === 1 ? 'message' : 'messages'} left today</p>`}
       <div ref=${end} class="bot-end"></div>

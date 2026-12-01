@@ -2389,14 +2389,14 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 /* Message box: one glass pill with the send button inside */
 .bot-compose { position: fixed; left: 0; right: 0; bottom: calc(var(--tabh) + var(--sab) + 30px); z-index: 25; max-width: 640px; margin: 0 auto; padding: 0 12px; }
 .bot-field {
-  display: flex; align-items: flex-end; gap: 6px; padding: 5px 5px 5px 16px; border-radius: 26px;
+  display: flex; align-items: flex-end; gap: 6px; padding: 5px 5px 5px 16px; border-radius: 18px;
   background: rgba(24, 29, 41, 0.88); border: 0.5px solid rgba(160, 175, 205, 0.22);
   backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   transition: border-color 0.2s;
 }
 .bot-field:focus-within { border-color: rgba(59, 155, 255, 0.55); }
 .bot-field textarea { flex: 1; resize: none; min-height: 38px; max-height: 120px; padding: 8px 0; border: 0; outline: none; background: none; font-size: 16px; line-height: 1.35; }
-.bot-send { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(160deg, #4aa8ff, #2f7dff); color: #fff; box-shadow: 0 4px 12px rgba(47, 125, 255, 0.4); transition: opacity 0.2s, transform 0.25s var(--bounce); }
+.bot-send { width: 38px; height: 38px; flex: none; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(160deg, #4aa8ff, #2f7dff); color: #fff; box-shadow: 0 4px 12px rgba(47, 125, 255, 0.4); transition: opacity 0.2s, transform 0.25s var(--bounce); }
 .bot-send .ic { width: 20px; height: 20px; }
 .bot-send:disabled { opacity: 0.3; box-shadow: none; }
 .bot-send:not(:disabled):active { transform: scale(0.88); }
@@ -2419,3 +2419,62 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .prog-spark i { flex: 1; border-radius: 2px; background: #30D158; opacity: .9; min-height: 3px; }
 .prog-spark i.off { background: var(--fill-2); opacity: 1; }
 .prog-sheet > .card:first-child, .prog-sheet > .group:first-child { margin-top: 12px; }
+
+/* Nova: buttons under a reply (one tap does it, and one-off ones show when they're done) */
+.bot-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 8px; }
+.bot-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 999px; font-size: 14.5px; font-weight: 600;
+  color: var(--text); background: color-mix(in srgb, var(--c) 14%, rgba(16, 20, 29, 0.85)); border: 0.5px solid color-mix(in srgb, var(--c) 40%, transparent);
+  transition: transform 0.25s var(--bounce), opacity 0.2s;
+}
+.bot-btn:not(:disabled):active { transform: scale(0.95); }
+.bot-btn .bb-ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--c); }
+.bot-btn .bb-ic .ic { width: 15px; height: 15px; }
+.bot-btn.done { opacity: 0.6; }
+
+/* Nova: a workout it wrote, as a card with Save and Start */
+.bot-wo { margin: 4px 0 10px; border-radius: 20px; background: rgba(16, 20, 29, 0.88); border: 0.5px solid var(--sep); overflow: hidden; }
+.bwo-head { display: flex; align-items: center; gap: 12px; padding: 14px 14px 10px; }
+.bwo-ic { width: 38px; height: 38px; flex: none; border-radius: 12px; display: grid; place-items: center; color: #30D158; background: rgba(48, 209, 88, 0.16); }
+.bwo-ic .ic { width: 20px; height: 20px; }
+.bwo-head b { display: block; font-size: 16.5px; }
+.bwo-head small { display: block; font-size: 13px; color: var(--text-2); margin-top: 1px; }
+.bwo-list { list-style: none; margin: 0; padding: 0 14px; }
+.bwo-list li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 0.5px solid var(--sep); font-size: 15px; }
+.bwo-n { width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--text-2); background: var(--fill-2); }
+.bwo-name { flex: 1; min-width: 0; }
+.bwo-sets { flex: none; color: var(--text-2); font-variant-numeric: tabular-nums; font-size: 14px; }
+.bwo-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 14px 14px; }
+.bwo-btns button, .bwo-saved { min-height: 42px; border-radius: 999px; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.25s var(--bounce), opacity 0.2s; }
+.bwo-btns button:not(:disabled):active { transform: scale(0.95); }
+.bwo-save { background: rgba(48, 209, 88, 0.16); color: #30D158; }
+.bwo-saved { color: #30D158; }
+.bwo-saved .ic { width: 17px; height: 17px; }
+.bwo-start { background: #30D158; color: #04130a; }
+.bwo-start:disabled { opacity: 0.35; }
+
+/* Nova: the reply while it's being written */
+.bot-text.live > :last-child::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 5px; border-radius: 50%; background: var(--text-2); vertical-align: middle; animation: botBlink 1s ease-in-out infinite; }
+
+/* Craving mode: Nova breathes with you while a ring counts down */
+.cm { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 22px 22px 0 0; margin-top: -11px; padding-top: 11px; }
+.cm-body { display: flex; flex-direction: column; }
+.cm-ride { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 8px; }
+.cm-orb { position: relative; width: min(260px, 70vw); aspect-ratio: 1; display: grid; place-items: center; margin: 4px auto 14px; }
+.cm-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.cm-track { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 5; }
+.cm-prog { fill: none; stroke: #5AC8FA; stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 0.25s linear; filter: drop-shadow(0 0 6px rgba(90, 200, 250, 0.6)); }
+.cm-av { display: grid; transition: transform 0.25s linear; filter: drop-shadow(0 0 30px rgba(90, 200, 250, 0.35)); }
+.cm-phase { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.cm-left { margin-top: 2px; font-size: 15px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.cm-line { min-height: 4.4em; max-width: 330px; margin: 18px auto 10px; padding: 14px 18px; border-radius: 20px; font-size: 16px; line-height: 1.45;
+  background: rgba(16, 20, 29, 0.6); border: 0.5px solid var(--sep); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: botIn 0.6s var(--spring) both; }
+.cm-q { margin: 10px 0 18px; font-size: 22px; letter-spacing: -0.02em; }
+.cm-btns { width: 100%; margin-top: auto; padding-top: 14px; display: grid; gap: 8px; }
+.cm-done { text-align: center; padding-top: 18px; }
+.cm-done-e { font-size: 64px; line-height: 1; margin-bottom: 10px; animation: botIn 0.5s var(--spring) both; }
+.cm-done h2 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+.cm-done > p { margin: 0 auto 6px; max-width: 320px; color: var(--text-2); line-height: 1.45; }
+.cm-done .cm-small { font-size: 13px; color: var(--text-3); }
+.cm-done .group { text-align: left; }
+@media (prefers-reduced-motion: reduce) { .cm-av, .cm-prog { transition: none; } }
