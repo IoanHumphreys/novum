@@ -147,7 +147,7 @@ export function Profile({ s }) {
     <//>
 
     <div class="about">
-      <img src="icons/icon-192-v4.png" alt="" width="56" height="56" />
+      <img src="icons/icon-192-v5.png" alt="" width="56" height="56" />
       <b>RENUVIA</b>
       <span>${SLOGAN}</span>
       <${AppStatus} />

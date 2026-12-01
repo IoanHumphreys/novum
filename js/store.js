@@ -39,7 +39,7 @@ export const defaultFitness = () => ({ workouts: [], routines: [], custom: [], a
 
 export const defaultBot = () => ({ v: 3, name: 'Renu', look: 'blue', bg: 'night', useData: true, agreedAt: 0, chat: [],
   // "Your coach": style sliders 0-4 (2 = middle), a preset id, focus areas, and things the coach remembers [{ id, text }]
-  style: { tone: 2, length: 2, energy: 2, push: 2 }, preset: '', focus: [], memory: [] });
+  style: { tone: 2, length: 2, energy: 2, push: 2 }, preset: '', focus: [], memory: [], learn: true });
 
 export function defaultState() {
   return {
@@ -117,8 +117,8 @@ export function migrate(s) {
     social: { avatar: null, banner: null, bio: '', visibility: 'buddies', ...(s.social || {}) },
     notifyPrefs: { ...DEFAULT_PREFS, ...(s.notifyPrefs || {}), ...pickPrefs(s.notify) },
     fitness: { ...defaultFitness(), ...(s.fitness || {}) },
-    // The coach's default name: Bot, then Nova (v2), now Renu (v3). A name you chose yourself is kept.
-    bot: { ...defaultBot(), ...(s.bot || {}), ...(s.bot && (s.bot.v || 0) < 3 ? { v: 3, name: ['Bot', 'Nova'].includes(s.bot.name) || !s.bot.name ? 'Renu' : s.bot.name } : {}) },
+    // The coach is always called Renu (it was Bot, then Nova; for a while you could rename it, but not any more)
+    bot: { ...defaultBot(), ...(s.bot || {}), name: 'Renu' },
   };
 }
 const pickPrefs = (n) => (n ? Object.fromEntries(Object.keys(DEFAULT_PREFS).filter((k) => k in n).map((k) => [k, n[k]])) : {});

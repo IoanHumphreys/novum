@@ -113,7 +113,7 @@ async function askAgain(id, onState) {
     let r = null;
     let failed = null;
     await A.stream('/bot/stream', { messages: recent, context: s.bot.useData ? contextFor(s) : '', botName: s.bot.name, library: await libraryText(),
-      style: s.bot.style, focus: s.bot.focus || [], memory: (s.bot.memory || []).map((m) => m.text) }, (l) => {
+      style: s.bot.style, focus: s.bot.focus || [], memory: (s.bot.memory || []).map((m) => m.text), learn: s.bot.learn !== false }, (l) => {
       if (l.t === 'd') { live += l.x; onState({ live }); }
       else if (l.t === 'reset') { live = ''; onState({ live }); }
       else if (l.t === 'done') r = l;
@@ -123,8 +123,17 @@ async function askAgain(id, onState) {
     S.update((d) => {
       const mine = d.bot.chat.find((m) => m.id === id);
       if (mine) { delete mine.failed; if (r.reaction) mine.react = r.reaction; }
+      // Things the coach picked up from this chat go into "Things it remembers" (marked as from chat). At most 12 in all:
+      // when full, the oldest ones it learned by itself make room first, then the oldest of yours.
+      const learned = d.bot.learn === false ? [] : (r.remember || []).map((text) => ({ id: S.uid(), text, auto: true }));
+      if (learned.length) {
+        let mem = [...(d.bot.memory || []), ...learned];
+        while (mem.length > 12) { const i = mem.findIndex((x) => x.auto && !learned.includes(x)); mem.splice(i >= 0 ? i : 0, 1); }
+        d.bot.memory = mem;
+      }
       d.bot.chat.push({ id: S.uid(), role: 'bot', text: r.reply, t: Date.now(), ...(r.help && r.help !== 'none' ? { help: r.help } : {}),
-        ...(r.suggestions?.length ? { sug: r.suggestions } : {}), ...(r.actions?.length ? { acts: r.actions } : {}) });
+        ...(r.suggestions?.length ? { sug: r.suggestions } : {}), ...(r.actions?.length ? { acts: r.actions } : {}),
+        ...(learned.length ? { learned: learned.map((x) => ({ id: x.id, text: x.text })) } : {}) });
       d.bot.chat = d.bot.chat.slice(-KEEP);
     });
     if (r.reaction) haptic(10);
@@ -291,6 +300,9 @@ function Message({ s, m, onRetry, look, last, onSuggest }) {
       <div class="bot-text"><${Rich} text=${m.text} /></div>
       ${m.help && html`<${HelpCard} kind=${m.help} />`}
       ${m.acts?.length > 0 && html`<${Actions} s=${s} m=${m} />`}
+      ${(m.learned || []).filter((x) => (s.bot.memory || []).some((y) => y.id === x.id)).map((x) => html`<div class="bot-learned" key=${x.id}>
+        <span>${Icon.check()} Remembered: ${x.text}</span>
+        <button class="link sm" onClick=${() => { haptic(); S.update((d) => { d.bot.memory = (d.bot.memory || []).filter((y) => y.id !== x.id); }); toast('Forgotten'); }}>Forget</button></div>`)}
       <div class="bot-acts" ref=${acts}>
         ${m.react && !picking && html`<button class="bot-mine" onClick=${() => setPicking(true)} aria-label=${`Your reaction ${m.react}. Change it`}>${m.react}</button>`}
         ${picking
@@ -304,9 +316,6 @@ const Smile = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke=
 const Moon = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>`;
 
 /* ---------- settings ---------- */
-export function openBotSettings() {
-  openSheet((close) => html`<${BotSettings} close=${close} />`, { tall: true });
-}
 // "Your coach": how the coach looks, how it talks (presets and four sliders, with an example reply), what it focuses on,
 // and things it remembers. Saved in your own data and sent with each message.
 const STYLE0 = { tone: 2, length: 2, energy: 2, push: 2 };
@@ -332,9 +341,8 @@ function exampleReply(st) {
   return st.length === 0 ? first : `${first}${why}${push}${lift}`;
 }
 
-function BotSettings({ close }) {
-  const [s, setS] = useState(S.getState());
-  useEffect(() => S.subscribe(setS), []);
+// The Personality page, shown in Renu's tab when you pick "Personality" under its name (Renu's name itself is fixed)
+function Personality({ s }) {
   const [memText, setMemText] = useState('');
   const b = s.bot;
   const style = { ...STYLE0, ...(b.style || {}) };
@@ -345,20 +353,7 @@ function BotSettings({ close }) {
     haptic(10); S.update((d) => { d.bot.memory = [...(d.bot.memory || []), { id: S.uid(), text: t }].slice(-12); });
     setMemText('');
   };
-  return html`<${SheetBar} title="Your coach" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
-    <div class="sheet-body">
-      <div class="bot-set-hero" style=${bgStyle(b.bg)}><${BotAvatar} look=${b.look} size=${84} /><b>${b.name}</b></div>
-      <div class="card bot-name-card"><${Field} label="Name"><input maxlength="20" autocapitalize="words" value=${b.name}
-        onChange=${(e) => set({ name: e.target.value.trim().slice(0, 20) || 'Renu' })} /></${Field}></div>
-      <${Group} header="Look">
-        <div class="bot-looks">${LOOKS.map((l) => html`<button class="bot-look ${b.look === l.id ? 'on' : ''}" onClick=${() => set({ look: l.id })} aria-pressed=${b.look === l.id}>
-          <${BotAvatar} look=${l.id} size=${48} /><small>${l.name}</small></button>`)}</div>
-      </${Group}>
-      <${Group} header="Background">
-        <div class="bot-looks">${BGS.map((g) => html`<button class="bot-bgopt ${b.bg === g.id ? 'on' : ''}" onClick=${() => set({ bg: g.id })} aria-pressed=${b.bg === g.id}>
-          <span style=${`background:linear-gradient(${g.top}, ${g.bottom})`}></span><small>${g.name}</small></button>`)}</div>
-      </${Group}>
-
+  return html`<div class="bot-personality">
       <${Group} header="Talk to me like a…" footer="A quick start. It sets the sliders below, which you can still fine-tune.">
         <div class="chip-row pad-chips coach-presets">${PRESETS.map((p) => html`<button key=${p.id} class="chip big ${b.preset === p.id ? 'on' : ''}" style="--c:#3B9BFF"
           onClick=${() => set({ preset: b.preset === p.id ? '' : p.id, style: b.preset === p.id ? { ...STYLE0 } : { ...p.style } })}>${p.l}</button>`)}</div>
@@ -381,12 +376,22 @@ function BotSettings({ close }) {
       </${Group}>
 
       <${Group} header=${`Things ${b.name} remembers`} footer=${`${b.name} uses these in every chat when they’re relevant. Only you can see and change them.`}>
-        ${(b.memory || []).map((m) => html`<div class="row coach-mem" key=${m.id}><span class="row-main"><span class="row-title">${m.text}</span></span>
+        ${(b.memory || []).map((m) => html`<div class="row coach-mem" key=${m.id}><span class="row-main"><span class="row-title">${m.text}</span>${m.auto && html`<span class="row-sub">From chat</span>`}</span>
           <button class="icon-btn muted" aria-label=${`Forget “${m.text}”`} onClick=${() => { haptic(); S.update((d) => { d.bot.memory = (d.bot.memory || []).filter((x) => x.id !== m.id); }); }}>${Icon.trash()}</button></div>`)}
         ${(b.memory || []).length < 12 && html`<form class="row coach-add" onSubmit=${(e) => { e.preventDefault(); addMemory(); }}>
           <input placeholder="e.g. I crave most after work" maxlength="120" value=${memText} onInput=${(e) => setMemText(e.target.value)} aria-label="Something to remember" />
           <button class="btn btn-tinted sm" type="submit" disabled=${!memText.trim()}>Add</button></form>`}
+        <${Row} icon=${Icon.sparkle()} tint="#5AC8FA" title="Learn from our chats" sub=${`${b.name} saves useful things you tell it`}><${Toggle} on=${b.learn !== false} onChange=${(v) => set({ learn: v })} label="Learn from our chats" /></${Row}>
       </${Group}>
+      <${Group} header="Look">
+        <div class="bot-looks">${LOOKS.map((l) => html`<button class="bot-look ${b.look === l.id ? 'on' : ''}" onClick=${() => set({ look: l.id })} aria-pressed=${b.look === l.id}>
+          <${BotAvatar} look=${l.id} size=${48} /><small>${l.name}</small></button>`)}</div>
+      </${Group}>
+      <${Group} header="Background">
+        <div class="bot-looks">${BGS.map((g) => html`<button class="bot-bgopt ${b.bg === g.id ? 'on' : ''}" onClick=${() => set({ bg: g.id })} aria-pressed=${b.bg === g.id}>
+          <span style=${`background:linear-gradient(${g.top}, ${g.bottom})`}></span><small>${g.name}</small></button>`)}</div>
+      </${Group}>
+
       <${Group} header="Personal" footer=${`${b.name} gets a short summary of your quits, cravings, check-ins, workouts and goals, so answers fit you. Turn it off to chat without it.`}>
         <${Row} icon=${Icon.sliders()} tint="#3B9BFF" title="Use my Renuvia data"><${Toggle} on=${b.useData} onChange=${(v) => set({ useData: v })} label="Use my Renuvia data" /></${Row}>
       </${Group}>
@@ -461,6 +466,7 @@ export function Bot({ s }) {
   const [st, setSt] = useState({ thinking: busy, error: '', left: null });
   const [text, setText] = useState('');
   const kb = useKeyboard();
+  const [page, setPage] = useState('chat');
   const end = useRef(null);
   const box = useRef(null);
   const age = S.ageOf(s.profile);
@@ -501,13 +507,18 @@ export function Bot({ s }) {
   const lastMsg = b.chat[b.chat.length - 1];
   const sugs = !st.thinking && !blocked && b.agreedAt && lastMsg?.role === 'bot' && lastMsg.sug?.length ? lastMsg.sug : [];
 
+  // Under Renu's name: pick the page, Chat or Personality (tapping Renu's face opens Personality too)
+  const canPick = !blocked && !!b.agreedAt;
+  const show = (p) => { if (p === page) return; haptic(); setPage(p); window.scrollTo(0, 0); };
   const head = html`<header class="bot-head">
-    <button class="bot-gear" onClick=${openBotSettings} aria-label=${`Customise ${b.name}`}>${Icon.sliders()}</button>
-    <span class="bot-aura float ${st.thinking ? 'busy' : ''}" role="button" tabindex="0" aria-label=${`${b.name}: your coach settings`} onClick=${() => { haptic(); openBotSettings(); }}><${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} alive /></span>
+    <span class="bot-aura float ${st.thinking ? 'busy' : ''}" role=${canPick ? 'button' : undefined} tabindex=${canPick ? 0 : undefined} aria-label=${canPick ? `${b.name}: personality` : undefined} onClick=${() => canPick && show('personality')}><${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} alive /></span>
     <div class="bot-who island ${st.thinking ? 'busy' : ''}" key=${status}>
       <div class="bot-name">${b.name}</div>
       <div class="bot-status ${st.thinking ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status"><i class="island-dot" aria-hidden="true"></i>${status}</div>
     </div>
+    ${canPick && html`<div class="bot-pages" role="tablist" aria-label=${`${b.name} pages`}>
+      ${[['chat', 'Chat'], ['personality', 'Personality']].map(([id, l]) => html`<button key=${id} role="tab" aria-selected=${page === id} class=${page === id ? 'on' : ''} onClick=${() => show(id)}>${l}</button>`)}
+    </div>`}
   </header>`;
 
   let body;
@@ -525,6 +536,8 @@ export function Bot({ s }) {
       ${point(Icon.lock(), '#A26BFF', 'Private', 'Replies are written by Claude, an AI from Anthropic. It gets your messages and a short summary of your Renuvia data (you can turn that off). Your chat is saved in your own encrypted data.')}
       <button class="btn btn-primary block big" onClick=${() => { haptic(10); S.update((d) => { d.bot.agreedAt = Date.now(); }); }}>Start chatting</button>
     </div>`;
+  } else if (page === 'personality') {
+    body = html`<${Personality} s=${s} />`;
   } else {
     const lastId = b.chat[b.chat.length - 1]?.id;
     body = html`<div class="bot-chat">
@@ -539,7 +552,7 @@ export function Bot({ s }) {
     </div>`;
   }
 
-  const canType = !blocked && !!b.agreedAt;
+  const canType = !blocked && !!b.agreedAt && page === 'chat';
   return html`<div class="bot-page">
     <div class="bot-bg" style=${bgStyle(b.bg)} aria-hidden="true"></div>
     ${head}
