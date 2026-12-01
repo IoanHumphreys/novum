@@ -342,15 +342,16 @@ export function LineChart({ series, keys, yMin = 0, yMax = 10, yTicks = [0, 5, 1
       onPointerMove=${onMove} onPointerDown=${onMove} onPointerLeave=${() => setHover(null)} onTouchMove=${onMove} onTouchEnd=${() => setHover(null)}>
       ${yTicks.map((t) => html`<g><line x1=${P.l} x2=${P.l + iw} y1=${y(t)} y2=${y(t)} class="grid" /><text x=${P.l - 8} y=${y(t) + 4} class="axis" text-anchor="end">${yFmt(t)}</text></g>`)}
       ${xl.map((i) => html`<text x=${x(i)} y=${height - 6} class="axis" text-anchor=${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}>${fmtDate(keys[i], { day: 'numeric', month: 'short' })}</text>`)}
-      ${series.map((s) => html`<path d=${pathFor(s.values)} fill="none" stroke=${s.color} stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />`)}
+      <defs><linearGradient id="aiLine" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5AC8FA" /><stop offset="1" stop-color="#A26BFF" /></linearGradient></defs>
+      ${series.map((s) => html`<path d=${pathFor(s.values)} fill="none" stroke=${s.color === 'ai' ? 'url(#aiLine)' : s.color} stroke-width=${s.color === 'ai' ? 2.5 : 2} stroke-linejoin="round" stroke-linecap="round" />`)}
       ${series.map((s) => s.values.map((v, i) => {
         const isolated = v != null && s.values[i - 1] == null && s.values[i + 1] == null;
-        return isolated ? html`<circle cx=${x(i)} cy=${y(v)} r="4" fill=${s.color} stroke="var(--card)" stroke-width="2" />` : null;
+        return isolated ? html`<circle cx=${x(i)} cy=${y(v)} r="4" fill=${s.color === 'ai' ? '#7FA2FF' : s.color} stroke="var(--card)" stroke-width="2" />` : null;
       }))}
       ${multi && endLabels(series, lastIdx, x, y, P.t + 4, P.t + ih + 4).map((l) => html`<text x=${l.x + 6} y=${l.y} class="dlabel">${l.name}</text>`)}
       ${hover != null && html`<g>
         <line x1=${x(hover)} x2=${x(hover)} y1=${P.t} y2=${P.t + ih} class="cross" />
-        ${series.map((s) => s.values[hover] != null && html`<circle cx=${x(hover)} cy=${y(s.values[hover])} r="5" fill=${s.color} stroke="var(--card)" stroke-width="2" />`)}
+        ${series.map((s) => s.values[hover] != null && html`<circle cx=${x(hover)} cy=${y(s.values[hover])} r="5" fill=${s.color === 'ai' ? '#7FA2FF' : s.color} stroke="var(--card)" stroke-width="2" />`)}
       </g>`}
     </svg>
     ${!hasData && html`<div class="chart-empty">No check-ins yet. Your trend will show up here.</div>`}

@@ -2998,3 +2998,56 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .wr-card-s { color: var(--text-2); opacity: 1; }
 .wr-card .btn { background: rgba(255, 255, 255, 0.92); color: #0b0f17; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .wr-tease::before, .wr-tease::after, .wr-card::before, .wr-card::after { animation: none; } }
+
+/* ---------- AI-native card, shared (v126): a dark card, a slow light round the edge, a faint aurora inside.
+   Used by Build it with Renu and Renu's take (Start Workout and Rewind have their own copies above). ---------- */
+.ai-card { position: relative; overflow: hidden; isolation: isolate; background: var(--card); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
+.ai-card > * { position: relative; z-index: 1; }
+.ai-card::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 2;
+  background: conic-gradient(from var(--spin, 0deg), rgba(90, 200, 250, 0.75), rgba(162, 107, 255, 0.6), rgba(59, 155, 255, 0.08) 40%, rgba(59, 155, 255, 0.08) 70%, rgba(90, 200, 250, 0.75));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: composeSpin 7s linear infinite;
+}
+.ai-card::after {
+  content: ''; position: absolute; inset: -30%; pointer-events: none; z-index: 0; opacity: 0.6;
+  background: radial-gradient(35% 45% at 25% 30%, rgba(90, 200, 250, 0.22), transparent 70%), radial-gradient(40% 50% at 80% 75%, rgba(162, 107, 255, 0.22), transparent 70%);
+  animation: heroDrift 14s ease-in-out infinite alternate;
+}
+.ai-card.busy::before { animation-duration: 1.6s; }
+.ai-k { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 650; letter-spacing: .02em; color: #8fd3ff; }
+.ai-k .ic { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: reduce) { .ai-card::before, .ai-card::after { animation: none; } }
+
+/* Build it with Renu */
+.rb { padding: 16px; margin-bottom: 12px; }
+.rb-k { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 650; letter-spacing: .02em; color: #8fd3ff; margin-bottom: 10px; }
+.rb-k .ic { width: 16px; height: 16px; }
+.rb-form { display: flex; gap: 8px; }
+.rb-in { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 13px; border: 0.5px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05); color: var(--text); font-size: 15px; }
+.rb-in::placeholder { color: var(--text-3); }
+.rb-go { flex: none; height: 44px; padding: 0 18px; background: rgba(255, 255, 255, 0.92); color: #0b0f17; font-weight: 650; }
+.rb-go:disabled { opacity: .45; }
+.rb-ideas { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.rb-ideas button { padding: 6px 11px; border-radius: 11px; font-size: 13px; font-weight: 600; color: var(--text-2); background: rgba(255, 255, 255, 0.06); }
+.rb-note { margin: 10px 0 0; font-size: 13.5px; color: var(--text-2); line-height: 1.4; }
+.rb-name { margin-bottom: 4px; }
+.fx-rt .fx-rt-n { background: rgba(255, 255, 255, 0.06); color: var(--text-2); }
+.rb-in-anim { animation: rbIn .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 60ms); }
+@keyframes rbIn { from { opacity: 0; transform: translateY(8px); } }
+.rb-body .fx-add-ex { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .rb-in-anim { animation: none; } }
+.fx-ex-ic .ic { width: 18px; height: 18px; }
+
+/* ---------- Progress, AI-native (v126): Renu's take on top, calm grey icons, Renu's gradient on the mood line ---------- */
+.rt { padding: 16px 16px 12px; margin-bottom: 12px; }
+.rt .ai-k { margin-bottom: 8px; }
+.rt-line { margin: 0 0 6px; font-size: 16px; line-height: 1.45; color: var(--text); animation: rbIn .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+.rt-go { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 4px 0; font-size: 14px; font-weight: 600; color: #8fd3ff; }
+.rt-go .ic { width: 14px; height: 14px; }
+.prog-sheet .st-ic { box-shadow: none; }
+.lung-ic { width: 52px; height: 52px; border-radius: 16px; flex: none; }
+.lung-ic .ic, .lung-ic svg { width: 26px; height: 26px; }
+.prog-sheet .lung .btn-primary, .prog-sheet .btn-primary { background: rgba(255, 255, 255, 0.92); color: #0b0f17; box-shadow: none; }
+.prog-sheet .bar-t i { background: linear-gradient(90deg, #5AC8FA, #A26BFF); }
+@media (prefers-reduced-motion: reduce) { .rt-line { animation: none; } }

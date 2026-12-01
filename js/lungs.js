@@ -27,7 +27,7 @@ export function LungCard({ s }) {
     <h2 class="group-h">Lung test</h2>
     <div class="card lung-card">
       ${!last ? html`
-        <div class="lung-intro"><span class="lung-e">🫁</span><div><b>How are your lungs doing?</b>
+        <div class="lung-intro"><span class="row-ic tinted lung-ic" style="--c:#AEB6C6">${iconFor({ icon: 'wind' })?.s()}</span><div><b>How are your lungs doing?</b>
           <p class="muted">Blow into your phone for up to 30 seconds. Do it weekly and watch your score climb as your lungs recover.</p></div></div>
         <button class="btn btn-primary block" onClick=${openLungTest}>${iconFor({ icon: 'wind' })?.s()} Take the Test</button>`
       : html`

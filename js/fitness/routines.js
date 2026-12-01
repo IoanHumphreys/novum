@@ -3,7 +3,10 @@ import { useState, useEffect, useRef } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
 import { html, haptic, Icon, openSheet, SheetBar, Group, toast, Empty } from '../ui.js';
 import { confirmSheet } from '../shared.js';
-import { PROGRAMMES, exById } from './data.js';
+import { PROGRAMMES, EXERCISES, exById } from './data.js';
+import * as A from '../api.js';
+import { contextFor } from '../tabs/bot.js';
+import * as FitData from './data.js';
 import { pickExercises, ExIcon, openExercise } from './library.js';
 import { iconFor } from '../goal-icons.js';
 import { RoutineCard } from './parts.js';
@@ -106,6 +109,26 @@ function RoutineEditor({ id, close }) {
   const latest = useRef(ex);
   latest.current = ex;
   const posOf = (k) => ({ i: latest.current.findIndex((e) => e.k === k), n: latest.current.length });
+  // Build it with Renu: describe the workout, Renu picks the exercises (one Renu message). You can change everything after.
+  const [ask, setAsk] = useState('');
+  const [building, setBuilding] = useState(false);
+  const [note, setNote] = useState('');
+  const canAsk = !s.bot?.blocked && !(S.ageOf(s.profile) != null && S.ageOf(s.profile) < 18) && !!s.bot?.agreedAt;
+  const build = async (text = ask) => {
+    const t = text.trim();
+    if (!t || building) return;
+    haptic(12); setBuilding(true); setNote('');
+    try {
+      const st = S.getState();
+      const r = await A.call('POST', '/bot/routine', { describe: t, library: EXERCISES.map((e) => `${e.id}: ${e.n}`).join('\n'), context: st.bot?.useData ? contextFor(st, Date.now(), FitData) : '' });
+      setEx(r.exercises.map((e) => ({ x: e.id, sets: e.sets, reps: String(e.reps || '').replace(/(\d)\s*-\s*(\d)/g, '$1–$2'), k: S.uid() })));
+      if (!name.trim()) setName(r.name);
+      setNote(r.note || '');
+      haptic([15, 30, 15]); toast(`Renu picked ${r.exercises.length} exercises. Change anything you like`);
+    } catch (e) { toast(e.message || 'Renu couldn’t build that. Try again'); }
+    finally { setBuilding(false); }
+  };
+  const IDEAS = ['Full body, 30 minutes', 'Push day at the gym', 'Legs, no equipment', 'Upper body, dumbbells'];
   const addEx = () => pickExercises((ids) => setEx((list) => [...list, ...ids.map((x) => ({ x, sets: 3, reps: '', k: S.uid() }))]));
   const save = () => {
     if (!ok) return;
@@ -122,17 +145,26 @@ function RoutineEditor({ id, close }) {
   });
   return html`
     <${SheetBar} title=${id ? 'Edit routine' : 'New routine'} left=${html`<button class="link" onClick=${close}>Cancel</button>`} right=${html`<button class="link b" disabled=${!ok} onClick=${save}>Save</button>`} />
-    <div class="sheet-body">
-      <div class="card"><input class="fx-name in-card" placeholder="Routine name, e.g. Push day" maxlength="40" value=${name} onInput=${(e) => setName(e.target.value)} /></div>
+    <div class="sheet-body rb-body">
+      ${canAsk && !id && html`<div class=${`card ai-card rb ${building ? 'busy' : ''}`}>
+        <div class="rb-k">${Icon.sparkle()} Build it with Renu</div>
+        <form class="rb-form" onSubmit=${(e) => { e.preventDefault(); build(); }}>
+          <input class="rb-in" placeholder="e.g. Upper body, 45 minutes, dumbbells" maxlength="200" value=${ask} disabled=${building} onInput=${(e) => setAsk(e.target.value)} aria-label="Describe the workout" />
+          <button class="btn rb-go" type="submit" disabled=${!ask.trim() || building}>${building ? 'Building…' : 'Build'}</button>
+        </form>
+        ${!ex.length && !building && html`<div class="rb-ideas">${IDEAS.map((x) => html`<button key=${x} type="button" onClick=${() => { setAsk(x); build(x); }}>${x}</button>`)}</div>`}
+        ${note && html`<p class="rb-note">${note}</p>`}
+      </div>`}
+      <div class="card rb-name"><input class="fx-name in-card" placeholder="Routine name, e.g. Push day" maxlength="40" value=${name} onInput=${(e) => setName(e.target.value)} /></div>
       <${Group} header="Exercises" footer=${ex.length ? 'Tap an exercise to change its sets, reps or order.' : ''}>
         ${ex.length ? ex.map((e, i) => {
           const x = exById(e.x, s);
-          return html`<button class="row tap fx-rt" key=${e.k} onClick=${() => openExerciseSettings({ e, x, posOf, change, move, remove })}>
+          return html`<button class=${`row tap fx-rt ${building ? '' : 'rb-in-anim'}`} key=${e.k} style=${`--i:${i}`} onClick=${() => openExerciseSettings({ e, x, posOf, change, move, remove })}>
             <span class="fx-rt-n">${i + 1}</span>
             <span class="row-main"><span class="row-title">${x.n}</span><span class="row-sub">${setsText(e)}</span></span>
             <span class="row-chev">${Icon.chevron()}</span>
           </button>`;
-        }) : html`<div class="row"><span class="row-main"><span class="row-sub">No exercises yet. Add some below.</span></span></div>`}
+        }) : html`<div class="row"><span class="row-main"><span class="row-sub">${canAsk && !id ? 'Ask Renu above, or add your own below.' : 'No exercises yet. Add some below.'}</span></span></div>`}
       <//>
       <button class="btn btn-tinted block big fx-add-ex" onClick=${addEx}>${Icon.plus()} Add Exercises</button>
       ${id && html`<button class="btn btn-plain danger block" onClick=${del}>Delete Routine</button>`}

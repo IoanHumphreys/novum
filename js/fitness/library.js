@@ -25,7 +25,8 @@ function useFilter(s) {
 }
 
 const exSub = (e) => `${MUSCLES[e.m]} · ${EQUIPMENT[e.eq]}`;
-export const ExIcon = ({ e }) => html`<span class="row-ic tinted fx-ex-ic" style=${`--c:${groupColor(e.m)}`}>${MUSCLES[e.m].slice(0, 2)}</span>`;
+// A calm grey line icon (the muscle and equipment are written beside it)
+export const ExIcon = () => html`<span class="row-ic tinted fx-ex-ic" style="--c:#AEB6C6">${Icon.dumbbell()}</span>`;
 const COLORS = { chest: '#FF453A', back: '#3B9BFF', shoulders: '#FF9F0A', arms: '#BF5AF2', legs: '#30D158', glutes: '#FF375F', core: '#5AC8FA' };
 export const groupColor = (m) => COLORS[GROUPS.find((x) => x.m.includes(m))?.id] || '#8E8E93';
 

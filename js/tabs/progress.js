@@ -8,6 +8,43 @@ import { DAY, pad2, NEW_YEAR, SLEEP, SLEEP_COLORS } from '../shared.js';
 import { LungCard } from '../lungs.js';
 import { WrappedCard } from '../wrapped-card.js';
 import { iconFor } from '../goal-icons.js';
+import { QuitIcon } from '../shared.js';
+import { closeAllSheets } from '../ui.js';
+
+/* ============ RENU'S TAKE ============ */
+// Two short lines on how the last 30 days went, worked out on the phone from your own numbers (no AI, nothing sent)
+const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+export function renuTake(s, now = Date.now()) {
+  const D = 864e5;
+  const inRange = (t, from, to) => t >= now - from * D && t < now - to * D;
+  const lines = [];
+  const wNow = (s.fitness?.workouts || []).filter((w) => inRange(w.start, 30, 0)).length;
+  const wBefore = (s.fitness?.workouts || []).filter((w) => inRange(w.start, 60, 30)).length;
+  if (wNow || wBefore) lines.push({ w: 3, t: wNow > wBefore ? `${wNow} ${wNow === 1 ? 'workout' : 'workouts'} in the last 30 days, up from ${wBefore}. That’s momentum.` : wNow === wBefore ? `${wNow} ${wNow === 1 ? 'workout' : 'workouts'} this month, steady with last month.` : `${wNow} ${wNow === 1 ? 'workout' : 'workouts'} this month, down from ${wBefore}. One session this week gets you back on track.` });
+  const beat = (s.cravings || []).filter((c) => c.beaten && inRange(c.t, 30, 0)).length;
+  if (beat) lines.push({ w: 4, t: `You rode out ${beat} ${beat === 1 ? 'craving' : 'cravings'} this month. Each one makes the next a little weaker.` });
+  const days = (from, to) => Object.entries(s.checkins || {}).filter(([k]) => { const t = new Date(`${k}T12:00:00`).getTime(); return inRange(t, from, to); }).map(([, c]) => c);
+  const mNow = avg(days(7, 0).map((c) => c.mood).filter(Boolean));
+  const mBefore = avg(days(28, 7).map((c) => c.mood).filter(Boolean));
+  if (mNow != null && mBefore != null && Math.abs(mNow - mBefore) >= 0.4) lines.push({ w: 5, t: mNow > mBefore ? 'Your mood’s been brighter this week than the weeks before.' : 'Your mood’s dipped this week. Go easy on yourself, and lean on SOS if cravings spike.' });
+  const sNow = avg(days(7, 0).map((c) => c.sleep).filter(Boolean));
+  const sBefore = avg(days(28, 7).map((c) => c.sleep).filter(Boolean));
+  if (sNow != null && sBefore != null && Math.abs(sNow - sBefore) >= 0.5) lines.push({ w: 2, t: sNow > sBefore ? 'You’re sleeping better than you were.' : 'Sleep’s been rougher lately. It tends to bring cravings with it.' });
+  const top = [...(s.quits || [])].sort((a, b) => S.quitElapsed(b, now) - S.quitElapsed(a, now))[0];
+  if (top) { const d = Math.floor(S.quitElapsed(top, now) / D); if (d >= 1) lines.push({ w: 1, t: `${d} ${d === 1 ? 'day' : 'days'} ${top.label.toLowerCase()} free and counting.` }); }
+  const ci = days(30, 0).length;
+  if (!lines.length && ci) lines.push({ w: 0, t: `${ci} check-in${ci === 1 ? '' : 's'} this month. Keep going and I’ll start spotting patterns.` });
+  return lines.sort((a, b) => b.w - a.w).slice(0, 2).map((x) => x.t);
+}
+function RenuTake({ s }) {
+  const lines = renuTake(s);
+  return html`<div class="card ai-card rt">
+    <div class="ai-k">${Icon.sparkle()} Renu’s take · last 30 days</div>
+    ${lines.length ? lines.map((t, i) => html`<p class="rt-line" key=${i} style=${`--i:${i}`}>${t}</p>`)
+      : html`<p class="rt-line">Check in, log a workout or ride out a craving, and I’ll sum up how you’re doing here.</p>`}
+    ${s.bot?.agreedAt && !s.bot?.blocked && html`<button class="rt-go" onClick=${() => { haptic(8); closeAllSheets(); location.hash = '#bot'; }}>Talk It Through with Renu ${Icon.chevron()}</button>`}
+  </div>`;
+}
 
 /* ============ PROGRESS ============ */
 // Its own tall screen, kept up to date as your data changes
@@ -73,9 +110,10 @@ function Progress({ s }) {
   });
 
   return html`<div class="prog-sheet">
+    <${RenuTake} s=${s} />
     <${WrappedCard} s=${s} />
     ${s.quits.length > 0 && html`<button class="card rc-card tap" onClick=${openRecap}>
-      <span class="rc-card-ic">📅</span>
+      <span class="row-ic tinted" style="--c:#AEB6C6">${Icon.calendar()}</span>
       <span class="row-main"><span class="row-title">Your week</span><span class="row-sub">Your last 7 days at a glance</span></span>
       <span class="row-chev">${Icon.chevron()}</span>
     </button>`}
@@ -99,7 +137,7 @@ function Progress({ s }) {
     </section>`}
 
     <${StatsCard} items=${[
-      ...s.quits.map((q) => ({ k: q.id, e: q.emoji, c: q.color, l: `${q.label} free`, v: Math.floor(S.quitElapsed(q, now) / DAY), u: 'days' })),
+      ...s.quits.map((q) => ({ k: q.id, q, c: q.color, l: `${q.label} free`, v: Math.floor(S.quitElapsed(q, now) / DAY), u: 'days' })),
       ...(s.quits.length ? [{ k: 'saved', i: 'piggy-bank', c: '#FFC21A', l: 'Saved', v: S.money(saved, 0) }] : []),
       { k: 'workouts', i: 'dumbbell', c: '#30D158', l: 'Workouts', v: (s.fitness?.workouts || []).length },
       { k: 'checkins', i: 'pen-line', c: '#5AC8FA', l: 'Check-ins', v: Object.keys(s.checkins).length },
@@ -118,8 +156,8 @@ function Progress({ s }) {
     <section class="group">
       <h2 class="group-h">Mood</h2>
       <div class="card chart-card">
-        <${LineChart} keys=${keys} series=${[{ name: 'Mood', color: '#5AC8FA', values: moodVals }]} yMin=${1} yMax=${5} yTicks=${[1, 3, 5]}
-          yFmt=${(v) => MOODS[Math.round(v) - 1]?.e ?? v} height=${170} />
+        <${LineChart} keys=${keys} series=${[{ name: 'Mood', color: 'ai', values: moodVals }]} yMin=${1} yMax=${5} yTicks=${[1, 3, 5]}
+          yFmt=${(v) => MOODS[Math.round(v) - 1]?.l ?? v} height=${170} />
       </div>
     </section>
 
@@ -140,7 +178,8 @@ function Progress({ s }) {
 // Your stats folded into one card: the top three always show, the rest slide open with a tap
 // (and stay open while the app is). Items: { k, l (short label), v (value), u (optional unit shown small), c (colour), i (icon) or e (emoji) }
 let statsOpen = false;
-const StatIcon = ({ x }) => html`<span class="row-ic tinted st-ic" style=${`--c:${x.c}`}>${x.i ? iconFor({ icon: x.i })?.s() : x.e}</span>`;
+// Calm grey line icons (the label says what each number is)
+const StatIcon = ({ x }) => html`<span class="row-ic tinted st-ic" style="--c:#AEB6C6">${x.q ? html`<${QuitIcon} q=${x.q} />` : iconFor({ icon: x.i })?.s()}</span>`;
 const Val = ({ x }) => html`<b>${x.v}${x.u && html`<em>${x.u}</em>`}</b>`;
 const Stat = ({ x, i }) => html`<div class="st-item" style=${`--i:${i}`}><${StatIcon} x=${x} /><span class="st-t"><${Val} x=${x} /><small>${x.l}</small></span></div>`;
 
