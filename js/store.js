@@ -37,7 +37,9 @@ export const DEFAULT_PREFS = { milestones: true, checkin: true, checkinAt: '21:0
 //   active: the workout in progress (same shape as a workout, no end; restEnd = when the rest timer ends) · rest: rest timer in seconds
 export const defaultFitness = () => ({ workouts: [], routines: [], custom: [], active: null, rest: 90 });
 
-export const defaultBot = () => ({ v: 3, name: 'Renu', look: 'blue', bg: 'night', useData: true, agreedAt: 0, chat: [] });
+export const defaultBot = () => ({ v: 3, name: 'Renu', look: 'blue', bg: 'night', useData: true, agreedAt: 0, chat: [],
+  // "Your coach": style sliders 0-4 (2 = middle), a preset id, focus areas, and things the coach remembers [{ id, text }]
+  style: { tone: 2, length: 2, energy: 2, push: 2 }, preset: '', focus: [], memory: [] });
 
 export function defaultState() {
   return {

@@ -2764,3 +2764,16 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 /* "When it gets hard": all three rows use the same 40px icon box, so they line up */
 .sup-slip .row-ic { width: 40px; height: 40px; border-radius: 12px; }
 .sup-slip .row-ic .ic { width: 21px; height: 21px; }
+
+/* "Your coach": style sliders with their two ends labelled, an example reply, remembered notes */
+.bot-aura[role=button] { cursor: pointer; }
+.coach-sliders { display: flex; flex-direction: column; gap: 18px; }
+.coach-ends { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; color: var(--text-3); margin-bottom: 8px; }
+.coach-ends .on { color: var(--text); }
+.coach-example { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 14px; background: var(--fill); }
+.coach-example p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text); }
+.coach-mem .row-title { font-size: 16px; white-space: normal; }
+.coach-add { gap: 10px; }
+.coach-add input { flex: 1; min-width: 0; height: 40px; border: 0; outline: 0; border-radius: 10px; background: var(--fill); padding: 0 12px; font-size: 16px; }
+/* Your coach: picked presets and focus areas as a soft tint, not a bright fill */
+.coach-presets .chip.on, .coach-focus .chip.on { background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent); }

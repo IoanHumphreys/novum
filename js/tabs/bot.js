@@ -112,7 +112,8 @@ async function askAgain(id, onState) {
     let live = '';
     let r = null;
     let failed = null;
-    await A.stream('/bot/stream', { messages: recent, context: s.bot.useData ? contextFor(s) : '', botName: s.bot.name, library: await libraryText() }, (l) => {
+    await A.stream('/bot/stream', { messages: recent, context: s.bot.useData ? contextFor(s) : '', botName: s.bot.name, library: await libraryText(),
+      style: s.bot.style, focus: s.bot.focus || [], memory: (s.bot.memory || []).map((m) => m.text) }, (l) => {
       if (l.t === 'd') { live += l.x; onState({ live }); }
       else if (l.t === 'reset') { live = ''; onState({ live }); }
       else if (l.t === 'done') r = l;
@@ -306,12 +307,45 @@ const Moon = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="
 export function openBotSettings() {
   openSheet((close) => html`<${BotSettings} close=${close} />`, { tall: true });
 }
+// "Your coach": how the coach looks, how it talks (presets and four sliders, with an example reply), what it focuses on,
+// and things it remembers. Saved in your own data and sent with each message.
+const STYLE0 = { tone: 2, length: 2, energy: 2, push: 2 };
+const SLIDERS = [
+  { k: 'tone', a: 'Gentle', b: 'Direct' },
+  { k: 'length', a: 'Short', b: 'Detailed' },
+  { k: 'energy', a: 'Calm', b: 'Upbeat' },
+  { k: 'push', a: 'Supportive', b: 'Challenging' },
+];
+const PRESETS = [
+  { id: 'coach', l: 'Coach', style: { tone: 3, length: 2, energy: 3, push: 3 } },
+  { id: 'friend', l: 'Friend', style: { tone: 1, length: 1, energy: 3, push: 1 } },
+  { id: 'calm', l: 'Calm guide', style: { tone: 0, length: 2, energy: 0, push: 0 } },
+  { id: 'straight', l: 'Straight talker', style: { tone: 4, length: 0, energy: 2, push: 3 } },
+];
+const FOCUS = [{ id: 'quitting', l: 'Quitting' }, { id: 'fitness', l: 'Fitness' }, { id: 'sleep', l: 'Sleep' }, { id: 'mood', l: 'Mood' }, { id: 'money', l: 'Money' }];
+// A short sample of how the coach would answer "I'm craving", so the sliders' effect is easy to see
+function exampleReply(st) {
+  const first = st.tone >= 3 ? 'Breathe. Ten slow breaths, right now.' : st.tone <= 1 ? 'No pressure. Maybe try a few slow breaths and see how you feel?' : 'Let’s ride this out. Try ten slow breaths.';
+  const why = st.length >= 3 ? ' Cravings usually peak within a few minutes, so slowing down gives this one time to pass.' : '';
+  const push = st.push >= 3 ? ' Then a five-minute walk.' : st.push <= 1 ? ' I’m here if it gets hard.' : '';
+  const lift = st.energy >= 3 ? ' You’ve got this!' : st.energy <= 1 ? '' : ' You can do this.';
+  return st.length === 0 ? first : `${first}${why}${push}${lift}`;
+}
+
 function BotSettings({ close }) {
   const [s, setS] = useState(S.getState());
   useEffect(() => S.subscribe(setS), []);
+  const [memText, setMemText] = useState('');
   const b = s.bot;
+  const style = { ...STYLE0, ...(b.style || {}) };
   const set = (patch) => { haptic(6); S.update((d) => Object.assign(d.bot, patch)); };
-  return html`<${SheetBar} title=${`Customise ${b.name}`} right=${html`<button class="link" onClick=${close}>Done</button>`} />
+  const addMemory = () => {
+    const t = memText.trim().slice(0, 120);
+    if (!t) return;
+    haptic(10); S.update((d) => { d.bot.memory = [...(d.bot.memory || []), { id: S.uid(), text: t }].slice(-12); });
+    setMemText('');
+  };
+  return html`<${SheetBar} title="Your coach" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body">
       <div class="bot-set-hero" style=${bgStyle(b.bg)}><${BotAvatar} look=${b.look} size=${84} /><b>${b.name}</b></div>
       <div class="card bot-name-card"><${Field} label="Name"><input maxlength="20" autocapitalize="words" value=${b.name}
@@ -323,6 +357,35 @@ function BotSettings({ close }) {
       <${Group} header="Background">
         <div class="bot-looks">${BGS.map((g) => html`<button class="bot-bgopt ${b.bg === g.id ? 'on' : ''}" onClick=${() => set({ bg: g.id })} aria-pressed=${b.bg === g.id}>
           <span style=${`background:linear-gradient(${g.top}, ${g.bottom})`}></span><small>${g.name}</small></button>`)}</div>
+      </${Group}>
+
+      <${Group} header="Talk to me like a…" footer="A quick start. It sets the sliders below, which you can still fine-tune.">
+        <div class="chip-row pad-chips coach-presets">${PRESETS.map((p) => html`<button key=${p.id} class="chip big ${b.preset === p.id ? 'on' : ''}" style="--c:#3B9BFF"
+          onClick=${() => set({ preset: b.preset === p.id ? '' : p.id, style: b.preset === p.id ? { ...STYLE0 } : { ...p.style } })}>${p.l}</button>`)}</div>
+      </${Group}>
+
+      <${Group} header="Coaching style" footer="Safety and accuracy always come first, whatever the style.">
+        <div class="pad coach-sliders">
+          ${SLIDERS.map((x) => { const v = style[x.k]; return html`<div class="coach-slider" key=${x.k}>
+            <div class="coach-ends"><span class=${v < 2 ? 'on' : ''}>${x.a}</span><span class=${v > 2 ? 'on' : ''}>${x.b}</span></div>
+            <input type="range" min="0" max="4" step="1" value=${v} aria-label=${`${x.a} to ${x.b}`} style=${`--c:#3B9BFF;--p:${v * 25}%`}
+              onInput=${(e) => { const n = +e.target.value; if (n !== v) { haptic(4); S.update((d) => { d.bot.style = { ...STYLE0, ...d.bot.style, [x.k]: n }; d.bot.preset = ''; }); } }} />
+          </div>`; })}
+          <div class="coach-example"><${BotAvatar} look=${b.look} size=${26} /><p>${exampleReply(style)}</p></div>
+        </div>
+      </${Group}>
+
+      <${Group} header="Focus on" footer=${`${b.name}’s ideas and suggestions lean towards these.`}>
+        <div class="chip-row pad-chips coach-focus">${FOCUS.map((f) => { const on = (b.focus || []).includes(f.id); return html`<button key=${f.id} class="chip big ${on ? 'on' : ''}" style="--c:#30D158"
+          onClick=${() => { haptic(); S.update((d) => { const cur = d.bot.focus || []; d.bot.focus = on ? cur.filter((x) => x !== f.id) : [...cur, f.id]; }); }}>${f.l}</button>`; })}</div>
+      </${Group}>
+
+      <${Group} header=${`Things ${b.name} remembers`} footer=${`${b.name} uses these in every chat when they’re relevant. Only you can see and change them.`}>
+        ${(b.memory || []).map((m) => html`<div class="row coach-mem" key=${m.id}><span class="row-main"><span class="row-title">${m.text}</span></span>
+          <button class="icon-btn muted" aria-label=${`Forget “${m.text}”`} onClick=${() => { haptic(); S.update((d) => { d.bot.memory = (d.bot.memory || []).filter((x) => x.id !== m.id); }); }}>${Icon.trash()}</button></div>`)}
+        ${(b.memory || []).length < 12 && html`<form class="row coach-add" onSubmit=${(e) => { e.preventDefault(); addMemory(); }}>
+          <input placeholder="e.g. I crave most after work" maxlength="120" value=${memText} onInput=${(e) => setMemText(e.target.value)} aria-label="Something to remember" />
+          <button class="btn btn-tinted sm" type="submit" disabled=${!memText.trim()}>Add</button></form>`}
       </${Group}>
       <${Group} header="Personal" footer=${`${b.name} gets a short summary of your quits, cravings, check-ins, workouts and goals, so answers fit you. Turn it off to chat without it.`}>
         <${Row} icon=${Icon.sliders()} tint="#3B9BFF" title="Use my Renuvia data"><${Toggle} on=${b.useData} onChange=${(v) => set({ useData: v })} label="Use my Renuvia data" /></${Row}>
@@ -440,7 +503,7 @@ export function Bot({ s }) {
 
   const head = html`<header class="bot-head">
     <button class="bot-gear" onClick=${openBotSettings} aria-label=${`Customise ${b.name}`}>${Icon.sliders()}</button>
-    <span class="bot-aura float ${st.thinking ? 'busy' : ''}"><${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} alive /></span>
+    <span class="bot-aura float ${st.thinking ? 'busy' : ''}" role="button" tabindex="0" aria-label=${`${b.name}: your coach settings`} onClick=${() => { haptic(); openBotSettings(); }}><${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} alive /></span>
     <div class="bot-who island ${st.thinking ? 'busy' : ''}" key=${status}>
       <div class="bot-name">${b.name}</div>
       <div class="bot-status ${st.thinking ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status"><i class="island-dot" aria-hidden="true"></i>${status}</div>
