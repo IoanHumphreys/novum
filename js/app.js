@@ -59,7 +59,7 @@ function TabBar({ tab, go, dot, unread, bot }) {
   return html`<nav class="tabbar" aria-label="Main"><div class="tab-grid">
     <div class="tab-side">${TABS.slice(0, mid).map(plain)}</div>
     <button data-tab="bot" class="tab tab-raised ${tab === 'bot' ? 'on' : ''}" aria-current=${tab === 'bot' ? 'page' : undefined} onClick=${() => go('bot')} aria-label=${bot.name}>
-      <span class="tab-orb"><${BotAvatar} look=${bot.look} size=${46} /></span><span class="tab-l">${bot.name}</span></button>
+      <span class="tab-orb"><${BotAvatar} look=${bot.look} size=${46} alive /></span><span class="tab-l">${bot.name}</span></button>
     <div class="tab-side">${TABS.slice(mid + 1).map(plain)}</div>
   </div></nav>`;
 }

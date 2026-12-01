@@ -2257,7 +2257,7 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 .bot-av.thinking { animation: botPulse 1.4s ease-in-out infinite; }
 @keyframes botPulse { 50% { transform: scale(1.06); } }
 
-.screen-bot { padding-bottom: calc(var(--tabh) + var(--sab) + 110px); }
+.screen-bot { padding-bottom: calc(var(--tabh) + var(--sab) + 124px); }
 .bot-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 
 /* Header: avatar at the top middle, with a glass pill under it holding the name and what Bot is doing */
@@ -2268,7 +2268,7 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 }
 .bot-head .bot-av { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
 .bot-who {
-  position: relative; z-index: 1; margin-top: 6px; padding: 3px 12px 4px; text-align: center;
+  position: relative; z-index: 1; margin-top: 14px; padding: 3px 12px 4px; text-align: center;
   display: flex; flex-direction: column; align-items: center; gap: 1px;
   background: rgba(38, 42, 52, 0.82); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
   border: 0.5px solid rgba(255, 255, 255, 0.1); border-radius: 12px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
@@ -2371,7 +2371,8 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 .bot-typing i:nth-child(2) { animation-delay: 0.15s; }
 .bot-typing i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes botDot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-4px); opacity: 1; } }
-.bot-end { height: 1px; scroll-margin-bottom: calc(var(--tabh) + var(--sab) + 116px); }
+.bot-end { height: 1px; scroll-margin-bottom: calc(var(--tabh) + var(--sab) + 130px); }
+.bot-end.with-sugs { height: 52px; }
 
 /* Help cards */
 .bot-help { margin-top: 10px; padding: 12px 14px; border-radius: 16px; background: rgba(59, 155, 255, 0.1); border: 0.5px solid rgba(59, 155, 255, 0.3); }
@@ -2387,7 +2388,7 @@ html.sheet-open .fx-bar { opacity: 0; pointer-events: none; }
 .bh-btn.red { background: var(--red); color: #fff; }
 
 /* Message box: one glass pill with the send button inside */
-.bot-compose { position: fixed; left: 0; right: 0; bottom: calc(var(--tabh) + var(--sab) + 30px); z-index: 25; max-width: 640px; margin: 0 auto; padding: 0 12px; }
+.bot-compose { position: fixed; left: 0; right: 0; bottom: calc(var(--tabh) + var(--sab) + 44px); z-index: 25; max-width: 640px; margin: 0 auto; padding: 0 12px; }
 .bot-field {
   display: flex; align-items: flex-end; gap: 6px; padding: 5px 5px 5px 16px; border-radius: 18px;
   background: rgba(24, 29, 41, 0.88); border: 0.5px solid rgba(160, 175, 205, 0.22);
@@ -2520,3 +2521,9 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .bot-btn .bb-ic { border-radius: 8px; }
 .cm .btn, .cm .chip { border-radius: 14px; }
 .cm .chip { border-radius: 11px; }
+
+/* Nova's follow-up ideas: one row just above the message box (scrolls sideways if they don't fit) */
+.bot-sugs.dock { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px 8px; padding: 2px 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.bot-sugs.dock::-webkit-scrollbar { display: none; }
+.bot-sugs.dock .bot-sug { flex: none; white-space: nowrap; background: rgba(14, 26, 46, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+.bot-sugs.dock .bot-sug:active { background: rgba(30, 60, 105, 0.95); }

@@ -288,7 +288,6 @@ function Message({ s, m, onRetry, look, last, onSuggest }) {
           ? html`<div class="bot-pick" role="group" aria-label="React">${MY_REACTIONS.map((e) => html`<button class=${m.react === e ? 'on' : ''} onClick=${() => react(e)} aria-label=${`React ${e}`}>${e}</button>`)}</div>`
           : !m.react && html`<button class="bot-react-btn" onClick=${() => setPicking(true)} aria-label="Add a reaction"><${Smile} /> React</button>`}
       </div>
-      ${last && m.sug?.length > 0 && html`<div class="bot-sugs">${m.sug.map((q) => html`<button class="bot-sug" onClick=${() => onSuggest(q)}>${q}</button>`)}</div>`}
     </div>
   </div>`;
 }
@@ -409,6 +408,9 @@ export function Bot({ s }) {
   const go = () => { const t = text; setText(''); if (box.current) box.current.style.height = ''; ask(t); };
   const retry = (id) => { if (busy) return; onState({ thinking: true, error: '' }); busy = true; askAgain(id, onState); };
   const status = statusFor(st.thinking);
+  // Nova's follow-up ideas for its latest reply sit just above the message box
+  const lastMsg = b.chat[b.chat.length - 1];
+  const sugs = !st.thinking && !blocked && b.agreedAt && lastMsg?.role === 'bot' && lastMsg.sug?.length ? lastMsg.sug : [];
 
   const head = html`<header class="bot-head">
     <button class="bot-gear" onClick=${openBotSettings} aria-label=${`Customise ${b.name}`}>${Icon.sliders()}</button>
@@ -444,7 +446,7 @@ export function Bot({ s }) {
         : html`<div class="bot-typing" aria-label="Typing"><i></i><i></i><i></i></div>`}</div></div>`}
       ${st.error && html`<p class="bot-err">${st.error}</p>`}
       ${st.left != null && st.left <= 10 && html`<p class="bot-note">${st.left} ${st.left === 1 ? 'message' : 'messages'} left today</p>`}
-      <div ref=${end} class="bot-end"></div>
+      <div ref=${end} class="bot-end ${sugs.length ? 'with-sugs' : ''}"></div>
     </div>`;
   }
 
@@ -454,6 +456,7 @@ export function Bot({ s }) {
     ${head}
     ${body}
     ${canType && html`<form class="bot-compose" style=${kb ? `bottom:${kb}px` : ''} onSubmit=${(e) => { e.preventDefault(); go(); }}>
+      ${sugs.length > 0 && html`<div class="bot-sugs dock" key=${lastMsg.id}>${sugs.map((q) => html`<button type="button" class="bot-sug" onClick=${() => ask(q)}>${q}</button>`)}</div>`}
       <div class="bot-field">
         <textarea ref=${box} rows="1" maxlength=${MAX_LEN} placeholder=${`Talk to ${b.name}`} value=${text} aria-label=${`Talk to ${b.name}`}
           onInput=${(e) => { setText(e.target.value); e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; }}
