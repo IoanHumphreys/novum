@@ -1,6 +1,6 @@
 // Novum service worker: keeps a complete copy of one release of the app for instant, offline starts.
 // Bump VERSION when you deploy changes: phones then download the whole new release and drop the old one.
-const VERSION = 'novum-v99';
+const VERSION = 'novum-v100';
 // Cartoon avatars from DiceBear are kept here (separately, so updates don't wipe them) for instant, offline loading
 const AVATARS = 'novum-avatars-2'; // renamed so any broken copies kept by the old version are dropped
 // Images from other sites that are cached: host → [cache, how many to keep]
@@ -9,43 +9,43 @@ const ASSETS = [
   // Written by build.mjs: edit the icons here, the rest is replaced on every build
   './',
   'manifest.json',
-  'dist/styles-DFQ6XSE4.css',
-  'dist/boot-QROORX7H.js',
-  'dist/app-2NBPKKTB.js',
-  'dist/c-3ENTNCF5.js',
-  'dist/c-3WEODWIO.js',
-  'dist/c-43AXEBKI.js',
-  'dist/c-4QU3ZUMP.js',
-  'dist/c-5O6B4MXU.js',
-  'dist/c-63OIMQPA.js',
-  'dist/c-6GZLDESU.js',
-  'dist/c-7J2Z7LLY.js',
-  'dist/c-AJ27HQBV.js',
-  'dist/c-DI4U6YQK.js',
-  'dist/c-EIEIGAFR.js',
-  'dist/c-FIQSW6JN.js',
-  'dist/c-HHULVVJ3.js',
-  'dist/c-IZCU6TK5.js',
-  'dist/c-IZPBERXU.js',
-  'dist/c-KEFKYE4F.js',
-  'dist/c-MCG6BAUE.js',
-  'dist/c-MFGQDQE5.js',
-  'dist/c-OEJCIGJE.js',
-  'dist/c-OTLJBSFR.js',
-  'dist/c-POLBSTG3.js',
-  'dist/c-PTK7M73F.js',
-  'dist/c-QT77NCCX.js',
-  'dist/c-RJ7EGYPH.js',
-  'dist/c-T6QTLW5A.js',
-  'dist/c-TTGCR7DN.js',
-  'dist/c-URFKZGA2.js',
-  'dist/c-V54PYGIP.js',
-  'dist/c-VRCAP766.js',
-  'dist/c-VWQ33GDS.js',
-  'dist/c-WEAZGKKN.js',
-  'dist/c-WLED4JE5.js',
-  'dist/c-XCJCEVLU.js',
-  'dist/c-YBZZ4TZB.js',
+  'dist/styles-5Y6JZX64.css',
+  'dist/boot-RN3SYEUU.js',
+  'dist/app-WKUQOBDZ.js',
+  'dist/c-2PHVN5XU.js',
+  'dist/c-5VFSOXP7.js',
+  'dist/c-5VUUCK6H.js',
+  'dist/c-6D64LWRP.js',
+  'dist/c-6WFMKBHM.js',
+  'dist/c-7ALKTPY6.js',
+  'dist/c-7PQUWMDN.js',
+  'dist/c-7WVGBOCX.js',
+  'dist/c-A7M3FCKT.js',
+  'dist/c-C636FQPP.js',
+  'dist/c-DVUR662P.js',
+  'dist/c-ETJEFPTC.js',
+  'dist/c-EVZ4OUSL.js',
+  'dist/c-HSPQCF5J.js',
+  'dist/c-IH337KME.js',
+  'dist/c-KDY27ZXV.js',
+  'dist/c-KSANO3VJ.js',
+  'dist/c-LCSGO76J.js',
+  'dist/c-LMPDRISO.js',
+  'dist/c-MSHIBNCG.js',
+  'dist/c-PBVOXKC4.js',
+  'dist/c-PM6T2J54.js',
+  'dist/c-Q6G4AM2O.js',
+  'dist/c-RNWSVT5T.js',
+  'dist/c-SWVPANI3.js',
+  'dist/c-TWVF7F3I.js',
+  'dist/c-VOATSKBD.js',
+  'dist/c-VOZBIGGW.js',
+  'dist/c-WEQBOCMJ.js',
+  'dist/c-XN3L4X7W.js',
+  'dist/c-YFL27UGU.js',
+  'dist/c-ZD3WJLLG.js',
+  'dist/c-ZLEPK6E4.js',
+  'dist/c-ZOWE5YQR.js',
   'icons/icon-192-v3.png',
   'icons/icon-512-v3.png',
   'icons/maskable-512-v3.png',
@@ -56,7 +56,7 @@ const ASSETS = [
 // A response that can't be the file asked for: the site's page (HTML) sent back for a script or a stylesheet.
 // That happened once when a phone asked for a new release's file a moment before it was published everywhere:
 // the page was kept as the script and the app couldn't start. Such a copy is never kept or used.
-const wrongKind = (url, res) => /\.(js|css)$/.test(new URL(url, self.location).pathname) && /text\/html/i.test(res.headers.get('content-type') || '');
+const wrongKind = (url, res) => /\.(js|css)$/.test(new URL(url, self.location.href).pathname) && /text\/html/i.test(res.headers.get('content-type') || '');
 self.addEventListener('install', (e) => {
   // cache: 'reload' bypasses the browser's HTTP cache so a new version gets fresh files. Every file is checked;
   // if any is missing or wrong the install fails and the phone keeps the working version, trying again later.
@@ -154,7 +154,9 @@ self.addEventListener('fetch', (e) => {
     if (hit && !wrongKind(req.url, hit)) return hit;
     if (hit) await cache.delete(req, { ignoreSearch: true });
     try {
-      let res = await fetch(req, { cache: 'no-cache' });
+      // A file this release didn't save: fetched by its address, the plainest possible request (passing the page's
+      // own module request on, with extra options, can fail on iPhones), checking with the server for a fresh copy
+      let res = await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
       // The page came back instead of the script: ask again, past every cache
       if (wrongKind(req.url, res)) res = await fetch(req.url, { cache: 'reload' });
       if (wrongKind(req.url, res)) return Response.error();

@@ -57,18 +57,31 @@ if ('serviceWorker' in navigator) {
     window.dispatchEvent(new Event('novum-update'));
   });
 
-  // Self-repair: app.js sets window.__novumBooted once it has drawn the screen. If the app was opened from
-  // its offline copy and still hasn't started after 8 seconds, that copy is probably damaged (for example a
-  // mix of two releases), so throw it away and reload once. Your data and notifications aren't affected.
+  // Self-repair: app.js sets window.__novumBooted once it has drawn the screen. If the app was opened through
+  // its offline copy and an app file fails to load, or it still hasn't started after 8 seconds, the offline
+  // copy is damaged. Throw away the saved files AND the service worker itself, then reload: that load comes
+  // straight from the internet (no worker in between), and a fresh worker is installed afterwards.
+  // (Clearing only the files wasn't enough on an iPhone in Dec 2026: the old worker stayed in charge and kept
+  // failing to pass the new release's files through, so the app never started.)
+  // Your data stays on your account; notifications re-subscribe on the next start if they were on.
+  // At most once every 2 minutes, so a real outage can't cause a reload loop.
   if (hadController) {
-    setTimeout(() => {
-      if (window.__novumBooted) return;
-      try { if (sessionStorage.getItem('novum.repaired')) return; sessionStorage.setItem('novum.repaired', '1'); } catch { return; }
-      caches.keys()
-        .then((keys) => Promise.all(keys.filter((k) => !k.startsWith('novum-avatars')).map((k) => caches.delete(k))))
-        .catch(() => {})
-        .finally(() => location.reload());
-    }, 8000);
+    const repair = () => {
+      if (window.__novumBooted || window.__novumRepairing) return;
+      try {
+        const last = +localStorage.getItem('novum.repairAt') || 0;
+        if (Date.now() - last < 120000) return;
+        localStorage.setItem('novum.repairAt', String(Date.now()));
+      } catch { return; }
+      window.__novumRepairing = true;
+      Promise.all([
+        navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.map((r) => r.unregister()))),
+        caches.keys().then((keys) => Promise.all(keys.filter((k) => !k.startsWith('novum-avatars')).map((k) => caches.delete(k)))),
+      ]).catch(() => {}).finally(() => location.reload());
+    };
+    setTimeout(repair, 8000);
+    // An app file that fails to load: no need to wait the 8 seconds
+    addEventListener('error', (e) => { if (e.target && /\/dist\//.test(e.target.src || e.target.href || '')) setTimeout(repair, 300); }, true);
   }
   addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').then((reg) => {
