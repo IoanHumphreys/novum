@@ -467,6 +467,14 @@ export function Bot({ s }) {
   const [text, setText] = useState('');
   const kb = useKeyboard();
   const [page, setPage] = useState('chat');
+  // Scrolled down into the chat: the header slims down (smaller face, no status line) to leave more room for messages
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 60);
+    on();
+    addEventListener('scroll', on, { passive: true });
+    return () => removeEventListener('scroll', on);
+  }, []);
   const end = useRef(null);
   const box = useRef(null);
   const age = S.ageOf(s.profile);
@@ -510,8 +518,8 @@ export function Bot({ s }) {
   // Under Renu's name: pick the page, Chat or Personality (tapping Renu's face opens Personality too)
   const canPick = !blocked && !!b.agreedAt;
   const show = (p) => { if (p === page) return; haptic(); setPage(p); window.scrollTo(0, 0); };
-  const head = html`<header class="bot-head">
-    <span class="bot-aura float ${st.thinking ? 'busy' : ''}" role=${canPick ? 'button' : undefined} tabindex=${canPick ? 0 : undefined} aria-label=${canPick ? `${b.name}: personality` : undefined} onClick=${() => canPick && show('personality')}><${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} alive /></span>
+  const head = html`<header class=${`bot-head ${scrolled ? 'compact' : ''}`}>
+    <span class="bot-aura float ${st.thinking ? 'busy' : ''}" role=${canPick ? 'button' : undefined} tabindex=${canPick ? 0 : undefined} aria-label=${canPick ? `${b.name}: personality` : undefined} onClick=${() => canPick && show('personality')}><${BotAvatar} look=${b.look} size=${46} thinking=${st.thinking} alive /></span>
     <div class="bot-who island ${st.thinking ? 'busy' : ''} ${canPick ? 'tappable' : ''}" key=${status} role=${canPick ? 'button' : undefined} tabindex=${canPick ? 0 : undefined} onClick=${() => canPick && show('personality')}>
       <div class="bot-name">${b.name}</div>
       <div class="bot-status ${st.thinking ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status"><i class="island-dot" aria-hidden="true"></i>${status}</div>
