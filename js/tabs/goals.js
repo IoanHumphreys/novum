@@ -25,7 +25,7 @@ export function GoalsBody({ s }) {
       <span class="row-chev">${Icon.chevron()}</span>
     </button>
 
-    ${s.goals.length === 0 ? html`<${Empty} emoji="🎯" title="No goals yet"
+    ${s.goals.length === 0 ? html`<${Empty} icon=${Icon.goals()} color="#3B9BFF" title="No goals yet"
         text="Set goals for 2027 or any date. Habits you tick daily, targets you work towards, and one-off milestones."
         action=${html`<div class="empty-actions"><button class="btn btn-primary" onClick=${openNewYear}>Browse ideas</button>
           <button class="btn btn-tinted" onClick=${() => openGoalEditor()}>Create your own</button></div>`} />`

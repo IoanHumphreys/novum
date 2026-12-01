@@ -3,7 +3,7 @@
 import { useState } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
 import { GoalIcon } from '../goal-icons.js';
-import { html, haptic, useNow, Icon, Ring, openSheet, SheetBar, Page, Segmented, Group, Legend, lazyOpen } from '../ui.js';
+import { html, haptic, useNow, Icon, Ring, openSheet, SheetBar, Page, Segmented, Group, Legend, lazyOpen, Empty } from '../ui.js';
 import { openProgress } from './progress.js';
 // The workout logger loads only when a workout is started from Home
 const startWorkout = lazyOpen(() => import('../fitness/logger.js'), 'startWorkout');
@@ -353,6 +353,7 @@ export function Wishlist({ close }) {
     <div class="sheet-body">
       <div class="wish-hero"><div class="kicker">Saved by quitting</div><div class="mc-big">${S.money(saved)}</div>
         <p class="muted">Money you’d have spent. Put some aside and treat yourself when you hit one.</p></div>
+      ${items.length === 0 && html`<${Empty} icon=${Icon.gift()} color="#FFD60A" title="Nothing to save for yet" text="Pick something below, or add your own, and see how close your savings get you." />`}
       ${items.length > 0 && html`<${Group} header="Saving for">
         ${items.map((w) => {
           const pct = Math.min(1, saved / w.price);

@@ -2683,3 +2683,20 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .pc-day i.has, .rc-day i.has, .ci-wd.has i { background: color-mix(in srgb, var(--c) 58%, #141a26); box-shadow: none; }
 .app-status { color: var(--text-3); line-height: 1.5; padding: 6px 10px; border-radius: 10px; }
 .app-status:active { background: var(--fill); }
+
+/* 9. Empty screens: the shared Empty card (tinted line icon, bold line, one sentence, one button) */
+.act-empty-btn { margin-top: 16px; min-width: 200px; }
+.sheet-body > .act-empty { margin: 8px 0 16px; }
+
+/* 10. Bigger tap targets: small text links become small soft buttons (at least 36px tall), so they're easy to hit and
+   look pressable: See month, See all, Share, Another, 4 of 16, Change avatar, Add set… */
+.link.sm, .bs-n { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; padding: 0 12px;
+  border-radius: 10px; background: var(--fill); font-size: 14px; font-weight: 600; text-decoration: none; }
+.link.sm .ic { width: 15px; height: 15px; }
+.link.sm:active:not(:disabled) { background: var(--fill-2); }
+.bs-n { color: var(--accent); }
+.tour-skip.link.sm { background: none; }
+
+/* Nova's suggested messages: calm grey glass with soft white text (the bright blue was too loud) */
+.bot-sug, .bot-sugs.dock .bot-sug { color: rgba(235, 240, 250, 0.88); background: rgba(34, 39, 50, 0.92); border: 0.5px solid rgba(255, 255, 255, 0.12); }
+.bot-sug:active, .bot-sugs.dock .bot-sug:active { background: rgba(52, 58, 72, 0.95); }

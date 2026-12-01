@@ -1,7 +1,7 @@
 // Routines: your saved workouts (start one in a tap), the starter plans to add, and the routine editor.
 import { useState, useEffect, useRef } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
-import { html, haptic, Icon, openSheet, SheetBar, Group, toast } from '../ui.js';
+import { html, haptic, Icon, openSheet, SheetBar, Group, toast, Empty } from '../ui.js';
 import { confirmSheet } from '../shared.js';
 import { PROGRAMMES, exById } from './data.js';
 import { pickExercises, ExIcon, openExercise } from './library.js';
@@ -22,7 +22,7 @@ function Routines({ close }) {
     <div class="sheet-body">
       ${rs.length ? html`<div class="fx-routines">${rs.map((r) => html`<${RoutineCard} key=${r.id} r=${r} s=${s} now=${now} busy=${!!s.fitness.active}
           onOpen=${() => openRoutineEditor(r.id)} onStart=${() => { close(); setTimeout(() => startWorkout(r), 350); }} />`)}</div>`
-      : html`<p class="muted center sheet-intro">No routines yet. Add a starter plan or build your own.</p>`}
+      : html`<${Empty} icon=${Icon.dumbbell()} color="#30D158" title="No routines yet" text="Save your workouts here and start them in one tap. Add a starter plan or build your own." />`}
       <button class="btn btn-tinted block" onClick=${openProgrammes}>Browse starter plans</button>
       <button class="btn btn-plain block" onClick=${() => openRoutineEditor()}>${Icon.plus()} Build a routine</button>
     </div>`;

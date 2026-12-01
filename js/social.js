@@ -1,7 +1,7 @@
 // Buddies: add friends by username, see each other's streaks (only if you choose to share),
 // and send a quick cheer that arrives as a notification.
 import { useState, useEffect } from '../vendor/preact-htm.js';
-import { html, haptic, Icon, openSheet, SheetBar, Group, Row, Toggle, toast, useNow, Skeleton } from './ui.js';
+import { html, haptic, Icon, openSheet, SheetBar, Group, Row, Toggle, toast, useNow, Skeleton, Empty } from './ui.js';
 import * as S from './store.js';
 import * as A from './api.js';
 import { CHEER_KINDS } from './content.js';
@@ -203,6 +203,6 @@ function Buddies({ close }) {
 
       ${!d.loaded && !d.error && html`<${Skeleton} rows=${2} avatar />`}
       ${!d.loaded && d.error && html`<div class="act-empty"><b>${d.error}</b><button class="btn btn-tinted sm mt12" onClick=${() => refreshBuddies()}>Try again</button></div>`}
-      ${d.loaded && !d.buddies.length && !d.incoming.length && !d.outgoing.length && html`<p class="muted center sheet-intro">No buddies yet. Quitting is easier with someone in your corner.</p>`}
+      ${d.loaded && !d.buddies.length && !d.incoming.length && !d.outgoing.length && html`<${Empty} icon=${Icon.users()} color="#FF9F0A" title="No buddies yet" text="Quitting is easier with someone in your corner. Add a friend by their username above." />`}
     </div>`;
 }

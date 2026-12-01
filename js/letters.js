@@ -3,7 +3,7 @@
 // two kept) because they're saved with the rest of your data.
 import { useState, useEffect, useRef } from '../vendor/preact-htm.js';
 import * as S from './store.js';
-import { html, haptic, Icon, openSheet, SheetBar, Group, Row, Segmented, toast } from './ui.js';
+import { html, haptic, Icon, openSheet, SheetBar, Group, Row, Segmented, toast, Empty } from './ui.js';
 import { MILESTONES } from './content.js';
 import { confirmSheet } from './shared.js';
 
@@ -63,8 +63,10 @@ function Letters({ close }) {
   return html`
     <${SheetBar} title="Letters to future you" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body">
-      <p class="muted center sheet-intro">Write to yourself on a good day. Future you will open it at a milestone, on a date, or in the middle of a craving.</p>
-      <button class="btn btn-primary block" onClick=${() => openWrite()}>✍️ Write a letter</button>
+      ${sorted.length === 0
+        ? html`<${Empty} icon=${Icon.mail()} color="#FF375F" title="No letters yet" text="Write to yourself on a good day. Future you opens it at a milestone, on a date, or in the middle of a craving." actionLabel="Write your first letter" onAction=${() => openWrite()} />`
+        : html`<p class="muted center sheet-intro">Write to yourself on a good day. Future you will open it at a milestone, on a date, or in the middle of a craving.</p>
+      <button class="btn btn-primary block" onClick=${() => openWrite()}>${Icon.pencil()} Write a letter</button>`}
       ${sorted.length > 0 && html`<${Group} header="Your letters">
         ${sorted.map((l) => {
           const open = isUnlocked(l, s, now);

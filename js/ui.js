@@ -359,8 +359,15 @@ export function Legend({ series }) {
 }
 
 /* ---------- misc ---------- */
-export function Empty({ emoji, title, text, action }) {
-  return html`<div class="empty"><div class="empty-e">${emoji}</div><div class="empty-t">${title}</div><div class="empty-x">${text}</div>${action}</div>`;
+// One look for every "nothing here yet" screen: a small tinted line icon, a bold line, one sentence, and
+// (optionally) one button to get started. Same as Activity's "You're all caught up".
+export function Empty({ icon, color = '#3B9BFF', title, text, action, actionLabel, onAction }) {
+  return html`<div class="card act-empty">
+    ${icon && html`<div class="act-empty-ic" style=${`--c:${color}`}>${icon}</div>`}
+    <b>${title}</b>${text && html`<p class="muted">${text}</p>`}
+    ${actionLabel && html`<button class="btn btn-primary act-empty-btn" onClick=${onAction}>${actionLabel}</button>`}
+    ${action}
+  </div>`;
 }
 // toast('Saved'), or with a button: toast('Cleared', { action: { label: 'Undo', onClick }, ms: 4500 })
 export function toast(msg, { action, ms } = {}) {
