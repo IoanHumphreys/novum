@@ -1,5 +1,4 @@
-/* novum-v102 */
-import{Ha as a,Ka as t,f as e}from"./c-O5QNCYTS.js";function r(){a(o=>e`<${i} close=${o} />`,{tall:!0})}var s="27 November 2026";function i({close:o}){return e`
+import{Ha as a,Ka as t,f as e}from"./c-FEBJF6YK.js";function r(){a(o=>e`<${i} close=${o} />`,{tall:!0})}var s="27 November 2026";function i({close:o}){return e`
     <${t} title="Privacy" right=${e`<button class="link b" onClick=${o}>Done</button>`} />
     <div class="sheet-body privacy">
       <p class="pv-lead">Novum is a small, free app run by one person for friends. This explains, in plain English, what it stores and who can see it. Last updated ${s}.</p>

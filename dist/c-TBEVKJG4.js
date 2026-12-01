@@ -1,5 +1,4 @@
-/* novum-v102 */
-import{f as b,o as d,p as k,t as u}from"./c-L3C42BVD.js";import{Da as p,H as $,M as y,N as x,O as f,f as l}from"./c-O5QNCYTS.js";var w=864e5,v=(t,s=Date.now())=>{let e=y(new Date(t),new Date(s));return e===0?"Today":e===1?"Yesterday":e<7?`${e} days ago`:f(new Date(t),{day:"numeric",month:"short"})},S=t=>t>=1e3?`${(t/1e3).toFixed(1)} t`:`${Math.round(t)} kg`,D=(t,s)=>`${t} ${s}${t===1?"":"s"}`;function W({icon:t,color:s,title:e,value:a,sub:o,onClick:c,wide:r}){return l`<button class="card fx-tile tap ${r?"wide":""}" onClick=${c}>
+import{f as b,o as d,p as k,t as u}from"./c-M6N4V5QE.js";import{Da as p,H as $,M as y,N as x,O as f,f as l}from"./c-FEBJF6YK.js";var w=864e5,v=(t,s=Date.now())=>{let e=y(new Date(t),new Date(s));return e===0?"Today":e===1?"Yesterday":e<7?`${e} days ago`:f(new Date(t),{day:"numeric",month:"short"})},S=t=>t>=1e3?`${(t/1e3).toFixed(1)} t`:`${Math.round(t)} kg`,D=(t,s)=>`${t} ${s}${t===1?"":"s"}`;function W({icon:t,color:s,title:e,value:a,sub:o,onClick:c,wide:r}){return l`<button class="card fx-tile tap ${r?"wide":""}" onClick=${c}>
     <span class="fx-tile-top"><span class="row-ic tinted" style=${`--c:${s}`}>${t}</span><span class="row-chev">${p.chevron()}</span></span>
     <span class="fx-tile-t">${e}</span>
     <b class="fx-tile-v">${a}</b>

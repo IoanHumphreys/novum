@@ -1,5 +1,4 @@
-/* novum-v102 */
-import{f as c}from"./c-O5QNCYTS.js";var d=c`
+import{f as c}from"./c-FEBJF6YK.js";var d=c`
   <circle cx="60" cy="18" r="12" />
   <rect x="54" y="28" width="12" height="10" rx="4" />
   <rect x="37" y="36" width="46" height="78" rx="16" />

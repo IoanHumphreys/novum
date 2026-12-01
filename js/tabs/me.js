@@ -157,17 +157,31 @@ export function Profile({ s }) {
 
 // Which release this is (set by the build), and whether the offline copy (service worker) is running. If it isn't,
 // the app still works online but can't open offline or show the update banner.
+// Tap it to check for an update now. It shows the offline copy's own release too, so a mismatch is easy to spot.
 function AppStatus() {
-  const [on, setOn] = useState(!!navigator.serviceWorker?.controller);
+  const sw = navigator.serviceWorker;
+  const [on, setOn] = useState(!!sw?.controller);
+  const [swv, setSwv] = useState('');
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
-    const sw = navigator.serviceWorker;
     if (!sw) return undefined;
-    const f = () => setOn(!!sw.controller);
-    sw.addEventListener('controllerchange', f);
-    return () => sw.removeEventListener('controllerchange', f);
+    const ask = () => { setOn(!!sw.controller); try { sw.controller?.postMessage('version'); } catch { /* old worker */ } };
+    const got = (e) => { if (e.data?.swVersion) setSwv(String(e.data.swVersion).replace('novum-v', '')); };
+    sw.addEventListener('message', got);
+    sw.addEventListener('controllerchange', ask);
+    ask();
+    return () => { sw.removeEventListener('message', got); sw.removeEventListener('controllerchange', ask); };
   }, []);
   const n = String(typeof __RELEASE__ !== 'undefined' ? __RELEASE__ : 'dev').replace('novum-v', '');
-  return html`<span class="tiny">Version ${n} · ${on ? 'Offline copy ready' : 'Offline copy not running'}</span>`;
+  const check = async () => {
+    if (busy || !window.__novumCheckUpdate) return;
+    haptic(); setBusy(true);
+    try { await window.__novumCheckUpdate(); toast(navigator.serviceWorker?.controller ? 'Checked. If there’s an update, it’s downloading now.' : 'Checked.'); }
+    catch { toast('Couldn’t check. Are you online?'); }
+    finally { setBusy(false); }
+  };
+  const copy = !on ? 'Offline copy not running' : swv && swv !== n ? `Offline copy ${swv}` : 'Offline copy ready';
+  return html`<button class="tiny app-status" onClick=${check}>Version ${n} · ${copy}<br />${busy ? 'Checking…' : 'Tap to check for updates'}</button>`;
 }
 
 /* ---------- body: age, height, weight and BMI ---------- */

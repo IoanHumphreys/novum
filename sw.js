@@ -1,6 +1,6 @@
 // Novum service worker: keeps a complete copy of one release of the app for instant, offline starts.
 // Bump VERSION when you deploy changes: phones then download the whole new release and drop the old one.
-const VERSION = 'novum-v103';
+const VERSION = 'novum-v104';
 // Cartoon avatars from DiceBear are kept here (separately, so updates don't wipe them) for instant, offline loading
 const AVATARS = 'novum-avatars-2'; // renamed so any broken copies kept by the old version are dropped
 // Images from other sites that are cached: host → [cache, how many to keep]
@@ -9,43 +9,43 @@ const ASSETS = [
   // Written by build.mjs: edit the icons here, the rest is replaced on every build
   './',
   'manifest.json',
-  'dist/styles-UV4NYBBT.css',
-  'dist/boot-RJSOMW4J.js',
-  'dist/app-UJONF2QC.js',
-  'dist/c-27XWKOEN.js',
-  'dist/c-2W4QR3YS.js',
-  'dist/c-3J5ENHR4.js',
-  'dist/c-4BVFBXAY.js',
-  'dist/c-5ASMKJYF.js',
-  'dist/c-6K5BZZQB.js',
-  'dist/c-72UJ2NME.js',
-  'dist/c-B3KGIIPY.js',
-  'dist/c-BBCUPOBR.js',
-  'dist/c-CUCHAPG7.js',
-  'dist/c-DVYATTLG.js',
-  'dist/c-EYLZWMQK.js',
-  'dist/c-GM6N5S7Z.js',
-  'dist/c-H4WIUA2Z.js',
-  'dist/c-ITF7JZBP.js',
-  'dist/c-MDLSBVY3.js',
-  'dist/c-NTHSMEWD.js',
-  'dist/c-NZ4LTXZO.js',
-  'dist/c-OLWYR5FC.js',
-  'dist/c-OVBYD7IR.js',
-  'dist/c-PVE5VIXY.js',
-  'dist/c-SFHDD6AE.js',
-  'dist/c-TEYWZSGQ.js',
-  'dist/c-TMK3Z2GM.js',
-  'dist/c-UAYOFEGO.js',
-  'dist/c-UG27Z2WS.js',
-  'dist/c-UM2WNWCQ.js',
-  'dist/c-UVROAWS6.js',
-  'dist/c-VHXRQFU2.js',
-  'dist/c-WJZS435F.js',
-  'dist/c-YDH3VYNO.js',
-  'dist/c-YOPMDBRE.js',
-  'dist/c-YUOBPPGL.js',
-  'dist/c-Z5HB5JF7.js',
+  'dist/styles-KQVV3N7W.css',
+  'dist/boot-E6YD3FMS.js',
+  'dist/app-AARPPW5N.js',
+  'dist/c-3J4AWZVI.js',
+  'dist/c-427OP4EI.js',
+  'dist/c-42RTY3HS.js',
+  'dist/c-4T3FKOB5.js',
+  'dist/c-6BNK2VYH.js',
+  'dist/c-6DMPNPXP.js',
+  'dist/c-AFXRU62W.js',
+  'dist/c-F3NTBOVG.js',
+  'dist/c-FEBJF6YK.js',
+  'dist/c-G6O6RC3W.js',
+  'dist/c-HTJK4CQC.js',
+  'dist/c-HV5UJKKF.js',
+  'dist/c-IKQMCFCX.js',
+  'dist/c-JHU6A326.js',
+  'dist/c-KJG7C6C6.js',
+  'dist/c-L7ZVGJDC.js',
+  'dist/c-LJ6TMALK.js',
+  'dist/c-LJHW44UC.js',
+  'dist/c-LM7BQTBD.js',
+  'dist/c-LSIX7OCB.js',
+  'dist/c-M6N4V5QE.js',
+  'dist/c-PBBQ43GD.js',
+  'dist/c-PIAR54YS.js',
+  'dist/c-RFYGDUVP.js',
+  'dist/c-RP3GBT3T.js',
+  'dist/c-RX235WSN.js',
+  'dist/c-SJ7VJMHM.js',
+  'dist/c-T6NNJHM6.js',
+  'dist/c-TBEVKJG4.js',
+  'dist/c-TPS7NS4Q.js',
+  'dist/c-YCTPD2QC.js',
+  'dist/c-YN6B7373.js',
+  'dist/c-ZDFQRZQX.js',
+  'dist/c-ZEON3HRR.js',
   'icons/icon-192-v3.png',
   'icons/icon-512-v3.png',
   'icons/maskable-512-v3.png',
@@ -97,6 +97,8 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// The page asks which release this offline copy is (shown at the bottom of Profile)
+self.addEventListener('message', (e) => { if (e.data === 'version' && e.source) e.source.postMessage({ swVersion: VERSION }); });
 // Push: the server sends { title, body, url, tag }
 self.addEventListener('push', (e) => {
   let data = {};

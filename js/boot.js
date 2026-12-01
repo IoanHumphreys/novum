@@ -97,8 +97,14 @@ if ('serviceWorker' in navigator) {
   };
   addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').then((reg) => {
-      // Check for updates whenever the app comes back to the foreground
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+      // Check for updates whenever the app comes back to the foreground, every 2 minutes while it's open on screen,
+      // and when the connection comes back. (Before, it only checked on coming back, so with Novum left open the
+      // update banner never came.) A check is one small request for sw.js; nothing downloads unless it changed.
+      const check = () => { if (document.visibilityState === 'visible' && navigator.onLine) reg.update().catch(() => {}); };
+      document.addEventListener('visibilitychange', check);
+      addEventListener('online', check);
+      setInterval(check, 120000);
+      window.__novumCheckUpdate = () => reg.update();
       // 20 seconds in, online, and still no offline copy in charge: report what state the worker is in
       setTimeout(() => {
         if (navigator.serviceWorker.controller || !navigator.onLine) return;

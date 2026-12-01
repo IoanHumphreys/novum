@@ -2681,3 +2681,5 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 /* Mood dots (Profile Progress card, Your week, Check-in's last 7 days): softer, darker versions of the mood colours, no glow.
    The full colours were too bright next to the calm cards. */
 .pc-day i.has, .rc-day i.has, .ci-wd.has i { background: color-mix(in srgb, var(--c) 58%, #141a26); box-shadow: none; }
+.app-status { color: var(--text-3); line-height: 1.5; padding: 6px 10px; border-radius: 10px; }
+.app-status:active { background: var(--fill); }

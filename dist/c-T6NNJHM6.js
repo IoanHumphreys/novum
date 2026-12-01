@@ -1,5 +1,4 @@
-/* novum-v102 */
-import{b as u}from"./c-2KZNU4WJ.js";import{H as i,Ha as c,Ra as l,Wa as d,f as e}from"./c-O5QNCYTS.js";var p=864e5,m=20,w=30,h=t=>t>=85?"Excellent":t>=70?"Strong":t>=50?"Good":t>=30?"Building up":"Getting started",$=t=>t>=.8?"Powerful":t>=.55?"Strong":t>=.3?"Steady":"Gentle";function x(t,o,s){return Math.round(Math.min(1,t/m)*60+Math.min(1,o)*25+Math.min(1,Math.max(0,s))*15)}function M({s:t}){let o=t.lungTests||[],s=o[o.length-1],r=o[0],n=s?Math.floor((Date.now()-s.t)/p):null;return e`<section class="group">
+import{b as u}from"./c-YCTPD2QC.js";import{H as i,Ha as c,Ra as l,Wa as d,f as e}from"./c-FEBJF6YK.js";var p=864e5,m=20,w=30,h=t=>t>=85?"Excellent":t>=70?"Strong":t>=50?"Good":t>=30?"Building up":"Getting started",$=t=>t>=.8?"Powerful":t>=.55?"Strong":t>=.3?"Steady":"Gentle";function x(t,o,s){return Math.round(Math.min(1,t/m)*60+Math.min(1,o)*25+Math.min(1,Math.max(0,s))*15)}function M({s:t}){let o=t.lungTests||[],s=o[o.length-1],r=o[0],n=s?Math.floor((Date.now()-s.t)/p):null;return e`<section class="group">
     <h2 class="group-h">Lung test</h2>
     <div class="card lung-card">
       ${s?e`
@@ -16,4 +15,4 @@ import{b as u}from"./c-2KZNU4WJ.js";import{H as i,Ha as c,Ra as l,Wa as d,f as e
         <button class="btn btn-primary block" onClick=${g}>${u({icon:"wind"})?.s()} Take the test</button>`}
       <p class="tiny muted">For motivation, not a medical test. Use the same spot and distance each time for a fair comparison.</p>
     </div>
-  </section>`}var v=d(()=>import("./c-PZWK4FKM.js"),"LungTest",()=>e`<div class="lazy-wait" role="status">Getting the test ready…</div>`);function g(){c(t=>e`<${v} close=${t} />`,{tall:!0})}export{m as a,w as b,h as c,$ as d,x as e,M as f};
+  </section>`}var v=d(()=>import("./c-427OP4EI.js"),"LungTest",()=>e`<div class="lazy-wait" role="status">Getting the test ready…</div>`);function g(){c(t=>e`<${v} close=${t} />`,{tall:!0})}export{m as a,w as b,h as c,$ as d,x as e,M as f};
