@@ -26,12 +26,12 @@ import { checkNewBadges } from './badges.js';
 import { captureAddLink, pendingAdd, clearPendingAdd } from './connect.js';
 import { openPerson } from './profile.js';
 
-// A friend's QR code or link (#add=username) opened Novum: remember who, before anything reads the hash
+// A friend's QR code or link (#add=username) opened Renuvia: remember who, before anything reads the hash
 captureAddLink();
 
 // The sign-up, log-in and setup screens are only needed when logged out or setting up, so their code
 // (the biggest file in the app) loads then, not on every start. The splash shows while it loads.
-const splash = () => html`<div class="boot">NOVUM</div>`;
+const splash = () => html`<div class="boot">RENUVIA</div>`;
 const AuthScreen = lazy(() => import('./onboarding.js'), 'AuthScreen', splash);
 const DayZero = lazy(() => import('./onboarding.js'), 'DayZero', splash);
 // The Fitness tab (and its exercise library) loads the first time it's opened
@@ -160,7 +160,7 @@ function App({ s }) {
     const iv = setInterval(run, 60000);
     return () => { clearTimeout(t); clearInterval(iv); };
   }, []);
-  // Number on the Novum app icon: unseen activity, plus 1 until today's check-in is done.
+  // Number on the Renuvia app icon: unseen activity, plus 1 until today's check-in is done.
   // (Works on iPhone Home Screen apps and computers. Android shows a dot from the notifications instead.)
   const act = useActivity();
   const badgeN = (act.unread || 0) + (needCheckin ? 1 : 0);
@@ -184,7 +184,7 @@ function UpdateBanner() {
   // A dark glass card above the tab bar: the app icon, a short message, Update, and × to deal with it later
   return html`<div class="update-bar" role="status">
     <img src="icons/icon-192-v3.png" alt="" width="40" height="40" class="ub-ic" />
-    <span class="ub-t"><b>Update ready</b><small>A new version of Novum is waiting</small></span>
+    <span class="ub-t"><b>Update ready</b><small>A new version of Renuvia is waiting</small></span>
     <button class="ub-go" onClick=${() => { haptic(10); location.reload(); }}>Update</button>
     <button class="ub-x" aria-label="Later" onClick=${() => setShow(false)}>${Icon.plus()}</button>
   </div>`;
@@ -204,7 +204,7 @@ function Root() {
     if (!uid) { stopSync(); stopPushSync(); stopShareSync(); stopProfileSync(); resetBuddies(); resetActivity(); S.closeUser({ wipe: false }); setReady(true); return; }
     S.openUser(uid);
     reloadActivityCache();
-    // New account on a device that already had pre-account Novum data: bring it across
+    // New account on a device that already had pre-account Renuvia data: bring it across
     if (consumeNewSignup()) {
       const legacy = S.legacyState();
       if (legacy) {
@@ -226,7 +226,7 @@ function Root() {
 
   let body;
   if (!session) body = html`<${AuthScreen} />`;
-  else if (!ready) body = html`<div class="boot">NOVUM</div>`;
+  else if (!ready) body = html`<div class="boot">RENUVIA</div>`;
   else if (!s.setupDone) body = html`<${DayZero} user=${session.user} />`;
   else body = html`<${App} s=${s} />`;
   return html`${body}<${CelebrationHost} /><${WrappedHost} /><${SheetHost} /><${UpdateBanner} />`;

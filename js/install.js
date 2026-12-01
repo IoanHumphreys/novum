@@ -1,6 +1,6 @@
-// "Add to Home Screen" guide. Works out where Novum is open (Safari, Chrome, an in-app browser
+// "Add to Home Screen" guide. Works out where Renuvia is open (Safari, Chrome, an in-app browser
 // like Snapchat's, Android) and shows the right steps. On iPhone, notifications only work once
-// Novum is on the Home Screen, so this matters.
+// Renuvia is on the Home Screen, so this matters.
 import { useState, useEffect } from '../vendor/preact-htm.js';
 import { html, haptic, Icon, openSheet, SheetBar, toast } from './ui.js';
 import { isIOS, isStandalone, pushConfigured, pushSupported, permission, deviceState, enablePush } from './push.js';
@@ -71,14 +71,14 @@ const G = {
 };
 
 function stepsFor(env, hasPrompt) {
-  const open = { t: 'Open Novum from your Home Screen', s: 'Sign up or log in there. That’s the version that can send you notifications.', art: 'home' };
+  const open = { t: 'Open Renuvia from your Home Screen', s: 'Sign up or log in there. That’s the version that can send you notifications.', art: 'home' };
   if (env.kind === 'inapp') return [
-    { t: 'Tap ··· or the menu', s: `${env.app || 'This app'} opened Novum in its own browser, which can’t add apps to your Home Screen. The menu is usually in a top corner.`, art: 'inapp' },
+    { t: 'Tap ··· or the menu', s: `${env.app || 'This app'} opened Renuvia in its own browser, which can’t add apps to your Home Screen. The menu is usually in a top corner.`, art: 'inapp' },
     { t: `Choose “Open in ${env.ios ? 'Safari' : 'browser'}”`, s: 'It might say Open in browser or Open in external browser. No menu? Copy the link below and paste it into Safari.', art: 'browser' },
-    { t: 'Add it to your Home Screen', s: 'Novum shows you how once it’s open in Safari.', art: 'add' },
+    { t: 'Add it to your Home Screen', s: 'Renuvia shows you how once it’s open in Safari.', art: 'add' },
   ];
   if (env.kind === 'android') return hasPrompt ? [
-    { t: 'Tap Install Novum below', s: 'Then tap Install on the pop-up.', art: 'install' }, open,
+    { t: 'Tap Install Renuvia below', s: 'Then tap Install on the pop-up.', art: 'install' }, open,
   ] : [
     { t: 'Tap ⋮ at the top right', s: 'Chrome’s menu, next to the address bar.', art: 'kebab' },
     { t: 'Tap Add to Home screen', s: 'It might say Install app. Then tap Install or Add.', art: 'install' }, open,
@@ -96,7 +96,7 @@ function stepsFor(env, hasPrompt) {
     ? { t: 'Tap the Share button', s: 'The square with an arrow, in Safari’s toolbar. On iOS 26 it’s under the puzzle-piece icon left of the address bar.', art: 'bar' }
     : env.browser === 'Chrome'
       ? { t: 'Tap Share in the address bar', s: 'The square with an arrow, at the top right.', art: 'bar' }
-      : { t: 'Open the menu and tap Share', s: `Can’t find it in ${env.browser}? Open novumdaily.com in Safari instead.`, art: 'bar' };
+      : { t: 'Open the menu and tap Share', s: `Can’t find it in ${env.browser}? Open renuvia.app in Safari instead.`, art: 'bar' };
   return [
     first,
     { t: 'Tap Add to Home Screen', s: 'Scroll down the list. Not there? Tap View More or Edit Actions.', art: 'menu' },
@@ -110,7 +110,7 @@ function Art({ kind }) {
   const hot = (x) => html`<i class="ig-hot">${x}</i>`;
   switch (kind) {
     case 'bar': return html`<div class="ig-art"><div class="ig-bar">${Icon.left()}${Icon.chevron()}${hot(Icon.share())}${G.book()}${G.tabs()}</div></div>`;
-    case 'bar26': return html`<div class="ig-art"><div class="ig-bar">${hot(G.page())}<span class="ig-url">novumdaily.com</span></div></div>`;
+    case 'bar26': return html`<div class="ig-art"><div class="ig-bar">${hot(G.page())}<span class="ig-url">renuvia.app</span></div></div>`;
     case 'menu26': return html`<div class="ig-art"><div class="ig-menu">
       <span class="on">Share ${Icon.share()}</span><span>Add to Bookmarks ${G.book()}</span><span>Add Bookmark to… ${G.book()}</span></div></div>`;
     case 'more26': return html`<div class="ig-art"><div class="ig-menu">
@@ -119,14 +119,14 @@ function Art({ kind }) {
       <span>Add to Reading List ${G.book()}</span><span>Add Bookmark ${G.book()}</span><span class="on">Add to Home Screen ${G.addSq()}</span></div></div>`;
     case 'add': return html`<div class="ig-art"><div class="ig-menu">
       <span class="ig-head"><em>Cancel</em><b>Add to Home Screen</b>${hot(html`<b class="ig-add">Add</b>`)}</span>
-      <span class="ig-app"><img src="icons/icon-192-v3.png" alt="" width="28" height="28" />Novum</span>
+      <span class="ig-app"><img src="icons/icon-192-v3.png" alt="" width="28" height="28" />Renuvia</span>
       <span>Open as Web App <i class="ig-tog"></i></span></div></div>`;
     case 'home': return html`<div class="ig-art"><div class="ig-home">
       ${['#FF9F0A', '#30D158', '#5AC8FA'].map((c) => html`<i style="background:${c}"></i>`)}
       <img class="ig-hot" src="icons/icon-192-v3.png" alt="" width="40" height="40" /></div></div>`;
-    case 'inapp': return html`<div class="ig-art"><div class="ig-bar top"><span class="ig-url">novumdaily.com</span>${hot(G.dots())}</div></div>`;
+    case 'inapp': return html`<div class="ig-art"><div class="ig-bar top"><span class="ig-url">renuvia.app</span>${hot(G.dots())}</div></div>`;
     case 'browser': return html`<div class="ig-art"><div class="ig-menu"><span>Copy link ${G.copy()}</span><span class="on">Open in browser ${G.compass()}</span></div></div>`;
-    case 'kebab': return html`<div class="ig-art"><div class="ig-bar top"><span class="ig-url">novumdaily.com</span>${hot(G.kebab())}</div></div>`;
+    case 'kebab': return html`<div class="ig-art"><div class="ig-bar top"><span class="ig-url">renuvia.app</span>${hot(G.kebab())}</div></div>`;
     case 'install': return html`<div class="ig-art"><div class="ig-menu"><span>New tab</span><span class="on">Add to Home screen ${G.addSq()}</span></div></div>`;
     default: return null;
   }
@@ -148,9 +148,9 @@ export function InstallGuide({ onSkip, skipLabel = 'Not now', compact }) {
   }, [manual, done, steps.length]);
 
   if (env.kind === 'installed') return html`<div class="ig-done"><div class="ready-ring"><span>✓</span></div>
-    <h2 class="auth-title center">Novum’s on your Home Screen</h2><p class="wiz-sub center">You’re using the app version. Nothing else to do.</p></div>`;
+    <h2 class="auth-title center">Renuvia’s on your Home Screen</h2><p class="wiz-sub center">You’re using the app version. Nothing else to do.</p></div>`;
   if (env.kind === 'desktop') return html`<div class="ig-done"><div class="wiz-emoji">📱</div>
-    <h2 class="auth-title center">Open Novum on your phone</h2><p class="wiz-sub center">Go to <b>novumdaily.com</b> in Safari on your iPhone (or Chrome on Android) and follow the steps there.</p></div>`;
+    <h2 class="auth-title center">Open Renuvia on your phone</h2><p class="wiz-sub center">Go to <b>renuvia.app</b> in Safari on your iPhone (or Chrome on Android) and follow the steps there.</p></div>`;
 
   const install = async () => {
     haptic();
@@ -165,19 +165,19 @@ export function InstallGuide({ onSkip, skipLabel = 'Not now', compact }) {
   if (done) return html`<div class="ig-done">
     <${Art} kind="home" />
     <h2 class="auth-title center">Now open it from your Home Screen</h2>
-    <p class="wiz-sub center">Find the Novum icon and open it. ${env.kind === 'ios' ? 'You can close this Safari tab.' : ''} You’ll sign in there.</p>
+    <p class="wiz-sub center">Find the Renuvia icon and open it. ${env.kind === 'ios' ? 'You can close this Safari tab.' : ''} You’ll sign in there.</p>
     <button class="link center-link" onClick=${() => setDone(false)}>Show the steps again</button>
     ${onSkip && html`<button class="link center-link" onClick=${onSkip}>${skipLabel}</button>`}
   </div>`;
 
-  const title = env.kind === 'inapp' ? 'Open Novum in Safari' : 'Add Novum to your Home Screen';
+  const title = env.kind === 'inapp' ? 'Open Renuvia in Safari' : 'Add Renuvia to your Home Screen';
   return html`<div class="ig ${compact ? 'compact' : ''}">
     ${!compact && html`<div class="ig-hero">
       <img src="icons/icon-192-v3.png" alt="" width="72" height="72" class="wl-logo" />
       <h1 class="auth-title center">${title}</h1>
       <p class="wiz-sub center">${env.kind === 'inapp'
-        ? 'You’re inside another app’s browser. Open Novum in Safari so you can add it to your Home Screen.'
-        : 'Takes 10 seconds. Novum then opens full-screen like a normal app, and it’s the only way your phone lets it send you notifications.'}</p>
+        ? 'You’re inside another app’s browser. Open Renuvia in Safari so you can add it to your Home Screen.'
+        : 'Takes 10 seconds. Renuvia then opens full-screen like a normal app, and it’s the only way your phone lets it send you notifications.'}</p>
       <div class="ig-perks"><span>🔔 Notifications</span><span>📱 Full-screen</span><span>⚡ Opens instantly</span></div>
     </div>`}
     <ol class="ig-steps">
@@ -189,8 +189,8 @@ export function InstallGuide({ onSkip, skipLabel = 'Not now', compact }) {
       </li>`)}
     </ol>
     <div class="ig-actions">
-      ${env.kind === 'android' && prompt && html`<button class="btn btn-primary block big glow" onClick=${install}>Install Novum</button>`}
-      ${env.kind === 'inapp' && html`<button class="btn btn-primary block big" onClick=${copy}><span class="hs-ic">${G.copy()}</span> Copy the Novum link</button>`}
+      ${env.kind === 'android' && prompt && html`<button class="btn btn-primary block big glow" onClick=${install}>Install Renuvia</button>`}
+      ${env.kind === 'inapp' && html`<button class="btn btn-primary block big" onClick=${copy}><span class="hs-ic">${G.copy()}</span> Copy the Renuvia link</button>`}
       ${env.kind !== 'inapp' && !(env.kind === 'android' && prompt) && html`<button class="btn btn-primary block big" onClick=${() => { haptic(10); setDone(true); }}>I’ve added it</button>`}
       ${onSkip && html`<button class="btn btn-plain block big" onClick=${() => { haptic(); onSkip(); }}>${skipLabel}</button>`}
     </div>
@@ -210,7 +210,7 @@ export function HomeScreenTip() {
   const inapp = installEnv().kind === 'inapp';
   return html`<button type="button" class="hs-tip tap" onClick=${openInstallGuide}>
     <span class="hs-tip-ic">📲</span>
-    <span class="row-main"><b>${inapp ? 'Open Novum in Safari' : 'Add Novum to your Home Screen'}</b>
+    <span class="row-main"><b>${inapp ? 'Open Renuvia in Safari' : 'Add Renuvia to your Home Screen'}</b>
       <span>For notifications and full-screen. Show me how.</span></span>
     <span class="row-chev">${Icon.chevron()}</span>
   </button>`;
@@ -222,7 +222,7 @@ export function InstallBanner() {
   if (!show) return null;
   return html`<div class="ig-banner">
     <button class="ig-banner-main" onClick=${openInstallGuide}>
-      <span>📲</span><span><b>Get notifications</b> · Add Novum to your Home Screen</span>
+      <span>📲</span><span><b>Get notifications</b> · Add Renuvia to your Home Screen</span>
     </button>
     <button class="icon-btn muted" aria-label="Hide for now" onClick=${() => { hideBanner(); setShow(false); haptic(); }}>×</button>
   </div>`;
@@ -231,7 +231,7 @@ export function InstallBanner() {
 /* ---------- first launch from the Home Screen ---------- */
 const WELCOMED = 'novum.welcomed';
 export const markWelcomed = () => { try { localStorage.setItem(WELCOMED, '1'); } catch { /* ignore */ } };
-// Call once the app is showing. Offers notifications the first time Novum runs as a Home Screen app.
+// Call once the app is showing. Offers notifications the first time Renuvia runs as a Home Screen app.
 export function maybeWelcomeInstalled() {
   if (!isStandalone()) return;
   try { if (localStorage.getItem(WELCOMED)) return; } catch { return; }
@@ -249,7 +249,7 @@ function WelcomeSheet({ close }) {
   };
   return html`<div class="sheet-body ig-welcome">
     <div class="ready-ring"><span>✓</span></div>
-    <h2 class="auth-title center">Novum’s on your Home Screen</h2>
+    <h2 class="auth-title center">Renuvia’s on your Home Screen</h2>
     <p class="wiz-sub center">One last thing: turn on notifications so you hear about milestones and get a nudge at check-in time. You can change these in Profile.</p>
     ${err && html`<p class="auth-err center">${err}</p>`}
     <button class="btn btn-primary block big glow" disabled=${busy} onClick=${on}>${busy ? 'Turning on…' : 'Turn on notifications'}</button>

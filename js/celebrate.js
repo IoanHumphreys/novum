@@ -159,7 +159,7 @@ function drawRows(ctx, list, x, y, w, rowH, big) {
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     ctx.font = `${Math.round(rowH * 0.36)}px ${FONT}`; ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.55;
     // Two quits: an invite to the app. More: the next few emoji and how many aren't shown
-    const text = more > 0 ? `+${more} more on Novum` : 'See all your progress on Novum';
+    const text = more > 0 ? `+${more} more on Renuvia` : 'See all your progress on Renuvia';
     if (more > 0) ctx.fillText(list.slice(2, 5).map((it) => it.e).join(' '), x + 30, mid + 3);
     ctx.globalAlpha = 1;
     ctx.fillStyle = 'rgba(255,255,255,0.75)'; fitFont(ctx, text, 800, Math.round(rowH * 0.3), more > 0 ? w * 0.62 : w - 60);
@@ -226,7 +226,7 @@ export async function drawCard(card, format = 'story') {
   // wordmark on the banner
   ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 18;
   ctx.fillStyle = '#ffffff'; ctx.font = `900 40px ${FONT}`;
-  spaced(ctx, 'NOVUM', 540, 120, 16);
+  spaced(ctx, 'RENUVIA', 540, 120, 16);
   ctx.restore();
   // avatar with a dark ring, overlapping the banner
   const AX = 540, AY = 520, AR = 125;
@@ -281,7 +281,7 @@ export async function drawCard(card, format = 'story') {
   ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = `500 36px ${FONT}`;
   ctx.fillText(SLOGAN, 540, 1760);
   ctx.fillStyle = '#5aaeff'; ctx.font = `800 36px ${FONT}`;
-  ctx.fillText('novumdaily.com', 540, 1830);
+  ctx.fillText('renuvia.app', 540, 1830);
   return new Promise((ok) => cv.toBlob((b) => ok(b), 'image/png'));
 }
 // DiceBear can return a PNG with CORS headers, so it can be drawn onto the card
@@ -336,7 +336,7 @@ async function drawSquare(card) {
   ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   ctx.fillStyle = '#fff'; fitFont(ctx, card.name || 'Me', 800, 44, 420); ctx.fillText(card.name || 'Me', L + AR * 2 + 24, AY);
   ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = `900 30px ${FONT}`;
-  spaced(ctx, 'NOVUM', W - P - 150, AY, 10);
+  spaced(ctx, 'RENUVIA', W - P - 150, AY, 10);
   ctx.textBaseline = 'alphabetic';
   if (card.list) {
     const rowH = 120;
@@ -373,7 +373,7 @@ async function drawSquare(card) {
     ctx.fillStyle = '#fff'; ctx.fillText(t, L + 28, 886);
   }
   ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.font = `700 30px ${FONT}`;
-  ctx.fillText('novumdaily.com', W - L, 886);
+  ctx.fillText('renuvia.app', W - L, 886);
   return new Promise((ok) => cv.toBlob((b) => ok(b), 'image/png'));
 }
 
@@ -383,7 +383,7 @@ async function drawSquare(card) {
 export function openShareSheet(card) {
   openSheet((close) => html`<${ShareSheet} card=${card} close=${close} />`, { tall: true });
 }
-// Share any image: make() returns a Promise of a PNG blob (used by Novum Rewind)
+// Share any image: make() returns a Promise of a PNG blob (used by Renuvia Rewind)
 export function openImageShare(make, alt, title = 'Share') {
   openSheet((close) => html`<${ShareSheet} make=${make} alt=${alt} title=${title} close=${close} />`, { tall: true });
 }
@@ -399,7 +399,7 @@ function ShareSheet({ card, make, alt, title = 'Share your streak', close }) {
     (make ? make() : drawCard(card, format)).then((b) => { if (!alive) return; setBlob(b); u = URL.createObjectURL(b); setUrl(u); });
     return () => { alive = false; if (u) URL.revokeObjectURL(u); };
   }, [format]);
-  const file = blob && new File([blob], 'novum-streak.png', { type: 'image/png' });
+  const file = blob && new File([blob], 'renuvia-streak.png', { type: 'image/png' });
   const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
   const share = async () => {
     haptic();
@@ -407,7 +407,7 @@ function ShareSheet({ card, make, alt, title = 'Share your streak', close }) {
   };
   const save = () => {
     const a = document.createElement('a');
-    a.href = url; a.download = 'novum-streak.png';
+    a.href = url; a.download = 'renuvia-streak.png';
     document.body.appendChild(a); a.click(); a.remove();
     toast('Image saved');
   };

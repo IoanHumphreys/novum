@@ -62,7 +62,7 @@ function Recap({ close }) {
   const m = moodOf(w.mood);
   const ct = trend(w.craving, w.cravingPrev, true);
   const mt = trend(w.mood, w.moodPrev, false);
-  const share = () => openImageShare(() => drawRecap(s, w), `My week in Novum: ${w.checkins} of 7 check-ins, ${w.beaten} cravings beaten, ${S.money(w.saved, 0)} saved`, 'Share your week');
+  const share = () => openImageShare(() => drawRecap(s, w), `My week in Renuvia: ${w.checkins} of 7 check-ins, ${w.beaten} cravings beaten, ${S.money(w.saved, 0)} saved`, 'Share your week');
   // The 7 days, oldest first, each with that day's mood (if checked in)
   const days = Array.from({ length: 7 }, (_, i) => { const d = S.addDays(new Date(w.to), i - 6); return { d, mood: s.checkins[S.dayKey(d)]?.mood || 0 }; });
   // Calm design: plain dark cards, one small tinted line icon per number, colour only where it means something (moods, the trend)
@@ -116,11 +116,11 @@ export async function drawRecap(s, w) {
   ctx.fillStyle = fade; ctx.fillRect(0, 0, W, 522);
   ctx.textAlign = 'center';
   ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 18;
-  ctx.fillStyle = '#fff'; ctx.font = `900 40px ${FONT}`; spaced(ctx, 'NOVUM', 540, 120, 16);
+  ctx.fillStyle = '#fff'; ctx.font = `900 40px ${FONT}`; spaced(ctx, 'RENUVIA', 540, 120, 16);
   ctx.restore();
   ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = `800 40px ${FONT}`; spaced(ctx, 'MY WEEK', 540, 420, 12);
   ctx.fillStyle = '#fff';
-  const head = w.longest ? `Day ${w.days} ${w.longest.label} free` : 'My week in Novum';
+  const head = w.longest ? `Day ${w.days} ${w.longest.label} free` : 'My week in Renuvia';
   fitFont(ctx, head, 900, 92, 940); ctx.fillText(head, 540, 530);
   ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = `600 36px ${FONT}`; ctx.fillText(range(w.from, w.to), 540, 595);
   // The 7 days as mood dots (same as the Your week screen): filled in the mood's colour, an empty ring if no check-in
@@ -168,6 +168,6 @@ export async function drawRecap(s, w) {
     ctx.fillStyle = '#fff'; ctx.font = `800 52px ${FONT}`; ctx.fillText('One day at a time', 540, y + 40);
   }
   ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = `500 36px ${FONT}`; ctx.fillText(SLOGAN, 540, 1760);
-  ctx.fillStyle = '#5aaeff'; ctx.font = `800 36px ${FONT}`; ctx.fillText('novumdaily.com', 540, 1830);
+  ctx.fillStyle = '#5aaeff'; ctx.font = `800 36px ${FONT}`; ctx.fillText('renuvia.app', 540, 1830);
   return new Promise((ok) => cv.toBlob((b) => ok(b), 'image/png'));
 }

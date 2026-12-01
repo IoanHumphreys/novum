@@ -1,5 +1,5 @@
 // Fitness data: the exercise library, starter plans, and the maths for workouts (personal bests, volume,
-// "last time" numbers). Everything here is written for Novum. Workouts themselves live in the user's
+// "last time" numbers). Everything here is written for Renuvia. Workouts themselves live in the user's
 // data under s.fitness (see store.js).
 
 /* ---------- muscles and equipment ---------- */

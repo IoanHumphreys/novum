@@ -158,7 +158,7 @@ function Buddies({ close }) {
         </div>
       <//>
 
-      <${Group} header="Add a buddy" footer=${err ? html`<span class="err">${err}</span>` : `Ask your friend for their Novum username. Yours is @${A.getSession()?.user?.username || ''}.`}>
+      <${Group} header="Add a buddy" footer=${err ? html`<span class="err">${err}</span>` : `Ask your friend for their Renuvia username. Yours is @${A.getSession()?.user?.username || ''}.`}>
         <div class="entry-add plain">
           <input placeholder="@username" autocapitalize="none" autocorrect="off" spellcheck="false" value=${name}
             onInput=${(e) => { setErr(''); setName(e.target.value); }} onKeyDown=${(e) => e.key === 'Enter' && add()} />

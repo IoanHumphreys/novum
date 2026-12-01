@@ -1,6 +1,6 @@
-// Novum service worker: keeps a complete copy of one release of the app for instant, offline starts.
+// Renuvia service worker: keeps a complete copy of one release of the app for instant, offline starts.
 // Bump VERSION when you deploy changes: phones then download the whole new release and drop the old one.
-const VERSION = 'novum-v107';
+const VERSION = 'renuvia-v108';
 // Cartoon avatars from DiceBear are kept here (separately, so updates don't wipe them) for instant, offline loading
 const AVATARS = 'novum-avatars-2'; // renamed so any broken copies kept by the old version are dropped
 // Images from other sites that are cached: host → [cache, how many to keep]
@@ -10,42 +10,42 @@ const ASSETS = [
   './',
   'manifest.json',
   'dist/styles-F54QNDDV.css',
-  'dist/boot-E6YD3FMS.js',
-  'dist/app-DMSEGE4H.js',
-  'dist/c-2FSZQQKE.js',
-  'dist/c-33FOYNQG.js',
-  'dist/c-3DWCAWQ3.js',
-  'dist/c-3HEOZMHB.js',
-  'dist/c-5R7NBLP5.js',
-  'dist/c-7DOAIP5W.js',
-  'dist/c-E6UH36NF.js',
-  'dist/c-ENOIXVG2.js',
-  'dist/c-FBOPCJB7.js',
-  'dist/c-FLIFTXQL.js',
-  'dist/c-FPHBEY44.js',
-  'dist/c-G4NYQBDT.js',
-  'dist/c-H2YCGIUO.js',
-  'dist/c-HEEF5QKU.js',
-  'dist/c-IVNTOQEZ.js',
-  'dist/c-JGTQGDQE.js',
-  'dist/c-LB3WQB7R.js',
+  'dist/boot-ZLE3FD43.js',
+  'dist/app-TP6YZZLP.js',
+  'dist/c-35VC52OZ.js',
+  'dist/c-3MVX54BY.js',
+  'dist/c-47WC4G2K.js',
+  'dist/c-4RPXPTA6.js',
+  'dist/c-4WEMCTRY.js',
+  'dist/c-AO6XPFOS.js',
+  'dist/c-DDNVOCWU.js',
+  'dist/c-EDAV3T5G.js',
+  'dist/c-EIS4E2HO.js',
+  'dist/c-FO7F5GUL.js',
+  'dist/c-G3OQ5ATW.js',
+  'dist/c-HY32DJ3H.js',
+  'dist/c-J6MNG2QI.js',
+  'dist/c-K2STSZ72.js',
+  'dist/c-KTH6DNDP.js',
+  'dist/c-LCLR7IBA.js',
   'dist/c-M6N4V5QE.js',
-  'dist/c-MLHXN4FN.js',
-  'dist/c-MZDNE6BD.js',
-  'dist/c-NQAWPWHZ.js',
-  'dist/c-PQHUYC53.js',
-  'dist/c-Q4CU33DK.js',
-  'dist/c-S2U5STGU.js',
-  'dist/c-SJ7VJMHM.js',
+  'dist/c-MBSQCWA4.js',
+  'dist/c-MCGHF3K6.js',
+  'dist/c-NFHAULDE.js',
+  'dist/c-NLMAI75L.js',
+  'dist/c-OW3MV442.js',
+  'dist/c-P7VBSW64.js',
+  'dist/c-RNGDSZGX.js',
+  'dist/c-S62ANNYO.js',
+  'dist/c-S7ZBDAOM.js',
   'dist/c-TPS7NS4Q.js',
-  'dist/c-UAWUD6DE.js',
-  'dist/c-VKBSH6GY.js',
-  'dist/c-W6ZGBFVE.js',
-  'dist/c-WUN7WIWF.js',
-  'dist/c-XZBBHKNN.js',
-  'dist/c-YUATJXID.js',
-  'dist/c-YZ6H53WE.js',
-  'dist/c-ZDFQRZQX.js',
+  'dist/c-TWVLP6SS.js',
+  'dist/c-UNJSD4RF.js',
+  'dist/c-US6AG4LF.js',
+  'dist/c-UTZVHQHR.js',
+  'dist/c-V4XRRPLN.js',
+  'dist/c-VV4BWJXY.js',
+  'dist/c-ZIJFJCLL.js',
   'icons/icon-192-v3.png',
   'icons/icon-512-v3.png',
   'icons/maskable-512-v3.png',
@@ -103,14 +103,14 @@ self.addEventListener('message', (e) => { if (e.data === 'version' && e.source) 
 self.addEventListener('push', (e) => {
   let data = {};
   try { data = e.data ? e.data.json() : {}; } catch { data = { body: e.data && e.data.text() }; }
-  const show = self.registration.showNotification(data.title || 'Novum', {
+  const show = self.registration.showNotification(data.title || 'Renuvia', {
     body: data.body || '',
     tag: data.tag,
     icon: 'icons/icon-192-v3.png',
     badge: 'icons/icon-192-v3.png',
     data: { url: data.url || './' },
   });
-  // The number on the Novum icon: unseen activity (+1 for a check-in reminder), worked out by the server
+  // The number on the Renuvia icon: unseen activity (+1 for a check-in reminder), worked out by the server
   const badge = data.badge && self.navigator.setAppBadge ? self.navigator.setAppBadge(data.badge).catch(() => {}) : null;
   e.waitUntil(Promise.all([show, badge]));
 });

@@ -60,7 +60,7 @@ function Admin({ close }) {
             const bad = i === 0 && (v.people >= 3 || v.startup >= 2);
             return html`<div class="row" key=${v.version}>
               <span class="row-ic" style=${`background:${bad ? '#FF453A' : v.n ? '#FF9F0A' : '#30D158'}`}>${bad ? '🔥' : '🏷️'}</span>
-              <span class="row-main"><span class="row-title">${v.version.replace('novum-', '')} · ${v.n} error${v.n === 1 ? '' : 's'} from ${v.people || 'no'} ${v.people === 1 ? 'person' : 'people'}${v.startup ? ` · ${v.startup} startup` : ''}</span>
+              <span class="row-main"><span class="row-title">${v.version.replace(/^(?:novum|renuvia)-/, '')} · ${v.n} error${v.n === 1 ? '' : 's'} from ${v.people || 'no'} ${v.people === 1 ? 'person' : 'people'}${v.startup ? ` · ${v.startup} startup` : ''}</span>
                 <span class="row-sub">${v.top ? `Most common: ${v.top}` : ''}${v.top ? ' · ' : ''}last ${ago(v.last)}</span></span>
             </div>`;
           })}
@@ -68,7 +68,7 @@ function Admin({ close }) {
 
         <${Backups} list=${d.backups || []} />
 
-        ${d.errors?.length > 0 && html`<${Group} header="Errors (last 14 days)" footer="“App” errors happened on someone’s phone; “server” errors on Novum’s server. Send me the message if one keeps happening.">
+        ${d.errors?.length > 0 && html`<${Group} header="Errors (last 14 days)" footer="“App” errors happened on someone’s phone; “server” errors on Renuvia’s server. Send me the message if one keeps happening.">
           ${d.errors.map((e, i) => html`<div class="row" key=${i}>
             <span class="row-ic" style="background:${e.side === 'server' ? '#FF453A' : '#FF9F0A'}">⚠️</span>
             <span class="row-main"><span class="row-title">${e.message}</span><span class="row-sub">${e.side === 'server' ? 'Server' : 'App'} · ${e.place || '?'} · ${when(e.at)}</span></span>
@@ -83,7 +83,7 @@ function Admin({ close }) {
     </div>`;
 }
 
-/* ---------- health check: is Novum working for people? ---------- */
+/* ---------- health check: is Renuvia working for people? ---------- */
 const pct = (r) => (r == null ? '–' : `${Math.round(r * 100)}%`);
 const dayName = (ymd) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short' });
 function Health({ h }) {
@@ -115,7 +115,7 @@ function Health({ h }) {
       })}</div>
       <div class="ah-key"><span><i class="o"></i>Delivered</span><span><i class="f"></i>Failed</span><span><i class="g"></i>Expired phone</span></div>
     </div>`}
-    ${h.startup.list.length > 0 && html`<${Group} header="Startup problems (14 days)" footer="Sent when the app couldn’t start on someone’s phone. Lots from the same device after a release usually means a bad offline copy: ask them to close and reopen Novum twice.">
+    ${h.startup.list.length > 0 && html`<${Group} header="Startup problems (14 days)" footer="Sent when the app couldn’t start on someone’s phone. Lots from the same device after a release usually means a bad offline copy: ask them to close and reopen Renuvia twice.">
       ${h.startup.list.map((e, i) => html`<div class="row" key=${i}>
         <span class="row-ic" style="background:#FF9F0A">🚀</span>
         <span class="row-main"><span class="row-title">${e.message}</span><span class="row-sub">${e.device} · ${when(e.at)}</span></span>
@@ -141,7 +141,7 @@ function Backups({ list: initial }) {
       const bytes = Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0));
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/gzip' }));
       const a = document.createElement('a');
-      a.href = url; a.download = `novum-backup-${b.id}.json.gz`;
+      a.href = url; a.download = `renuvia-backup-${b.id}.json.gz`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       toast('Backup saved');

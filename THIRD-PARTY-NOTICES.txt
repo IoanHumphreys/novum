@@ -1,5 +1,5 @@
-NOVUM: THIRD-PARTY NOTICES
-Novum uses the following work by other people. Thank you to all of them.
+RENUVIA: THIRD-PARTY NOTICES
+Renuvia uses the following work by other people. Thank you to all of them.
 
 ==============================================================================
 1. Preact (vendor/preact-htm.js) https://preactjs.com
@@ -316,7 +316,7 @@ work of its artist, used under the licence shown. DiceBear's code is MIT
 licensed; that licence does not cover the artwork. Source for each style:
 https://www.dicebear.com/styles/<style name>/ and https://www.dicebear.com/licenses/
 
-CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Novum shows these as
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Renuvia shows these as
 DiceBear generates them, on the background colour you pick. No other changes.
   - "Adventurer" by Lisa Wischofsky (remix of "Adventurer")
   - "Big Smile" by Ashley Seo (remix of "Custom Avatar")

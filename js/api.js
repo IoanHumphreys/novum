@@ -1,4 +1,4 @@
-// Talks to the Novum server: accounts and authenticated requests.
+// Talks to the Renuvia server: accounts and authenticated requests.
 import { PUSH } from './config.js';
 
 const SESSION_KEY = 'novum.session';
@@ -25,7 +25,7 @@ export async function call(method, path, body) {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    const e = new Error('Can’t reach Novum. Check your connection and try again.');
+    const e = new Error('Can’t reach Renuvia. Check your connection and try again.');
     e.offline = true;
     throw e;
   }
@@ -53,7 +53,7 @@ export async function stream(path, body, onLine) {
       body: JSON.stringify(body),
     });
   } catch {
-    const e = new Error('Can’t reach Novum. Check your connection and try again.');
+    const e = new Error('Can’t reach Renuvia. Check your connection and try again.');
     e.offline = true;
     throw e;
   }
@@ -175,7 +175,7 @@ export const buddyRequest = (username) => call('POST', '/buddies/request', { use
 export const buddyRespond = (username, accept) => call('POST', '/buddies/respond', { username, accept });
 export const buddyRemove = (username) => call('POST', '/buddies/remove', { username });
 // Cheers sent with no signal wait on the phone (per account) and go out by themselves once it's back online,
-// when Novum opens, or when you come back to it. Kept for a day, at most 20.
+// when Renuvia opens, or when you come back to it. Kept for a day, at most 20.
 const outboxKey = () => `novum.outbox:${getSession()?.user?.id || 'anon'}`;
 function readOutbox() { try { return JSON.parse(localStorage.getItem(outboxKey())) || []; } catch { return []; } }
 function writeOutbox(q) { try { q.length ? localStorage.setItem(outboxKey(), JSON.stringify(q)) : localStorage.removeItem(outboxKey()); } catch { /* storage full */ } }
@@ -262,12 +262,12 @@ export function reportError(place, message, detail) {
     }).catch(() => {});
   }).catch(() => {});
 }
-// The release this phone is running: the newest "novum-vNN" offline copy (sw.js VERSION)
+// The release this phone is running: the newest "renuvia-vNN" offline copy (sw.js VERSION)
 let verP = null;
 export function appVersion() {
   return (verP ||= (async () => {
     try {
-      const v = (await caches.keys()).map((k) => /^novum-v(\d+)$/.exec(k)).filter(Boolean).sort((a, b) => b[1] - a[1])[0];
+      const v = (await caches.keys()).map((k) => /^(?:novum|renuvia)-v(\d+)$/.exec(k)).filter(Boolean).sort((a, b) => b[1] - a[1])[0];
       return v ? v[0] : 'unknown';
     } catch { return 'unknown'; }
   })());

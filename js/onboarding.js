@@ -98,8 +98,8 @@ function useTurnstile() {
 
 /* ============ welcome ============ */
 export function AuthScreen() {
-  // On a phone that hasn't added Novum yet, show how first: signing up inside the Home Screen app means only doing it once
-  // novumdaily.com/#reset (the "This wasn't me" button in new-login emails) goes straight to Forgot password
+  // On a phone that hasn't added Renuvia yet, show how first: signing up inside the Home Screen app means only doing it once
+  // renuvia.app/#reset (the "This wasn't me" button in new-login emails) goes straight to Forgot password
   const [mode, setMode] = useState(location.hash === '#reset' ? 'reset' : guideFirst() ? 'install' : 'welcome');
   if (mode === 'reset') return html`<${LogIn} startReset back=${() => { history.replaceState(null, '', location.pathname); setMode('welcome'); }} toSignup=${() => setMode('signup')} />`;
   if (mode === 'install') return html`<div class="auth ig-screen"><${InstallGuide} skipLabel=${installEnv().kind === 'inapp' ? 'Continue here anyway' : 'Continue in the browser'} onSkip=${() => { skipGuide(); setMode('welcome'); }} /></div>`;
@@ -112,7 +112,7 @@ export function AuthScreen() {
         <svg class="wl-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" /><circle class="fg" cx="60" cy="60" r="54" /></svg>
         <img src="icons/icon-192-v3.png" alt="" width="84" height="84" class="wl-logo" />
       </div>
-      <h1 class="wl-name">NOVUM</h1>
+      <h1 class="wl-name">RENUVIA</h1>
       <p class="wl-tag">${SLOGAN_WORDS.map((w, i) => html`<span>${i === SLOGAN_WORDS.length - 1 ? html`<b>${w}</b>` : w}</span>`)}</p>
     </div>
     <${WelcomeDemo} />
@@ -126,7 +126,7 @@ export function AuthScreen() {
   </div>`;
 }
 
-// A live preview of what Novum does: a ticking streak, money adding up, a milestone and a cheer
+// A live preview of what Renuvia does: a ticking streak, money adding up, a milestone and a cheer
 const DEMO_START = Date.now() - (16 * 864e5 + 4 * 36e5 + 22 * 6e4);
 function WelcomeDemo() {
   const now = useNow(1000);
@@ -257,16 +257,16 @@ function SignUp({ back, toLogin }) {
   return html`<form class="auth" onSubmit=${next} novalidate>
     <${Wizard} step=${shown} total=${total} dir=${dir} onBack=${prev}>
       ${step === 'name' && html`
-        <${Q} emoji="👋" title="First, what’s your name?" sub="This is how Novum will greet you." />
+        <${Q} emoji="👋" title="First, what’s your name?" sub="This is how Renuvia will greet you." />
         <div class="wiz-pair">
           <${BigInput} inputRef=${focusRef} placeholder="First name" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="50" value=${f.firstName} onInput=${(e) => { setErr(''); setF({ ...f, firstName: capName(e.target.value) }); }} />
           <${BigInput} placeholder="Last name" autocomplete="family-name" autocapitalize="words" enterkeyhint="next" maxlength="50" value=${f.lastName} onInput=${(e) => { setErr(''); setF({ ...f, lastName: capName(e.target.value) }); }} />
         </div>`}
 
       ${step === 'dob' && html`
-        <${Q} emoji="🎂" title="When’s your birthday?" sub=${`Novum is for people aged ${MIN_AGE} and over. Under 18? Your profile stays private and only buddies can see it.`} />
+        <${Q} emoji="🎂" title="When’s your birthday?" sub=${`Renuvia is for people aged ${MIN_AGE} and over. Under 18? Your profile stays private and only buddies can see it.`} />
         <${DobPicker} value=${f.dob} onChange=${(v) => { setErr(''); setF({ ...f, dob: v }); }} />
-        ${signupAge != null && signupAge < MIN_AGE && html`<p class="wiz-err">Sorry, Novum is for people aged ${MIN_AGE} and over. If you want help quitting, talk to a parent, your GP or visit talktofrank.com.</p>`}`}
+        ${signupAge != null && signupAge < MIN_AGE && html`<p class="wiz-err">Sorry, Renuvia is for people aged ${MIN_AGE} and over. If you want help quitting, talk to a parent, your GP or visit talktofrank.com.</p>`}`}
 
       ${step === 'username' && html`
         <${Q} emoji="✨" title=${`Nice to meet you, ${f.firstName.trim()}. Pick a username.`} sub="You can log in with it. Letters, numbers, dots and underscores." />
@@ -274,7 +274,7 @@ function SignUp({ back, toLogin }) {
         ${uname && !USERNAME_RE.test(uname) && html`<p class="wiz-hint">3–20 characters, no spaces.</p>`}`}
 
       ${step === 'email' && html`
-        <${Q} emoji="✉️" title="What’s your email?" sub="Used to log in. Novum won’t send you marketing." />
+        <${Q} emoji="✉️" title="What’s your email?" sub="Used to log in. Renuvia won’t send you marketing." />
         <${BigInput} inputRef=${focusRef} type="email" inputmode="email" placeholder="you@example.com" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" value=${f.email} onInput=${set('email')} />
         ${suggestEmail(f.email) && html`<button type="button" class="email-fix" onClick=${() => { haptic(10); setErr(''); setF({ ...f, email: suggestEmail(f.email) }); }}>
           Did you mean <b>${suggestEmail(f.email)}</b>? <span>Use it</span></button>`}
@@ -285,7 +285,7 @@ function SignUp({ back, toLogin }) {
         <${JunkHint} email=${email} />
         <${CodeInput} inputRef=${focusRef} value=${code} onChange=${(v) => { setErr(''); setCode(v); }} onComplete=${verify} />
         <${Resend} sentAt=${sentAt} onResend=${async () => { setErr(''); try { await sendCode(); toast('New code sent'); } catch (x) { setErr(x.message); } }} />
-        <p class="wiz-hint center">Already have a Novum account with this email? We’ll have emailed you to log in instead.</p>
+        <p class="wiz-hint center">Already have a Renuvia account with this email? We’ll have emailed you to log in instead.</p>
         <button type="button" class="link center-link" onClick=${() => go(at('email'))}>Wrong email? Change it</button>`}
 
       ${step === 'password' && html`
@@ -299,9 +299,9 @@ function SignUp({ back, toLogin }) {
         <label class="consent">
           <input type="checkbox" checked=${consent} onChange=${(e) => { haptic(6); setConsent(e.target.checked); }} />
           <span class="consent-box">${Icon.check()}</span>
-          <span>I’ve read the <button type="button" class="link inline" onClick=${(e) => { e.preventDefault(); openPrivacy(); }}>privacy notice</button> and agree to Novum storing what I’m quitting, my check-ins and health details to run the app.</span>
+          <span>I’ve read the <button type="button" class="link inline" onClick=${(e) => { e.preventDefault(); openPrivacy(); }}>privacy notice</button> and agree to Renuvia storing what I’m quitting, my check-ins and health details to run the app.</span>
         </label>
-        <p class="wiz-fine">Your data is encrypted on Novum’s server. Export or delete everything any time in Profile.</p>`}
+        <p class="wiz-fine">Your data is encrypted on Renuvia’s server. Export or delete everything any time in Profile.</p>`}
 
       <${Err}>${err}<//>
       <div class="ts-box" ref=${ts.box}></div>
@@ -548,7 +548,7 @@ export function DayZero({ user }) {
     // The ready step already offered notifications, so skip the "you added it" welcome in the Home Screen app
     if (isStandalone()) markWelcomed();
     if (!user.dob && dob) A.updateMe({ dob }).catch(() => { /* sent again on next open */ });
-    toast(`Welcome to Novum, ${user.firstName} 💙`);
+    toast(`Welcome to Renuvia, ${user.firstName} 💙`);
   };
   const turnOnPush = async () => { setPushMsg(''); try { await enablePush(); setPushMsg('on'); haptic(15); } catch (e) { setPushMsg(e.message); } };
 
@@ -561,7 +561,7 @@ export function DayZero({ user }) {
         <${Q} emoji="🎂" title=${`Hi ${user.firstName}. When’s your birthday?`} sub="Day Zero sets your baseline. Only you can see this." />
         <${DobPicker} value=${dob} onChange=${setDob} />
         ${dobOk && html`<p class="wiz-big-note">${age} years old</p>`}
-        ${dobOk && age < MIN_AGE && html`<${Err}>Novum is for ages ${MIN_AGE} and up.<//>`}`}
+        ${dobOk && age < MIN_AGE && html`<${Err}>Renuvia is for ages ${MIN_AGE} and up.<//>`}`}
 
       ${step === 'height' && html`
         <${Q} emoji="📏" title="How tall are you?" />
@@ -592,7 +592,7 @@ export function DayZero({ user }) {
         ${picked.includes('other') && html`<${BigInput} class="wiz-in mt12" placeholder="What is it? e.g. Social media" maxlength="24" value=${otherName} onInput=${(e) => setOtherName(e.target.value)} />`}`}
 
       ${step === 'details' && html`
-        <${Q} emoji="🗓️" title="When did you stop?" sub="The last time you used it. Quitting soon? Pick the date and Novum counts down to it." />
+        <${Q} emoji="🗓️" title="When did you stop?" sub="The last time you used it. Quitting soon? Pick the date and Renuvia counts down to it." />
         ${picked.map((k) => {
           const a = addictionByKind(k); const d = detailFor(k);
           return html`<div class="card dz-q" key=${k}>
@@ -606,7 +606,7 @@ export function DayZero({ user }) {
         })}`}
 
       ${step === 'why' && html`
-        <${Q} emoji="💙" title="Why are you doing this?" sub="In your own words. Novum shows these when cravings hit." />
+        <${Q} emoji="💙" title="Why are you doing this?" sub="In your own words. Renuvia shows these when cravings hit." />
         <div class="wiz-add">
           <${BigInput} inputRef=${focusRef} placeholder="I’m doing this because…" maxlength="140" enterkeyhint="done" value=${reasonTxt} onInput=${(e) => setReasonTxt(e.target.value)}
             onKeyDown=${(e) => { if (e.key === 'Enter') { e.preventDefault(); addReason(reasonTxt); } }} />
@@ -646,7 +646,7 @@ export function DayZero({ user }) {
         <div class="card list">
           <div class="row"><span class="row-ic" style="background:#FF453A">🔔</span>
             <span class="row-main"><span class="row-title">Reminders and milestones</span>
-              <span class="row-sub">${pushMsg === 'on' ? 'On. You’re all set.' : pushMsg || (pushSupported() ? 'A nudge when you hit milestones and at check-in time.' : 'Add Novum to your Home Screen first, then turn these on in Profile.')}</span></span>
+              <span class="row-sub">${pushMsg === 'on' ? 'On. You’re all set.' : pushMsg || (pushSupported() ? 'A nudge when you hit milestones and at check-in time.' : 'Add Renuvia to your Home Screen first, then turn these on in Profile.')}</span></span>
             ${pushSupported() && pushMsg !== 'on' && html`<button type="button" class="btn btn-tinted sm" onClick=${turnOnPush}>Turn on</button>`}
           </div>
         </div>

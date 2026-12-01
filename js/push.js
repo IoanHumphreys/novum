@@ -16,8 +16,8 @@ export const permission = () => ('Notification' in window ? Notification.permiss
 // What to tell someone when notifications won't switch on
 export function blockedMessage(perm = permission()) {
   if (perm === 'default') return 'You didn’t choose Allow. Tap the switch again and pick Allow on the pop-up.';
-  if (isIOS()) return 'Your iPhone is blocking notifications for this copy of Novum. Check Settings → Notifications → Novum (if there are two, it’s the newer one). If it’s already on, swipe Novum away in the app switcher and open it again. Still stuck? Delete Novum from your Home Screen, add it again, and choose Allow.';
-  return 'Notifications are blocked. Allow them for novumdaily.com in your browser’s site settings, then try again.';
+  if (isIOS()) return 'Your iPhone is blocking notifications for this copy of Renuvia. Check Settings → Notifications → Renuvia (if there are two, it’s the newer one). If it’s already on, swipe Renuvia away in the app switcher and open it again. Still stuck? Delete Renuvia from your Home Screen, add it again, and choose Allow.';
+  return 'Notifications are blocked. Allow them for renuvia.app in your browser’s site settings, then try again.';
 }
 
 const devKey = () => `novum.push:${getSession()?.user?.id || 'anon'}`;
@@ -31,7 +31,7 @@ export function adoptLegacyDevice(n) { if (n?.enabled && n.deviceId && !deviceSt
 // navigator.serviceWorker.ready never settles if the worker failed to install, so give up after a few seconds
 const swReady = (ms = 4000) => Promise.race([
   navigator.serviceWorker.ready,
-  new Promise((_, no) => setTimeout(() => no(new Error('Novum’s offline helper isn’t running. Close Novum fully and open it again.')), ms)),
+  new Promise((_, no) => setTimeout(() => no(new Error('Renuvia’s offline helper isn’t running. Close Renuvia fully and open it again.')), ms)),
 ]);
 const b64uToBytes = (s) => {
   const pad = '='.repeat((4 - (s.length % 4)) % 4);
@@ -105,7 +105,7 @@ async function register(deviceId) {
     } catch (e) { if (swapped) e.keySwap = true; throw e; }
   }
   await within(15000, call('POST', '/subscribe', { id: deviceId, subscription: sub.toJSON(), settings: settingsPayload(S.getState()) }),
-    'Novum’s server didn’t answer. Check your connection, then tap the switch again.');
+    'Renuvia’s server didn’t answer. Check your connection, then tap the switch again.');
   lastSent = JSON.stringify(settingsPayload(S.getState()));
 }
 
@@ -113,7 +113,7 @@ async function register(deviceId) {
 export async function enablePush() {
   if (!pushConfigured()) throw new Error('Notifications aren’t set up on the server yet.');
   if (!pushSupported()) throw new Error(isIOS() && !isStandalone()
-    ? 'On iPhone, add Novum to your Home Screen and open it from there, then turn notifications on.'
+    ? 'On iPhone, add Renuvia to your Home Screen and open it from there, then turn notifications on.'
     : 'This browser doesn’t support push notifications.');
   // Only ask when we don't already have permission (asking again can report "denied" on iPhone)
   let perm = permission();
@@ -142,7 +142,7 @@ export async function ensurePush() {
   const d = deviceState();
   if (!d.enabled || !pushConfigured() || !pushSupported() || permission() !== 'granted' || !navigator.onLine) return;
   try { await register(d.deviceId || newId()); } catch (e) {
-    console.warn('Novum: push re-register failed', e);
+    console.warn('Renuvia: push re-register failed', e);
     // The old subscription is gone (the server's keys changed) and the phone wouldn't make a new one without
     // a tap: show notifications as off, and say so, so they can be switched back on with one tap
     if (e?.keySwap) {
@@ -164,7 +164,7 @@ export function startPushSync() {
     const body = JSON.stringify(settingsPayload(S.getState()));
     if (body === lastSent) return;
     try { await call('POST', '/sync', { id: d.deviceId, settings: JSON.parse(body) }); lastSent = body; }
-    catch (e) { if (e.status === 404) ensurePush(); else console.warn('Novum: push sync failed', e); }
+    catch (e) { if (e.status === 404) ensurePush(); else console.warn('Renuvia: push sync failed', e); }
   };
   unsub = S.subscribe(() => { clearTimeout(timer); timer = setTimeout(run, 1500); });
   ensurePush();

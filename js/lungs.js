@@ -1,4 +1,4 @@
-// Lung test: blow steadily at the phone and Novum measures how long, how strongly and how steadily,
+// Lung test: blow steadily at the phone and Renuvia measures how long, how strongly and how steadily,
 // using the microphone and the phone's built-in audio analysis. Nothing leaves the phone. For motivation,
 // not a medical test: phones, distance and rooms differ, so the trend matters more than the number.
 import { html, openSheet, LineChart, lazy } from './ui.js';

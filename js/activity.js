@@ -51,7 +51,7 @@ export function resetActivity() { data = { items: [], unread: 0, loaded: false }
 export function reloadActivityCache() { data = fresh(); loadedAt = 0; seen = null; emit(); }
 
 // Checking for new activity: one shared timer while anything is showing it (the app shell always is),
-// every 45 seconds while Novum is on screen, and straight away when you come back to it.
+// every 45 seconds while Renuvia is on screen, and straight away when you come back to it.
 const POLL = 45e3;
 let timer = null;
 const onVis = () => { if (document.visibilityState === 'visible' && Date.now() - loadedAt > 5000) refreshActivity(); };
@@ -72,7 +72,7 @@ export function useActivity() {
   return d;
 }
 
-// Pop-up banner when something new arrives while Novum is open, on whichever screen you're on.
+// Pop-up banner when something new arrives while Renuvia is open, on whichever screen you're on.
 // Tapping it opens Activity. Things already in the feed when the app opened don't pop up.
 let seen = null;
 let sheetOpen = false;
@@ -383,7 +383,7 @@ function Activity({ close }) {
         <button class="link sm" disabled=${d.refreshing} onClick=${() => { haptic(); refreshActivity(); }}>${d.refreshing ? 'Trying…' : 'Try again'}</button>
       </div>`}
       ${!d.loaded ? html`<${Skeleton} rows=${5} avatar />`
-      : d.error && d.items.length === 0 ? html`<div class="card act-empty"><div class="act-empty-ic" style="--c:#FF9F0A">${Icon.wifiOff()}</div><b>${d.error}</b><p class="muted">Your cheers and requests are safe. They’ll show up once Novum can reach the server.</p><button class="btn btn-tinted sm mt12" disabled=${d.refreshing} onClick=${() => { haptic(); refreshActivity(); }}>${d.refreshing ? 'Trying…' : 'Try again'}</button></div>`
+      : d.error && d.items.length === 0 ? html`<div class="card act-empty"><div class="act-empty-ic" style="--c:#FF9F0A">${Icon.wifiOff()}</div><b>${d.error}</b><p class="muted">Your cheers and requests are safe. They’ll show up once Renuvia can reach the server.</p><button class="btn btn-tinted sm mt12" disabled=${d.refreshing} onClick=${() => { haptic(); refreshActivity(); }}>${d.refreshing ? 'Trying…' : 'Try again'}</button></div>`
       : d.items.length === 0 ? html`<div class="card act-empty"><div class="act-empty-ic" style="--c:#3B9BFF">${Icon.bell()}</div><b>You’re all caught up</b><p class="muted">Cheers, requests and your buddies’ milestones will show up here.</p></div>`
       : shown.length === 0 ? html`<div class="card act-empty sm"><b>Nothing here</b><p class="muted">No ${FILTERS.find((f) => f.value === filter).label.toLowerCase()} in the last 60 days.</p></div>`
       : groups.map((g) => html`<section class="act-group" key=${g.b}>

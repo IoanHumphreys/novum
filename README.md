@@ -1,10 +1,10 @@
-# NOVUM
+# RENUVIA
 
 *Turn intentions into transformation.*
 
-Novum is an iPhone-style web app for quitting vaping and weed. It counts time free and money saved, and has a daily check-in, Craving SOS, a workout logger with an exercise library and starter plans, goals and habits, buddies, a recovery garden and Novum Rewind. People who only want fitness can use it with nothing to quit. It's installed from the browser to the Home Screen and works offline.
+Renuvia is an iPhone-style web app for quitting vaping and weed. It counts time free and money saved, and has a daily check-in, Craving SOS, a workout logger with an exercise library and starter plans, goals and habits, buddies, a recovery garden and Renuvia Rewind. People who only want fitness can use it with nothing to quit. It's installed from the browser to the Home Screen and works offline.
 
-- **Live:** <https://novumdaily.com> (Cloudflare Pages project `novum`)
+- **Live:** <https://renuvia.app> (Cloudflare Pages project `novum`)
 - **Preview:** <https://preview.novum-8ym.pages.dev> (the `preview` branch, not indexed by search engines)
 - **Server:** the `novum-push` repo, a Cloudflare Worker with D1, KV and Brevo email. It handles accounts, encrypted sync, social features, push notifications, error reports and admin. See its own README.
 
@@ -38,17 +38,17 @@ Edit `js/`, `styles.css` and `vendor/`, and never edit `dist/` by hand. `npm run
 
 ## Releasing
 
-1. Bump `VERSION` in `sw.js` (for example `novum-v48` → `novum-v49`). Phones only fetch the new release when this changes.
+1. Bump `VERSION` in `sw.js` (for example `renuvia-v108` → `renuvia-v109`). Phones only fetch the new release when this changes.
 2. Run `npm run build`, then commit everything, including `dist/` and the old `dist/` files the build deleted.
 3. Push to preview first: `git push origin main:preview`. Check it on a phone at the preview address. It uses the live server.
-4. Push `main`. Cloudflare Pages publishes it to novumdaily.com within about a minute.
+4. Push `main`. Cloudflare Pages publishes it to renuvia.app within about a minute.
 5. If the server changed too, deploy `novum-push` (`npx wrangler deploy`). Apply any new migrations before deploying the server. Server changes go live straight away, so they must still work with the app that's already on people's phones.
 
-Phones pick up the new version the next time Novum is opened. Sometimes it takes closing and reopening it twice.
+Phones pick up the new version the next time Renuvia is opened. Sometimes it takes closing and reopening it twice.
 
 ## Security headers
 
-`_headers` sets a strict Content Security Policy. Scripts and styles must come from Novum itself, and the only outside hosts allowed are the server, DiceBear avatars and Cloudflare Turnstile. The same policy is in `index.html`.
+`_headers` sets a strict Content Security Policy. Scripts and styles must come from Renuvia itself, and the only outside hosts allowed are the server, DiceBear avatars and Cloudflare Turnstile. The same policy is in `index.html`.
 
 - Add a host to `connect-src` before anything (including the service worker) fetches from it. Otherwise it fails silently.
 - Don't add inline `<script>` or `<style>` tags. Inline `style=` values set from code are fine.
@@ -84,7 +84,7 @@ Phones pick up the new version the next time Novum is opened. Sometimes it takes
 | `js/sos.js`, `js/game.js`, `js/plans.js` | Craving SOS, the Flow puzzle, if-then plans |
 | `js/profile.js`, `js/banner.js`, `js/social.js`, `js/connect.js`, `js/cheers.js`, `js/activity.js` | Profiles, banners, buddies, follows, cheers, activity feed |
 | `js/garden.js`, `js/badges.js`, `js/celebrate.js`, `js/letters.js`, `js/future.js` | Recovery garden, badges, milestone cards, letters to future you, Future you |
-| `js/recap.js`, `js/wrapped.js`, `js/wrapped-card.js` | Your week and Novum Rewind |
+| `js/recap.js`, `js/wrapped.js`, `js/wrapped-card.js` | Your week and Renuvia Rewind |
 | `js/lungs.js`, `js/lungtest.js` | Lung test using the microphone |
 | `js/push.js`, `js/install.js` | Notifications and the Add to Home Screen guide |
 | `js/admin.js` | Admin page |
@@ -92,4 +92,4 @@ Phones pick up the new version the next time Novum is opened. Sometimes it takes
 
 ## Credits
 
-Novum uses other people's work, including Preact, htm, qrcode-generator, Lucide and Feather icons, and DiceBear avatars. Each is credited in the app under **Profile → Your data & privacy → Credits & licences**, and the full licence texts are in `THIRD-PARTY-NOTICES.txt`.
+Renuvia uses other people's work, including Preact, htm, qrcode-generator, Lucide and Feather icons, and DiceBear avatars. Each is credited in the app under **Profile → Your data & privacy → Credits & licences**, and the full licence texts are in `THIRD-PARTY-NOTICES.txt`.

@@ -1,4 +1,4 @@
-/* NOVUM: dark, clean blue, iOS-style */
+/* RENUVIA: dark, clean blue, iOS-style */
 :root {
   color-scheme: dark;
   --bg: #04060b;
@@ -920,7 +920,7 @@ input[type='number'] { -moz-appearance: textfield; }
 .del-code .btn { width: 100%; margin-top: 10px; }
 .tf-row input { flex: 1; min-width: 0; }
 
-/* Autofill: keep Novum's colours instead of the browser's yellow/blue */
+/* Autofill: keep Renuvia's colours instead of the browser's yellow/blue */
 input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, select:-webkit-autofill {
   -webkit-text-fill-color: var(--text); caret-color: var(--text);
   -webkit-box-shadow: 0 0 0 1000px var(--card) inset; box-shadow: 0 0 0 1000px var(--card) inset;
@@ -1405,7 +1405,7 @@ input:autofill { background: transparent; }
 .fl-done { text-align: center; padding: 30px 10px; }
 .fl-done b { display: block; font-size: 20px; margin-top: 6px; }
 
-/* ---------- Novum Wrapped ---------- */
+/* ---------- Renuvia Wrapped ---------- */
 .wr { position: fixed; inset: 0; z-index: 55; color: #fff; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: linear-gradient(160deg, var(--c1, #1f6bff), var(--c2, #04060b)); transition: background 0.6s; padding: calc(var(--sat) + 40px) 28px calc(var(--sab) + 90px); animation: screenIn 0.4s var(--spring); }
 .wr-load { font-size: 60px; animation: pulse 1.2s ease-in-out infinite; }

@@ -1,7 +1,7 @@
 // Runs before the app: blocks zooming and registers the service worker (offline + notifications).
 // Kept in its own file so the Content Security Policy can forbid inline scripts.
 
-// Anti-clickjacking: if another site loads Novum inside a frame, hide everything and try to break out.
+// Anti-clickjacking: if another site loads Renuvia inside a frame, hide everything and try to break out.
 // (GitHub Pages can't send the frame-ancestors header that would block this outright.)
 if (window.top !== window.self) {
   document.documentElement.style.display = 'none';
@@ -13,13 +13,13 @@ if (window.top !== window.self) {
 // Same server as js/config.js; at most 3 reports per page load.
 (() => {
   let sent = 0;
-  // The release this phone has (newest "novum-vNN" offline copy), so the admin page can group errors by version
-  const version = () => (window.caches ? caches.keys().then((ks) => ks.filter((k) => /^novum-v\d+$/.test(k)).sort((a, b) => b.slice(7) - a.slice(7))[0] || 'none') : Promise.resolve('none')).catch(() => 'none');
+  // The release this phone has (newest "renuvia-vNN" offline copy), so the admin page can group errors by version
+  const version = () => (window.caches ? caches.keys().then((ks) => ks.filter((k) => /^(?:novum|renuvia)-v\d+$/.test(k)).sort((a, b) => b.split('-v')[1] - a.split('-v')[1])[0] || 'none') : Promise.resolve('none')).catch(() => 'none');
   const send = (place, message, detail) => version().then((v) => fetch('https://novum-push.ioanrhyshumph.workers.dev/errors', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
     body: JSON.stringify({ place, version: v, message: String(message || 'Unknown').slice(0, 300), detail: `${String(detail || '').slice(0, 900)}\n${location.href}` }),
   })).catch(() => {});
-  // Not Novum's bugs: browser extensions (crypto wallets etc.), other sites' scripts, Cloudflare's analytics beacon
+  // Not Renuvia's bugs: browser extensions (crypto wallets etc.), other sites' scripts, Cloudflare's analytics beacon
   const noise = (m, d = '') => /window\.ethereum|\bethereum\b|^Script error\.?$|cloudflareinsights\.com/i.test(String(m || '').trim()) || /-extension:\/\//i.test(String(d));
   const report = (message, detail) => {
     if (window.__novumBooted || sent >= 3 || noise(message, detail)) return;
@@ -98,7 +98,7 @@ if ('serviceWorker' in navigator) {
   addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').then((reg) => {
       // Check for updates whenever the app comes back to the foreground, every 2 minutes while it's open on screen,
-      // and when the connection comes back. (Before, it only checked on coming back, so with Novum left open the
+      // and when the connection comes back. (Before, it only checked on coming back, so with Renuvia left open the
       // update banner never came.) A check is one small request for sw.js; nothing downloads unless it changed.
       const check = () => { if (document.visibilityState === 'visible' && navigator.onLine) reg.update().catch(() => {}); };
       document.addEventListener('visibilitychange', check);

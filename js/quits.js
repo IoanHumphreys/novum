@@ -61,7 +61,7 @@ export function AddQuit({ close }) {
           <span class="pick-e">${o.emoji}</span><span class="pick-l">${o.label}</span><span class="pick-tick">${Icon.check()}</span></button>`)}
       </div>
       ${kind && html`
-        <${Group} header="Details" footer="Quitting soon? Pick a future date and Novum will count down to it.">
+        <${Group} header="Details" footer="Quitting soon? Pick a future date and Renuvia will count down to it.">
           ${kind === 'other' && html`<${Field} label="What is it?"><input placeholder="e.g. Mushrooms, cocaine, social media" autocapitalize="sentences" maxlength="24" value=${name} onInput=${(e) => setName(e.target.value)} /><//>`}
           <${Field} label="Quit at"><input type="datetime-local" value=${start} onInput=${(e) => setStart(e.target.value)} /><//>
           <${CostField} value=${cost} per=${per} onValue=${setCost} onPer=${setPer} />
@@ -165,7 +165,7 @@ export function QuitEditor({ id, close }) {
       <${Group} header="Time it took" footer=${`Minutes a day, roughly: buying, using, recovering.${MINUTES_RANGE[q.kind] ? ` Usually ${MINUTES_RANGE[q.kind]} minutes for ${q.kind === 'weed' ? 'cannabis' : 'nicotine'}.` : ''} Used for “time reclaimed” on Home.`}>
         <${Field} label="Per day (min)"><input type="number" inputmode="numeric" min="0" max="1440" value=${minutes} onInput=${(e) => setMinutes(e.target.value)} /><//>
       <//>
-      <button class="btn btn-plain danger block mt16" onClick=${remove}>Remove ${q.label} from Novum</button>
+      <button class="btn btn-plain danger block mt16" onClick=${remove}>Remove ${q.label} from Renuvia</button>
     </div>`;
 }
 

@@ -167,6 +167,6 @@ function BannerPicker({ current, onPick, close }) {
         <div class="bp-pals">${Object.keys(PALETTES).map((p) => html`<button key=${p} class="bp-pal ${palette === p ? 'on' : ''}" onClick=${() => { haptic(); setPalette(p); }}>
           <i style=${`background:linear-gradient(135deg, ${PALETTES[p][1]}, ${PALETTES[p][2]} 55%, ${PALETTES[p][3]})`}></i><span>${PALETTE_NAMES[p]}</span></button>`)}</div>
       <//>
-      <p class="muted center tiny">Banners are drawn by Novum itself, so every one is original.</p>
+      <p class="muted center tiny">Banners are drawn by Renuvia itself, so every one is original.</p>
     </div>`;
 }

@@ -1,4 +1,4 @@
-// Novum's slogan
+// Renuvia's slogan
 export const SLOGAN_WORDS = ['Turn', 'intentions', 'into', 'transformation.'];
 export const SLOGAN = SLOGAN_WORDS.join(' ');
 
@@ -222,7 +222,7 @@ export const TIPS = [
   // anyone
   { kind: 'any', e: '🌊', t: 'Urge surfing: notice the craving, rate it from 1 to 10, and watch it rise and fall like a wave. You don’t have to act on it.' },
   { kind: 'any', e: '🧭', t: 'HALT: when a craving hits, ask whether you’re Hungry, Angry, Lonely or Tired. Fix that first.' },
-  { kind: 'any', e: '📝', t: 'Write your reasons for quitting in Novum. Reading them during a craving works better than willpower.' },
+  { kind: 'any', e: '📝', t: 'Write your reasons for quitting in Renuvia. Reading them during a craving works better than willpower.' },
   { kind: 'any', e: '🏅', t: 'Slipping up doesn’t erase your progress. What counts is what you do in the next hour.' },
   { kind: 'any', e: '🎯', t: 'Don’t think “forever”. Think “not today”. Today is the only one you have to win.' },
   { kind: 'any', e: '💷', t: 'Move the money you would have spent into a savings pot each week. Watching it grow is motivating.' },

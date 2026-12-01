@@ -1,4 +1,4 @@
-// Novum: per-user data store, date helpers and derived calculations.
+// Renuvia: per-user data store, date helpers and derived calculations.
 // The server holds each account's data (encrypted); this keeps a cached copy per user
 // on the device so the app opens instantly and works offline. See sync.js.
 import { OLD_MINUTES } from './content.js';
@@ -123,7 +123,7 @@ const pickPrefs = (n) => (n ? Object.fromEntries(Object.keys(DEFAULT_PREFS).filt
 
 function save() {
   if (!KEY) return;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn('Novum: save failed', e); }
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn('Renuvia: save failed', e); }
 }
 export const getState = () => state;
 export const subscribe = (fn) => { subs.add(fn); return () => subs.delete(fn); };
@@ -132,7 +132,7 @@ export const subscribe = (fn) => { subs.add(fn); return () => subs.delete(fn); }
 export function openUser(userId) {
   KEY = `novum.v1:${userId}`;
   let next = defaultState();
-  try { const raw = localStorage.getItem(KEY); if (raw) next = migrate(JSON.parse(raw)); } catch (e) { console.warn('Novum: could not read saved data', e); }
+  try { const raw = localStorage.getItem(KEY); if (raw) next = migrate(JSON.parse(raw)); } catch (e) { console.warn('Renuvia: could not read saved data', e); }
   state = next;
   emit({ remote: true });
 }
@@ -168,13 +168,13 @@ export function legacyState() {
 export function clearLegacy() { try { localStorage.removeItem(LEGACY_KEY); } catch { /* ignore */ } }
 
 export function exportJSON(account = null) {
-  // account: your name, username, email and birthday, so the file is a full copy of what Novum holds about you
-  return JSON.stringify({ app: 'novum', exportedAt: new Date().toISOString(), ...(account ? { account } : {}), data: state }, null, 2);
+  // account: your name, username, email and birthday, so the file is a full copy of what Renuvia holds about you
+  return JSON.stringify({ app: 'renuvia', exportedAt: new Date().toISOString(), ...(account ? { account } : {}), data: state }, null, 2);
 }
 export function importJSON(text) {
   const obj = JSON.parse(text);
-  const data = obj && obj.app === 'novum' ? obj.data : obj;
-  if (!data || !Array.isArray(data.quits) || !data.profile) throw new Error('This file is not a Novum backup.');
+  const data = obj && (obj.app === 'renuvia' || obj.app === 'novum') ? obj.data : obj;
+  if (!data || !Array.isArray(data.quits) || !data.profile) throw new Error('This file is not a Renuvia backup.');
   replaceState({ ...data, setupDone: true });
 }
 

@@ -1,5 +1,5 @@
 // Ways to connect with buddies: today's status, the "days quit together" streak, and a QR code / link
-// that adds you as a buddy (novumdaily.com/#add=username).
+// that adds you as a buddy (renuvia.app/#add=username).
 import { useState } from '../vendor/preact-htm.js';
 import qrcode from '../vendor/qrcode.js';
 import * as S from './store.js';
@@ -65,7 +65,7 @@ export function TogetherTag({ s, buddy, now, long }) {
 }
 
 /* ---------- QR code and add-me link ---------- */
-export const addLink = (username) => `https://novumdaily.com/#add=${encodeURIComponent(username)}`;
+export const addLink = (username) => `https://renuvia.app/#add=${encodeURIComponent(username)}`;
 export function QrCode({ text, size = 220 }) {
   const q = qrcode(0, 'M');
   q.addData(text);
@@ -82,28 +82,28 @@ export function openShareProfile() { haptic(); openSheet((close) => html`<${Shar
 function ShareProfile({ close }) {
   const user = A.getSession()?.user || {};
   const link = addLink(user.username);
-  const text = `Quit with me on Novum 💙 Tap to add me as a buddy: @${user.username}`;
+  const text = `Quit with me on Renuvia 💙 Tap to add me as a buddy: @${user.username}`;
   const share = async () => {
     haptic();
-    try { if (navigator.share) { await navigator.share({ title: 'Novum', text, url: link }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
+    try { if (navigator.share) { await navigator.share({ title: 'Renuvia', text, url: link }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
     copy();
   };
   const copy = async () => { try { await navigator.clipboard.writeText(`${text}\n${link}`); toast('Link copied. Paste it to a friend'); } catch { toast(link); } };
   return html`
-    <${SheetBar} title="Add me on Novum" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
+    <${SheetBar} title="Add me on Renuvia" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body share-me">
       <div class="qr-card">
         <${QrCode} text=${link} />
         <b>@${user.username}</b>
         <span>${user.firstName} ${user.lastName || ''}</span>
       </div>
-      <p class="muted center">Ask a friend to scan this with their phone camera. It opens Novum and asks them to add you as a buddy.</p>
+      <p class="muted center">Ask a friend to scan this with their phone camera. It opens Renuvia and asks them to add you as a buddy.</p>
       <button class="btn btn-primary block" onClick=${share}>Share my link</button>
       <button class="btn btn-plain block" onClick=${copy}>Copy link</button>
     </div>`;
 }
 
-// novumdaily.com/#add=username: remember who, so it still works after signing up or logging in
+// renuvia.app/#add=username: remember who, so it still works after signing up or logging in
 const PENDING = 'novum.pendingAdd';
 export function captureAddLink() {
   const m = location.hash.match(/^#add=([A-Za-z0-9_.]{3,20})$/);

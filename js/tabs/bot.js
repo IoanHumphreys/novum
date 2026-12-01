@@ -1,4 +1,4 @@
-// Bot: Novum's AI coach (prototype). A chat with an avatar and status at the top, reactions both ways,
+// Bot: Renuvia's AI coach (prototype). A chat with an avatar and status at the top, reactions both ways,
 // and a help card when it isn't sure or someone needs real support. Replies come from the server
 // (POST /bot/chat → Claude). The chat is kept in your own data (s.bot.chat), the server keeps nothing.
 import { useState, useEffect, useLayoutEffect, useRef } from '../../vendor/preact-htm.js';
@@ -16,7 +16,7 @@ const KEEP = 80;          // messages saved on the phone
 const SEND = 20;          // recent messages sent with each question
 const MAX_LEN = 1500;
 
-// Avatar presets: a soft glowing orb with a simple face. Placeholder art until Novum's own character is ready.
+// Avatar presets: a soft glowing orb with a simple face. Placeholder art until Renuvia's own character is ready.
 export const LOOKS = [
   { id: 'blue', name: 'Blue', a: '#5AC8FA', b: '#3B9BFF', c: '#1F4FD8' },
   { id: 'mint', name: 'Mint', a: '#7CF2C8', b: '#30D158', c: '#0E8A5F' },
@@ -62,7 +62,7 @@ export function contextFor(s, now = Date.now()) {
     const saved = S.lifetimeSaved(q, now);
     lines.push(`Quitting ${q.label}: ${days} days free now (best run ${best} days, ${q.resets?.length || 0} restarts)${saved >= 1 ? `, about ${S.money(saved, 0)} saved` : ''}`);
   }
-  if (!s.quits.length) lines.push('Not quitting anything in Novum (here for fitness and habits).');
+  if (!s.quits.length) lines.push('Not quitting anything in Renuvia (here for fitness and habits).');
   const week = s.cravings.filter((c) => now - c.t < 7 * DAY);
   if (week.length) {
     const tally = {};
@@ -325,7 +325,7 @@ function BotSettings({ close }) {
           <span style=${`background:linear-gradient(${g.top}, ${g.bottom})`}></span><small>${g.name}</small></button>`)}</div>
       </${Group}>
       <${Group} header="Personal" footer=${`${b.name} gets a short summary of your quits, cravings, check-ins, workouts and goals, so answers fit you. Turn it off to chat without it.`}>
-        <${Row} icon=${Icon.sliders()} tint="#3B9BFF" title="Use my Novum data"><${Toggle} on=${b.useData} onChange=${(v) => set({ useData: v })} label="Use my Novum data" /></${Row}>
+        <${Row} icon=${Icon.sliders()} tint="#3B9BFF" title="Use my Renuvia data"><${Toggle} on=${b.useData} onChange=${(v) => set({ useData: v })} label="Use my Renuvia data" /></${Row}>
       </${Group}>
       <${Group}>
         <${Row} icon=${Icon.trash()} danger title="Clear chat" onClick=${() => confirmSheet({ title: 'Clear chat?', text: `This deletes your messages with ${b.name} on all your devices.`, confirm: 'Clear chat', onConfirm: () => { S.update((d) => { d.bot.chat = []; }); toast('Chat cleared'); } })} />
@@ -451,15 +451,15 @@ export function Bot({ s }) {
   if (blocked) {
     body = html`<div class="bot-intro"><h2>${b.name} is for adults</h2>
       <p>The AI coach is only for people aged 18 and over, because it talks about health and substances.</p>
-      <p>Everything else in Novum is yours to use. If you need to talk to someone, FRANK (0300 123 6600) and your GP are there for you, and Samaritans (116 123) any time.</p></div>`;
+      <p>Everything else in Renuvia is yours to use. If you need to talk to someone, FRANK (0300 123 6600) and your GP are there for you, and Samaritans (116 123) any time.</p></div>`;
   } else if (!b.agreedAt) {
     const point = (icon, c, t, d) => html`<div class="bot-point"><span class="bp-ic" style=${`--c:${c}`}>${icon}</span><div><b>${t}</b><small>${d}</small></div></div>`;
     body = html`<div class="bot-intro">
       <h2>Meet ${b.name}, your coach</h2>
-      <p>Ask about cravings, quitting, workouts, sleep or habits. ${b.name} knows your Novum progress, so answers fit you.</p>
+      <p>Ask about cravings, quitting, workouts, sleep or habits. ${b.name} knows your Renuvia progress, so answers fit you.</p>
       ${point(Icon.shield(), '#30D158', 'A coach, not a doctor', 'For medicines or symptoms, talk to a pharmacist, your GP or NHS 111. In an emergency, call 999.')}
       ${point(Icon.check(), '#3B9BFF', 'Honest when unsure', `If ${b.name} isn’t certain, it says so and points you to the right people.`)}
-      ${point(Icon.lock(), '#A26BFF', 'Private', 'Replies are written by Claude, an AI from Anthropic. It gets your messages and a short summary of your Novum data (you can turn that off). Your chat is saved in your own encrypted data.')}
+      ${point(Icon.lock(), '#A26BFF', 'Private', 'Replies are written by Claude, an AI from Anthropic. It gets your messages and a short summary of your Renuvia data (you can turn that off). Your chat is saved in your own encrypted data.')}
       <button class="btn btn-primary block big" onClick=${() => { haptic(10); S.update((d) => { d.bot.agreedAt = Date.now(); }); }}>Start chatting</button>
     </div>`;
   } else {

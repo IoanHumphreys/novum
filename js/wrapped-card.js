@@ -1,4 +1,4 @@
-// Novum Rewind's small parts (code name "wrapped"): which year to show, the card on Progress, and the host that opens the story.
+// Renuvia Rewind's small parts (code name "wrapped"): which year to show, the card on Progress, and the host that opens the story.
 // The story itself (slides, sharing images) is in wrapped.js and loads the first time it's opened.
 import { useState, useEffect } from '../vendor/preact-htm.js';
 import { html, haptic, lazy } from './ui.js';
@@ -47,14 +47,14 @@ export function WrappedCard({ s }) {
     const left = Math.max(0, Math.ceil((opens - Date.now()) / 864e5));
     return html`<button class="card wr-tease tap" onClick=${() => { haptic(); openWrapped(); }}>
       <span class="wr-tease-glow" aria-hidden="true"></span>
-      <div class="wr-tease-k">Novum Rewind · building</div>
+      <div class="wr-tease-k">Renuvia Rewind · building</div>
       <div class="wr-tease-t">Your ${year} so far</div>
       <div class="wr-tease-n">${stats.map((x) => html`<div key=${x.l}><b>${x.n.toLocaleString('en-GB')}</b><span>${x.l}</span></div>`)}</div>
       <div class="wr-tease-f"><span>${left > 0 ? `Opens in ${left} day${left === 1 ? '' : 's'}` : 'Opens soon'}</span><span class="wr-tease-btn">Peek ›</span></div>
     </button>`;
   }
   return html`<button class="card wr-card tap" onClick=${() => { haptic(); openWrapped(); }}>
-    <div class="wr-card-k">Novum Rewind</div><div class="wr-card-y">${year}</div>
+    <div class="wr-card-k">Renuvia Rewind</div><div class="wr-card-y">${year}</div>
     <div class="wr-card-s">Your year in quitting, cravings beaten, money saved and the people who had your back.</div>
     <span class="btn btn-primary sm">Watch it</span>
   </button>`;

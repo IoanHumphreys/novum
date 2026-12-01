@@ -150,7 +150,7 @@ function Recorder({ value, onChange, disabled }) {
         setSecs(s);
         if (s >= MAX_SECS) { clearInterval(timer.current); mr.state === 'recording' && mr.stop(); }
       }, 250);
-    } catch { toast('Allow the microphone for Novum to record a voice letter.'); }
+    } catch { toast('Allow the microphone for Renuvia to record a voice letter.'); }
   };
   const stop = () => { haptic(10); clearInterval(timer.current); rec?.mr.state === 'recording' && rec.mr.stop(); };
   if (value) return html`<div class="rec-row"><audio controls src=${value} preload="metadata"></audio>

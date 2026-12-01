@@ -148,7 +148,7 @@ export function Profile({ s }) {
 
     <div class="about">
       <img src="icons/icon-192-v3.png" alt="" width="56" height="56" />
-      <b>NOVUM</b>
+      <b>RENUVIA</b>
       <span>${SLOGAN}</span>
       <${AppStatus} />
     </div>
@@ -166,13 +166,13 @@ function AppStatus() {
   useEffect(() => {
     if (!sw) return undefined;
     const ask = () => { setOn(!!sw.controller); try { sw.controller?.postMessage('version'); } catch { /* old worker */ } };
-    const got = (e) => { if (e.data?.swVersion) setSwv(String(e.data.swVersion).replace('novum-v', '')); };
+    const got = (e) => { if (e.data?.swVersion) setSwv(String(e.data.swVersion).replace(/^(?:novum|renuvia)-v/, '')); };
     sw.addEventListener('message', got);
     sw.addEventListener('controllerchange', ask);
     ask();
     return () => { sw.removeEventListener('message', got); sw.removeEventListener('controllerchange', ask); };
   }, []);
-  const n = String(typeof __RELEASE__ !== 'undefined' ? __RELEASE__ : 'dev').replace('novum-v', '');
+  const n = String(typeof __RELEASE__ !== 'undefined' ? __RELEASE__ : 'dev').replace(/^(?:novum|renuvia)-v/, '');
   const check = async () => {
     if (busy || !window.__novumCheckUpdate) return;
     haptic(); setBusy(true);
@@ -239,10 +239,10 @@ function DataSheet({ close }) {
   return html`
     <${SheetBar} title="Your data & privacy" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body">
-      <${Group} footer="Your data is encrypted and saved to your Novum account, so it follows you to any device you log in on.">
+      <${Group} footer="Your data is encrypted and saved to your Renuvia account, so it follows you to any device you log in on.">
         <${SyncRow} />
         <${Row} icon=${Icon.doc()} tint=${TINT.settings} title="Privacy notice" sub="What’s stored, who can see it, your rights" chevron onClick=${openPrivacy} />
-        <${Row} icon=${Icon.star()} tint=${TINT.settings} title="Credits & licences" sub="The artists and code Novum is built with" chevron onClick=${openCredits} />
+        <${Row} icon=${Icon.star()} tint=${TINT.settings} title="Credits & licences" sub="The artists and code Renuvia is built with" chevron onClick=${openCredits} />
       <//>
       <${Group} header="Backups">
         <${Row} icon=${Icon.share()} tint=${TINT.tools} title="Export a copy" sub="Everything: account, profile, check-ins, goals" chevron onClick=${doExport} />
@@ -261,10 +261,10 @@ function DataSheet({ close }) {
 export async function doExport() {
   const u = A.getSession()?.user || {};
   const text = S.exportJSON({ firstName: u.firstName, lastName: u.lastName, username: u.username, email: u.email, dob: u.dob, memberSince: u.createdAt ? new Date(u.createdAt).toISOString() : '' });
-  const name = `novum-backup-${S.dayKey()}.json`;
+  const name = `renuvia-backup-${S.dayKey()}.json`;
   const file = new File([text], name, { type: 'application/json' });
   try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Novum backup' }); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Renuvia backup' }); return; }
   } catch (e) { if (e.name === 'AbortError') return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(file); a.download = name;
@@ -332,7 +332,7 @@ export function Account({ close }) {
         <${Row} icon=${Icon.phone()} tint=${TINT.settings} title="Logged-in devices" chevron onClick=${openSessions} />
         <${Row} icon=${Icon.logout()} tint=${TINT.settings} title="Log out" chevron onClick=${doLogout} />
       <//>
-      <${Group} footer="Deletes your account and all your data from Novum’s server. This can’t be undone.">
+      <${Group} footer="Deletes your account and all your data from Renuvia’s server. This can’t be undone.">
         <${Row} icon=${Icon.trash()} tint=${TINT.danger} title="Delete account" danger onClick=${openDeleteAccount} />
       <//>
     </div>`;
@@ -469,7 +469,7 @@ export function DeleteAccount({ close }) {
     <${SheetBar} title="Delete account" left=${html`<button class="link" onClick=${codeFor ? () => { setCodeFor(null); setErr(''); setCode(''); } : close}>${codeFor ? 'Back' : 'Cancel'}</button>`} />
     <div class="sheet-body">
       ${!codeFor ? html`
-        <p class="confirm-text">This permanently deletes your account, counters, check-ins, goals and notes from Novum. Export a copy first if you might want it.</p>
+        <p class="confirm-text">This permanently deletes your account, counters, check-ins, goals and notes from Renuvia. Export a copy first if you might want it.</p>
         <${Group} header="Step 1 of 2 · Your password" footer=${err ? html`<span class="err">${err}</span>` : 'Then we’ll email you a code to make sure it’s really you.'}>
           <${Field} label="Password"><div class="tf-row"><input type=${showPw ? 'text' : 'password'} autocomplete="current-password" value=${pw}
             onInput=${(e) => { setErr(''); setPw(e.target.value); }} onKeyDown=${(e) => e.key === 'Enter' && sendCode()} />
@@ -592,10 +592,10 @@ export function NotifySettings({ s, header = 'Notifications' }) {
   };
   let footer;
   if (!configured) footer = 'Notifications aren’t set up on the server yet.';
-  else if (isIOS() && !isStandalone()) footer = 'On iPhone, notifications only work once Novum is on your Home Screen. Open it from there, then switch this on.';
+  else if (isIOS() && !isStandalone()) footer = 'On iPhone, notifications only work once Renuvia is on your Home Screen. Open it from there, then switch this on.';
   else if (!pushSupported()) footer = 'This browser doesn’t support push notifications.';
   else if (permission() === 'denied' && !dev.enabled) footer = blockedMessage('denied');
-  else footer = 'On or off for this phone. Reminder times follow your account. Novum’s server only uses your quit times, reminder times, habit ticks and the dates of tough days you plan for to time these.';
+  else footer = 'On or off for this phone. Reminder times follow your account. Renuvia’s server only uses your quit times, reminder times, habit ticks and the dates of tough days you plan for to time these.';
 
   return html`<${Group} header=${header} footer=${err ? html`<span class="err">${err}</span>` : footer}>
     <div class="row">
@@ -603,7 +603,7 @@ export function NotifySettings({ s, header = 'Notifications' }) {
       <span class="row-main"><span class="row-title">Notifications on this phone</span>${busy && html`<span class="row-sub">Working…</span>`}</span>
       ${configured ? html`<${Toggle} on=${dev.enabled} label="Notifications" onChange=${toggleMain} />` : html`<span class="row-detail">Not set up</span>`}
     </div>
-    ${canInstall() && html`<${Row} icon=${Icon.phone()} tint=${TINT.tools} title=${installEnv().kind === 'inapp' ? 'Open Novum in Safari' : 'Add to Home Screen'} sub="Needed for notifications. Shows you how" chevron onClick=${openInstallGuide} />`}
+    ${canInstall() && html`<${Row} icon=${Icon.phone()} tint=${TINT.tools} title=${installEnv().kind === 'inapp' ? 'Open Renuvia in Safari' : 'Add to Home Screen'} sub="Needed for notifications. Shows you how" chevron onClick=${openInstallGuide} />`}
     ${dev.enabled && configured && html`
       <div class="row">
         <span class="row-ic tinted" style=${`--c:${TINT.tools}`}>${Icon.medal()}</span>

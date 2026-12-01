@@ -119,7 +119,7 @@ export function ProfileHeader({ s }) {
       </button>
       <div class="ph-main">
         <div class="pc-name">${user.firstName} ${user.lastName}</div>
-        <div class="ph-handle">@${user.username} <span class="ph-vis"><${Vis} pub=${s.social.visibility === 'public'} /></span>${user.isAdmin && html`<span class="owner-badge inline" title="Novum’s owner">👑 Owner</span>`}</div>
+        <div class="ph-handle">@${user.username} <span class="ph-vis"><${Vis} pub=${s.social.visibility === 'public'} /></span>${user.isAdmin && html`<span class="owner-badge inline" title="Renuvia’s owner">👑 Owner</span>`}</div>
       </div>
     </div>
     <${MyStatus} s=${s} />
@@ -157,7 +157,7 @@ function EditProfile({ close }) {
   const [busy, setBusy] = useState(false);
   const dobFull = /^\d{4}-\d{2}-\d{2}$/.test(dob);
   const dobAge = dobFull ? S.ageOf({ dob }) : null;
-  const dobErr = dob !== dob0 && (!dobFull ? 'Pick a day, month and year.' : dobAge < 16 ? 'Novum is for people aged 16 and over.' : '');
+  const dobErr = dob !== dob0 && (!dobFull ? 'Pick a day, month and year.' : dobAge < 16 ? 'Renuvia is for people aged 16 and over.' : '');
   const save = async () => {
     if (busy || dobErr) return;
     if (dob !== dob0) {
@@ -190,7 +190,7 @@ function EditProfile({ close }) {
         <div class="pad ep-dob"><${DobPicker} value=${dob} onChange=${setDob} /></div>
       <//>
       <${Group} header="Who can see my profile" footer=${vis === 'public'
-        ? 'Anyone on Novum can find you in Discover and follow you straight away.'
+        ? 'Anyone on Renuvia can find you in Discover and follow you straight away.'
         : 'Only your buddies and people you’ve approved to follow you. Others just see your name and avatar.'}>
         ${adult ? html`<div class="pad"><${Segmented} options=${[{ value: 'buddies', label: html`<${Vis} pub=${false} />` }, { value: 'public', label: html`<${Vis} pub />` }]} value=${vis} onChange=${setVis} /></div>`
           : html`<div class="row"><span class="row-main"><span class="row-title"><${Vis} pub=${false} /></span><span class="row-sub">Under-18 profiles always stay private. Only your buddies can see them.</span></span></div>`}
@@ -306,7 +306,7 @@ function Person({ username, close, onChange }) {
       <div class="pp-top">
         <div class="pp-av-wrap">
           <${Avatar} a=${p.avatar} name=${p.firstName} size=${96} className="pp-av" />
-          ${p.owner && html`<span class="owner-badge" title="Novum’s owner">👑 Owner</span>`}
+          ${p.owner && html`<span class="owner-badge" title="Renuvia’s owner">👑 Owner</span>`}
         </div>
         <h2 class="auth-title center">${p.firstName}</h2>
         <div class="row-sub center">@${p.username} · <${Vis} pub=${p.public} />${r.followsMe === 'accepted' ? ' · Follows you' : ''}</div>
@@ -351,7 +351,7 @@ function Report({ p, close }) {
     try {
       await A.report(p.username, reason, note.trim());
       if (block) await A.block(p.username);
-      toast('Thanks. The person who runs Novum will look at it.');
+      toast('Thanks. The person who runs Renuvia will look at it.');
       close();
     } catch (e) { toast(e.message); }
   };

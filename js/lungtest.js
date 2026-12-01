@@ -44,7 +44,7 @@ export function LungTest({ close }) {
       audio.current = { stream, ctx, an, buf: new Float32Array(an.fftSize) };
     } catch (e) {
       setErr(e?.name === 'NotAllowedError'
-        ? 'Novum needs the microphone for this. Allow it in Settings → Novum (or your browser’s site settings), then try again.'
+        ? 'Renuvia needs the microphone for this. Allow it in Settings → Renuvia (or your browser’s site settings), then try again.'
         : 'Couldn’t start the microphone on this device.');
       setPhase('error');
       return;

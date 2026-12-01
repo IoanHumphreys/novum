@@ -21,7 +21,7 @@ function Plans({ close }) {
     <${SheetBar} title="Plan ahead" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body">
       <p class="muted center sheet-intro">Deciding what you’ll do <i>before</i> a craving hits makes you far more likely to stick to it.</p>
-      <${Group} header="Tough days coming up" footer="Novum reminds you the evening before and on the morning, then asks how it went.">
+      <${Group} header="Tough days coming up" footer="Renuvia reminds you the evening before and on the morning, then asks how it went.">
         ${upcoming.map((e) => html`<${Row} key=${e.id} icon=${e.emoji} iconBg="#FF9F0A" title=${e.title} detail=${e.date === today ? 'Today' : shortDate(e.date)} chevron
           onClick=${() => openEvent(e, refresh)} />`)}
         <${Row} icon=${Icon.plus()} iconBg="#FF9F0A" title="Add a tough day" chevron onClick=${() => openEvent(null, refresh)} />
