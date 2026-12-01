@@ -1,9 +1,9 @@
 // "Your week": the last 7 days at a glance (check-ins, cravings beaten, money saved, mood and cravings
 // compared with the week before, and what your body did), with a story-sized card to share.
 // The Sunday evening recap notification opens it (#recap), and so does Progress.
-import { html, haptic, openSheet, SheetBar, Group } from './ui.js';
+import { html, haptic, openSheet, SheetBar, Group, Icon } from './ui.js';
 import * as S from './store.js';
-import { MOODS, healthFor, SLOGAN } from './content.js';
+import { MOODS, MOOD_COLORS, healthFor, SLOGAN } from './content.js';
 import { areaIcon } from './shared.js';
 import { PALETTES, DEFAULT_BANNER, paintBanner } from './banner.js';
 import { openImageShare, FONT, spaced, fitFont, roundRect, hexA } from './celebrate.js';
@@ -59,27 +59,36 @@ export function openRecap() { haptic(); openSheet((close) => html`<${Recap} clos
 function Recap({ close }) {
   const s = S.getState();
   const w = weekStats(s);
-  const [, c1, c2] = PALETTES[s.social?.banner?.palette] || PALETTES[DEFAULT_BANNER.palette];
   const m = moodOf(w.mood);
   const ct = trend(w.craving, w.cravingPrev, true);
   const mt = trend(w.mood, w.moodPrev, false);
   const share = () => openImageShare(() => drawRecap(s, w), `My week in Novum: ${w.checkins} of 7 check-ins, ${w.beaten} cravings beaten, ${S.money(w.saved, 0)} saved`, 'Share your week');
+  // The 7 days, oldest first, each with that day's mood (if checked in)
+  const days = Array.from({ length: 7 }, (_, i) => { const d = S.addDays(new Date(w.to), i - 6); return { d, mood: s.checkins[S.dayKey(d)]?.mood || 0 }; });
+  // Calm design: plain dark cards, one small tinted line icon per number, colour only where it means something (moods, the trend)
+  const stat = (icon, c, label, big, unit) => html`<div class="rc-stat">
+    <div class="rc-stat-k"><span class="rc-ic" style=${`--c:${c}`}>${icon}</span>${label}</div>
+    <b>${big}</b><span class="rc-stat-u">${unit}</span></div>`;
   return html`
     <${SheetBar} title="Your week" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body">
-      <div class="rc-hero" style=${`--b1:${c1};--b2:${c2}`}>
-        <div class="kicker">${range(w.from, w.to)}</div>
-        <div class="rc-big">${w.longest ? html`Day <b>${w.days}</b> ${w.longest.label} free` : 'Your week in Novum'}</div>
+      <div class="rc-head">
+        <div class="rc-range">${range(w.from, w.to)}</div>
+        ${w.longest ? html`<div class="rc-big"><b>Day ${w.days}</b><span>${w.longest.label} free</span></div>` : html`<div class="rc-big"><b>Your week</b></div>`}
         <p class="rc-sub">${w.beaten ? `You beat ${w.beaten} craving${w.beaten === 1 ? '' : 's'} this week. That’s strength.` : w.checkins >= 5 ? 'You showed up nearly every day. That’s how change sticks.' : 'Every day you keep going counts. Here’s how this one went.'}</p>
+        <div class="rc-days" aria-label="Your mood each day">${days.map(({ d, mood }, i) => html`<div key=${i} class="rc-day ${i === 6 ? 'today' : ''}">
+          <small>${d.toLocaleDateString('en-GB', { weekday: 'narrow' })}</small>
+          <i class=${mood ? 'has' : ''} style=${mood ? `--c:${MOOD_COLORS[mood - 1]}` : ''} title=${mood ? MOODS[mood - 1].l : 'No check-in'}></i></div>`)}</div>
       </div>
-      <div class="tiles rc-tiles">
-        <div class="tile rc-t1"><span class="tile-k">✍️ Check-ins</span><b>${w.checkins}/7</b><span class="tile-u">${w.checkins === 7 ? 'every single day' : 'days this week'}</span></div>
-        <div class="tile rc-t2"><span class="tile-k">🛡️ Cravings beaten</span><b>${w.beaten}</b><span class="tile-u">${w.sos ? `of ${w.sos} in SOS` : 'none needed SOS'}</span></div>
-        <div class="tile rc-t3"><span class="tile-k">💷 Saved</span><b>${S.money(w.saved, 0)}</b><span class="tile-u">this week</span></div>
-        <div class="tile rc-t4"><span class="tile-k">${m ? m.e : '🙂'} Mood</span><b>${m ? m.l : '–'}</b><span class="tile-u">${mt ? `${mt.t} on last week` : 'on average'}</span></div>
+      <div class="rc-grid">
+        ${stat(Icon.checkin(), '#3B9BFF', 'Check-ins', `${w.checkins}/7`, w.checkins === 7 ? 'every single day' : 'days this week')}
+        ${stat(Icon.shield(), '#30D158', 'Cravings beaten', w.beaten, w.sos ? `of ${w.sos} in SOS` : 'none needed SOS')}
+        ${stat(Icon.pound(), '#FFD60A', 'Saved', S.money(w.saved, 0), 'this week')}
+        ${stat(Icon.heart(), m ? MOOD_COLORS[m.v - 1] : '#BF5AF2', 'Mood', m ? m.l : '–', mt ? `${mt.t} on last week` : 'on average')}
       </div>
-      ${ct && html`<div class="card pad rc-trend ${ct.good ? 'good' : ct.good === false ? 'bad' : ''}">
-        <b>Cravings ${ct.t}</b> compared with the week before${ct.good ? '. They really do fade 💙' : ct.good === false ? '. Tough weeks happen; SOS is always one tap away.' : '.'}
+      ${ct && html`<div class="rc-trend ${ct.good ? 'good' : ct.good === false ? 'bad' : ''}">
+        <span class="rc-ic">${Icon.pulse()}</span>
+        <p><b>Cravings ${ct.t}</b> on the week before${ct.good ? '. They really do fade.' : ct.good === false ? '. Tough weeks happen, and SOS is always one tap away.' : '.'}</p>
       </div>`}
       ${w.body.length > 0 && html`<${Group} header="What your body did this week">
         ${w.body.slice(0, 6).map((x) => html`<div class="row" key=${x.q.id + x.h}>
