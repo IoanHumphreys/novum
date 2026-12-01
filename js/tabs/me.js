@@ -1,4 +1,4 @@
-// Profile tab: a compact header with stats, then quits, support, friends, body and settings.
+// Profile tab: a compact header with stats, a Progress card (opens the full Progress screen), then quits, support, friends, body and settings.
 // Body, notifications and your data each open in their own sheet so the page stays short.
 import { useState, useEffect, useRef } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
@@ -17,6 +17,7 @@ const openPrivacy = lazyOpen(() => import('../privacy.js'), 'openPrivacy');
 import { replayTour } from '../tour.js';
 import { BadgeShelf, earnedBadges } from '../badges.js';
 import { openPlans } from '../plans.js';
+import { openProgress } from './progress.js';
 const openCredits = lazyOpen(() => import('../credits.js'), 'openCredits');
 import { MyGarden } from '../garden.js';
 import { openLetters } from '../letters.js';
@@ -62,6 +63,19 @@ function StatsStrip({ s }) {
   </div>`;
 }
 
+// Opens the full Progress screen. Shows your mood for the last 14 days as little bars (empty days stay faint).
+function ProgressCard({ s }) {
+  const days = Array.from({ length: 14 }, (_, i) => s.checkins[S.dayKey(S.addDays(new Date(), i - 13))]?.mood ?? null);
+  const logged = days.filter((v) => v != null);
+  const sub = logged.length >= 3 ? 'Your mood over the last 2 weeks' : 'Charts, your week, Rewind and craving patterns';
+  return html`<button class="card find-card prog-card tap" onClick=${openProgress}>
+    <span class="row-ic tinted find-ic" style=${`--c:${TINT.health}`}>${Icon.progress()}</span>
+    <span class="row-main"><span class="row-title">Progress</span><span class="row-sub">${sub}</span></span>
+    ${logged.length >= 3 && html`<span class="prog-spark" aria-hidden="true">${days.map((v) => html`<i class=${v == null ? 'off' : ''} style=${`height:${v == null ? 12 : 20 + v * 16}%`}></i>`)}</span>`}
+    <span class="row-chev">${Icon.chevron()}</span>
+  </button>`;
+}
+
 export function Profile({ s }) {
   const [headerKey, setHeaderKey] = useState(0);
   const refreshProfile = async () => {
@@ -85,6 +99,7 @@ export function Profile({ s }) {
   return html`<${Page} title="Profile" titleRight=${gear} onRefresh=${refreshProfile}>
     <${ProfileHeader} key=${headerKey} s=${s} />
     ${s.quits.length > 0 && html`<${StatsStrip} s=${s} />`}
+    <section class="group"><${ProgressCard} s=${s} /></section>
     <section class="group"><${MyGarden} s=${s} waterers=${waterers} /></section>
     <section class="group"><${BadgeShelf} earned=${earnedBadges(s, now)} mine s=${s} /></section>
     <section class="group">

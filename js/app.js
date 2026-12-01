@@ -11,7 +11,7 @@ import { startShareSync, stopShareSync, resetBuddies } from './social.js';
 import { startProfileSync, stopProfileSync } from './profile.js';
 import { Home } from './tabs/home.js';
 import { CheckIn } from './tabs/checkin.js';
-import { Progress } from './tabs/progress.js';
+import { openProgress } from './tabs/progress.js';
 import { Profile } from './tabs/me.js';
 import { Bot, BotAvatar } from './tabs/bot.js';
 import { openActivity, resetActivity, reloadActivityCache, useActivity, ActivityPopup } from './activity.js';
@@ -46,7 +46,6 @@ const TABS = [
   // Bot, the AI coach: a raised round button in the middle, showing the avatar you picked
   { id: 'bot', label: 'Bot', raised: true },
   { id: 'fitness', label: 'Fitness', icon: Icon.dumbbell },
-  { id: 'progress', label: 'Progress', icon: Icon.progress },
   { id: 'profile', label: 'Profile', icon: Icon.profile },
 ];
 
@@ -90,13 +89,16 @@ window.addEventListener('unhandledrejection', (e) => report('promise', e.reason?
 function App({ s }) {
   // #reset comes from "This wasn't me" in a new-login email: when logged in, Profile has the password and devices settings
   // #goals is the old Goals tab (habit reminders still link to it): goals now live in Fitness
-  const initial = location.hash === '#reset' ? 'profile' : location.hash === '#goals' ? 'fitness' : location.hash.slice(1);
+  // #progress is the old Progress tab: it now opens from Profile
+  const startProgress = location.hash === '#progress';
+  const initial = location.hash === '#reset' ? 'profile' : location.hash === '#goals' ? 'fitness' : location.hash === '#progress' ? 'profile' : location.hash.slice(1);
   const [tab, setTab] = useState(TABS.some((t) => t.id === initial) ? initial : 'home');
   useEffect(() => {
     if (initial === 'activity') { history.replaceState(null, '', '#home'); setTimeout(openActivity, 400); }
     if (initial === 'sos') { history.replaceState(null, '', '#home'); setTimeout(openSos, 400); }
     if (initial === 'plan') { history.replaceState(null, '', '#home'); setTimeout(openPlans, 400); }
     if (initial === 'letters') { history.replaceState(null, '', '#home'); setTimeout(openLetters, 400); }
+    if (startProgress) { history.replaceState(null, '', '#profile'); setTimeout(openProgress, 400); }
     if (initial === 'recap') { history.replaceState(null, '', '#home'); setTimeout(openRecap, 400); }
   }, []);
   const scrolls = useRef({});
@@ -126,6 +128,7 @@ function App({ s }) {
       if (h === 'plan') { setTab('home'); history.replaceState(null, '', '#home'); openPlans(); return; }
       if (h === 'letters') { setTab('home'); history.replaceState(null, '', '#home'); openLetters(); return; }
       if (h === 'recap') { setTab('home'); history.replaceState(null, '', '#home'); openRecap(); return; }
+      if (h === 'progress') { setTab('profile'); history.replaceState(null, '', '#profile'); openProgress(); return; }
       if (h === 'goals') { setTab('fitness'); history.replaceState(null, '', '#fitness'); return; }
       if (TABS.some((t) => t.id === h)) setTab(h);
     };
@@ -148,7 +151,7 @@ function App({ s }) {
     window.addEventListener('hashchange', onHash);
     return () => { clearTimeout(t); window.removeEventListener('hashchange', onHash); };
   }, [s.tourDone]);
-  const Screen = { home: Home, checkin: CheckIn, bot: Bot, fitness: Fitness, progress: Progress, profile: Profile }[tab];
+  const Screen = { home: Home, checkin: CheckIn, bot: Bot, fitness: Fitness, profile: Profile }[tab];
   const needCheckin = !s.checkins[S.dayKey()]?.mood;
   // New milestones get a celebration (checked on open, then every minute)
   useEffect(() => {

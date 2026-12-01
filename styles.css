@@ -1403,7 +1403,7 @@ input:autofill { background: transparent; }
 .fl-done b { display: block; font-size: 20px; margin-top: 6px; }
 
 /* ---------- Novum Wrapped ---------- */
-.wr { position: fixed; inset: 0; z-index: 46; color: #fff; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
+.wr { position: fixed; inset: 0; z-index: 55; color: #fff; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: linear-gradient(160deg, var(--c1, #1f6bff), var(--c2, #04060b)); transition: background 0.6s; padding: calc(var(--sat) + 40px) 28px calc(var(--sab) + 90px); animation: screenIn 0.4s var(--spring); }
 .wr-load { font-size: 60px; animation: pulse 1.2s ease-in-out infinite; }
 .wr-bars { position: absolute; top: calc(var(--sat) + 10px); left: 12px; right: 12px; display: flex; gap: 4px; z-index: 3; }
@@ -2401,3 +2401,10 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .bot-hero .bot-aura { margin-bottom: 6px; }
 .bot-hero b { font-size: 20px; }
 .bot-hero small { font-size: 12.5px; color: var(--text-3); max-width: 260px; }
+
+/* Profile: Progress card with a 14-day mood spark */
+.prog-card .row-main { min-width: 0; }
+.prog-spark { display: flex; align-items: flex-end; gap: 2px; height: 30px; width: 62px; flex: none; }
+.prog-spark i { flex: 1; border-radius: 2px; background: #30D158; opacity: .9; min-height: 3px; }
+.prog-spark i.off { background: var(--fill-2); opacity: 1; }
+.prog-sheet > .card:first-child, .prog-sheet > .group:first-child { margin-top: 12px; }

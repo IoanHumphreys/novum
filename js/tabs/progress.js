@@ -1,7 +1,7 @@
-// Progress tab: Rewind, your week, 2027 at a glance (once you have 2027 goals), your numbers, charts and craving patterns.
-import { useState } from '../../vendor/preact-htm.js';
+// Progress (opened from the Profile card as its own screen): Rewind, your week, 2027 at a glance (once you have 2027 goals), your numbers, charts and craving patterns.
+import { useState, useEffect } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
-import { html, haptic, RingStack, Page, Segmented, LineChart, Legend, Icon, lazyOpen } from '../ui.js';
+import { html, haptic, RingStack, openSheet, SheetBar, Segmented, LineChart, Legend, Icon, lazyOpen } from '../ui.js';
 const openRecap = lazyOpen(() => import('../recap.js'), 'openRecap');
 import { CATEGORIES, MOODS } from '../content.js';
 import { DAY, pad2, NEW_YEAR, SLEEP, SLEEP_COLORS } from '../shared.js';
@@ -10,7 +10,18 @@ import { WrappedCard } from '../wrapped-card.js';
 import { iconFor } from '../goal-icons.js';
 
 /* ============ PROGRESS ============ */
-export function Progress({ s, go }) {
+// Its own tall screen, kept up to date as your data changes
+export function openProgress() {
+  openSheet((close) => html`<${SheetBar} title="Progress" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
+    <div class="sheet-body"><${ProgressLive} /></div>`, { tall: true });
+}
+function ProgressLive() {
+  const [s, setS] = useState(S.getState());
+  useEffect(() => S.subscribe(setS), []);
+  return html`<${Progress} s=${s} />`;
+}
+
+function Progress({ s }) {
   const [range, setRange] = useState(30);
   const now = Date.now();
   const goals27 = s.goals.filter((g) => g.period === '2027');
@@ -61,7 +72,7 @@ export function Progress({ s, go }) {
     return { m, pct: c / dim, future: new Date(2027, m, 1) > now };
   });
 
-  return html`<${Page} title="Progress">
+  return html`<div class="prog-sheet">
     <${WrappedCard} s=${s} />
     ${s.quits.length > 0 && html`<button class="card rc-card tap" onClick=${openRecap}>
       <span class="rc-card-ic">📅</span>
@@ -122,7 +133,7 @@ export function Progress({ s, go }) {
     </section>`}
 
     <${CravingPatterns} s=${s} />
-  <//>`;
+  </div>`;
 }
 
 /* ============ YOUR NUMBERS ============ */

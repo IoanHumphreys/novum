@@ -5,7 +5,6 @@ import { html, haptic, Icon, Ring, useNow, openSheet, closeAllSheets, SheetBar, 
 import { HEALTH_NOTE, healthFor, ADDICTIONS, addictionByKind, TRIGGERS, minutesFor, MINUTES_RANGE } from './content.js';
 import { openShareSheet, cardFor } from './celebrate.js';
 import { DAY, fmtLeft, confirmSheet, milestoneInfo, CostField } from './shared.js';
-import { Progress } from './tabs/progress.js';
 import { openSos } from './sos.js';
 
 // A name someone types for their own quit starts with a capital: "mushrooms" → "Mushrooms"

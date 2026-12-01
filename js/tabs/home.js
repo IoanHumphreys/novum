@@ -4,6 +4,7 @@ import { useState } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
 import { GoalIcon } from '../goal-icons.js';
 import { html, haptic, useNow, Icon, Ring, openSheet, SheetBar, Page, Segmented, Group, Legend, lazyOpen } from '../ui.js';
+import { openProgress } from './progress.js';
 // The workout logger loads only when a workout is started from Home
 const startWorkout = lazyOpen(() => import('../fitness/logger.js'), 'startWorkout');
 const openLogger = lazyOpen(() => import('../fitness/logger.js'), 'openLogger');
@@ -212,7 +213,7 @@ export function Home({ s, go }) {
         <div class="ny-s">Pick goals for health, fitness, money and study. Start with ideas made for you.</div>
         <span class="btn btn-primary sm">See ideas</span>
       </button>`
-    : html`<button class="card ny-card tap" onClick=${() => go('progress')}>
+    : html`<button class="card ny-card tap" onClick=${openProgress}>
         <div class="ny-year">2027</div><div class="ny-t">See your year at a glance</div><span class="btn btn-primary sm">Open</span>
       </button>`}
   <//>`;
