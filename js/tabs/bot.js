@@ -265,6 +265,14 @@ export function Rich({ text }) {
 
 function Message({ s, m, onRetry, look, last, onSuggest }) {
   const [picking, setPicking] = useState(false);
+  // Tapping anywhere outside the open reaction picker closes it
+  const acts = useRef(null);
+  useEffect(() => {
+    if (!picking) return undefined;
+    const off = (e) => { if (!acts.current?.contains(e.target)) setPicking(false); };
+    document.addEventListener('pointerdown', off, true);
+    return () => document.removeEventListener('pointerdown', off, true);
+  }, [picking]);
   const react = (e) => { haptic(8); S.update((d) => { const x = d.bot.chat.find((y) => y.id === m.id); if (x) x.react = x.react === e ? undefined : e; }); setPicking(false); };
   if (m.role === 'me') {
     return html`<div class="bot-msg me">
@@ -282,7 +290,7 @@ function Message({ s, m, onRetry, look, last, onSuggest }) {
       <div class="bot-text"><${Rich} text=${m.text} /></div>
       ${m.help && html`<${HelpCard} kind=${m.help} />`}
       ${m.acts?.length > 0 && html`<${Actions} s=${s} m=${m} />`}
-      <div class="bot-acts">
+      <div class="bot-acts" ref=${acts}>
         ${m.react && !picking && html`<button class="bot-mine" onClick=${() => setPicking(true)} aria-label=${`Your reaction ${m.react}. Change it`}>${m.react}</button>`}
         ${picking
           ? html`<div class="bot-pick" role="group" aria-label="React">${MY_REACTIONS.map((e) => html`<button class=${m.react === e ? 'on' : ''} onClick=${() => react(e)} aria-label=${`React ${e}`}>${e}</button>`)}</div>`
