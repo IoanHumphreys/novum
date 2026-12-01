@@ -5,8 +5,8 @@ import * as S from '../store.js';
 import { GoalIcon } from '../goal-icons.js';
 import { html, haptic, Icon, Page, openSheet, SheetBar } from '../ui.js';
 import { MOODS, MOOD_COLORS } from '../content.js';
-import { pad2, typeText, toggleTick, NoteBox, SLEEP, SLEEP_COLORS } from '../shared.js';
-import { SosButton } from '../sos.js';
+import { pad2, typeText, toggleTick, NoteBox, SLEEP, SLEEP_COLORS, MoodFace } from '../shared.js';
+import { openSos } from '../sos.js';
 
 const cravingWord = (v) => (v == null ? 'Not logged' : v === 0 ? 'None' : v <= 3 ? 'Mild' : v <= 6 ? 'Noticeable' : v <= 8 ? 'Strong' : 'Intense');
 // Craving colour: green when calm, through amber, to red when intense
@@ -46,14 +46,14 @@ export function CheckIn({ s }) {
       ${sec(isToday ? 'How are you feeling?' : 'How were you feeling?', mood ? html`<span class="ci-done">${Icon.check()} ${isToday ? 'Checked in' : 'Logged'}</span>` : '', html`
         <div class="ci-moods ${mood ? 'picked' : ''}">
           ${MOODS.map((m, i) => html`<button key=${m.v} class="ci-m ${mood === m.v ? 'on' : ''}" style=${`--c:${MOOD_COLORS[i]}`} onClick=${() => { haptic(10); set({ mood: m.v }); }} aria-pressed=${mood === m.v}>
-            <span class="ci-m-e">${m.e}</span><span class="ci-m-l">${m.l}</span></button>`)}
+            <${MoodFace} level=${m.v} /><span class="ci-m-l">${m.l}</span></button>`)}
         </div>`)}
 
       ${s.quits.length > 0 && sec('Cravings', '0 none · 10 strongest', s.quits.map((q) => {
         const v = entry[q.id];
         const c = cravingColor(v);
         return html`<div class="ci-crave" key=${q.id} style=${`--c:${c}`}>
-          <div class="ci-crave-top"><span>${q.emoji} ${q.label}</span><span class="ci-crave-v ${v == null ? 'unset' : ''}">${v == null ? 'Slide to log' : html`<b>${v}</b> ${cravingWord(v)}`}</span></div>
+          <div class="ci-crave-top"><span>${q.label}</span><span class="ci-crave-v ${v == null ? 'unset' : ''}">${v == null ? 'Slide to log' : html`<b>${v}</b> ${cravingWord(v)}`}</span></div>
           <input type="range" min="0" max="10" step="1" value=${v ?? 0} style=${`--c:${c};--p:${((v ?? 0) / 10) * 100}%`}
             class="ci-range ${v == null ? 'unset' : ''}" aria-label=${`${q.label} craving`}
             onInput=${(e) => { const n = +e.target.value; if (n !== v) { haptic(4); set({ [q.id]: n }); } }} />
@@ -77,7 +77,11 @@ export function CheckIn({ s }) {
       })}</div>`)}
     </div>
 
-    ${s.quits.length > 0 && html`<div class="ci-sos"><${SosButton} compact /></div>`}
+    ${s.quits.length > 0 && html`<button class="card ci-sos tap" onClick=${() => { haptic(); openSos(); }}>
+      <span class="row-ic tinted" style="--c:#FF9F0A">${Icon.lifebuoy()}</span>
+      <span class="row-main"><span class="row-title">Having a craving?</span><span class="row-sub">Breathe through it with SOS</span></span>
+      <span class="row-chev">${Icon.chevron()}</span>
+    </button>`}
 
     <${WeekStrip} s=${s} day=${day} onPick=${pick} />
   <//>`;
@@ -97,7 +101,7 @@ function WeekStrip({ s, day, onPick }) {
         return html`<button key=${k} class=${`ci-wd ${k === day ? 'sel' : ''} ${m ? 'has' : ''}`} style=${m ? `--c:${MOOD_COLORS[m - 1]}` : ''}
           onClick=${() => { haptic(); onPick(k); }} aria-label=${`${S.fmtDate(k, { weekday: 'long', day: 'numeric', month: 'long' })}${m ? `, ${MOODS[m - 1].l}` : ', no check-in'}`}>
           <small>${S.fmtDate(k, { weekday: 'short' }).slice(0, 1)}</small>
-          <i>${m ? MOODS[m - 1].e : ''}</i>
+          <i></i>
           <b>${S.parseDay(k).getDate()}</b>
         </button>`;
       })}

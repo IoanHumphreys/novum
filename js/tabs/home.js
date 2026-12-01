@@ -8,13 +8,13 @@ import { openProgress } from './progress.js';
 // The workout logger loads only when a workout is started from Home
 const startWorkout = lazyOpen(() => import('../fitness/logger.js'), 'startWorkout');
 const openLogger = lazyOpen(() => import('../fitness/logger.js'), 'openLogger');
-import { MILESTONES, healthFor, MOODS, WISH_IDEAS, SLOGAN, ADDICTIONS } from '../content.js';
+import { MILESTONES, healthFor, MOODS, MOOD_COLORS, WISH_IDEAS, SLOGAN, ADDICTIONS } from '../content.js';
 import { InstallBanner } from '../install.js';
 import { BuddiesSection, refreshBuddies } from '../social.js';
 import { ActivityBell, refreshActivity } from '../activity.js';
 import { Avatar } from '../profile.js';
 import { syncNow } from '../sync.js';
-import { DAY, pad2, NEW_YEAR, fmtLeft, RING_LABEL, ringLeft, milestoneInfo, firstName, stageInfo, areaIcon, typeText, toggleTick } from '../shared.js';
+import { DAY, pad2, NEW_YEAR, fmtLeft, RING_LABEL, ringLeft, milestoneInfo, firstName, stageInfo, areaIcon, typeText, toggleTick, MoodFace } from '../shared.js';
 import { openNewYear } from './goals.js';
 import { openAddQuit, openQuitEditor, openTimeline, openSlip } from '../quits.js';
 import { openSos, openReasons } from '../sos.js';
@@ -172,11 +172,11 @@ export function Home({ s, go }) {
       <h2 class="group-h">Today</h2>
       <button class="card checkin-card tap" onClick=${() => go('checkin')}>
         ${ci && ci.mood ? html`
-          <span class="cc-emoji">${MOODS[ci.mood - 1].e}</span>
+          <span class="cc-face" style=${`--c:${MOOD_COLORS[ci.mood - 1]}`}><${MoodFace} level=${ci.mood} /></span>
           <span class="cc-main"><b>Checked in · feeling ${MOODS[ci.mood - 1].l.toLowerCase()}</b>
             <span>${s.quits.map((q) => `${q.label} craving ${ci[q.id] ?? '–'}/10`).join(' · ')}</span></span>`
         : html`
-          <span class="cc-emoji pulse">✍️</span>
+          <span class="row-ic tinted cc-ic" style="--c:#3B9BFF">${Icon.checkin()}</span>
           <span class="cc-main"><b>How are you today?</b><span>Log mood, cravings and sleep. It takes 20 seconds.</span></span>`}
         <span class="row-chev">${Icon.chevron()}</span>
       </button>

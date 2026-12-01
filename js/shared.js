@@ -129,3 +129,14 @@ export function DobPicker({ value, onChange }) {
     ${sel('Year', y, years.map((v) => ({ v: String(v), t: String(v) })), (v) => emit(v, m, d), 'dob-y')}
   </div>`;
 }
+
+// Mood as a simple drawn face (same style as the sleep moons): the mouth goes from a frown (Awful) to a big smile (Great).
+// Coloured by CSS: grey until it's the one picked (Check-in), or in the mood's colour via --c (Home).
+const MOUTHS = ['M8 16.6q4-3.6 8 0', 'M8.6 16q3.4-1.8 6.8 0', 'M8.6 15.4h6.8', 'M8.6 14.4q3.4 2.6 6.8 0', 'M8 13.8q4 4.6 8 0'];
+export function MoodFace({ level }) {
+  return html`<svg class="ci-face" viewBox="0 0 24 24" aria-hidden="true">
+    <circle class="cf-head" cx="12" cy="12" r="9" />
+    <circle class="cf-eye" cx="9" cy="10" r="1.2" /><circle class="cf-eye" cx="15" cy="10" r="1.2" />
+    <path class="cf-mouth" d=${MOUTHS[level - 1]} />
+  </svg>`;
+}

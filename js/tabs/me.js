@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
 import { html, haptic, capName, useNow, Icon, openSheet, closeAllSheets, SheetBar, Page, Toggle, Group, Row, Field, toast, Skeleton, lazyOpen } from '../ui.js';
-import { healthFor, ADDICTIONS, SLOGAN } from '../content.js';
+import { healthFor, ADDICTIONS, SLOGAN, MOODS, MOOD_COLORS } from '../content.js';
 import { pushConfigured, pushSupported, isStandalone, isIOS, permission, blockedMessage, enablePush, disablePush, stopPushSync, deviceState } from '../push.js';
 import * as A from '../api.js';
 import { stopSync, flush, forgetMeta, syncStatus, onSyncStatus, syncNow } from '../sync.js';
@@ -63,15 +63,18 @@ function StatsStrip({ s }) {
   </div>`;
 }
 
-// Opens the full Progress screen. The little bars are your mood over the last 14 days (empty days stay faint).
+// Opens the full Progress screen: your last 7 days as mood dots (the same as Your week), and one line about the week
 function ProgressCard({ s }) {
-  const days = Array.from({ length: 14 }, (_, i) => s.checkins[S.dayKey(S.addDays(new Date(), i - 13))]?.mood ?? null);
-  const logged = days.filter((v) => v != null);
-  return html`<button class="card find-card prog-card tap" onClick=${openProgress}>
-    <span class="row-ic tinted find-ic" style=${`--c:${TINT.health}`}>${Icon.progress()}</span>
-    <span class="row-main"><span class="row-title">Progress</span><span class="row-sub">Rewind, your week, charts and craving patterns</span></span>
-    ${logged.length >= 3 && html`<span class="prog-spark" aria-hidden="true">${days.map((v) => html`<i class=${v == null ? 'off' : ''} style=${`height:${v == null ? 12 : 20 + v * 16}%`}></i>`)}</span>`}
-    <span class="row-chev">${Icon.chevron()}</span>
+  const days = Array.from({ length: 7 }, (_, i) => { const d = S.addDays(new Date(), i - 6); return { d, mood: s.checkins[S.dayKey(d)]?.mood || 0 }; });
+  const moods = days.map((x) => x.mood).filter(Boolean);
+  const avg = moods.length ? MOODS[Math.round(moods.reduce((a, b) => a + b, 0) / moods.length) - 1] : null;
+  const beaten = s.cravings.filter((c) => c.beaten && c.t > Date.now() - 7 * 864e5).length;
+  const line = [beaten && `${beaten} ${beaten === 1 ? 'craving' : 'cravings'} beaten`, avg && `mood ${avg.l}`].filter(Boolean).join(' · ') || 'Charts, your week and Rewind';
+  return html`<button class="card prog-card tap" onClick=${openProgress} aria-label="Progress">
+    <div class="pc-top"><b>Progress</b><span class="row-chev">${Icon.chevron()}</span></div>
+    <div class="pc-days" aria-hidden="true">${days.map(({ d, mood }, i) => html`<div key=${i} class="pc-day ${i === 6 ? 'today' : ''}">
+      <small>${d.toLocaleDateString('en-GB', { weekday: 'narrow' })}</small><i class=${mood ? 'has' : ''} style=${mood ? `--c:${MOOD_COLORS[mood - 1]}` : ''}></i></div>`)}</div>
+    <div class="pc-line">${line}</div>
   </button>`;
 }
 
@@ -98,8 +101,8 @@ export function Profile({ s }) {
   return html`<${Page} title="Profile" titleRight=${gear} onRefresh=${refreshProfile}>
     <${ProfileHeader} key=${headerKey} s=${s} />
     ${s.quits.length > 0 && html`<${StatsStrip} s=${s} />`}
-    <section class="group"><${ProgressCard} s=${s} /></section>
     <section class="group"><${MyGarden} s=${s} waterers=${waterers} /></section>
+    <section class="group"><${ProgressCard} s=${s} /></section>
     <section class="group"><${BadgeShelf} earned=${earnedBadges(s, now)} mine s=${s} /></section>
     <section class="group">
       <button class="card find-card tap" onClick=${() => openPeople('discover')}>

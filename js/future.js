@@ -2,7 +2,7 @@
 // a look ahead at the money and health you'll have gained in 6 months or a year if you keep going.
 import { useState } from '../vendor/preact-htm.js';
 import * as S from './store.js';
-import { html, haptic, useNow, Segmented, openSheet, SheetBar } from './ui.js';
+import { html, haptic, useNow, Segmented, openSheet, SheetBar, Icon } from './ui.js';
 import { MILESTONES, healthFor, tipsFor, minutesFor } from './content.js';
 
 const DAY = 864e5;
@@ -58,18 +58,18 @@ export function FutureYou({ s }) {
     <div class="card fy-card">
       <p class="fy-when">On <b>${date}</b>, if you keep going:</p>
       <div class="fy-stats">
-        ${p.savedThen > 0 && html`<div class="fy-stat fy-saved"><span class="fy-k">💷 Saved</span><b>${S.money(p.savedThen, 0)}</b><small>+${S.money(p.gain, 0)} from today</small></div>`}
-        <div class="fy-stat fy-free"><span class="fy-k">🗓️ Free for</span><b>${p.days} days</b><small>${p.milestones.length ? `${p.milestones[p.milestones.length - 1].m.label} badge earned` : 'and counting'}</small></div>
+        ${p.savedThen > 0 && html`<div class="fy-stat fy-saved"><span class="fy-k"><span class="fy-kic" style="--c:#30D158">${Icon.pound()}</span>Saved</span><b>${S.money(p.savedThen, 0)}</b><small>+${S.money(p.gain, 0)} from today</small></div>`}
+        <div class="fy-stat fy-free"><span class="fy-k"><span class="fy-kic" style="--c:#3B9BFF">${Icon.calendar()}</span>Free for</span><b>${p.days} days</b><small>${p.milestones.length ? `${p.milestones[p.milestones.length - 1].m.label} badge earned` : 'and counting'}</small></div>
       </div>
       ${show.length > 0 && html`<div class="fy-list">
         <div class="fy-lh">What your body will have done</div>
         ${show.map(({ q, x }) => html`<div class="fy-row" key=${q.id + x.h}>
-          <span class="fy-ic tint-ic" style="--c:${q.color}">${q.emoji}</span>
+          <span class="fy-dot" style="--c:${q.color}"></span>
           <span class="fy-main"><b>${x.title}</b><span>${x.text}</span></span>
         </div>`)}
         ${p.unlocks.length > show.length && html`<div class="fy-more">and ${p.unlocks.length - show.length} more changes before that</div>`}
       </div>`}
-      ${p.wishes.length > 0 && html`<div class="fy-wish">🎁 Enough for ${p.wishes[p.wishes.length - 1].emoji} <b>${p.wishes[p.wishes.length - 1].name}</b>${p.wishes.length > 1 ? ` and ${p.wishes.length - 1} more on your list` : ''}</div>`}
+      ${p.wishes.length > 0 && html`<div class="fy-wish"><span class="fy-kic" style="--c:#FFD60A">${Icon.gift()}</span><span>Enough for <b>${p.wishes[p.wishes.length - 1].name}</b>${p.wishes.length > 1 ? ` and ${p.wishes.length - 1} more on your list` : ''}</span></div>`}
     </div>
     <p class="group-f">Based on what you used to spend. Health changes are typical timings, not medical advice.</p>
   </section>`;
@@ -97,7 +97,7 @@ export function TimeReclaimed({ s }) {
   return html`<section class="group">
     <h2 class="group-h">Time reclaimed</h2>
     <button class="card time-card tap" onClick=${openTimeSheet}>
-      <div class="tc-big"><span class="tc-ic" aria-hidden="true">⏳</span><b>${r.hours >= 10 ? Math.round(r.hours) : r.hours.toFixed(1)}</b><span>hours of your life back</span></div>
+      <div class="tc-big"><span class="tc-ic row-ic tinted" style="--c:#5AC8FA" aria-hidden="true">${Icon.clock()}</span><b>${r.hours >= 10 ? Math.round(r.hours) : r.hours.toFixed(1)}</b><span>hours of your life back</span></div>
       <div class="tc-sub">About ${hm(r.perDay)} a day you’re not spending on it. ${compare(r.hours)}</div>
     </button>
   </section>`;
