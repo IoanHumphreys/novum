@@ -2616,3 +2616,15 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .cc-ic { width: 40px; height: 40px; border-radius: 12px; }
 .tc-ic.row-ic { width: 32px; height: 32px; border-radius: 10px; font-size: inherit; }
 .tc-ic.row-ic .ic { width: 18px; height: 18px; }
+
+/* Check-in cravings: a tap bar of 0 to 10. Tap a step and the bar fills up to it in the craving's colour (green when calm,
+   through amber, to red); the number and word sit above. */
+.ci-bar { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
+.ci-seg { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 2px 0; transition: transform .2s var(--bounce); }
+.ci-seg i { display: block; width: 100%; height: 26px; border-radius: 7px; background: var(--fill); transition: background .2s, opacity .2s; }
+.ci-seg.on i { background: var(--c); opacity: .55; }
+.ci-seg.cur i { opacity: 1; }
+.ci-seg small { font-size: 11.5px; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.ci-seg.cur small { color: var(--text); }
+.ci-seg:active { transform: scale(.9); }
+.ci-crave-top { margin-bottom: 10px; }

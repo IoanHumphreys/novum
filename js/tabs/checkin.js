@@ -53,10 +53,12 @@ export function CheckIn({ s }) {
         const v = entry[q.id];
         const c = cravingColor(v);
         return html`<div class="ci-crave" key=${q.id} style=${`--c:${c}`}>
-          <div class="ci-crave-top"><span>${q.label}</span><span class="ci-crave-v ${v == null ? 'unset' : ''}">${v == null ? 'Slide to log' : html`<b>${v}</b> ${cravingWord(v)}`}</span></div>
-          <input type="range" min="0" max="10" step="1" value=${v ?? 0} style=${`--c:${c};--p:${((v ?? 0) / 10) * 100}%`}
-            class="ci-range ${v == null ? 'unset' : ''}" aria-label=${`${q.label} craving`}
-            onInput=${(e) => { const n = +e.target.value; if (n !== v) { haptic(4); set({ [q.id]: n }); } }} />
+          <div class="ci-crave-top"><span>${q.label}</span><span class="ci-crave-v ${v == null ? 'unset' : ''}">${v == null ? 'Tap to log' : html`<b>${v}</b> ${cravingWord(v)}`}</span></div>
+          <div class="ci-bar" role="radiogroup" aria-label=${`${q.label} craving, 0 none to 10 strongest`}>
+            ${Array.from({ length: 11 }, (_, n) => html`<button key=${n} class="ci-seg ${v != null && n <= v ? 'on' : ''} ${v === n ? 'cur' : ''}"
+              role="radio" aria-checked=${v === n} aria-label=${`${n}, ${cravingWord(n)}`}
+              onClick=${() => { haptic(6); set({ [q.id]: n }); }}><i></i><small>${n}</small></button>`)}
+          </div>
         </div>`;
       }))}
 
