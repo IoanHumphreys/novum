@@ -317,7 +317,8 @@ export function LineChart({ series, keys, yMin = 0, yMax = 10, yTicks = [0, 5, 1
   const w = useWidth(ref);
   const [hover, setHover] = useState(null);
   const multi = series.length > 1;
-  const P = { l: 30, r: multi ? 44 : 12, t: 12, b: 24 };
+  const longest = Math.max(...yTicks.map((t) => String(yFmt(t)).length));
+  const P = { l: Math.max(30, 14 + longest * 7), r: multi ? 44 : 12, t: 12, b: 24 };
   const iw = Math.max(10, w - P.l - P.r), ih = height - P.t - P.b;
   const n = keys.length;
   const x = (i) => P.l + (n <= 1 ? iw / 2 : (i / (n - 1)) * iw);
@@ -325,6 +326,28 @@ export function LineChart({ series, keys, yMin = 0, yMax = 10, yTicks = [0, 5, 1
   const pathFor = (vals) => {
     let d = '', pen = false;
     vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`; pen = true; });
+    return d;
+  };
+  // Renu's ('ai') line: one smooth curve through every logged day, gaps skipped (Catmull-Rom turned into Béziers)
+  const smoothFor = (vals) => {
+    const pts = vals.map((v, i) => (v == null ? null : [x(i), y(v)])).filter(Boolean);
+    if (pts.length < 2) return { d: '', pts };
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i]; const p1 = pts[i]; const p2 = pts[i + 1]; const p3 = pts[i + 2] || p2;
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += `C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    return { d, pts };
+  };
+  const smoothArea = (vals) => { const { d, pts } = smoothFor(vals); return d ? `${d}L${pts[pts.length - 1][0].toFixed(1)},${(P.t + ih).toFixed(1)}L${pts[0][0].toFixed(1)},${(P.t + ih).toFixed(1)}Z` : ''; };
+  // The shape under a line, down to the bottom of the chart (one piece per unbroken run of days)
+  const areaFor = (vals) => {
+    let d = ''; let run = [];
+    const close = () => { if (run.length > 1) d += `M${x(run[0]).toFixed(1)},${(P.t + ih).toFixed(1)}${run.map((i) => `L${x(i).toFixed(1)},${y(vals[i]).toFixed(1)}`).join('')}L${x(run[run.length - 1]).toFixed(1)},${(P.t + ih).toFixed(1)}Z`; run = []; };
+    vals.forEach((v, i) => { if (v == null) close(); else run.push(i); });
+    close();
     return d;
   };
   const lastIdx = (vals) => { for (let i = vals.length - 1; i >= 0; i--) if (vals[i] != null) return i; return -1; };
@@ -342,10 +365,12 @@ export function LineChart({ series, keys, yMin = 0, yMax = 10, yTicks = [0, 5, 1
       onPointerMove=${onMove} onPointerDown=${onMove} onPointerLeave=${() => setHover(null)} onTouchMove=${onMove} onTouchEnd=${() => setHover(null)}>
       ${yTicks.map((t) => html`<g><line x1=${P.l} x2=${P.l + iw} y1=${y(t)} y2=${y(t)} class="grid" /><text x=${P.l - 8} y=${y(t) + 4} class="axis" text-anchor="end">${yFmt(t)}</text></g>`)}
       ${xl.map((i) => html`<text x=${x(i)} y=${height - 6} class="axis" text-anchor=${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}>${fmtDate(keys[i], { day: 'numeric', month: 'short' })}</text>`)}
-      <defs><linearGradient id="aiLine" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5AC8FA" /><stop offset="1" stop-color="#A26BFF" /></linearGradient></defs>
-      ${series.map((s) => html`<path d=${pathFor(s.values)} fill="none" stroke=${s.color === 'ai' ? 'url(#aiLine)' : s.color} stroke-width=${s.color === 'ai' ? 2.5 : 2} stroke-linejoin="round" stroke-linecap="round" />`)}
+      <defs><linearGradient id="aiLine" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5AC8FA" /><stop offset="1" stop-color="#A26BFF" /></linearGradient>
+        <linearGradient id="aiFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7F8CFF" stop-opacity="0.32" /><stop offset="1" stop-color="#5AC8FA" stop-opacity="0" /></linearGradient></defs>
+      ${series.filter((s) => s.color === 'ai').map((s) => html`<path class="ai-area" d=${smoothArea(s.values)} fill="url(#aiFill)" stroke="none" />`)}
+      ${series.map((s) => html`<path d=${s.color === 'ai' ? smoothFor(s.values).d : pathFor(s.values)} fill="none" class=${s.color === 'ai' ? 'ai-line' : ''} stroke=${s.color === 'ai' ? 'url(#aiLine)' : s.color} stroke-width=${s.color === 'ai' ? 2.5 : 2} stroke-linejoin="round" stroke-linecap="round" />`)}
       ${series.map((s) => s.values.map((v, i) => {
-        const isolated = v != null && s.values[i - 1] == null && s.values[i + 1] == null;
+        const isolated = v != null && (s.color === 'ai' ? s.values.filter((z) => z != null).length === 1 : s.values[i - 1] == null && s.values[i + 1] == null);
         return isolated ? html`<circle cx=${x(i)} cy=${y(v)} r="4" fill=${s.color === 'ai' ? '#7FA2FF' : s.color} stroke="var(--card)" stroke-width="2" />` : null;
       }))}
       ${multi && endLabels(series, lastIdx, x, y, P.t + 4, P.t + ih + 4).map((l) => html`<text x=${l.x + 6} y=${l.y} class="dlabel">${l.name}</text>`)}

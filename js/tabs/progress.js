@@ -78,7 +78,19 @@ function Progress({ s }) {
   // chart data
   const keys = Array.from({ length: range }, (_, i) => S.dayKey(S.addDays(new Date(), i - range + 1)));
   const moodVals = keys.map((k) => s.checkins[k]?.mood ?? null);
-  const cravSeries = s.quits.map((q) => ({ name: q.label, color: q.color, values: keys.map((k) => s.checkins[k]?.[q.id] ?? null) }));
+  // One quit: the craving line in Renu's colours too. Several: each keeps its own colour so they can be told apart.
+  const cravSeries = s.quits.map((q) => ({ name: q.label, color: s.quits.length === 1 ? 'ai' : q.color, values: keys.map((k) => s.checkins[k]?.[q.id] ?? null) }));
+  // Mood this period against the one before, in words
+  const moodLine = (() => {
+    const vals = moodVals.filter((v) => v != null);
+    if (vals.length < 3) return null;
+    const a = vals.reduce((x, y) => x + y, 0) / vals.length;
+    const prev = Array.from({ length: range }, (_, i) => s.checkins[S.dayKey(S.addDays(new Date(), i - 2 * range + 1))]?.mood).filter((v) => v != null);
+    const word = (v) => (MOODS[Math.round(v) - 1]?.l || '').toLowerCase();
+    if (prev.length < 3) return `Your mood has averaged ${word(a)} over these ${range} days.`;
+    const b = prev.reduce((x, y) => x + y, 0) / prev.length;
+    return Math.abs(a - b) < 0.25 ? `Your mood has held steady around ${word(a)}.` : a > b ? `Your mood is up on the ${range} days before, averaging ${word(a)}.` : `Your mood is a little lower than the ${range} days before. Go gently.`;
+  })();
 
   // insight: avg craving, first 7 logged days vs last 7
   const insight = (() => {
@@ -158,6 +170,7 @@ function Progress({ s }) {
       <div class="card chart-card">
         <${LineChart} keys=${keys} series=${[{ name: 'Mood', color: 'ai', values: moodVals }]} yMin=${1} yMax=${5} yTicks=${[1, 3, 5]}
           yFmt=${(v) => MOODS[Math.round(v) - 1]?.l ?? v} height=${170} />
+        ${moodLine && html`<p class="insight">${moodLine}</p>`}
       </div>
     </section>
 

@@ -101,6 +101,9 @@ function Logger({ close }) {
   const a = s.fitness.active;
   if (!a) return html`<${SheetBar} title="Workout" right=${html`<button class="link b" onClick=${close}>Done</button>`} /><div class="sheet-body"><p class="muted center pad">No workout in progress.</p></div>`;
   const doneSets = a.ex.reduce((n, e) => n + e.sets.filter((x) => x.d).length, 0);
+  const totalSets = a.ex.reduce((n, e) => n + e.sets.length, 0);
+  // The exercise you're on: the first with a set still to do
+  const currentEx = a.ex.findIndex((e) => e.sets.some((x) => !x.d));
   const addEx = () => pickExercises((ids) => { act((w) => { ids.forEach((x) => w.ex.push({ x, sets: [{}, {}, {}] })); }); });
   const discard = () => confirmSheet({
     title: 'Discard workout', text: 'Throw this workout away? Nothing from it will be saved.', confirm: 'Discard Workout',
@@ -130,7 +133,8 @@ function Logger({ close }) {
       <input class="fx-name" value=${a.name} maxlength="40" aria-label="Workout name" onChange=${(e) => act((w) => { w.name = e.target.value.trim().slice(0, 40) || w.name; })} />
       <div class="fx-meta"><span>${S.fmtDate(new Date(a.start), { weekday: 'long', day: 'numeric', month: 'long' })} · ${doneSets} set${doneSets === 1 ? '' : 's'} done</span>
         <button class="chip fx-rest-chip" aria-label="Rest time between sets, tap to change" onClick=${() => { haptic(); const opts = [60, 90, 120, 180]; const cur = s.fitness.rest || 90; S.update((d) => { d.fitness.rest = opts[(opts.indexOf(cur) + 1) % opts.length]; }); }}>${Icon.clock()} Rest ${(s.fitness.rest || 90) < 120 ? `${s.fitness.rest || 90} s` : `${(s.fitness.rest || 90) / 60} min`}</button></div>
-      ${a.ex.map((e, i) => html`<${ExerciseCard} key=${`${e.x}-${i}`} e=${e} i=${i} s=${s} count=${a.ex.length} />`)}
+      ${totalSets > 0 && html`<div class="fx-prog" aria-label=${`${doneSets} of ${totalSets} sets done`}><i style=${`width:${(doneSets / totalSets) * 100}%`}></i></div>`}
+      ${a.ex.map((e, i) => html`<${ExerciseCard} key=${`${e.x}-${i}`} e=${e} i=${i} s=${s} count=${a.ex.length} current=${i === currentEx} />`)}
       ${!a.ex.length && html`<p class="muted center pad">Add your first exercise to get going.</p>`}
       <button class="btn btn-tinted block" onClick=${addEx}>${Icon.plus()} Add Exercises</button>
       <button class="btn btn-plain danger block" onClick=${discard}>Discard Workout</button>
@@ -139,7 +143,7 @@ function Logger({ close }) {
     <${RestBar} restEnd=${a.restEnd} rest=${s.fitness.rest || 90} />`;
 }
 
-function ExerciseCard({ e, i, s, count }) {
+function ExerciseCard({ e, i, s, count, current }) {
   const ex = exById(e.x, s);
   const prev = lastSets(s, e.x);
   const t = ex.t;
@@ -153,7 +157,7 @@ function ExerciseCard({ e, i, s, count }) {
       <button class="row tap danger" onClick=${() => { c(); act((w) => { w.ex.splice(i, 1); }); }}><span class="row-main"><span class="row-title">Remove from workout</span></span></button>
     </div></div>`);
   const cols = t === 't' ? ['kg', 'Secs'] : t === 'b' ? ['+kg', 'Reps'] : ['kg', 'Reps'];
-  return html`<div class="card fx-ex">
+  return html`<div class=${`card fx-ex ${current ? 'ai-card on-now' : ''}`}>
     <div class="fx-ex-h">
       <button class="fx-ex-name" onClick=${() => openExercise(e.x)}><${ExIcon} e=${ex} /><span><b>${ex.n}</b>${e.reps && html`<small>Target ${e.reps}${/\d$/.test(e.reps) && t !== 't' ? ' reps' : ''}</small>`}</span></button>
       <button class="icon-btn muted" aria-label="More" onClick=${more}>•••</button>

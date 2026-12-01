@@ -2923,7 +2923,7 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 /* ---------- Fitness: the Start Workout card, AI-native (v124): a slow light travels round its edge and a soft aurora
    drifts inside, in Renu's blues and violet. Calm, not a wash: it moves slowly and stays faint. ---------- */
 .fx-hero { isolation: isolate; }
-.fx-hero > * { position: relative; z-index: 1; }
+.fx-hero > :not(.tap-glow) { position: relative; z-index: 1; }
 .fx-hero::before {
   content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 2;
   background: conic-gradient(from var(--spin, 0deg), rgba(90, 200, 250, 0.75), rgba(162, 107, 255, 0.6), rgba(59, 155, 255, 0.08) 40%, rgba(59, 155, 255, 0.08) 70%, rgba(90, 200, 250, 0.75));
@@ -2976,7 +2976,7 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 /* ---------- Renuvia Rewind cards, AI-native like Start Workout (v125): a dark card, a slow light round the edge and a faint
    aurora inside, instead of the bright blue-pink gradient ---------- */
 .wr-tease, .wr-card { background: var(--card); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08); isolation: isolate; color: var(--text); }
-.wr-tease > *, .wr-card > * { position: relative; z-index: 1; }
+.wr-tease > :not(.tap-glow), .wr-card > :not(.tap-glow) { position: relative; z-index: 1; }
 .wr-tease-glow { display: none; }
 .wr-tease::before, .wr-card::before {
   content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 2;
@@ -3002,7 +3002,7 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 /* ---------- AI-native card, shared (v126): a dark card, a slow light round the edge, a faint aurora inside.
    Used by Build it with Renu and Renu's take (Start Workout and Rewind have their own copies above). ---------- */
 .ai-card { position: relative; overflow: hidden; isolation: isolate; background: var(--card); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
-.ai-card > * { position: relative; z-index: 1; }
+.ai-card > :not(.tap-glow) { position: relative; z-index: 1; }
 .ai-card::before {
   content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 2;
   background: conic-gradient(from var(--spin, 0deg), rgba(90, 200, 250, 0.75), rgba(162, 107, 255, 0.6), rgba(59, 155, 255, 0.08) 40%, rgba(59, 155, 255, 0.08) 70%, rgba(90, 200, 250, 0.75));
@@ -3060,3 +3060,29 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .dayone-card { gap: 14px; }
 .checkin-card .cc-main span, .dayone-card .cc-main span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .checkin-card .cc-main, .dayone-card .cc-main { min-width: 0; }
+
+/* ---------- Progress charts, AI-native (v127) ---------- */
+.chart .ai-line { filter: drop-shadow(0 0 5px rgba(127, 140, 255, 0.55)); }
+.chart .ai-area { animation: aiArea .8s ease both; }
+@keyframes aiArea { from { opacity: 0; } }
+.prog-sheet .chart-card { box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.06); background: linear-gradient(180deg, rgba(127, 140, 255, 0.05), transparent 60%), var(--card); }
+.prog-sheet .seg-thumb { background: linear-gradient(135deg, rgba(90, 200, 250, 0.22), rgba(162, 107, 255, 0.22)); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14); }
+.prog-sheet .insight { color: var(--text-2); }
+.prog-sheet .heat-grid i.on { background: color-mix(in srgb, #8F7CFF calc(var(--a) * 100%), transparent); }
+@media (prefers-reduced-motion: reduce) { .chart .ai-area { animation: none; } }
+
+/* ---------- Workout screen, AI-native (v127): the exercise you're on carries Renu's moving edge; ticks, done sets,
+   progress and the rest timer in Renu's blue to violet instead of bright green; a soft white Finish ---------- */
+.fx-prog { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.07); overflow: hidden; margin: 0 2px 14px; }
+.fx-prog i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #5AC8FA, #A26BFF); box-shadow: 0 0 8px rgba(127, 140, 255, 0.6); transition: width .4s cubic-bezier(.2, .8, .2, 1); }
+.fx-ex.on-now { padding: 12px 12px 6px; }
+.fx-ex-name b { color: var(--text); }
+.fx-set.done { background: linear-gradient(90deg, rgba(90, 200, 250, 0.10), rgba(162, 107, 255, 0.10)); }
+.fx-set.pb { background: linear-gradient(90deg, rgba(162, 107, 255, 0.18), rgba(90, 200, 250, 0.12)); }
+.fx-tick.on { background: linear-gradient(135deg, #5AC8FA, #8F7CFF); color: #0b0f17; box-shadow: 0 0 10px rgba(127, 140, 255, 0.45); }
+.fx-finish { background: rgba(255, 255, 255, 0.92); color: #0b0f17; }
+.fx-rest { box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
+.fx-rest > i { background: linear-gradient(90deg, rgba(90, 200, 250, 0.26), rgba(162, 107, 255, 0.26)); }
+.fx-rest-b.skip { color: #8fd3ff; }
+.fx-live-dot { background: #8F7CFF; }
+@media (prefers-reduced-motion: reduce) { .fx-prog i { transition: none; } }
