@@ -7,6 +7,67 @@ import { html, haptic, Icon, openSheet, SheetBar, toast, useNow, closeAllSheets 
 import { confirmSheet } from '../shared.js';
 import { exById, lastSets, bestSet, setScore, setText, workoutStats, fmtKg } from './data.js';
 import { pickExercises, openExercise, ExIcon } from './library.js';
+import { canSpeak, canListen, say, hush, unlockSpeech, listen, parseSet, chime, keepAwake } from '../voice.js';
+
+/* ---------- coach audio: the next exercise, rest countdowns, and sets logged by voice ---------- */
+// Said in your headphones (or glasses) while the workout is open. The phone does the talking and listening itself:
+// nothing goes to Renu or the server.
+const kilos = (kg) => `${fmtKg(kg)} kilos`;
+const setSay = (x, t) => (t === 't' ? `${x.s || 0} seconds${x.kg ? ` with ${kilos(x.kg)}` : ''}` : t === 'b' ? `${x.r || 0} reps${x.kg ? ` with ${kilos(x.kg)} extra` : ''}` : `${kilos(x.kg || 0)} for ${x.r || 0}`);
+// The next set to do: the first unticked set, in order
+export function nextSet(a) {
+  for (let i = 0; i < a.ex.length; i++) { const j = a.ex[i].sets.findIndex((x) => !x.d); if (j >= 0) return { i, j }; }
+  return null;
+}
+function introOf(s, a, i, first) {
+  const e = a.ex[i];
+  const ex = exById(e.x, s);
+  const left = e.sets.filter((x) => !x.d).length;
+  const prev = lastSets(s, e.x)[0];
+  return `${first ? 'Up now' : 'Next up'}: ${ex.n}. ${left} ${left === 1 ? 'set' : 'sets'}${e.reps ? ` of ${e.reps.replace(/(\d)\s*-\s*(\d)/, '$1 to $2')}` : ''}.${prev ? ` Last time, ${setSay(prev, ex.t)}.` : ''}`;
+}
+// After a set is ticked: what's next
+function afterSet(s, a, i) {
+  const n = nextSet(a);
+  const done = a.ex[i].sets.filter((x) => x.d).length;
+  const rest = s.fitness.rest || 90;
+  if (!n) return 'That’s every set. Great work. Tap Finish when you’re ready.';
+  if (n.i === i) return `Set ${done} done. Rest ${rest < 120 ? `${rest} seconds` : `${rest / 60} minutes`}.`;
+  return `${exById(a.ex[i].x, s).n} done. ${introOf(s, a, n.i, false)}`;
+}
+
+// Tick a set (from the tick button, or by voice with the numbers said). Empty boxes take last time's numbers.
+function completeSet(i, j, said = {}) {
+  const s = S.getState();
+  const a = s.fitness.active;
+  const y = a?.ex[i]?.sets[j];
+  if (!y) return false;
+  const exId = a.ex[i].x;
+  const t = exById(exId, s).t;
+  const k2 = t === 't' ? 's' : 'r';
+  const prevs = lastSets(s, exId);
+  const prev = prevs[j] || prevs[prevs.length - 1];
+  const kg = said.kg ?? y.kg ?? (prev?.kg ?? (t === 'w' ? undefined : 0));
+  const v2 = said[k2] ?? y[k2] ?? (prev ? prev[k2] : undefined);
+  if ((t === 'w' && !(kg >= 0 && kg !== undefined)) || !v2) { toast(t === 't' ? 'Add the time first' : t === 'w' ? 'Add the weight and reps first' : 'Add the reps first'); return false; }
+  // Personal best: better than every finished workout and every earlier set today (only once there's history to beat)
+  const before = bestSet(s, exId, a.start);
+  const cand = { kg, [k2]: v2 };
+  const score = setScore(cand, t);
+  const today = Math.max(0, ...a.ex.flatMap((e) => (e.x === exId ? e.sets.filter((z) => z.d && !z.w && z !== y).map((z) => setScore(z, t)) : [])));
+  const pb = !y.w && before && score > before.score && score > today;
+  haptic(pb ? [20, 40, 30] : 18);
+  act((w) => {
+    const z = w.ex[i].sets[j];
+    Object.assign(z, cand, { d: true });
+    if (pb) { w.ex.forEach((e) => e.x === exId && e.sets.forEach((q) => delete q.pb)); z.pb = true; }
+    w.restEnd = now() + (S.getState().fitness.rest || 90) * 1000;
+  });
+  if (pb) toast(`New best on ${exById(exId, s).n}: ${setText(cand, t)}`);
+  const after = S.getState();
+  if (after.fitness.coachAudio && canSpeak()) say(`${pb ? 'New personal best! ' : ''}${afterSet(after, after.fitness.active, i)}`, { interrupt: true });
+  return true;
+}
 
 const now = () => Date.now();
 // Keeps a sheet in step with the store
@@ -43,13 +104,22 @@ export function openLogger() { openSheet((close) => html`<${Logger} close=${clos
 const clock = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(t / 3600); const m = Math.floor((t % 3600) / 60); const sec = String(t % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`; };
 export function Elapsed({ start }) { const n = useNow(1000); return clock(n - start); }
 
-function RestBar({ restEnd, rest }) {
+function RestBar({ restEnd, rest, coach, nextLine }) {
   const n = useNow(250);
   const left = restEnd ? restEnd - n : 0;
   const buzzed = useRef(0);
   useEffect(() => {
-    if (restEnd && left <= 0 && buzzed.current !== restEnd) { buzzed.current = restEnd; haptic(300); act((a) => { delete a.restEnd; }); }
+    if (restEnd && left <= 0 && buzzed.current !== restEnd) {
+      buzzed.current = restEnd; haptic(300); act((a) => { delete a.restEnd; });
+      if (coach) say(`Rest over. ${nextLine || 'Go.'}`, { interrupt: true });
+    }
   }, [left <= 0, restEnd]);
+  // Coach audio: "30 seconds", "10 seconds" before the rest ends
+  const secsLeft = Math.ceil(left / 1000);
+  useEffect(() => {
+    if (!coach || !restEnd) return;
+    if ((secsLeft === 30 && rest >= 60) || secsLeft === 10) say(`${secsLeft} seconds`, { interrupt: true });
+  }, [secsLeft === 30, secsLeft === 10]);
   if (!restEnd || left <= 0) return null;
   const pct = Math.max(0, Math.min(1, left / (rest * 1000)));
   const add = (sec) => { haptic(); act((a) => { a.restEnd = Math.max(now() + 1000, (a.restEnd || now()) + sec * 1000); }); };
@@ -68,6 +138,41 @@ function Logger({ close }) {
   const a = s.fitness.active;
   if (!a) return html`<${SheetBar} title="Workout" right=${html`<button class="link b" onClick=${close}>Done</button>`} /><div class="sheet-body"><p class="muted center pad">No workout in progress.</p></div>`;
   const doneSets = a.ex.reduce((n, e) => n + e.sets.filter((x) => x.d).length, 0);
+  const coach = !!s.fitness.coachAudio && canSpeak();
+  const [hearing, setHearing] = useState(false);
+  const stopL = useRef(null);
+  // Keep the screen on while coach audio is on (phones pause web apps when the screen locks)
+  useEffect(() => { if (!coach) return undefined; keepAwake(true); return () => keepAwake(false); }, [coach]);
+  useEffect(() => () => { stopL.current?.(); }, []);
+  const toggleCoach = () => {
+    haptic(8);
+    const v = !s.fitness.coachAudio;
+    S.update((d) => { d.fitness.coachAudio = v; });
+    if (v) { unlockSpeech(); const n = nextSet(a); say(n ? introOf(s, a, n.i, true) : 'Coach audio on.', { interrupt: true }); } else hush();
+  };
+  // "Done, 10 reps at 40 kilos": fills in and ticks the next set
+  const logByVoice = () => {
+    if (hearing) { stopL.current?.(); return; }
+    const n = nextSet(a);
+    if (!n) { toast('Every set is ticked'); return; }
+    haptic(10); unlockSpeech(); hush(); chime('listen');
+    setHearing(true);
+    {
+      stopL.current = listen({
+        onEnd: (t) => {
+          stopL.current = null; setHearing(false);
+          if (!t) return;
+          const v = parseSet(t);
+          if (!v) { toast(`Didn’t catch a set in “${t}”. Try “done, 10 reps at 40 kilos”`); return; }
+          const cur = nextSet(S.getState().fitness.active);
+          if (cur) { chime('sent'); completeSet(cur.i, cur.j, v); }
+        },
+        onError: (code) => { stopL.current = null; setHearing(false); toast(code === 'not-allowed' || code === 'service-not-allowed' ? 'Allow the microphone for Renuvia in Settings to log by voice' : 'Couldn’t hear that. Try again'); },
+      });
+    }
+  };
+  const nx = nextSet(a);
+  const nextLine = nx ? `Set ${a.ex[nx.i].sets.filter((x) => x.d).length + 1} of ${exById(a.ex[nx.i].x, s).n}.` : '';
   const addEx = () => pickExercises((ids) => { act((w) => { ids.forEach((x) => w.ex.push({ x, sets: [{}, {}, {}] })); }); });
   const discard = () => confirmSheet({
     title: 'Discard workout', text: 'Throw this workout away? Nothing from it will be saved.', confirm: 'Discard Workout',
@@ -97,13 +202,17 @@ function Logger({ close }) {
       <input class="fx-name" value=${a.name} maxlength="40" aria-label="Workout name" onChange=${(e) => act((w) => { w.name = e.target.value.trim().slice(0, 40) || w.name; })} />
       <div class="fx-meta"><span>${S.fmtDate(new Date(a.start), { weekday: 'long', day: 'numeric', month: 'long' })} · ${doneSets} set${doneSets === 1 ? '' : 's'} done</span>
         <button class="chip fx-rest-chip" aria-label="Rest time between sets, tap to change" onClick=${() => { haptic(); const opts = [60, 90, 120, 180]; const cur = s.fitness.rest || 90; S.update((d) => { d.fitness.rest = opts[(opts.indexOf(cur) + 1) % opts.length]; }); }}>${Icon.clock()} Rest ${(s.fitness.rest || 90) < 120 ? `${s.fitness.rest || 90} s` : `${(s.fitness.rest || 90) / 60} min`}</button></div>
+      ${(canSpeak() || canListen()) && html`<div class="fx-voice">
+        ${canSpeak() && html`<button class=${`chip fx-voice-b ${coach ? 'on' : ''}`} aria-pressed=${coach} onClick=${toggleCoach}>${Icon.headphones()} ${coach ? 'Coach Audio On' : 'Coach Audio'}</button>`}
+        ${canListen() && a.ex.length > 0 && html`<button class=${`chip fx-voice-b ${hearing ? 'on listening' : ''}`} onClick=${logByVoice}>${Icon.mic()} ${hearing ? 'Listening…' : 'Log by Voice'}</button>`}
+      </div>`}
       ${a.ex.map((e, i) => html`<${ExerciseCard} key=${`${e.x}-${i}`} e=${e} i=${i} s=${s} count=${a.ex.length} />`)}
       ${!a.ex.length && html`<p class="muted center pad">Add your first exercise to get going.</p>`}
       <button class="btn btn-tinted block" onClick=${addEx}>${Icon.plus()} Add Exercises</button>
       <button class="btn btn-plain danger block" onClick=${discard}>Discard Workout</button>
       <div class="fx-rest-space"></div>
     </div>
-    <${RestBar} restEnd=${a.restEnd} rest=${s.fitness.rest || 90} />`;
+    <${RestBar} restEnd=${a.restEnd} rest=${s.fitness.rest || 90} coach=${coach} nextLine=${nextLine} />`;
 }
 
 function ExerciseCard({ e, i, s, count }) {
@@ -142,30 +251,10 @@ function SetRow({ x, j, i, t, prev }) {
   const ph2 = prev ? (t === 't' ? String(prev.s || '') : String(prev.r || '')) : '';
   const setVal = (k, v) => act((w) => { const y = w.ex[i]?.sets[j]; if (y) { if (v === undefined) delete y[k]; else y[k] = v; } });
   const tick = () => {
-    const s = S.getState();
-    const a = s.fitness.active;
-    const y = a?.ex[i]?.sets[j];
+    const y = S.getState().fitness.active?.ex[i]?.sets[j];
     if (!y) return;
     if (y.d) { haptic(); act((w) => { const z = w.ex[i].sets[j]; z.d = false; delete z.pb; }); return; }
-    // Empty boxes take last time's numbers, so repeating a set is one tap
-    const kg = y.kg ?? (prev?.kg ?? (t === 'w' ? undefined : 0));
-    const v2 = y[k2] ?? (prev ? prev[k2] : undefined);
-    if ((t === 'w' && !(kg >= 0 && kg !== undefined)) || !v2) { toast(t === 't' ? 'Add the time first' : t === 'w' ? 'Add the weight and reps first' : 'Add the reps first'); return; }
-    // Personal best: better than every finished workout and every earlier set today (only once there's history to beat)
-    const exId = a.ex[i].x;
-    const before = bestSet(s, exId, a.start);
-    const cand = { kg, [k2]: v2 };
-    const score = setScore(cand, t);
-    const today = Math.max(0, ...a.ex.flatMap((e) => (e.x === exId ? e.sets.filter((z) => z.d && !z.w && z !== y).map((z) => setScore(z, t)) : [])));
-    const pb = !y.w && before && score > before.score && score > today;
-    haptic(pb ? [20, 40, 30] : 18);
-    act((w) => {
-      const z = w.ex[i].sets[j];
-      Object.assign(z, cand, { d: true });
-      if (pb) { w.ex.forEach((e) => e.x === exId && e.sets.forEach((q) => delete q.pb)); z.pb = true; }
-      w.restEnd = now() + (S.getState().fitness.rest || 90) * 1000;
-    });
-    if (pb) toast(`New best on ${exById(exId, s).n}: ${setText(cand, t)}`);
+    completeSet(i, j);
   };
   return html`<div class="fx-grid fx-set ${x.d ? 'done' : ''} ${x.pb ? 'pb' : ''}">
     <span class="fx-setno" aria-label=${`Set ${j + 1}`}>${j + 1}</span>

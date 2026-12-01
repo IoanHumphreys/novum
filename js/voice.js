@@ -124,5 +124,82 @@ export async function keepAwake(on) {
   } catch { lock = null; }
 }
 
+/* ---------- one-off lines (breathing, workout coach) ---------- */
+// Says it now. interrupt: drop anything still queued first (so a cue is never late)
+export function say(text, { interrupt = false, rate = 1 } = {}) {
+  if (!canSpeak() || !text) return;
+  try {
+    if (interrupt) speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(forSpeech(text));
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-GB';
+    u.rate = rate;
+    speechSynthesis.speak(u);
+  } catch { /* not allowed yet */ }
+}
+export const hush = () => { try { if (canSpeak()) speechSynthesis.cancel(); } catch { /* nothing to stop */ } };
+// Which voice is used, for the Voice section ("Daniel (Enhanced)"), and whether it's one of the better ones
+export const voiceInfo = () => ({ name: voice ? voice.name : '', british: !!voice && /^en[-_]GB/i.test(voice.lang), good: !!voice && /enhanced|premium|natural/i.test(voice.name) });
+
+/* ---------- chimes: so you know when it's your turn, without looking ---------- */
+let ac = null;
+export function chime(kind) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    // listen: two notes rising · sent: one soft note · end: two notes falling
+    const notes = kind === 'listen' ? [660, 880] : kind === 'end' ? [700, 520] : [600];
+    notes.forEach((f, i) => {
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      const t = ac.currentTime + i * 0.11;
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.12, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      o.connect(g).connect(ac.destination);
+      o.start(t); o.stop(t + 0.25);
+    });
+  } catch { /* no audio */ }
+}
+
+/* ---------- breathing, talked through (in 4, hold 4, out 6: a 14-second cycle) ---------- */
+// What to say at each second of the cycle; every few cycles a short line of encouragement on the out-breath
+const CUES = { 0: 'Breathe in', 1: 'two', 2: 'three', 3: 'four', 4: 'Hold', 8: 'And slowly out' };
+const CALM = ['You’re doing well.', 'This craving will pass.', 'Let your shoulders drop.', 'Nothing to do but breathe.', 'Each breath makes it smaller.', 'You’ve got this.'];
+export function breathCue(elapsedSecs) {
+  const cycle = Math.floor(elapsedSecs / 14);
+  const sec = Math.floor(elapsedSecs % 14);
+  if (sec === 11 && cycle % 3 === 2) return CALM[Math.floor(cycle / 3) % CALM.length];
+  return CUES[sec] || '';
+}
+
+/* ---------- logging a set by voice ---------- */
+// "done", "done, 10 reps at 40 kilos", "40 kilos for 8", "10 at 40", "12 reps", "45 seconds" → { kg?, r?, s? } (or null)
+const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100 };
+export function parseSet(said) {
+  let t = ` ${String(said || '').toLowerCase().replace(/[,!?]/g, ' ').replace(/\bhalf\b/g, '.5')} `;
+  // number words ("ten reps", "forty two kilos") into digits
+  t = t.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-]+(one|two|three|four|five|six|seven|eight|nine)\b/g, (m, a, b) => ` ${WORDS[a] + WORDS[b]} `);
+  t = t.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\b/g, (w) => ` ${WORDS[w]} `);
+  t = t.replace(/(\d)\s+point\s+(\d)/g, '$1.$2').replace(/(\d)\s+\.5/g, '$1.5').replace(/\s+/g, ' ');
+  const N = '(\\d+(?:\\.\\d+)?)';
+  const KG = '(?:kg|kgs|kilo|kilos|kilograms?|k)';
+  const REPS = '(?:reps?|times|rep)';
+  let kg; let r; let s;
+  let m;
+  if ((m = t.match(new RegExp(`${N}\\s*${REPS}?\\s*(?:at|with|@|x|by|times)\\s*${N}\\s*${KG}?`)))) { r = +m[1]; kg = +m[2]; }
+  else if ((m = t.match(new RegExp(`${N}\\s*${KG}\\s*(?:for|x|times|by)?\\s*${N}`)))) { kg = +m[1]; r = +m[2]; }
+  else if ((m = t.match(new RegExp(`${N}\\s*${REPS}`)))) r = +m[1];
+  if ((m = t.match(new RegExp(`${N}\\s*(?:seconds?|secs?)`)))) { s = +m[1]; r = undefined; }
+  if (kg === undefined && (m = t.match(new RegExp(`${N}\\s*${KG}\\b`)))) kg = +m[1];
+  const done = /\b(done|finished|complete|completed|logged?|tick)\b/.test(t);
+  if (kg === undefined && r === undefined && s === undefined && !done) return null;
+  const out = {};
+  if (kg !== undefined && kg <= 999) out.kg = kg;
+  if (r !== undefined && r >= 1 && r <= 200) out.r = Math.round(r);
+  if (s !== undefined && s >= 1 && s <= 3600) out.s = Math.round(s);
+  return out;
+}
+
 // Things said to end a hands-free conversation
 export const isGoodbye = (t) => /^(ok(ay)?[, ]+)?(that'?s all|that is all|bye|goodbye|bye renu|stop listening|that'?s it|i'?m done|end)(\s+renu)?[.!]?$/i.test(String(t).trim());

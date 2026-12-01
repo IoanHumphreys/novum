@@ -26,6 +26,7 @@ import { firstName, confirmSheet, QuitIcon } from '../shared.js';
 import { openWishlist, savedNow } from './home.js';
 import { openAddQuit, openQuitEditor, openTimeline } from '../quits.js';
 import { openReasons } from '../sos.js';
+import { clearDayOne } from '../dayone.js';
 
 /* ============ PROFILE ============ */
 // One colour per section for the soft row icons (your quits use their own colours)
@@ -252,7 +253,7 @@ function DataSheet({ close }) {
       <${Group} footer="Clears every counter, check-in, goal and note and takes you back to Day Zero. Your login stays the same.">
         <${Row} icon=${Icon.undo()} tint=${TINT.danger} title="Start over" danger onClick=${() => confirmSheet({
           title: 'Start over', text: 'This clears every counter, check-in, goal and note in your account and takes you back to Day Zero. Your login stays the same.', confirm: 'Clear and Start Over',
-          onConfirm: () => { closeAllSheets(); S.replaceState(S.defaultState()); toast('Fresh start'); },
+          onConfirm: () => { closeAllSheets(); clearDayOne(); S.replaceState(S.defaultState()); toast('Fresh start'); },
         })} />
       <//>
     </div>`;
@@ -445,6 +446,7 @@ export function DeleteAccount({ close }) {
     try {
       try { await disablePush(); } catch { /* ignore */ }
       await A.deleteAccount(pw, c);
+      await clearDayOne();
       haptic(20);
       await finish();
     } catch (e) {

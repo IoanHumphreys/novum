@@ -22,6 +22,7 @@ import { TipCard, FutureYou, reclaimed, hm, openTimeSheet } from '../future.js';
 import { LetterCard } from '../letters.js';
 import { EventsCard, openPlans } from '../plans.js';
 import { openShareSheet, cardFor } from '../celebrate.js';
+import { DayOneCard } from '../dayone.js';
 
 /* ============ SHARE A STREAK ============ */
 function shareQuits(qs) {
@@ -129,6 +130,7 @@ export function Home({ s, go }) {
       ${habits.length > 0 && html`<div class="card list mt8">
         ${habits.map((g) => html`<${HabitTickRow} key=${g.id} g=${g} />`)}
       </div>`}
+      <div class="mt8"><${DayOneCard} /></div>
     </section>
 
     ${withHealth.length > 0 && html`<section class="group">

@@ -9,7 +9,8 @@ import { MOODS } from '../content.js';
 import { confirmSheet } from '../shared.js';
 import { openSos } from '../sos.js';
 import { openEvent } from '../plans.js';
-import { canListen, canSpeak, listen, speaker, unlockSpeech, keepAwake, isGoodbye } from '../voice.js';
+import { canListen, canSpeak, listen, speaker, unlockSpeech, keepAwake, isGoodbye, chime, say, voiceInfo } from '../voice.js';
+import { talkBreathingOnce } from '../sos.js';
 // Craving mode loads the first time it's opened
 const openCravingMode = () => import('./craving.js').then((m) => m.openCravingMode()).catch(() => toast('Couldn’t open craving mode. Check your connection.'));
 
@@ -432,6 +433,19 @@ const Pencil = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke
 const Mic = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>`;
 const Headphones = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="2"/><rect x="16" y="14" width="4.5" height="6.5" rx="2"/></svg>`;
 const StopIc = () => html`<svg viewBox="0 0 24 24" class="ic"><rect x="6" y="6" width="12" height="12" rx="3" fill="currentColor"/></svg>`;
+// The voice Renu speaks with, a preview, and how to get a more natural one (the phone's Enhanced and Premium voices
+// are far better than the default, but have to be downloaded once)
+function VoiceRow({ name }) {
+  const [, tick] = useState(0);
+  useEffect(() => { const on = () => tick((x) => x + 1); speechSynthesis.addEventListener?.('voiceschanged', on); return () => speechSynthesis.removeEventListener?.('voiceschanged', on); }, []);
+  const v = voiceInfo();
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  return html`<div class="row coach-voice">
+    <span class="row-main"><span class="row-title">${v.name ? `Voice: ${v.name.replace(/\s*\(.*?\)\s*/g, ' ').trim()}` : 'Voice'}</span>
+      <span class="row-sub">${v.good ? 'One of your phone’s natural voices.' : ios ? 'For a more natural voice: Settings → Accessibility → Spoken Content → Voices → English, then download an Enhanced or Premium British voice.' : 'Your phone’s settings may have more natural voices to download.'}</span></span>
+    <button class="btn btn-tinted sm" onClick=${() => { haptic(8); unlockSpeech(); say(`Hi, I’m ${name}. I’ll talk you through it whenever you need me.`, { interrupt: true }); }}>Hear ${name}</button>
+  </div>`;
+}
 const Smile = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>`;
 const Moon = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>`;
 
@@ -505,6 +519,7 @@ function Personality({ s }) {
       </${Group}>
       ${canSpeak() && html`<${Group} header="Voice" footer=${`Tap the mic in the message box to talk to ${b.name}, or the headphones for hands-free: it listens, answers aloud, then listens again until you say “that’s all”. With headphones or smart glasses connected, it uses those. Your phone turns your speech into text (on iPhone, Apple may process it); Renuvia doesn’t keep any recordings.`}>
         <${Row} icon=${html`<${Headphones} />`} tint="#5AC8FA" title="Read every reply aloud" sub="Even the ones you type"><${Toggle} on=${!!b.readAloud} onChange=${(v) => set({ readAloud: v })} label="Read every reply aloud" /></${Row}>
+        <${VoiceRow} name=${b.name} />
       </${Group}>`}
       <${Group} header="Look">
         <div class="bot-looks">${LOOKS.map((l) => html`<button class="bot-look ${b.look === l.id ? 'on' : ''}" onClick=${() => set({ look: l.id })} aria-pressed=${b.look === l.id}>
@@ -644,6 +659,7 @@ export function Bot({ s }) {
   const quiet = useRef(0);
   const canVoice = canListen();
   const endHands = (note) => {
+    if (handsRef.current) chime('end');
     setHands(false); handsRef.current = false; keepAwake(false);
     stopL.current?.(); stopL.current = null; spk.current?.cancel(); spk.current = null; setV('');
     if (note) toast(note);
@@ -664,8 +680,9 @@ export function Bot({ s }) {
     if (isGoodbye(t)) { endHands('Hands-free off'); return; }
     // "Start breathing", "open craving mode"…: open it straight away, nothing sent to Renu
     const open = shortcutFor(t.replace(/^renu[, ]+/i, '').replace(/[.!?]$/, ''));
-    if (open) { endHands(); haptic(10); open(); return; }
+    if (open) { if (/breath/i.test(t)) talkBreathingOnce(); endHands(); haptic(10); open(); return; }
     setV('');
+    chime('sent');
     speakNext.current = canSpeak();
     send(t, onState, true);
   };
@@ -673,7 +690,13 @@ export function Bot({ s }) {
     if (!canVoice) { toast('Talking to Renu needs Safari or Chrome'); return; }
     spk.current?.cancel(); spk.current = null;
     setText(''); setV('listening');
-    stopL.current = listen({
+    // A short chime says "your turn" (you may not be looking at the screen). Listening starts straight away: iPhones only
+    // let a tap start the microphone there and then
+    chime('listen');
+    stopL.current = startRec();
+  }
+  function startRec() {
+    return listen({
       onText: (t) => setText(t),
       onEnd: (t) => { stopL.current = null; heard(t); },
       onError: (code) => {
@@ -790,15 +813,31 @@ export function Bot({ s }) {
   }
 
   const canType = !blocked && !!b.agreedAt && page === 'chat';
+  // Hands-free: a calm full screen for when you're walking about. Big Renu, what's being said, one End button.
+  const lastBot = [...b.chat].reverse().find((m) => m.role === 'bot');
+  const caption = vstate === 'listening' ? text : st.thinking && st.live ? st.live : st.thinking ? '' : vstate === 'speaking' ? lastBot?.text || '' : '';
+  const handsView = hands && html`<div class="hf" role="dialog" aria-label="Hands-free with ${b.name}">
+    <div class="hf-bg" style=${bgStyle(b.bg)} aria-hidden="true"></div>
+    <div class=${`hf-orb ${vstate === 'listening' ? 'listening' : vstate === 'speaking' ? 'speaking' : st.thinking ? 'thinking' : ''}`} aria-hidden="true"><${BotAvatar} look=${b.look} size=${150} thinking=${st.thinking} alive /></div>
+    <div class="hf-status" role="status">${statusFor(st.thinking, vstate) || 'Hands-free'}</div>
+    <p class="hf-caption">${String(caption).replace(/\*\*(.+?)\*\*/g, '$1').split('\n').filter(Boolean).slice(-3).join(' ')}</p>
+    <div class="hf-btns">
+      ${(vstate === 'tap' || !vstate) && !st.thinking && html`<button class="btn btn-tinted big" onClick=${tapMic}>${Icon.mic()} Tap to Talk</button>`}
+      ${st.thinking && html`<button class="btn btn-plain" onClick=${stopAll}>Stop</button>`}
+      <button class="btn btn-primary big hf-end" onClick=${() => endHands()}>End Hands-Free</button>
+    </div>
+    <small class="hf-tip">Say “that’s all” to finish</small>
+  </div>`;
   return html`<div class=${`bot-page ${st.thinking ? 'thinking' : ''}`}>
     <div class="bot-bg" style=${bgStyle(b.bg)} aria-hidden="true"></div>
     ${head}
     ${body}
+    ${handsView}
     ${canType && html`<form class=${`bot-compose ${st.thinking ? 'thinking' : ''}`} style=${kb ? `bottom:${kb}px` : ''} onSubmit=${(e) => { e.preventDefault(); go(); }}>
       ${sugs.length > 0 && html`<div class=${`bot-sugs dock ${atEnd ? "" : "away"}`} key=${lastMsg.id} aria-hidden=${!atEnd}>${sugs.map((q) => html`<button type="button" class="bot-sug" onClick=${() => tapSuggestion(q)}>${q}</button>`)}</div>`}
       <div class=${`bot-field ${vstate === 'listening' ? 'listening' : ''}`}>
         ${canVoice && canSpeak() && html`<button type="button" class=${`bot-hands ${hands ? 'on' : ''}`} aria-pressed=${hands} aria-label=${hands ? 'Hands-free on. Tap to end' : 'Hands-free: talk and listen'} onClick=${toggleHands}><${Headphones} /></button>`}
-        <textarea ref=${box} rows="1" maxlength=${MAX_LEN} placeholder=${vstate === 'listening' ? 'Listening…' : `Talk to ${b.name}`} value=${text} aria-label=${`Talk to ${b.name}`}
+        <textarea ref=${box} rows="1" maxlength=${MAX_LEN} placeholder=${vstate === 'listening' ? `Speak to ${b.name}` : `Talk to ${b.name}`} value=${text} aria-label=${`Talk to ${b.name}`}
           onInput=${(e) => { setText(e.target.value); e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; }}
           onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); go(); } }}></textarea>
         ${st.thinking ? html`<button class="bot-send stop" type="button" onClick=${stopAll} aria-label="Stop">${StopIc()}</button>`
