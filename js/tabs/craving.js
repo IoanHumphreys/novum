@@ -112,14 +112,14 @@ function CravingMode({ close }) {
         <div class="cm-left">${clock(left)} left</div>
         <p class="cm-line" key=${line}>${line}</p>
         <div class="cm-btns">
-          <button class="btn btn-primary block big" onClick=${() => finish(true)}>${Icon.check()} It’s passed</button>
-          <button class="btn btn-plain block" onClick=${() => finish(false)}>I didn’t make it</button>
+          <button class="btn btn-primary block big" onClick=${() => finish(true)}>${Icon.check()} It’s Passed</button>
+          <button class="btn btn-plain block" onClick=${() => finish(false)}>I Didn’t Make It</button>
         </div>` : html`
         <h2 class="cm-q">Ten minutes done. How’s the craving?</h2>
         <div class="cm-btns">
-          <button class="btn btn-primary block big" onClick=${() => finish(true)}>${Icon.check()} It’s passed</button>
-          <button class="btn btn-tinted block" onClick=${more}>Still there: five more minutes</button>
-          <button class="btn btn-plain block" onClick=${() => finish(false)}>I didn’t make it</button>
+          <button class="btn btn-primary block big" onClick=${() => finish(true)}>${Icon.check()} It’s Passed</button>
+          <button class="btn btn-tinted block" onClick=${more}>Still There: Five More Minutes</button>
+          <button class="btn btn-plain block" onClick=${() => finish(false)}>I Didn’t Make It</button>
         </div>`}
     </div>`;
   } else {
@@ -134,7 +134,7 @@ function CravingMode({ close }) {
       <//>
       <div class="cm-btns">
         <button class="btn btn-primary block big" onClick=${() => save(won, false)}>Done</button>
-        <button class="btn btn-plain block" onClick=${() => save(won, true)}>Talk it through with ${b.name}</button>
+        <button class="btn btn-plain block" onClick=${() => save(won, true)}>Talk It Through with ${b.name}</button>
       </div>
     </div>`;
   }

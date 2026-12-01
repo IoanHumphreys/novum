@@ -118,8 +118,8 @@ export function AuthScreen() {
     <${WelcomeDemo} />
     <div class="wl-actions">
       ${pendingAdd() && html`<p class="add-hint">🤝 Sign up or log in and you can add <b>@${pendingAdd()}</b> as your buddy straight away.</p>`}
-      <button class="btn btn-primary block big glow" onClick=${() => { haptic(); setMode('signup'); }}>Get started. It’s free</button>
-      <button class="btn btn-plain block big" onClick=${() => { haptic(); setMode('login'); }}>I already have an account</button>
+      <button class="btn btn-primary block big glow" onClick=${() => { haptic(); setMode('signup'); }}>Get Started. It’s Free</button>
+      <button class="btn btn-plain block big" onClick=${() => { haptic(); setMode('login'); }}>I Already Have an Account</button>
       <p class="wl-fine">🔒 Private by default · Encrypted · <button type="button" class="link inline" onClick=${openPrivacy}>Privacy</button></p>
       <${HomeScreenTip} />
     </div>
@@ -307,8 +307,8 @@ function SignUp({ back, toLogin }) {
       <div class="ts-box" ref=${ts.box}></div>
       <div class="wiz-actions">
         <button class="btn btn-primary block big" type="submit" disabled=${!valid || busy}>
-          ${busy ? ({ password: 'Creating your account…', email: 'Sending code…', code: 'Confirming…' }[step] || 'Checking…')
-            : step === 'password' ? 'Create account' : step === 'code' ? 'Confirm' : 'Continue'}
+          ${busy ? ({ password: 'Creating Your Account…', email: 'Sending Code…', code: 'Confirming…' }[step] || 'Checking…')
+            : step === 'password' ? 'Create Account' : step === 'code' ? 'Confirm' : 'Continue'}
         </button>
         ${step === 'name' && html`<button type="button" class="link center-link" onClick=${toLogin}>Already have an account? Log in</button>`}
       </div>
@@ -363,7 +363,7 @@ function ResetPassword({ back }) {
         <${BigInput} inputRef=${focusRef} type="password" placeholder="New password" autocomplete="new-password" value=${pw} onInput=${(e) => { setErr(''); setPw(e.target.value); }} />`}
       <${Err}>${err}<//>
       <div class="wiz-actions">
-        <button class="btn btn-primary block big" type="submit" disabled=${!valid || busy}>${busy ? 'One moment…' : ['Send code', 'Continue', 'Set password and log in'][i]}</button>
+        <button class="btn btn-primary block big" type="submit" disabled=${!valid || busy}>${busy ? 'One Moment…' : ['Send Code', 'Continue', 'Set Password and Log In'][i]}</button>
       </div>
     <//>
   </form>`;
@@ -633,8 +633,8 @@ export function DayZero({ user }) {
           <div class="dz-look-name">${user.firstName} ${user.lastName}<span>@${user.username}</span></div>
         </div>
         <div class="dz-look-btns">
-          <button type="button" class="btn btn-tinted" onClick=${() => openAvatarPicker(look.avatar, (a) => setLook({ ...look, avatar: a }))}>Change avatar</button>
-          <button type="button" class="btn btn-tinted" onClick=${() => openBannerPicker(look.banner, (b) => setLook({ ...look, banner: b }))}>Change banner</button>
+          <button type="button" class="btn btn-tinted" onClick=${() => openAvatarPicker(look.avatar, (a) => setLook({ ...look, avatar: a }))}>Change Avatar</button>
+          <button type="button" class="btn btn-tinted" onClick=${() => openBannerPicker(look.banner, (b) => setLook({ ...look, banner: b }))}>Change Banner</button>
         </div>`}
 
       ${step === 'ready' && html`
@@ -654,7 +654,7 @@ export function DayZero({ user }) {
 
       <div class="wiz-actions">
         ${step === 'ready'
-          ? html`<button type="button" class="btn btn-primary block big glow" onClick=${finish}>Start my new standard</button>`
+          ? html`<button type="button" class="btn btn-primary block big glow" onClick=${finish}>Start My New Standard</button>`
           : html`<button type="submit" class="btn btn-primary block big" disabled=${!valid}>${cta}</button>`}
       </div>
     <//>

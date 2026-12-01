@@ -24,7 +24,7 @@ export function startWorkout(routine = null) {
   const s = S.getState();
   if (s.fitness.active) {
     confirmSheet({
-      title: 'Workout in progress', text: `You’ve already got “${s.fitness.active.name}” going. Finish or discard it first.`, confirm: 'Open it', danger: false,
+      title: 'Workout in progress', text: `You’ve already got “${s.fitness.active.name}” going. Finish or discard it first.`, confirm: 'Open It', danger: false,
       onConfirm: () => setTimeout(openLogger, 350),
     });
     return;
@@ -70,12 +70,12 @@ function Logger({ close }) {
   const doneSets = a.ex.reduce((n, e) => n + e.sets.filter((x) => x.d).length, 0);
   const addEx = () => pickExercises((ids) => { act((w) => { ids.forEach((x) => w.ex.push({ x, sets: [{}, {}, {}] })); }); });
   const discard = () => confirmSheet({
-    title: 'Discard workout', text: 'Throw this workout away? Nothing from it will be saved.', confirm: 'Discard workout',
+    title: 'Discard workout', text: 'Throw this workout away? Nothing from it will be saved.', confirm: 'Discard Workout',
     onConfirm: () => { closeAllSheets(); S.update((d) => { d.fitness.active = null; }); toast('Workout discarded'); },
   });
   const finish = () => {
     const open = a.ex.reduce((n, e) => n + e.sets.filter((x) => !x.d).length, 0);
-    if (!doneSets) { confirmSheet({ title: 'Nothing ticked yet', text: 'Tick off at least one set to save this workout, or discard it.', confirm: 'Discard workout', onConfirm: () => { closeAllSheets(); S.update((d) => { d.fitness.active = null; }); } }); return; }
+    if (!doneSets) { confirmSheet({ title: 'Nothing ticked yet', text: 'Tick off at least one set to save this workout, or discard it.', confirm: 'Discard Workout', onConfirm: () => { closeAllSheets(); S.update((d) => { d.fitness.active = null; }); } }); return; }
     const save = () => {
       const id = a.id;
       S.update((d) => {
@@ -99,8 +99,8 @@ function Logger({ close }) {
         <button class="chip fx-rest-chip" aria-label="Rest time between sets, tap to change" onClick=${() => { haptic(); const opts = [60, 90, 120, 180]; const cur = s.fitness.rest || 90; S.update((d) => { d.fitness.rest = opts[(opts.indexOf(cur) + 1) % opts.length]; }); }}>${Icon.clock()} Rest ${(s.fitness.rest || 90) < 120 ? `${s.fitness.rest || 90} s` : `${(s.fitness.rest || 90) / 60} min`}</button></div>
       ${a.ex.map((e, i) => html`<${ExerciseCard} key=${`${e.x}-${i}`} e=${e} i=${i} s=${s} count=${a.ex.length} />`)}
       ${!a.ex.length && html`<p class="muted center pad">Add your first exercise to get going.</p>`}
-      <button class="btn btn-tinted block" onClick=${addEx}>${Icon.plus()} Add exercises</button>
-      <button class="btn btn-plain danger block" onClick=${discard}>Discard workout</button>
+      <button class="btn btn-tinted block" onClick=${addEx}>${Icon.plus()} Add Exercises</button>
+      <button class="btn btn-plain danger block" onClick=${discard}>Discard Workout</button>
       <div class="fx-rest-space"></div>
     </div>
     <${RestBar} restEnd=${a.restEnd} rest=${s.fitness.rest || 90} />`;
@@ -165,7 +165,7 @@ function SetRow({ x, j, i, t, prev }) {
       if (pb) { w.ex.forEach((e) => e.x === exId && e.sets.forEach((q) => delete q.pb)); z.pb = true; }
       w.restEnd = now() + (S.getState().fitness.rest || 90) * 1000;
     });
-    if (pb) toast(`🏆 New best on ${exById(exId, s).n}: ${setText(cand, t)}`);
+    if (pb) toast(`New best on ${exById(exId, s).n}: ${setText(cand, t)}`);
   };
   return html`<div class="fx-grid fx-set ${x.d ? 'done' : ''} ${x.pb ? 'pb' : ''}">
     <span class="fx-setno" aria-label=${`Set ${j + 1}`}>${j + 1}</span>
@@ -201,9 +201,9 @@ function Summary({ id, close }) {
         <div class="tile"><span class="tile-k">Sets</span><b>${st.sets}</b><span class="tile-u">done</span></div>
         <div class="tile"><span class="tile-k">Volume</span><b>${st.volume >= 1000 ? `${(st.volume / 1000).toFixed(1)}t` : Math.round(st.volume)}</b><span class="tile-u">${st.volume >= 1000 ? 'tonnes lifted' : 'kg lifted'}</span></div>
       </div>
-      ${pbs.length > 0 && html`<div class="card list mt12">${pbs.map((p, k) => html`<div class="row" key=${k}><span class="row-ic tinted" style="--c:#FFC21A">🏆</span>
+      ${pbs.length > 0 && html`<div class="card list mt12">${pbs.map((p, k) => html`<div class="row" key=${k}><span class="row-ic tinted" style="--c:#AEB6C6">${Icon.star()}</span>
         <span class="row-main"><span class="row-title">New best: ${p.n}</span><span class="row-sub">${p.text}</span></span></div>`)}</div>`}
-      ${!w.rid && html`<button class="btn btn-tinted block" onClick=${saveRoutine}>Save as a routine</button>`}
+      ${!w.rid && html`<button class="btn btn-tinted block" onClick=${saveRoutine}>Save as a Routine</button>`}
     </div>`;
 }
 

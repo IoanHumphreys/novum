@@ -232,7 +232,7 @@ function DataSheet({ close }) {
     let meta = '';
     try { const o = JSON.parse(text); meta = o.exportedAt ? ` from ${S.fmtDate(new Date(o.exportedAt))}` : ''; } catch { toast('That file isn’t valid JSON'); return; }
     confirmSheet({
-      title: 'Restore backup', text: `Replace everything in your account with the backup${meta}? Your current data will be overwritten on every device.`, confirm: 'Restore backup',
+      title: 'Restore backup', text: `Replace everything in your account with the backup${meta}? Your current data will be overwritten on every device.`, confirm: 'Restore Backup',
       onConfirm: () => { try { S.importJSON(text); toast('Backup restored'); } catch (err) { toast(err.message); } },
     });
   };
@@ -251,7 +251,7 @@ function DataSheet({ close }) {
       <//>
       <${Group} footer="Clears every counter, check-in, goal and note and takes you back to Day Zero. Your login stays the same.">
         <${Row} icon=${Icon.undo()} tint=${TINT.danger} title="Start over" danger onClick=${() => confirmSheet({
-          title: 'Start over', text: 'This clears every counter, check-in, goal and note in your account and takes you back to Day Zero. Your login stays the same.', confirm: 'Clear and start over',
+          title: 'Start over', text: 'This clears every counter, check-in, goal and note in your account and takes you back to Day Zero. Your login stays the same.', confirm: 'Clear and Start Over',
           onConfirm: () => { closeAllSheets(); S.replaceState(S.defaultState()); toast('Fresh start'); },
         })} />
       <//>
@@ -314,7 +314,7 @@ export function Account({ close }) {
     setBusy(false);
   };
   const doLogout = () => confirmSheet({
-    title: 'Log out', danger: false, confirm: 'Log out',
+    title: 'Log out', danger: false, confirm: 'Log Out',
     text: 'Your data is saved to your account. Log back in on any device to pick up where you left off. This phone stops getting notifications until you log in again.',
     onConfirm: async () => { close(); await logOutEverywhereLocal(); },
   });
@@ -380,7 +380,7 @@ export function ChangeEmail({ close }) {
         <${Group} footer=${err ? html`<span class="err">${err}</span>` : 'We’ll send a code to the new address to confirm it’s yours.'}>
           <${Field} label="New email"><input type="email" inputmode="email" autocapitalize="none" autocorrect="off" value=${email} onInput=${(e) => { setErr(''); setEmail(e.target.value); }} /><//>
         <//>
-        <button class="btn btn-primary block" disabled=${!ok || busy} onClick=${start}>${busy ? 'Sending…' : 'Send code'}</button>`
+        <button class="btn btn-primary block" disabled=${!ok || busy} onClick=${start}>${busy ? 'Sending…' : 'Send Code'}</button>`
       : html`
         <p class="confirm-text">Enter the 6-digit code we sent to <b>${em}</b>.</p>
         <${CodeInput} value=${code} onChange=${(v) => { setErr(''); setCode(v); }} onComplete=${confirm} />
@@ -485,7 +485,7 @@ export function DeleteAccount({ close }) {
           <${CodeInput} inputRef=${codeRef} value=${code} onChange=${(v) => { setErr(''); setCode(v); }} />
           <${Resend} sentAt=${sentAt} onResend=${async () => { try { await A.deleteCode(pw); setSentAt(Date.now()); setCode(''); toast('New code sent'); } catch (e) { setErr(e.message); } }} />
           ${err && html`<p class="auth-err center">${err}</p>`}
-          <button class="btn btn-danger block" disabled=${code.length !== 6 || busy} onClick=${() => del()}>${busy ? 'Deleting…' : 'Delete my account'}</button>
+          <button class="btn btn-danger block" disabled=${code.length !== 6 || busy} onClick=${() => del()}>${busy ? 'Deleting…' : 'Delete My Account'}</button>
         </div>`}
     </div>`;
 }
@@ -513,7 +513,7 @@ export function WeightSheet({ close }) {
           onInput=${(e) => setKg(e.target.value)} onKeyDown=${(e) => e.key === 'Enter' && add()} /><//>
         <${Field} label="Date"><input type="date" value=${date} max=${S.dayKey()} onInput=${(e) => setDate(e.target.value)} /><//>
       <//>
-      <button class="btn btn-primary block" disabled=${!(parseFloat(kg) > 20)} onClick=${add}>Log weight</button>
+      <button class="btn btn-primary block" disabled=${!(parseFloat(kg) > 20)} onClick=${add}>Log Weight</button>
       <${Group} header="History" footer="One entry per day. Logging again on the same day replaces it.">
         ${list.map((w) => html`<div class="row" key=${w.date}>
           <span class="row-main"><span class="row-title">${w.kg.toFixed(1)} kg</span><span class="row-sub">${S.fmtDate(w.date)}</span></span>
@@ -544,7 +544,7 @@ export function Sessions({ close }) {
   useEffect(() => { load(); }, []);
   const end = async (x) => { haptic(); try { await A.endSession(x.id); toast(`Logged out of ${x.device}`); load(); } catch (e) { toast(e.message); } };
   const endOthers = () => confirmSheet({
-    title: 'Log out other devices', confirm: 'Log out others',
+    title: 'Log out other devices', confirm: 'Log Out Others',
     text: 'Every other phone or computer is logged out and will need your password (and an email code) to get back in. This one stays logged in.',
     onConfirm: async () => { try { await A.endOtherSessions(); toast('Other devices logged out'); load(); } catch (e) { toast(e.message); } },
   });
@@ -562,7 +562,7 @@ export function Sessions({ close }) {
           ${!x.current && html`<button class="link sm danger" onClick=${() => end(x)}>Log out</button>`}
         </div>`)}
       <//>
-      ${others > 0 && html`<button class="btn btn-plain danger block" onClick=${endOthers}>Log out all other devices</button>`}`}
+      ${others > 0 && html`<button class="btn btn-plain danger block" onClick=${endOthers}>Log Out All Other Devices</button>`}`}
     </div>`;
 }
 

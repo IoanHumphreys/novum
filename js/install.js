@@ -190,8 +190,8 @@ export function InstallGuide({ onSkip, skipLabel = 'Not now', compact }) {
     </ol>
     <div class="ig-actions">
       ${env.kind === 'android' && prompt && html`<button class="btn btn-primary block big glow" onClick=${install}>Install Renuvia</button>`}
-      ${env.kind === 'inapp' && html`<button class="btn btn-primary block big" onClick=${copy}><span class="hs-ic">${G.copy()}</span> Copy the Renuvia link</button>`}
-      ${env.kind !== 'inapp' && !(env.kind === 'android' && prompt) && html`<button class="btn btn-primary block big" onClick=${() => { haptic(10); setDone(true); }}>I’ve added it</button>`}
+      ${env.kind === 'inapp' && html`<button class="btn btn-primary block big" onClick=${copy}><span class="hs-ic">${G.copy()}</span> Copy the Renuvia Link</button>`}
+      ${env.kind !== 'inapp' && !(env.kind === 'android' && prompt) && html`<button class="btn btn-primary block big" onClick=${() => { haptic(10); setDone(true); }}>I’ve Added It</button>`}
       ${onSkip && html`<button class="btn btn-plain block big" onClick=${() => { haptic(); onSkip(); }}>${skipLabel}</button>`}
     </div>
   </div>`;
@@ -252,7 +252,7 @@ function WelcomeSheet({ close }) {
     <h2 class="auth-title center">Renuvia’s on your Home Screen</h2>
     <p class="wiz-sub center">One last thing: turn on notifications so you hear about milestones and get a nudge at check-in time. You can change these in Profile.</p>
     ${err && html`<p class="auth-err center">${err}</p>`}
-    <button class="btn btn-primary block big glow" disabled=${busy} onClick=${on}>${busy ? 'Turning on…' : 'Turn on notifications'}</button>
-    <button class="btn btn-plain block big" onClick=${close}>Not now</button>
+    <button class="btn btn-primary block big glow" disabled=${busy} onClick=${on}>${busy ? 'Turning on…' : 'Turn On Notifications'}</button>
+    <button class="btn btn-plain block big" onClick=${close}>Not Now</button>
   </div>`;
 }

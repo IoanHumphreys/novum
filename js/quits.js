@@ -227,8 +227,8 @@ export function Slip({ id, close }) {
         <div><b>${S.money(done.life, 0)}</b><span>saved overall</span></div>
         <div><b>1 day</b><span>next milestone</span></div>
       </div>
-      <button class="btn btn-primary block big" onClick=${() => { close(); setTimeout(openSos, 300); }}>Breathe for a minute</button>
-      <button class="btn btn-plain block big" onClick=${close}>I’m okay</button>
+      <button class="btn btn-primary block big" onClick=${() => { close(); setTimeout(openSos, 300); }}>Breathe for a Minute</button>
+      <button class="btn btn-plain block big" onClick=${close}>I’m Okay</button>
     </div>`;
 
   const atDate = when === 'now' ? new Date() : S.parseLocal(at);
@@ -269,6 +269,6 @@ export function Slip({ id, close }) {
         <div><span>🏅</span><span>Your best run of <b>${Math.floor(best / DAY)} day${Math.floor(best / DAY) === 1 ? '' : 's'}</b> stays on record.</span></div>
         ${q.monthly > 0 && html`<div><span>💷</span><span>You’ve still saved <b>${S.money(life, 0)}</b> overall. That doesn’t go anywhere.</span></div>`}
       </div>
-      <button class="btn btn-primary block big" disabled=${!validAt} onClick=${confirm}>Restart my counter</button>
+      <button class="btn btn-primary block big" disabled=${!validAt} onClick=${confirm}>Restart My Counter</button>
     </div>`;
 }

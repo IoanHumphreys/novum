@@ -27,8 +27,8 @@ export function GoalsBody({ s }) {
 
     ${s.goals.length === 0 ? html`<${Empty} icon=${Icon.goals()} color="#3B9BFF" title="No goals yet"
         text="Set goals for 2027 or any date. Habits you tick daily, targets you work towards, and one-off milestones."
-        action=${html`<div class="empty-actions"><button class="btn btn-primary" onClick=${openNewYear}>Browse ideas</button>
-          <button class="btn btn-tinted" onClick=${() => openGoalEditor()}>Create your own</button></div>`} />`
+        action=${html`<div class="empty-actions"><button class="btn btn-primary" onClick=${openNewYear}>Browse Ideas</button>
+          <button class="btn btn-tinted" onClick=${() => openGoalEditor()}>Create Your Own</button></div>`} />`
     : html`
       <div class="pad-x mb12"><${Segmented} options=${[{ value: 'active', label: 'Active' }, { value: 'done', label: 'Complete' }, { value: 'all', label: 'All' }]} value=${filter} onChange=${setFilter} /></div>
       ${list.length === 0 && html`<p class="muted center pad">${filter === 'done' ? 'Nothing complete yet. You’ll get there.' : 'Everything’s complete. Time for a new goal?'}</p>`}
@@ -67,7 +67,7 @@ export function GoalDetail({ id, close }) {
   const cat = catById(g.category);
   const todayKey = S.dayKey();
   const del = () => confirmSheet({
-    title: 'Delete goal', text: `Delete “${g.name}”? Its history will be removed too.`, confirm: 'Delete goal',
+    title: 'Delete goal', text: `Delete “${g.name}”? Its history will be removed too.`, confirm: 'Delete Goal',
     onConfirm: () => { close(); S.update((d) => { d.goals = d.goals.filter((x) => x.id !== id); }); toast('Goal deleted'); },
   });
   const addEntry = () => {
@@ -89,7 +89,7 @@ export function GoalDetail({ id, close }) {
     const ticks = new Set(g.ticks || []);
     body = html`
       <button class="btn block big ${done ? 'btn-done' : 'btn-primary'}" style="--c:${g.color}" onClick=${() => toggleTick(id)}>
-        ${done ? html`${Icon.check()} Done today` : 'Mark done today'}</button>
+        ${done ? html`${Icon.check()} Done Today` : 'Mark Done Today'}</button>
       <div class="stats3">
         <div><b>${st.value}</b><span>${st.unit} streak</span></div>
         ${g.perWeek >= 7 ? html`<div><b>${S.bestDailyStreak(g)}</b><span>best streak</span></div>` : html`<div><b>${wkDone}/${g.perWeek}</b><span>this week</span></div>`}
@@ -108,10 +108,10 @@ export function GoalDetail({ id, close }) {
         </div>
       </div>`;
   } else if (g.type === 'numeric' && g.auto === 'money') {
-    body = html`<div class="card pad info">💷 This goal fills itself from your quit counters. Every hour you stay quit adds to it, counting from ${S.fmtDate(S.goalWindow(g).start)}.</div>`;
+    body = html`<div class="card pad info">This goal fills itself from your quit counters. Every hour you stay quit adds to it, counting from ${S.fmtDate(S.goalWindow(g).start)}.</div>`;
   } else if (g.type === 'numeric' && g.auto === 'weight') {
-    body = html`<div class="card pad info">⚖️ Uses the latest weight from your Profile.</div>
-      <button class="btn btn-tinted block" onClick=${openWeightSheet}>Log weight</button>`;
+    body = html`<div class="card pad info">Uses the latest weight from your Profile.</div>
+      <button class="btn btn-tinted block" onClick=${openWeightSheet}>Log Weight</button>`;
   } else if (g.type === 'numeric') {
     const entries = [...(g.entries || [])].reverse();
     body = html`
@@ -131,8 +131,8 @@ export function GoalDetail({ id, close }) {
     body = html`<div class="card pad info">${q.emoji} Linked to your ${q.label.toLowerCase()} counter. Every day you stay ${q.label} free ${g.period === '2027' ? `from ${S.fmtDate(S.quitWindowStart(g, q))} to the end of 2027 ` : ''}fills this ring, including the days before you added this goal.</div>`;
   } else {
     body = html`<button class="btn block big ${g.done ? 'btn-done' : 'btn-primary'}" style="--c:${g.color}"
-      onClick=${() => { haptic(15); S.update((d) => { const x = d.goals.find((y) => y.id === id); x.done = !x.done; x.doneDate = x.done ? todayKey : null; }); if (!g.done) toast('Milestone complete 🎉'); }}>
-      ${g.done ? html`${Icon.check()} Completed` : 'Mark as complete'}</button>`;
+      onClick=${() => { haptic(15); S.update((d) => { const x = d.goals.find((y) => y.id === id); x.done = !x.done; x.doneDate = x.done ? todayKey : null; }); if (!g.done) toast('Milestone complete'); }}>
+      ${g.done ? html`${Icon.check()} Completed` : 'Mark as Complete'}</button>`;
   }
 
   return html`
@@ -149,7 +149,7 @@ export function GoalDetail({ id, close }) {
         <div class="chips"><span class="chip" style="--c:${cat.color}">${cat.label}</span><span class="chip">${typeText(g)}</span><span class="chip">${deadlineText(g)}</span></div>
       </div>
       ${body}
-      <button class="btn btn-plain danger block mt16" onClick=${del}>Delete goal</button>
+      <button class="btn btn-plain danger block mt16" onClick=${del}>Delete Goal</button>
     </div>`;
 }
 
@@ -233,7 +233,7 @@ export function GoalEditor({ goal = {}, close }) {
         <div class="pad"><${Segmented} options=${[{ value: '2027', label: 'Until end of 2027' }, { value: 'date', label: 'Pick a date' }]} value=${f.period} onChange=${(v) => set({ period: v })} /></div>
         ${f.period === 'date' && html`<${Field} label="Finish by"><input type="date" value=${f.end} min=${S.dayKey()} onInput=${(e) => set({ end: e.target.value })} /><//>`}
       <//>
-      <button class="btn btn-primary block big" disabled=${!valid} onClick=${save}>${isEdit ? Icon.check() : Icon.plus()} ${isEdit ? 'Save changes' : 'Add goal'}</button>
+      <button class="btn btn-primary block big" disabled=${!valid} onClick=${save}>${isEdit ? Icon.check() : Icon.plus()} ${isEdit ? 'Save Changes' : 'Add Goal'}</button>
     </div>`;
 }
 

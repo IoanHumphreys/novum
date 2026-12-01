@@ -55,7 +55,7 @@ function PlanEditor({ trigger, close }) {
       <${Group} header="Ideas">
         <div class="chip-row">${(PLAN_IDEAS[trigger] || PLAN_IDEAS.Other).map((x) => html`<button key=${x} class="chip ${text === x ? 'on' : ''}" style="--c:#5E5CE6" onClick=${() => { haptic(); setText(x); }}>${x}</button>`)}</div>
       <//>
-      ${S.getState().plans[trigger] && html`<button class="btn btn-plain danger block" onClick=${() => { setText(''); S.update((d) => { d.plans = { ...d.plans }; delete d.plans[trigger]; }); toast('Plan removed'); close(); }}>Remove this plan</button>`}
+      ${S.getState().plans[trigger] && html`<button class="btn btn-plain danger block" onClick=${() => { setText(''); S.update((d) => { d.plans = { ...d.plans }; delete d.plans[trigger]; }); toast('Plan removed'); close(); }}>Remove This Plan</button>`}
     </div>`;
 }
 
@@ -121,7 +121,7 @@ export function EventsCard({ s }) {
     <div class="stack">
       ${ask.map((e) => html`<div class="card ev-card ask" key=${e.id}>
         <div class="ev-top"><span class="ev-e">${e.emoji}</span><span class="row-main"><b>How did ${e.title} go?</b><small>${shortDate(e.date)}</small></span></div>
-        <div class="act-btns"><button class="btn btn-primary sm" onClick=${() => outcome(e, 'quit')}>Stayed quit 💪</button><button class="btn btn-plain sm" onClick=${() => outcome(e, 'slip')}>I slipped</button></div>
+        <div class="act-btns"><button class="btn btn-primary sm" onClick=${() => outcome(e, 'quit')}>Stayed Quit</button><button class="btn btn-plain sm" onClick=${() => outcome(e, 'slip')}>I Slipped</button></div>
       </div>`)}
       ${now.map((e) => html`<button class="card ev-card today tap" key=${e.id} onClick=${() => openEvent(e)}>
         <div class="ev-top"><span class="ev-e">${e.emoji}</span><span class="row-main"><span class="ev-k">Today</span><b>${e.title}</b></span></div>

@@ -29,7 +29,7 @@ export function LungCard({ s }) {
       ${!last ? html`
         <div class="lung-intro"><span class="lung-e">🫁</span><div><b>How are your lungs doing?</b>
           <p class="muted">Blow into your phone for up to 30 seconds. Do it weekly and watch your score climb as your lungs recover.</p></div></div>
-        <button class="btn btn-primary block" onClick=${openLungTest}>${iconFor({ icon: 'wind' })?.s()} Take the test</button>`
+        <button class="btn btn-primary block" onClick=${openLungTest}>${iconFor({ icon: 'wind' })?.s()} Take the Test</button>`
       : html`
         <div class="lung-top">
           <div><div class="lung-score">${last.score}<small>/100</small></div><div class="lung-word">${scoreWord(last.score)}</div></div>
@@ -38,7 +38,7 @@ export function LungCard({ s }) {
         ${tests.length > 1 && html`<${LineChart} keys=${tests.map((x) => S.dayKey(new Date(x.t)))} series=${[{ name: 'Lung score', color: '#5AC8FA', values: tests.map((x) => x.score) }]}
           yMin=${0} yMax=${100} yTicks=${[0, 50, 100]} height=${130} />`}
         <div class="lung-meta">${last.dur.toFixed(1)}s · ${strengthWord(last.strength).toLowerCase()} breath · ${daysSince === 0 ? 'today' : `${daysSince} day${daysSince === 1 ? '' : 's'} ago`}</div>
-        <button class="btn ${daysSince >= 7 ? 'btn-primary' : 'btn-tinted'} block" onClick=${openLungTest}>${daysSince >= 7 ? 'Time for this week’s test' : 'Test again'}</button>`}
+        <button class="btn ${daysSince >= 7 ? 'btn-primary' : 'btn-tinted'} block" onClick=${openLungTest}>${daysSince >= 7 ? 'Time for This Week’s Test' : 'Test Again'}</button>`}
       <p class="tiny muted">For motivation, not a medical test. Use the same spot and distance each time for a fair comparison.</p>
     </div>
   </section>`;

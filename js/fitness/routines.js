@@ -23,8 +23,8 @@ function Routines({ close }) {
       ${rs.length ? html`<div class="fx-routines">${rs.map((r) => html`<${RoutineCard} key=${r.id} r=${r} s=${s} now=${now} busy=${!!s.fitness.active}
           onOpen=${() => openRoutineEditor(r.id)} onStart=${() => { close(); setTimeout(() => startWorkout(r), 350); }} />`)}</div>`
       : html`<${Empty} icon=${Icon.dumbbell()} color="#30D158" title="No routines yet" text="Save your workouts here and start them in one tap. Add a starter plan or build your own." />`}
-      <button class="btn btn-tinted block" onClick=${openProgrammes}>Browse starter plans</button>
-      <button class="btn btn-plain block" onClick=${() => openRoutineEditor()}>${Icon.plus()} Build a routine</button>
+      <button class="btn btn-tinted block" onClick=${openProgrammes}>Browse Starter Plans</button>
+      <button class="btn btn-plain block" onClick=${() => openRoutineEditor()}>${Icon.plus()} Build a Routine</button>
     </div>`;
 }
 
@@ -84,8 +84,8 @@ function Plan({ id, close }) {
           <${ExIcon} e=${e} /><span class="row-main"><span class="row-title">${e.n}</span></span>
           <span class="row-detail fx-plan-sr">${sets} × ${reps}</span></button>`; })}
       <//>`)}
-      ${added ? html`<button class="btn btn-tinted block" onClick=${() => { close(); setTimeout(openRoutines, 350); }}>Added · Open your routines</button>`
-        : html`<button class="btn btn-primary block big" onClick=${() => { addProgramme(p.id); close(); }}>${Icon.plus()} Add plan</button>`}
+      ${added ? html`<button class="btn btn-tinted block" onClick=${() => { close(); setTimeout(openRoutines, 350); }}>Added · Open Your Routines</button>`
+        : html`<button class="btn btn-primary block big" onClick=${() => { addProgramme(p.id); close(); }}>${Icon.plus()} Add Plan</button>`}
       <p class="tiny muted center">Adding copies these workouts into your routines, where you can change anything.</p>
     </div>`;
 }
@@ -117,7 +117,7 @@ function RoutineEditor({ id, close }) {
     haptic(15); toast(id ? 'Routine saved' : 'Routine made'); close();
   };
   const del = () => confirmSheet({
-    title: 'Delete routine', text: `Delete “${orig.name}”? Workouts you’ve done with it stay in your history.`, confirm: 'Delete routine',
+    title: 'Delete routine', text: `Delete “${orig.name}”? Workouts you’ve done with it stay in your history.`, confirm: 'Delete Routine',
     onConfirm: () => { close(); S.update((d) => { d.fitness.routines = d.fitness.routines.filter((x) => x.id !== id); }); toast('Routine deleted'); },
   });
   return html`
@@ -134,8 +134,8 @@ function RoutineEditor({ id, close }) {
           </button>`;
         }) : html`<div class="row"><span class="row-main"><span class="row-sub">No exercises yet. Add some below.</span></span></div>`}
       <//>
-      <button class="btn btn-tinted block big fx-add-ex" onClick=${addEx}>${Icon.plus()} Add exercises</button>
-      ${id && html`<button class="btn btn-plain danger block" onClick=${del}>Delete routine</button>`}
+      <button class="btn btn-tinted block big fx-add-ex" onClick=${addEx}>${Icon.plus()} Add Exercises</button>
+      ${id && html`<button class="btn btn-plain danger block" onClick=${del}>Delete Routine</button>`}
     </div>`;
 }
 
@@ -178,6 +178,6 @@ function ExerciseSettings({ e, x, posOf, change, move, remove, close }) {
         <button class="row tap" disabled=${i < 0 || i >= n - 1} onClick=${() => shift(1)}><span class="row-ic tinted" style="--c:#8E8E93">↓</span><span class="row-main"><span class="row-title">Move down</span></span></button>
         <button class="row tap" onClick=${() => openExercise(e.x)}><span class="row-ic tinted" style="--c:#30D158">${Icon.doc()}</span><span class="row-main"><span class="row-title">How to do it</span></span><span class="row-chev">${Icon.chevron()}</span></button>
       <//>
-      <button class="btn btn-plain danger block" onClick=${() => { haptic(12); remove(e.k); close(); }}>Remove from routine</button>
+      <button class="btn btn-plain danger block" onClick=${() => { haptic(12); remove(e.k); close(); }}>Remove from Routine</button>
     </div>`;
 }

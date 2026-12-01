@@ -58,7 +58,7 @@ export function Tour({ s, go }) {
         <div class="tour-dots">${STEPS.map((_, k) => html`<i class=${k === i ? 'on' : ''}></i>`)}</div>
         <div class="tour-btns">
           ${i > 0 && html`<button class="btn btn-plain sm" onClick=${() => { haptic(); setI(i - 1); }}>Back</button>`}
-          <button class="btn btn-primary sm" onClick=${next}>${last ? 'Let’s go' : 'Next'}</button>
+          <button class="btn btn-primary sm" onClick=${next}>${last ? 'Let’s Go' : 'Next'}</button>
         </div>
       </div>
     </div>

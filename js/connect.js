@@ -38,7 +38,7 @@ function StatusPicker({ close }) {
         ${STATUSES.map((x) => html`<button key=${x.kind} class="status-opt ${cur?.kind === x.kind ? 'on' : ''}" style=${`--c:${x.c}`} onClick=${() => set(x.kind)}>
           <span class="so-e">${x.e}</span><b>${x.l}</b></button>`)}
       </div>
-      ${cur && html`<button class="btn btn-plain block mt12" onClick=${() => set(null)}>Clear my status</button>`}
+      ${cur && html`<button class="btn btn-plain block mt12" onClick=${() => set(null)}>Clear My Status</button>`}
     </div>`;
 }
 // A buddy's status, as a small coloured tag
@@ -98,8 +98,8 @@ function ShareProfile({ close }) {
         <span>${user.firstName} ${user.lastName || ''}</span>
       </div>
       <p class="muted center">Ask a friend to scan this with their phone camera. It opens Renuvia and asks them to add you as a buddy.</p>
-      <button class="btn btn-primary block" onClick=${share}>Share my link</button>
-      <button class="btn btn-plain block" onClick=${copy}>Copy link</button>
+      <button class="btn btn-primary block" onClick=${share}>Share My Link</button>
+      <button class="btn btn-plain block" onClick=${copy}>Copy Link</button>
     </div>`;
 }
 

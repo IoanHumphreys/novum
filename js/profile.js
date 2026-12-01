@@ -131,7 +131,7 @@ export function ProfileHeader({ s }) {
     </div>
     ${counts?.requests > 0 && html`<button class="ph-req" onClick=${() => openPeople('followers')}>👤 ${counts.requests} follow request${counts.requests === 1 ? '' : 's'} waiting</button>`}
     <div class="ph-actions">
-      <button class="btn btn-plain sm" onClick=${openEditProfile}>Edit profile</button>
+      <button class="btn btn-plain sm" onClick=${openEditProfile}>Edit Profile</button>
       <button class="btn btn-plain sm" onClick=${openShareProfile}>Share</button>
     </div>
   </div>`;
@@ -288,8 +288,8 @@ function Person({ username, close, onChange }) {
       : html`<button class="btn btn-primary sm" disabled=${busy} onClick=${() => act(() => A.follow(p.username), p.public ? `Following ${p.firstName}` : 'Follow request sent')}>Follow</button>`;
   const buddyBtn = r.buddy ? html`<span class="pill ok">🤝 Buddies</span>`
     : r.buddyRequest === 'sent' ? html`<span class="pill">Buddy request sent</span>`
-      : r.buddyRequest === 'received' ? html`<button class="btn btn-tinted sm" disabled=${busy} onClick=${() => act(() => A.buddyRespond(p.username, true), `You and ${p.firstName} are buddies 🤝`)}>Accept buddy</button>`
-        : html`<button class="btn btn-tinted sm" disabled=${busy} onClick=${() => act(() => A.buddyRequest(p.username), 'Buddy request sent')}>Add buddy</button>`;
+      : r.buddyRequest === 'received' ? html`<button class="btn btn-tinted sm" disabled=${busy} onClick=${() => act(() => A.buddyRespond(p.username, true), `You and ${p.firstName} are buddies 🤝`)}>Accept Buddy</button>`
+        : html`<button class="btn btn-tinted sm" disabled=${busy} onClick=${() => act(() => A.buddyRequest(p.username), 'Buddy request sent')}>Add Buddy</button>`;
   const more = () => openSheet((c2) => html`
     <${SheetBar} title=${`@${p.username}`} right=${html`<button class="link b" onClick=${c2}>Close</button>`} />
     <div class="sheet-body">

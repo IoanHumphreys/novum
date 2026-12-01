@@ -123,7 +123,7 @@ export function LungTest({ close }) {
         <div class="lung-bar"><i style=${`width:${Math.min(100, (secs / TARGET) * 100)}%`}></i></div>
         <p class="lung-say">${secs === 0 ? 'Blow!' : secs < 8 ? 'Keep going…' : secs < 15 ? 'Strong! Keep it steady' : 'Amazing, nearly there'}</p></div>`}
       ${phase === 'error' && html`<div class="lung-stage"><div class="lung-hero">🎙️</div><p class="auth-err center">${err}</p>
-        <button class="btn btn-primary block" onClick=${start}>Try again</button></div>`}
+        <button class="btn btn-primary block" onClick=${start}>Try Again</button></div>`}
       ${phase === 'result' && result && html`
         <div class="lung-result">
           <div class="lung-score big">${result.score}<small>/100</small></div>
@@ -136,7 +136,7 @@ export function LungTest({ close }) {
           ${prev && html`<p class="center">${result.score > prev.score ? `▲ ${result.score - prev.score} on last time. Your lungs are thanking you.` : result.score === prev.score ? 'Same as last time. Consistency counts.' : `${prev.score - result.score} below last time. Normal day to day; the trend is what matters.`}</p>`}
           ${first && first !== prev && result.score > first.score && html`<p class="center muted">${result.score - first.score} points up since your first test.</p>`}
           <button class="btn btn-primary block big" onClick=${save}>Save</button>
-          <button class="btn btn-plain block" onClick=${() => { setResult(null); setSecs(0); setPhase('intro'); }}>Try again instead</button>
+          <button class="btn btn-plain block" onClick=${() => { setResult(null); setSecs(0); setPhase('intro'); }}>Try Again Instead</button>
         </div>`}
     </div>`;
 }

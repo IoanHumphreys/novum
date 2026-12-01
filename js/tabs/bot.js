@@ -519,7 +519,7 @@ function Personality({ s }) {
         <${Row} icon=${Icon.sliders()} tint="#3B9BFF" title="Use my Renuvia data"><${Toggle} on=${b.useData} onChange=${(v) => set({ useData: v })} label="Use my Renuvia data" /></${Row}>
       </${Group}>
       <${Group}>
-        <${Row} icon=${Icon.trash()} danger title="Clear chat" onClick=${() => confirmSheet({ title: 'Clear chat?', text: `This deletes your messages with ${b.name} on all your devices.`, confirm: 'Clear chat', onConfirm: () => { S.update((d) => { d.bot.chat = []; delete d.bot.summary; }); toast('Chat cleared'); } })} />
+        <${Row} icon=${Icon.trash()} danger title="Clear chat" onClick=${() => confirmSheet({ title: 'Clear chat?', text: `This deletes your messages with ${b.name} on all your devices.`, confirm: 'Clear Chat', onConfirm: () => { S.update((d) => { d.bot.chat = []; delete d.bot.summary; }); toast('Chat cleared'); } })} />
       </${Group}>
     </div>`;
 }
@@ -769,7 +769,7 @@ export function Bot({ s }) {
       ${point(Icon.shield(), '#30D158', 'A coach, not a doctor', 'For medicines or symptoms, talk to a pharmacist, your GP or NHS 111. In an emergency, call 999.')}
       ${point(Icon.check(), '#3B9BFF', 'Honest when unsure', `If ${b.name} isn’t certain, it says so and points you to the right people.`)}
       ${point(Icon.lock(), '#A26BFF', 'Private', 'Replies are written by Claude, an AI from Anthropic. It gets your messages and a short summary of your Renuvia data (you can turn that off). Your chat is saved in your own encrypted data.')}
-      <button class="btn btn-primary block big" onClick=${() => { haptic(10); S.update((d) => { d.bot.agreedAt = Date.now(); }); }}>Start chatting</button>
+      <button class="btn btn-primary block big" onClick=${() => { haptic(10); S.update((d) => { d.bot.agreedAt = Date.now(); }); }}>Start Chatting</button>
     </div>`;
   } else if (page === 'personality') {
     body = html`<${Personality} s=${s} />`;

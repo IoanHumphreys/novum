@@ -202,7 +202,7 @@ function Buddies({ close }) {
       <//>`}
 
       ${!d.loaded && !d.error && html`<${Skeleton} rows=${2} avatar />`}
-      ${!d.loaded && d.error && html`<div class="act-empty"><b>${d.error}</b><button class="btn btn-tinted sm mt12" onClick=${() => refreshBuddies()}>Try again</button></div>`}
+      ${!d.loaded && d.error && html`<div class="act-empty"><b>${d.error}</b><button class="btn btn-tinted sm mt12" onClick=${() => refreshBuddies()}>Try Again</button></div>`}
       ${d.loaded && !d.buddies.length && !d.incoming.length && !d.outgoing.length && html`<${Empty} icon=${Icon.users()} color="#FF9F0A" title="No buddies yet" text="Quitting is easier with someone in your corner. Add a friend by their username above." />`}
     </div>`;
 }

@@ -97,7 +97,7 @@ function Recap({ close }) {
         </div>`)}
       <//>`}
       ${w.nextUp && html`<p class="group-f rc-next">Next up: <b>${w.nextUp.title.toLowerCase()}</b> (${w.nextUp.q.label}), ${new Date(w.nextUp.at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}.</p>`}
-      <button class="btn btn-primary block big mt8" onClick=${share}>Share my week</button>
+      <button class="btn btn-primary block big mt8" onClick=${share}>Share My Week</button>
     </div>`;
 }
 

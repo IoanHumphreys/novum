@@ -68,10 +68,10 @@ function Exercise({ id, close }) {
         <div class="row"><span class="row-main"><span class="row-title">Times done</span></span><span class="row-detail">${log.length}</span></div>
       <//>
       ${log.length > 0 && html`<${Group} header="History">
-        ${log.slice(0, 12).map((x) => html`<div class="row" key=${x.at}><span class="row-main"><span class="row-title">${setText(x.top, e.t)}${x.pb ? ' 🏆' : ''}</span>
+        ${log.slice(0, 12).map((x) => html`<div class="row" key=${x.at}><span class="row-main"><span class="row-title">${setText(x.top, e.t)}${x.pb ? html`<span class="pb-tag">Best</span>` : ""}</span>
           <span class="row-sub">${S.fmtDate(new Date(x.at))} · ${x.sets} set${x.sets === 1 ? '' : 's'}</span></span></div>`)}
       <//>`}
-      ${custom && html`<button class="btn btn-plain danger block" onClick=${del}>Delete this exercise</button>`}
+      ${custom && html`<button class="btn btn-plain danger block" onClick=${del}>Delete This Exercise</button>`}
     </div>`;
 }
 
@@ -122,7 +122,7 @@ function Picker({ title, single, close, onPick }) {
     <div class="sheet-body ${sel.length ? 'fx-pick-room' : ''}">
       ${bar}
       ${body}
-      <button class="btn btn-plain block" onClick=${() => openCustomEditor((id) => (single ? (close(), onPick([id])) : setSel([...sel, id])))}>${Icon.plus()} Make your own exercise</button>
+      <button class="btn btn-plain block" onClick=${() => openCustomEditor((id) => (single ? (close(), onPick([id])) : setSel([...sel, id])))}>${Icon.plus()} Make Your Own Exercise</button>
     </div>
     ${!single && sel.length > 0 && html`<div class="fx-pick-bar"><button class="btn btn-primary block big" onClick=${add}>${Icon.plus()} Add ${sel.length} ${sel.length === 1 ? 'exercise' : 'exercises'}</button></div>`}`;
 }

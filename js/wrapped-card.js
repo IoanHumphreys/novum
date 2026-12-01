@@ -56,6 +56,6 @@ export function WrappedCard({ s }) {
   return html`<button class="card wr-card tap" onClick=${() => { haptic(); openWrapped(); }}>
     <div class="wr-card-k">Renuvia Rewind</div><div class="wr-card-y">${year}</div>
     <div class="wr-card-s">Your year in quitting, cravings beaten, money saved and the people who had your back.</div>
-    <span class="btn btn-primary sm">Watch it</span>
+    <span class="btn btn-primary sm">Watch It</span>
   </button>`;
 }

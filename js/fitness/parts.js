@@ -57,7 +57,7 @@ export function WorkoutRow({ w, s, now, onClick }) {
   const st = workoutStats(w, s);
   return html`<button class="row tap" onClick=${onClick}>
     <span class="row-ic tinted" style="--c:#30D158">${Icon.check()}</span>
-    <span class="row-main"><span class="row-title">${w.name}${w.ex.some((e) => e.sets.some((x) => x.pb)) ? ' 🏆' : ''}</span>
+    <span class="row-main"><span class="row-title">${w.name}${w.ex.some((e) => e.sets.some((x) => x.pb)) ? html`<span class="pb-tag">Best</span>` : ""}</span>
       <span class="row-sub">${ago(w.start, now)} · ${st.mins} min · ${plural(st.sets, 'set')}${st.volume ? ` · ${volText(st.volume)}` : ''}</span></span>
     <span class="row-chev">${Icon.chevron()}</span>
   </button>`;

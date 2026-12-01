@@ -66,7 +66,7 @@ function Letters({ close }) {
       ${sorted.length === 0
         ? html`<${Empty} icon=${Icon.mail()} color="#FF375F" title="No letters yet" text="Write to yourself on a good day. Future you opens it at a milestone, on a date, or in the middle of a craving." actionLabel="Write your first letter" onAction=${() => openWrite()} />`
         : html`<p class="muted center sheet-intro">Write to yourself on a good day. Future you will open it at a milestone, on a date, or in the middle of a craving.</p>
-      <button class="btn btn-primary block" onClick=${() => openWrite()}>${Icon.pencil()} Write a letter</button>`}
+      <button class="btn btn-primary block" onClick=${() => openWrite()}>${Icon.pencil()} Write a Letter</button>`}
       ${sorted.length > 0 && html`<${Group} header="Your letters">
         ${sorted.map((l) => {
           const open = isUnlocked(l, s, now);
@@ -188,6 +188,6 @@ function Letter({ id, close }) {
           <div class="lp-sign">— You</div>
         </div>
       </div>
-      <button class="btn btn-tinted block mt12" onClick=${() => { close(); setTimeout(openWrite, 350); }}>Write the next one</button>
+      <button class="btn btn-tinted block mt12" onClick=${() => { close(); setTimeout(openWrite, 350); }}>Write the Next One</button>
     </div>`;
 }

@@ -23,7 +23,7 @@ function Week({ close }) {
         <${WeekStrip} days=${wk.days} />
         <${StatRow} items=${[{ n: wk.list.length, l: wk.list.length === 1 ? 'workout' : 'workouts' }, { n: wk.sets, l: 'sets' }, { n: wk.mins, l: wk.mins === 1 ? 'minute' : 'minutes' }, { n: volText(wk.volume), l: 'lifted' }]} />
       </div>
-      ${wk.streak > 0 && html`<p class="muted center">🔥 ${plural(wk.streak, 'week')} in a row with a workout</p>`}
+      ${wk.streak > 0 && html`<p class="muted center">${plural(wk.streak, 'week')} in a row with a workout</p>`}
       <div class="card list mt12">
         ${wk.list.length ? [...wk.list].sort((a, b) => b.start - a.start).map((w) => html`<${WorkoutRow} key=${w.id} w=${w} s=${s} now=${now} onClick=${() => openWorkout(w.id)} />`)
         : html`<div class="row"><span class="row-main"><span class="row-sub">No workouts yet this week.</span></span></div>`}
@@ -53,7 +53,7 @@ function Workout({ id, close }) {
   const st = workoutStats(w, s);
   const asRoutine = { id: w.rid, name: w.name, ex: w.ex.map((e) => ({ x: e.x, sets: e.sets.length, reps: '' })) };
   const del = () => confirmSheet({
-    title: 'Delete workout', text: `Delete “${w.name}” from your history? Any bests set in it go too.`, confirm: 'Delete workout',
+    title: 'Delete workout', text: `Delete “${w.name}” from your history? Any bests set in it go too.`, confirm: 'Delete Workout',
     onConfirm: () => { close(); S.update((d) => { d.fitness.workouts = d.fitness.workouts.filter((x) => x.id !== id); }); toast('Workout deleted'); },
   });
   const save = () => { S.update((d) => { d.fitness.routines.push({ id: S.uid(), name: w.name, ex: asRoutine.ex }); }); haptic(15); toast('Saved as a routine'); };
@@ -68,8 +68,8 @@ function Workout({ id, close }) {
           ${e.sets.map((y, j) => html`<div class="fx-wset ${y.pb ? 'pb' : ''}" key=${j}><span>${j + 1}</span><span>${setText(y, x.t)}</span>${y.pb && html`<span class="pill sm fx-pb">Best</span>`}</div>`)}
         </div>`;
       })}
-      <button class="btn btn-primary block" disabled=${!!s.fitness.active} onClick=${() => { close(); setTimeout(() => startWorkout(asRoutine), 350); }}>${Icon.refresh()} Do this workout again</button>
-      ${!w.rid && html`<button class="btn btn-tinted block" onClick=${save}>Save as a routine</button>`}
-      <button class="btn btn-plain danger block" onClick=${del}>Delete workout</button>
+      <button class="btn btn-primary block" disabled=${!!s.fitness.active} onClick=${() => { close(); setTimeout(() => startWorkout(asRoutine), 350); }}>${Icon.refresh()} Do This Workout Again</button>
+      ${!w.rid && html`<button class="btn btn-tinted block" onClick=${save}>Save as a Routine</button>`}
+      <button class="btn btn-plain danger block" onClick=${del}>Delete Workout</button>
     </div>`;
 }

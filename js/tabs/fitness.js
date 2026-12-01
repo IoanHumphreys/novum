@@ -29,7 +29,7 @@ export function Fitness({ s }) {
 
     <div class="fx-tiles-grid">
       <${Tile} icon=${Icon.calendar()} color="#30D158" title="This week" value=${plural(wk.list.length, 'workout')}
-        sub=${wk.streak ? `🔥 ${plural(wk.streak, 'week')} in a row` : `${wk.sets} sets · ${wk.mins} min`} onClick=${openWeek} />
+        sub=${wk.streak ? `${plural(wk.streak, 'week')} in a row` : `${wk.sets} sets · ${wk.mins} min`} onClick=${openWeek} />
       <${Tile} icon=${Icon.dumbbell()} color="#3B9BFF" title="Routines" value=${f.routines.length ? `${f.routines.length} saved` : 'None yet'}
         sub=${f.routines.length ? (next ? `Next: ${next.name}` : '') : 'Pick a starter plan'} onClick=${f.routines.length ? openRoutines : openProgrammes} />
       <${Tile} icon=${Icon.clock()} color="#FF9F0A" title="History" value=${plural(f.workouts.length, 'workout')}
@@ -55,7 +55,7 @@ function StartCard({ a, next, s }) {
     <span class="fx-hero-k">${next ? 'Up next' : 'Ready when you are'}</span>
     <b>${next ? next.name : 'Start a workout'}</b>
     <span class="fx-hero-s">${next ? `${plural(next.ex.length, 'exercise')} · ${next.ex.slice(0, 3).map((e) => exById(e.x, s).n).join(', ')}${next.ex.length > 3 ? '…' : ''}` : 'Add exercises as you go, or pick a routine.'}</span>
-    <span class="btn fx-hero-btn">${Icon.plus()} Start</span>
+    <span class="btn fx-hero-btn">Start Workout</span>
   </button>`;
 }
 

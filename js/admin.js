@@ -128,7 +128,7 @@ function AnnounceMove() {
   if (!a) return msg ? html`<p class="auth-err center">${msg}</p>` : null;
   const send = () => confirmSheet({
     title: 'Send to everyone?', text: `An email to ${a.people} ${a.people === 1 ? 'person' : 'people'} and a notification to ${a.phones} ${a.phones === 1 ? 'phone' : 'phones'} with notifications on. This can only be sent once.`,
-    confirm: 'Send now', danger: false,
+    confirm: 'Send Now', danger: false,
     onConfirm: async () => {
       setBusy(true);
       try { const r = await A.call('POST', '/admin/announce-move', { send: true }); haptic(20); toast(`Sent: ${r.emailed} emails, notification to ${r.phones} phones`); load(); }
@@ -143,7 +143,7 @@ function AnnounceMove() {
       <p class="announce-t">${a.email.text.split('\n\n—')[0]}</p>
       <div class="announce-k">Notification · ${a.phones} ${a.phones === 1 ? 'phone' : 'phones'}</div>
       <b>${a.push.title}</b><p class="announce-t">${a.push.body}</p>
-      ${a.sentAt ? html`<p class="muted">Already sent.</p>` : html`<button class="btn btn-primary block" disabled=${busy} onClick=${send}>${busy ? 'Sending…' : 'Send to everyone'}</button>`}
+      ${a.sentAt ? html`<p class="muted">Already sent.</p>` : html`<button class="btn btn-primary block" disabled=${busy} onClick=${send}>${busy ? 'Sending…' : 'Send to Everyone'}</button>`}
     </div>
   <//>`;
 }
@@ -245,7 +245,7 @@ function Unlock({ onDone }) {
     <p class="wiz-sub center">${hint ? html`We sent a 6-digit code to <b class="wiz-em">${hint}</b>.` : 'To keep everyone’s details safe, Admin needs a code from your email. It then stays open on this device for 30 minutes.'}</p>
     ${hint ? html`<${JunkHint} email=${hint} /><${CodeInput} value=${code} onChange=${(v) => { setErr(''); setCode(v); }} onComplete=${verify} />
       <button class="link center-link" disabled=${busy} onClick=${send}>Send a new code</button>`
-    : html`<button class="btn btn-primary block" disabled=${busy} onClick=${send}>${busy ? 'Sending…' : 'Email me a code'}</button>`}
+    : html`<button class="btn btn-primary block" disabled=${busy} onClick=${send}>${busy ? 'Sending…' : 'Email Me a Code'}</button>`}
     ${err && html`<p class="auth-err center">${err}</p>`}
   </div>`;
 }
@@ -275,7 +275,7 @@ function UserSheet({ u, close }) {
           <div class="admin-pw-v">${pw}</div>
           <button class="btn btn-tinted block" onClick=${copy}>Copy</button>
         </div>`
-      : html`<button class="btn btn-danger block" disabled=${busy} onClick=${reset}>${busy ? 'Resetting…' : 'Reset password'}</button>
+      : html`<button class="btn btn-danger block" disabled=${busy} onClick=${reset}>${busy ? 'Resetting…' : 'Reset Password'}</button>
         <p class="muted center tiny mt8">Makes a temporary password and logs them out of every device.</p>`}
     </div>`;
 }

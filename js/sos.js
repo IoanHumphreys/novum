@@ -150,8 +150,8 @@ export function Sos({ close }) {
         </div>
       </details>`}
       <div class="sos-actions">
-        <button class="btn btn-primary block big ${left === 0 ? 'glow' : ''}" onClick=${() => finish(true)}>I beat it 💪</button>
-        <button class="btn btn-plain block" onClick=${() => finish(false)}>I gave in</button>
+        <button class="btn btn-primary block big ${left === 0 ? 'glow' : ''}" onClick=${() => finish(true)}>I Beat It</button>
+        <button class="btn btn-plain block" onClick=${() => finish(false)}>I Gave In</button>
       </div>
     </div>`;
 }

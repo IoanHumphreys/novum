@@ -94,8 +94,8 @@ function Celebration({ c, close }) {
       <h1 class="cel-t">${c.m.label} ${freeOf(c.quits)}</h1>
       <p class="cel-s">${saved >= 1 ? `That’s ${S.money(saved, 0)} back in your pocket. ` : ''}Every hour of this was you. Be proud.</p>
       <div class="cel-actions">
-        <button class="btn btn-primary block big glow" onClick=${share}>Share it</button>
-        <button class="btn btn-plain block big" onClick=${() => { haptic(); close(); }}>Keep going</button>
+        <button class="btn btn-primary block big glow" onClick=${share}>Share It</button>
+        <button class="btn btn-plain block big" onClick=${() => { haptic(); close(); }}>Keep Going</button>
       </div>
     </div>
   </div>`;
@@ -418,6 +418,6 @@ function ShareSheet({ card, make, alt, title = 'Share your streak', close }) {
       <div class="share-preview ${format === 'square' && !make ? 'sq' : ''}">${url ? html`<img src=${url} alt=${alt || `${card.number} ${card.unit.toLowerCase()} ${card.headline}`} />` : html`<div class="share-wait">Making your card…</div>`}</div>
       <p class="muted center tiny">${format === 'square' && !make ? 'Square, for a post or a chat.' : 'Sized for a Snapchat or Instagram story.'}</p>
       ${canShare && html`<button class="btn btn-primary block big" onClick=${share}>Share</button>`}
-      <button class="btn ${canShare ? 'btn-plain' : 'btn-primary'} block big" disabled=${!url} onClick=${save}>Save image</button>
+      <button class="btn ${canShare ? 'btn-plain' : 'btn-primary'} block big" disabled=${!url} onClick=${save}>Save Image</button>
     </div>`;
 }

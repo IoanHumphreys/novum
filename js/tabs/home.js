@@ -213,7 +213,7 @@ export function Home({ s, go }) {
         <div class="ny-year">2027</div>
         <div class="ny-t">${toNY} day${toNY === 1 ? '' : 's'} to go. Plan your year.</div>
         <div class="ny-s">Pick goals for health, fitness, money and study. Start with ideas made for you.</div>
-        <span class="btn btn-primary sm">See ideas</span>
+        <span class="btn btn-primary sm">See Ideas</span>
       </button>`
     : html`<button class="card ny-card tap" onClick=${openProgress}>
         <div class="ny-year">2027</div><div class="ny-t">See your year at a glance</div><span class="btn btn-primary sm">Open</span>

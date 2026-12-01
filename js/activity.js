@@ -226,7 +226,7 @@ function clearAll() {
   confirmSheet({
     title: 'Clear all notifications?',
     text: 'This empties Activity on all your devices. Buddy and follow requests still wait for you in Buddies and Profile.',
-    confirm: 'Clear all',
+    confirm: 'Clear All',
     onConfirm: () => { haptic(15); clearItems(data.items.map((i) => i.id), 'All cleared'); },
   });
 }
@@ -383,7 +383,7 @@ function Activity({ close }) {
         <button class="link sm" disabled=${d.refreshing} onClick=${() => { haptic(); refreshActivity(); }}>${d.refreshing ? 'Trying…' : 'Try again'}</button>
       </div>`}
       ${!d.loaded ? html`<${Skeleton} rows=${5} avatar />`
-      : d.error && d.items.length === 0 ? html`<div class="card act-empty"><div class="act-empty-ic" style="--c:#FF9F0A">${Icon.wifiOff()}</div><b>${d.error}</b><p class="muted">Your cheers and requests are safe. They’ll show up once Renuvia can reach the server.</p><button class="btn btn-tinted sm mt12" disabled=${d.refreshing} onClick=${() => { haptic(); refreshActivity(); }}>${d.refreshing ? 'Trying…' : 'Try again'}</button></div>`
+      : d.error && d.items.length === 0 ? html`<div class="card act-empty"><div class="act-empty-ic" style="--c:#FF9F0A">${Icon.wifiOff()}</div><b>${d.error}</b><p class="muted">Your cheers and requests are safe. They’ll show up once Renuvia can reach the server.</p><button class="btn btn-tinted sm mt12" disabled=${d.refreshing} onClick=${() => { haptic(); refreshActivity(); }}>${d.refreshing ? 'Trying…' : 'Try Again'}</button></div>`
       : d.items.length === 0 ? html`<div class="card act-empty"><div class="act-empty-ic" style="--c:#3B9BFF">${Icon.bell()}</div><b>You’re all caught up</b><p class="muted">Cheers, requests and your buddies’ milestones will show up here.</p></div>`
       : shown.length === 0 ? html`<div class="card act-empty sm"><b>Nothing here</b><p class="muted">No ${FILTERS.find((f) => f.value === filter).label.toLowerCase()} in the last 60 days.</p></div>`
       : groups.map((g) => html`<section class="act-group" key=${g.b}>
