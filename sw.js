@@ -56,7 +56,10 @@ const ASSETS = [
 // A response that can't be the file asked for: the site's page (HTML) sent back for a script or a stylesheet.
 // That happened once when a phone asked for a new release's file a moment before it was published everywhere:
 // the page was kept as the script and the app couldn't start. Such a copy is never kept or used.
-const wrongKind = (url, res) => /\.(js|css)$/.test(new URL(url, self.location.href).pathname) && /text\/html/i.test(res.headers.get('content-type') || '');
+// (Never allowed to break anything itself: if the check can't be made, the file is treated as fine, as before.)
+const wrongKind = (url, res) => {
+  try { return /\.(js|css)(\?|$)/.test(String(url)) && /text\/html/i.test(res.headers.get('content-type') || ''); } catch { return false; }
+};
 self.addEventListener('install', (e) => {
   // cache: 'reload' bypasses the browser's HTTP cache so a new version gets fresh files. Every file is checked;
   // if any is missing or wrong the install fails and the phone keeps the working version, trying again later.
