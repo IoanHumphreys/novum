@@ -9,6 +9,7 @@ import { MOODS } from '../content.js';
 import { confirmSheet } from '../shared.js';
 import { openSos } from '../sos.js';
 import { openEvent } from '../plans.js';
+import { canListen, canSpeak, listen, speaker, unlockSpeech, keepAwake, isGoodbye } from '../voice.js';
 // Craving mode loads the first time it's opened
 const openCravingMode = () => import('./craving.js').then((m) => m.openCravingMode()).catch(() => toast('Couldn’t open craving mode. Check your connection.'));
 
@@ -121,12 +122,13 @@ export function contextFor(s, now = Date.now(), fit = null) {
 
 /* ---------- sending ---------- */
 let busy = false;
-async function send(text, onState) {
+// voice: said aloud (Renu is told, so it keeps the reply short enough to listen to)
+async function send(text, onState, voice = false) {
   const t = text.trim().slice(0, MAX_LEN);
   if (!t || busy) return;
   busy = true; onState({ thinking: true, error: '' });
   const id = S.uid();
-  S.update((d) => { d.bot.chat.push({ id, role: 'me', text: t, t: Date.now() }); d.bot.chat = d.bot.chat.slice(-KEEP); });
+  S.update((d) => { d.bot.chat.push({ id, role: 'me', text: t, t: Date.now(), ...(voice ? { voice: true } : {}) }); d.bot.chat = d.bot.chat.slice(-KEEP); });
   await askAgain(id, onState);
 }
 // Saving tokens: Renu keeps its own short summary of the chat (s.bot.summary: { text, upto: id of the last message
@@ -157,7 +159,7 @@ async function askAgain(id, onState, again = false) {
     let r = null;
     let failed = null;
     let dropped = false;
-    await A.stream('/bot/stream', { reqId: id, messages: list.map((m) => ({ role: m.role, text: m.text })), context: s.bot.useData ? contextFor(s, Date.now(), await fitData().catch(() => null)) : '', botName: s.bot.name, library: await libraryText(),
+    await A.stream('/bot/stream', { reqId: id, messages: list.map((m) => ({ role: m.role, text: m.text, ...(m.voice ? { voice: true } : {}) })), context: s.bot.useData ? contextFor(s, Date.now(), await fitData().catch(() => null)) : '', botName: s.bot.name, library: await libraryText(),
       style: s.bot.style, focus: s.bot.focus || [], memory: (s.bot.memory || []).map((m) => m.text), learn: s.bot.learn !== false,
       summary: s.bot.summary?.text || '', ...(roll ? { rollBefore: roll.text.slice(0, 80) } : {}), ...(tidy ? { tidy: autos.map((m) => m.text) } : {}) }, (l) => {
       if (l.t === 'd') { live += l.x; onState({ live }); }
@@ -427,6 +429,8 @@ async function copyReply(text) {
 }
 const CopyIc = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg>`;
 const Pencil = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>`;
+const Mic = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>`;
+const Headphones = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="2"/><rect x="16" y="14" width="4.5" height="6.5" rx="2"/></svg>`;
 const StopIc = () => html`<svg viewBox="0 0 24 24" class="ic"><rect x="6" y="6" width="12" height="12" rx="3" fill="currentColor"/></svg>`;
 const Smile = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg>`;
 const Moon = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>`;
@@ -499,6 +503,9 @@ function Personality({ s }) {
           <button class="btn btn-tinted sm" type="submit" disabled=${!memText.trim()}>Add</button></form>`}
         <${Row} icon=${Icon.sparkle()} tint="#5AC8FA" title="Learn from our chats" sub=${`${b.name} saves useful things you tell it`}><${Toggle} on=${b.learn !== false} onChange=${(v) => set({ learn: v })} label="Learn from our chats" /></${Row}>
       </${Group}>
+      ${canSpeak() && html`<${Group} header="Voice" footer=${`Tap the mic in the message box to talk to ${b.name}, or the headphones for hands-free: it listens, answers aloud, then listens again until you say “that’s all”. With headphones or smart glasses connected, it uses those. Your phone turns your speech into text (on iPhone, Apple may process it); Renuvia doesn’t keep any recordings.`}>
+        <${Row} icon=${html`<${Headphones} />`} tint="#5AC8FA" title="Read every reply aloud" sub="Even the ones you type"><${Toggle} on=${!!b.readAloud} onChange=${(v) => set({ readAloud: v })} label="Read every reply aloud" /></${Row}>
+      </${Group}>`}
       <${Group} header="Look">
         <div class="bot-looks">${LOOKS.map((l) => html`<button class="bot-look ${b.look === l.id ? 'on' : ''}" onClick=${() => set({ look: l.id })} aria-pressed=${b.look === l.id}>
           <${BotAvatar} look=${l.id} size=${48} /><small>${l.name}</small></button>`)}</div>
@@ -548,7 +555,9 @@ function useKeyboard() {
 }
 
 // The line under Bot's name: what it's doing right now
-const statusFor = (thinking) => (thinking ? 'Thinking…' : !navigator.onLine ? 'Offline' : 'Progress over Perfection');
+// Only when something is happening (otherwise just the name)
+const statusFor = (thinking, voice) => (voice === 'listening' ? 'Listening…' : voice === 'speaking' ? 'Speaking…' : voice === 'tap' ? 'Tap the mic to talk'
+  : thinking ? 'Thinking…' : !navigator.onLine ? 'Offline' : '');
 
 // Suggestions that open part of the app straight away (Renu is told to write these exactly; the patterns allow a little leeway)
 export function shortcutFor(q) {
@@ -593,23 +602,6 @@ export function Bot({ s }) {
   const [text, setText] = useState('');
   const kb = useKeyboard();
   const [page, setPage] = useState('chat');
-  // Scrolling up through older messages slides the header away; scrolling down (or reaching the top) brings it back
-  const [hideHead, setHideHead] = useState(false);
-  useEffect(() => {
-    let last = window.scrollY;
-    const from = Date.now();
-    // (the first second after opening is ignored: the tab switch moves the scroll position about while it settles)
-    const on = () => {
-      const y = window.scrollY;
-      const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 140;
-      if (Date.now() - from < 1000 || y < 80 || atBottom) setHideHead(false);
-      else if (y < last - 4) setHideHead(true);
-      else if (y > last + 4) setHideHead(false);
-      last = y;
-    };
-    addEventListener('scroll', on, { passive: true });
-    return () => removeEventListener('scroll', on);
-  }, []);
   const end = useRef(null);
   const box = useRef(null);
   const age = S.ageOf(s.profile);
@@ -640,9 +632,99 @@ export function Bot({ s }) {
     const t = setTimeout(fix, 320);
     return () => { cancelAnimationFrame(f); clearTimeout(t); };
   }, [kb]);
+  /* ---- voice: talk to Renu and hear it answer (through headphones or glasses if they're connected) ---- */
+  // vstate: '' | 'listening' | 'speaking' | 'tap' (hands-free is waiting for a tap: the phone wouldn't start listening by itself)
+  const [vstate, setV] = useState('');
+  const [hands, setHands] = useState(false);
+  const handsRef = useRef(false);
+  handsRef.current = hands;
+  const stopL = useRef(null);
+  const spk = useRef(null);
+  const speakNext = useRef(false);
+  const quiet = useRef(0);
+  const canVoice = canListen();
+  const endHands = (note) => {
+    setHands(false); handsRef.current = false; keepAwake(false);
+    stopL.current?.(); stopL.current = null; spk.current?.cancel(); spk.current = null; setV('');
+    if (note) toast(note);
+  };
+  const heard = (said) => {
+    const t = said.trim();
+    if (!t) {
+      // Nothing said: in hands-free, listen once more, then switch off after two silences in a row
+      quiet.current++;
+      if (handsRef.current && quiet.current < 2) { startListening(); return; }
+      setText('');
+      if (handsRef.current) endHands('Hands-free off');
+      else setV('');
+      return;
+    }
+    quiet.current = 0;
+    setText('');
+    if (isGoodbye(t)) { endHands('Hands-free off'); return; }
+    // "Start breathing", "open craving mode"…: open it straight away, nothing sent to Renu
+    const open = shortcutFor(t.replace(/^renu[, ]+/i, '').replace(/[.!?]$/, ''));
+    if (open) { endHands(); haptic(10); open(); return; }
+    setV('');
+    speakNext.current = canSpeak();
+    send(t, onState, true);
+  };
+  function startListening() {
+    if (!canVoice) { toast('Talking to Renu needs Safari or Chrome'); return; }
+    spk.current?.cancel(); spk.current = null;
+    setText(''); setV('listening');
+    stopL.current = listen({
+      onText: (t) => setText(t),
+      onEnd: (t) => { stopL.current = null; heard(t); },
+      onError: (code) => {
+        stopL.current = null;
+        // The phone wants a tap before it listens again: hands-free waits for one
+        if (handsRef.current && code === 'not-allowed') { setV('tap'); return; }
+        setV('');
+        if (handsRef.current) endHands();
+        toast(code === 'not-allowed' || code === 'service-not-allowed' ? 'Allow the microphone for Renuvia in Settings to talk to Renu' : 'Couldn’t hear that. Try again');
+      },
+    });
+  }
+  const tapMic = () => {
+    haptic(10);
+    if (vstate === 'listening') { stopL.current?.(); return; } // stop now: what was heard is sent
+    unlockSpeech();
+    quiet.current = 0;
+    startListening();
+  };
+  const toggleHands = () => {
+    if (hands) { haptic(8); endHands(); return; }
+    haptic(12); unlockSpeech();
+    setHands(true); handsRef.current = true; keepAwake(true);
+    quiet.current = 0;
+    startListening();
+  };
+  // Reading the reply aloud, sentence by sentence as it's written; in hands-free, listening again once it's said
+  const wasThinking = useRef(false);
+  useEffect(() => {
+    if (st.thinking && !wasThinking.current && (speakNext.current || (b.readAloud && canSpeak()))) {
+      speakNext.current = false;
+      spk.current = speaker({
+        onStart: () => setV('speaking'),
+        onDone: () => { spk.current = null; setV(''); if (handsRef.current) startListening(); },
+      });
+    }
+    if (!st.thinking && wasThinking.current && spk.current) {
+      const last = S.getState().bot.chat.slice(-1)[0];
+      if (last?.role === 'bot' && !last.stopped) spk.current.finish(last.text);
+      else { spk.current.cancel(); spk.current = null; setV(handsRef.current ? 'tap' : ''); }
+    }
+    wasThinking.current = st.thinking;
+  }, [st.thinking]);
+  useEffect(() => { if (st.live) spk.current?.feed(st.live); }, [st.live]);
+  // Leaving Renu stops listening and talking
+  useEffect(() => () => { stopL.current?.(); spk.current?.cancel(); keepAwake(false); }, []);
+  const stopAll = () => { spk.current?.cancel(); spk.current = null; setV(''); stopReply(); };
+
   // A tapped suggestion that's an app shortcut opens that screen without asking Renu (saves a message);
   // anything typed always goes to Renu
-  const ask = (q) => send(q, onState);
+  const ask = (q) => { spk.current?.cancel(); spk.current = null; return send(q, onState); };
   const tapSuggestion = (q) => { const go = shortcutFor(q); if (go) { haptic(10); go(); } else ask(q); };
   const go = () => { if (st.thinking || !text.trim()) return; const t = text; setText(''); if (box.current) box.current.style.height = ''; ask(t); };
   // Edit: their latest message goes back in the box (and it and Renu's reply to it come out of the chat), to fix and send again
@@ -653,7 +735,7 @@ export function Bot({ s }) {
     requestAnimationFrame(() => { const ta = box.current; if (!ta) return; ta.focus(); ta.style.height = ''; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; ta.setSelectionRange(ta.value.length, ta.value.length); });
   };
   const retry = (id) => { if (busy) return; onState({ thinking: true, error: '' }); busy = true; askAgain(id, onState); };
-  const status = statusFor(st.thinking);
+  const status = statusFor(st.thinking, vstate);
   // Renu's follow-up ideas for its latest reply sit just above the message box, only while you're at the
   // bottom of the chat: scrolling up to read older messages hides them, coming back down shows them again
   const atEnd = useAtEnd();
@@ -663,11 +745,11 @@ export function Bot({ s }) {
   // Under Renu's name: pick the page, Chat or Personality (tapping Renu's face opens Personality too)
   const canPick = !blocked && !!b.agreedAt;
   const show = (p) => { if (p === page) return; haptic(); setPage(p); window.scrollTo(0, 0); };
-  const head = html`<header class=${`bot-head ${hideHead ? 'away' : ''}`}>
+  const head = html`<header class="bot-head">
     <span class="bot-aura float ${st.thinking ? 'busy' : ''}" role=${canPick ? 'button' : undefined} tabindex=${canPick ? 0 : undefined} aria-label=${canPick ? `${b.name}: personality` : undefined} onClick=${() => canPick && show('personality')}><${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} alive /></span>
-    <div class="bot-who island ${st.thinking ? 'busy' : ''} ${canPick ? 'tappable' : ''}" key=${status} role=${canPick ? 'button' : undefined} tabindex=${canPick ? 0 : undefined} onClick=${() => canPick && show('personality')}>
+    <div class="bot-who island ${st.thinking || vstate ? 'busy' : ''} ${canPick ? 'tappable' : ''}" key=${status} role=${canPick ? 'button' : undefined} tabindex=${canPick ? 0 : undefined} onClick=${() => canPick && show('personality')}>
       <div class="bot-name">${b.name}</div>
-      <div class="bot-status ${st.thinking ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status"><i class="island-dot" aria-hidden="true"></i>${status}</div>
+      ${status && html`<div class="bot-status ${st.thinking || vstate ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status"><i class="island-dot" aria-hidden="true"></i>${status}</div>`}
     </div>
     ${canPick && html`<div class="bot-pages" role="tablist" aria-label=${`${b.name} pages`}>
       ${[['chat', 'Chat'], ['personality', 'Personality']].map(([id, l]) => html`<button key=${id} role="tab" aria-selected=${page === id} class=${page === id ? 'on' : ''} onClick=${() => show(id)}>${l}</button>`)}
@@ -714,11 +796,14 @@ export function Bot({ s }) {
     ${body}
     ${canType && html`<form class=${`bot-compose ${st.thinking ? 'thinking' : ''}`} style=${kb ? `bottom:${kb}px` : ''} onSubmit=${(e) => { e.preventDefault(); go(); }}>
       ${sugs.length > 0 && html`<div class=${`bot-sugs dock ${atEnd ? "" : "away"}`} key=${lastMsg.id} aria-hidden=${!atEnd}>${sugs.map((q) => html`<button type="button" class="bot-sug" onClick=${() => tapSuggestion(q)}>${q}</button>`)}</div>`}
-      <div class="bot-field">
-        <textarea ref=${box} rows="1" maxlength=${MAX_LEN} placeholder=${`Talk to ${b.name}`} value=${text} aria-label=${`Talk to ${b.name}`}
+      <div class=${`bot-field ${vstate === 'listening' ? 'listening' : ''}`}>
+        ${canVoice && canSpeak() && html`<button type="button" class=${`bot-hands ${hands ? 'on' : ''}`} aria-pressed=${hands} aria-label=${hands ? 'Hands-free on. Tap to end' : 'Hands-free: talk and listen'} onClick=${toggleHands}><${Headphones} /></button>`}
+        <textarea ref=${box} rows="1" maxlength=${MAX_LEN} placeholder=${vstate === 'listening' ? 'Listening…' : `Talk to ${b.name}`} value=${text} aria-label=${`Talk to ${b.name}`}
           onInput=${(e) => { setText(e.target.value); e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; }}
           onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); go(); } }}></textarea>
-        ${st.thinking ? html`<button class="bot-send stop" type="button" onClick=${stopReply} aria-label="Stop">${StopIc()}</button>` : html`<button class="bot-send" type="submit" disabled=${!text.trim()} aria-label="Send"><svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>`}
+        ${st.thinking ? html`<button class="bot-send stop" type="button" onClick=${stopAll} aria-label="Stop">${StopIc()}</button>`
+          : canVoice && (vstate === 'listening' || vstate === 'tap' || !text.trim()) ? html`<button class=${`bot-send mic ${vstate === 'listening' ? 'on' : ''}`} type="button" onClick=${tapMic} aria-label=${vstate === 'listening' ? 'Stop listening and send' : 'Talk'}><${Mic} /></button>`
+          : html`<button class="bot-send" type="submit" disabled=${!text.trim()} aria-label="Send"><svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>`}
       </div>
     </form>`}
   </div>`;
