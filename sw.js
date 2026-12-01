@@ -9,7 +9,7 @@ const ASSETS = [
   // Written by build.mjs: edit the icons here, the rest is replaced on every build
   './',
   'manifest.json',
-  'dist/styles-KP6OXVHD.css',
+  'dist/styles-PVAMBSAP.css',
   'dist/boot-7B7CFKJ2.js',
   'dist/app-34BZKFUS.js',
   'dist/c-4JSJLOF4.js',

@@ -2421,7 +2421,7 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .prog-sheet > .card:first-child, .prog-sheet > .group:first-child { margin-top: 12px; }
 
 /* Nova: buttons under a reply (one tap does it, and one-off ones show when they're done) */
-.bot-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 8px; }
+.bot-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; }
 .bot-btn {
   display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 999px; font-size: 14.5px; font-weight: 600;
   color: var(--text); background: color-mix(in srgb, var(--c) 14%, rgba(16, 20, 29, 0.85)); border: 0.5px solid color-mix(in srgb, var(--c) 40%, transparent);
