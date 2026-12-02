@@ -3206,3 +3206,17 @@ html.typing .tabbar { display: none; }
 .fx-hero-btns .fx-hero-btn { flex: 1 1 0; min-width: 0; padding: 0 12px; white-space: nowrap; justify-content: center; }
 .fx-hero-btns .fx-hero-btn { font-size: 15px; padding: 0 10px; gap: 6px; }
 .fx-hero-btn.renu .ic { width: 15px; height: 15px; }
+
+/* ---------- Night garden (v141): calm motion only, trees breathe softly, flowers and orbs twinkle, the aurora drifts ---------- */
+.night-garden { background: #050816; }
+.n-tree { animation: nBreathe 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes nBreathe { 50% { opacity: 0.82; } }
+.n-bloom, .n-orb { animation: gGlow 4s ease-in-out infinite; }
+.n-aurora { animation: nAurora 30s ease-in-out infinite alternate; }
+@keyframes nAurora { to { transform: translateX(24px); } }
+.garden-card .gc-foot { border-top: 0.5px solid rgba(255, 255, 255, 0.06); }
+.gc-water { background: rgba(255, 255, 255, 0.08); color: var(--text); border: 0.5px solid rgba(255, 255, 255, 0.16); gap: 6px; }
+.gc-water .ic { width: 15px; height: 15px; color: #9fd8ff; }
+.garden-legend li { padding-left: 16px; position: relative; color: var(--text-2); }
+.garden-legend li::before { content: ''; position: absolute; left: 2px; top: 0.55em; width: 6px; height: 6px; border-radius: 50%; background: linear-gradient(135deg, #5AC8FA, #A26BFF); }
+@media (prefers-reduced-motion: reduce) { .n-tree, .n-bloom, .n-orb, .n-aurora { animation: none; } }
