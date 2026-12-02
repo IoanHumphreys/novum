@@ -3220,3 +3220,8 @@ html.typing .tabbar { display: none; }
 .garden-legend li { padding-left: 16px; position: relative; color: var(--text-2); }
 .garden-legend li::before { content: ''; position: absolute; left: 2px; top: 0.55em; width: 6px; height: 6px; border-radius: 50%; background: linear-gradient(135deg, #5AC8FA, #A26BFF); }
 @media (prefers-reduced-motion: reduce) { .n-tree, .n-bloom, .n-orb, .n-aurora { animation: none; } }
+/* Typing to Renu (v141): on iPhones where the page itself shrinks for the keyboard (nothing to measure), the box
+   kept its raised spot above the hidden tab bar and floated well above the keyboard. While typing it sits just
+   above the keyboard; when the keyboard can be measured, the inline bottom still wins. */
+html.typing .bot-compose { bottom: 8px; padding-bottom: 0; }
+html.typing .screen-bot { padding-bottom: 96px; }

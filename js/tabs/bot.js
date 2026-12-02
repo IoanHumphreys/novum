@@ -822,7 +822,7 @@ export function Bot({ s }) {
     ${canType && html`<form class=${`bot-compose ${st.thinking ? 'thinking' : ''}`} style=${kb ? `bottom:${kb}px` : ''} onSubmit=${(e) => { e.preventDefault(); go(); }}>
       ${sugs.length > 0 && html`<div class=${`bot-sugs dock ${atEnd ? "" : "away"}`} key=${lastMsg.id} aria-hidden=${!atEnd}>${sugs.map((q) => html`<button type="button" class="bot-sug" onClick=${() => tapSuggestion(q)}>${q}</button>`)}</div>`}
       <div class="bot-field">
-        <textarea ref=${box} rows="1" onFocus=${() => document.documentElement.classList.add('typing')} onBlur=${() => document.documentElement.classList.remove('typing')} maxlength=${MAX_LEN} placeholder=${`Talk to ${b.name}`} value=${text} aria-label=${`Talk to ${b.name}`}
+        <textarea ref=${box} rows="1" onFocus=${() => { document.documentElement.classList.add('typing'); setTimeout(() => end.current?.scrollIntoView({ block: 'end' }), 350); }} onBlur=${() => document.documentElement.classList.remove('typing')} maxlength=${MAX_LEN} placeholder=${`Talk to ${b.name}`} value=${text} aria-label=${`Talk to ${b.name}`}
           onInput=${(e) => { setText(e.target.value); e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; }}
           onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); go(); } }}></textarea>
         ${st.thinking ? html`<button class="bot-send stop" type="button" onClick=${stopReply} aria-label="Stop">${StopIc()}</button>`
