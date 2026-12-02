@@ -632,7 +632,7 @@ function useKeyboard() {
     };
   }, []);
   const kb = k.kb > 80 ? k.kb : 0;
-  useEffect(() => { document.documentElement.classList.toggle('kb-open', kb > 0); return () => document.documentElement.classList.remove('kb-open', 'typing'); }, [kb > 0]);
+  useEffect(() => { document.documentElement.classList.toggle('kb-open', kb > 0); return () => document.documentElement.classList.remove('kb-open'); }, [kb > 0]);
   return { kb, vb: k.vb };
 }
 
@@ -722,6 +722,10 @@ export function Bot({ s }) {
   const [text, setText] = useState('');
   const { kb, vb } = useKeyboard();
   const [typing, setTyping] = useState(false);
+  // While you're in the message box the tab bar hides (html.typing). Only focus and blur change this: the keyboard
+  // check used to clear it too, so on some opens the tab bar came back over the box.
+  useEffect(() => { document.documentElement.classList.toggle('typing', typing); }, [typing]);
+  useEffect(() => () => document.documentElement.classList.remove('typing'), []);
   const formRef = useRef(null);
   const [page, setPage] = useState('chat');
   const end = useRef(null);
@@ -841,7 +845,7 @@ export function Bot({ s }) {
     ${canType && html`<form ref=${formRef} class=${`bot-compose ${st.thinking ? 'thinking' : ''}`} style=${(typing || kb) && vb ? `top:${Math.max(8, vb - (formRef.current?.offsetHeight || 64) - 8)}px;bottom:auto` : ''} onSubmit=${(e) => { e.preventDefault(); go(); }}>
       ${sugs.length > 0 && html`<div class=${`bot-sugs dock ${atEnd ? "" : "away"}`} key=${lastMsg.id} aria-hidden=${!atEnd}>${sugs.map((q) => html`<button type="button" class="bot-sug" onClick=${() => tapSuggestion(q)}>${q}</button>`)}</div>`}
       <div class="bot-field">
-        <textarea ref=${box} rows="1" onFocus=${() => { setTyping(true); document.documentElement.classList.add('typing'); setTimeout(() => end.current?.scrollIntoView({ block: 'end' }), 350); }} onBlur=${() => { setTyping(false); document.documentElement.classList.remove('typing'); }} maxlength=${MAX_LEN} placeholder=${`Talk to ${b.name}`} value=${text} aria-label=${`Talk to ${b.name}`}
+        <textarea ref=${box} rows="1" onFocus=${() => { setTyping(true); setTimeout(() => end.current?.scrollIntoView({ block: 'end' }), 350); }} onBlur=${() => setTyping(false)} maxlength=${MAX_LEN} placeholder=${`Talk to ${b.name}`} value=${text} aria-label=${`Talk to ${b.name}`}
           onInput=${(e) => { setText(e.target.value); e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; }}
           onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); go(); } }}></textarea>
         ${st.thinking ? html`<button class="bot-send stop" type="button" onClick=${stopReply} aria-label="Stop">${StopIc()}</button>`

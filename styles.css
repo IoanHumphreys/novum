@@ -3266,3 +3266,6 @@ html.typing .screen-bot { padding-bottom: 96px; }
 @keyframes rgRipple { from { transform: scale(0.9); opacity: 0.8; } to { transform: scale(1.35); opacity: 0; } }
 .garden-card.ai-card .gc-foot, .garden-big.ai-card + .garden-legend { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .rg-orbit, .rg-light, .rg-ring, .rg-ripple { animation: none; } }
+
+/* Avatar picker: the owner's Your Photo / Drawn Avatar switch (v145) */
+.avp-own { display: flex; justify-content: center; gap: 8px; margin: 0 0 14px; }

@@ -27,7 +27,9 @@ export const AVATAR_STYLES = [
 // (The server keeps the same list of styles in novum-push/src/social.js: add new ones there too.)
 const BGS = ['b6e3f4', 'c0aede', 'd1d4f9', 'ffd5dc', 'ffdfbf', 'c1f4c5', 'fde68a', 'a7f3d0', 'fbcfe8', 'fecaca', '93c5fd', '3b9bff', '1e293b', ''];
 const randSeed = () => Math.random().toString(36).slice(2, 10);
-export const avatarURL = (a) => a && `https://api.dicebear.com/9.x/${a.style}/svg?seed=${encodeURIComponent(a.seed)}${a.bg ? `&backgroundColor=${a.bg}` : ''}&radius=50`;
+// The owner's own picture is a file in the app (only the owner's account can save style 'owner'); everyone else's is DiceBear
+export const OWNER_AVATAR = { style: 'owner', seed: 'v1', bg: '' };
+export const avatarURL = (a) => a && (a.style === 'owner' ? '/icons/owner-v1.png' : `https://api.dicebear.com/9.x/${a.style}/svg?seed=${encodeURIComponent(a.seed)}${a.bg ? `&backgroundColor=${a.bg}` : ''}&radius=50`);
 export function Avatar({ a, name = '?', size = 36, className = '' }) {
   const [bad, setBad] = useState(false);
   const style = `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.44)}px`;
@@ -37,20 +39,23 @@ export function Avatar({ a, name = '?', size = 36, className = '' }) {
 
 export function openAvatarPicker(current, onPick) { openSheet((close) => html`<${AvatarPicker} current=${current} onPick=${onPick} close=${close} />`, { tall: true }); }
 function AvatarPicker({ current, onPick, close }) {
-  const [style, setStyle] = useState(current?.style || 'adventurer');
+  const isOwner = !!A.getSession()?.user?.isAdmin;
+  const [own, setOwn] = useState(isOwner && current?.style === 'owner');
+  const [style, setStyle] = useState(current?.style && current.style !== 'owner' ? current.style : 'adventurer');
   const [bg, setBg] = useState(current?.bg ?? 'b6e3f4');
   const [seeds, setSeeds] = useState(() => [current?.seed || randSeed(), ...Array.from({ length: 11 }, randSeed)]);
   const [pick, setPick] = useState(current?.seed || seeds[0]);
-  const chosen = { style, seed: pick, bg };
+  const chosen = own ? OWNER_AVATAR : { style, seed: pick, bg };
   const shuffle = () => { haptic(); const next = Array.from({ length: 12 }, randSeed); setSeeds(next); setPick(next[0]); };
   return html`
     <${SheetBar} title="Choose your avatar" left=${html`<button class="link" onClick=${close}>Cancel</button>`}
       right=${html`<button class="link b" onClick=${() => { haptic(12); onPick(chosen); close(); }}>Done</button>`} />
     <div class="sheet-body">
       <div class="avp-hero"><${Avatar} a=${chosen} size=${120} /></div>
+      ${isOwner && html`<div class="avp-own"><button class=${`chip big ${own ? 'on' : ''}`} onClick=${() => { haptic(); setOwn(true); }}>Your Photo</button><button class=${`chip big ${!own ? 'on' : ''}`} onClick=${() => { haptic(); setOwn(false); }}>Drawn Avatar</button></div>`}
       <div class="chip-row avp-styles">${AVATAR_STYLES.map((x) => html`<button class="chip big ${style === x.id ? 'on' : ''}" onClick=${() => { haptic(); setStyle(x.id); }}>${x.l}</button>`)}</div>
       <div class="avp-grid">
-        ${seeds.map((sd) => html`<button key=${style + sd} class="avp-opt ${pick === sd ? 'on' : ''}" aria-label="Avatar option" onClick=${() => { haptic(6); setPick(sd); }}>
+        ${seeds.map((sd) => html`<button key=${style + sd} class="avp-opt ${pick === sd ? 'on' : ''}" aria-label="Avatar option" onClick=${() => { haptic(6); setOwn(false); setPick(sd); }}>
           <${Avatar} a=${{ style, seed: sd, bg }} size=${64} /></button>`)}
       </div>
       <button class="btn btn-tinted block" onClick=${shuffle}>🎲 Shuffle</button>

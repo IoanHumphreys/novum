@@ -293,7 +293,7 @@ export function loadAvatar(a) {
     const t = setTimeout(() => ok(null), 5000);
     img.onload = () => { clearTimeout(t); ok(img); };
     img.onerror = () => { clearTimeout(t); ok(null); };
-    img.src = `https://api.dicebear.com/9.x/${a.style}/png?seed=${encodeURIComponent(a.seed)}${a.bg ? `&backgroundColor=${a.bg}` : ''}&size=256`;
+    img.src = a.style === 'owner' ? '/icons/owner-v1.png' : `https://api.dicebear.com/9.x/${a.style}/png?seed=${encodeURIComponent(a.seed)}${a.bg ? `&backgroundColor=${a.bg}` : ''}&size=256`;
   });
 }
 export function roundRect(ctx, x, y, w, h, r) {
