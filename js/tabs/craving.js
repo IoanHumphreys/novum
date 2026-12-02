@@ -138,7 +138,7 @@ function CravingMode({ close }) {
       </div>
     </div>`;
   }
-  return html`<div class="cm" style=${bgStyle(b.bg)}>
+  return html`<div class="cm" style=${bgStyle('night')}>
     <${SheetBar} title=${`Craving mode`} left=${html`<button class="link" onClick=${close}>Close</button>`} />
     <div class="sheet-body cm-body">${body}</div>
   </div>`;

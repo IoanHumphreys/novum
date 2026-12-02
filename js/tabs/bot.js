@@ -578,10 +578,6 @@ function Personality({ s }) {
         <div class="bot-looks">${LOOKS.map((l) => html`<button class="bot-look ${b.look === l.id ? 'on' : ''}" onClick=${() => set({ look: l.id })} aria-pressed=${b.look === l.id}>
           <${BotAvatar} look=${l.id} size=${48} /><small>${l.name}</small></button>`)}</div>
       </${Group}>
-      <${Group} header="Background">
-        <div class="bot-looks">${BGS.map((g) => html`<button class="bot-bgopt ${b.bg === g.id ? 'on' : ''}" onClick=${() => set({ bg: g.id })} aria-pressed=${b.bg === g.id}>
-          <span style=${`background:linear-gradient(${g.top}, ${g.bottom})`}></span><small>${g.name}</small></button>`)}</div>
-      </${Group}>
 
       <${Group} header="Personal" footer=${`${b.name} gets a short summary of your quits, cravings, check-ins, workouts and goals, so answers fit you. Turn it off to chat without it.`}>
         <${Row} icon=${Icon.sliders()} tint="#3B9BFF" title="Use my Renuvia data"><${Toggle} on=${b.useData} onChange=${(v) => set({ useData: v })} label="Use my Renuvia data" /></${Row}>
@@ -820,7 +816,7 @@ export function Bot({ s }) {
 
   const canType = !blocked && !!b.agreedAt && page === 'chat';
   return html`<div class=${`bot-page ${st.thinking ? 'thinking' : ''}`}>
-    <div class="bot-bg" style=${bgStyle(b.bg)} aria-hidden="true"></div>
+    <div class="bot-bg" style=${bgStyle('night')} aria-hidden="true"><i class="glow g1"></i><i class="glow g2"></i><i class="glow g3"></i><i class="glow g4"></i></div>
     ${head}
     ${body}
     ${canType && html`<form class=${`bot-compose ${st.thinking ? 'thinking' : ''}`} style=${kb ? `bottom:${kb}px` : ''} onSubmit=${(e) => { e.preventDefault(); go(); }}>

@@ -71,8 +71,8 @@ function ProgressCard({ s }) {
   const avg = moods.length ? MOODS[Math.round(moods.reduce((a, b) => a + b, 0) / moods.length) - 1] : null;
   const beaten = s.cravings.filter((c) => c.beaten && c.t > Date.now() - 7 * 864e5).length;
   const line = [beaten && `${beaten} ${beaten === 1 ? 'craving' : 'cravings'} beaten`, avg && `mood ${avg.l}`].filter(Boolean).join(' · ') || 'Charts, your week and Rewind';
-  return html`<button class="card prog-card tap" onClick=${openProgress} aria-label="Progress">
-    <div class="pc-top"><b>Progress</b><span class="row-chev">${Icon.chevron()}</span></div>
+  return html`<button class="card ai-card prog-card tap" onClick=${openProgress} aria-label="Progress">
+    <div class="pc-top"><span class="row-ic ai-ic pc-ic">${Icon.pulse()}</span><span class="pc-t"><b>Progress</b><small>Your last 7 days</small></span><span class="row-chev">${Icon.chevron()}</span></div>
     <div class="pc-days" aria-hidden="true">${days.map(({ d, mood }, i) => html`<div key=${i} class="pc-day ${i === 6 ? 'today' : ''}">
       <small>${d.toLocaleDateString('en-GB', { weekday: 'narrow' })}</small><i class=${mood ? 'has' : ''} style=${mood ? `--c:${MOOD_COLORS[mood - 1]}` : ''}></i></div>`)}</div>
     <div class="pc-line">${line}</div>
