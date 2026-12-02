@@ -210,7 +210,8 @@ export function SheetBar({ title, left, right }) {
 function usePullToRefresh(onRefresh) {
   const [pull, setPull] = useState(0);
   const [busy, setBusy] = useState(false);
-  const st = useRef({ y0: null, d: 0, busy: false });
+  const [drag, setDrag] = useState(false);
+  const st = useRef({ y0: null, d: 0, busy: false, raf: 0 });
   const fn = useRef(onRefresh);
   fn.current = onRefresh;
   const on = !!onRefresh;
@@ -224,13 +225,16 @@ function usePullToRefresh(onRefresh) {
       if (st.current.y0 == null) return;
       const d = Math.max(0, e.touches[0].clientY - st.current.y0);
       if (window.scrollY > 0 && d === 0) { st.current.y0 = null; return; }
-      const damped = Math.min(96, d * 0.45);
+      const damped = Math.round(Math.min(96, d * 0.45));
       if (damped >= 64 && st.current.d < 64) haptic(8);
-      st.current.d = damped; setPull(damped);
+      st.current.d = damped;
+      // One update per frame, with no height animation while the finger is down (it used to lag and shake)
+      if (!st.current.raf) st.current.raf = requestAnimationFrame(() => { st.current.raf = 0; setDrag(st.current.y0 != null && st.current.d > 0); setPull(st.current.d); });
     };
     const end = async () => {
       if (st.current.y0 == null) return;
       const d = st.current.d; st.current.y0 = null;
+      cancelAnimationFrame(st.current.raf); st.current.raf = 0; setDrag(false);
       if (d < 64) { setPull(0); return; }
       st.current.busy = true; setBusy(true); setPull(56);
       const t0 = Date.now();
@@ -244,13 +248,13 @@ function usePullToRefresh(onRefresh) {
     addEventListener('touchcancel', end);
     return () => { removeEventListener('touchstart', start); removeEventListener('touchmove', move); removeEventListener('touchend', end); removeEventListener('touchcancel', end); };
   }, [on]);
-  return { pull, busy };
+  return { pull, busy, drag };
 }
 
 export function Page({ title, eyebrow, sub, right, titleRight, children, onRefresh, brand }) {
-  const { pull, busy } = usePullToRefresh(onRefresh);
+  const { pull, busy, drag } = usePullToRefresh(onRefresh);
   return html`<div class="page">
-    ${onRefresh && html`<div class="ptr ${busy ? 'busy' : ''} ${pull >= 64 ? 'ready' : ''}" style=${`height:${pull}px;opacity:${Math.min(1, pull / 48)}`} aria-hidden=${!busy}>
+    ${onRefresh && html`<div class="ptr ${busy ? 'busy' : ''} ${drag ? 'drag' : ''} ${pull >= 64 ? 'ready' : ''}" style=${`height:${pull}px;opacity:${Math.min(1, pull / 48)}`} aria-hidden=${!busy}>
       <svg viewBox="0 0 24 24" style=${busy ? '' : `transform:rotate(${pull * 4}deg)`}><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg>
     </div>`}
     <header class="nav">

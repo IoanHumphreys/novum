@@ -88,9 +88,9 @@ function RestBar({ restEnd, rest }) {
   const add = (sec) => { haptic(); act((a) => { a.restEnd = Math.max(now() + 1000, (a.restEnd || now()) + sec * 1000); }); };
   return html`<div class="fx-rest" role="timer" aria-live="off">
     <i style=${`width:${pct * 100}%`}></i>
-    <button class="fx-rest-b" onClick=${() => add(-15)}>−15</button>
+    <button class="fx-rest-b" aria-label="15 seconds less" onClick=${() => add(-15)}>−15s</button>
     <span class="fx-rest-t"><small>Rest</small>${clock(left + 999)}</span>
-    <button class="fx-rest-b" onClick=${() => add(15)}>+15</button>
+    <button class="fx-rest-b" aria-label="15 seconds more" onClick=${() => add(15)}>+15s</button>
     <button class="fx-rest-b skip" onClick=${() => { haptic(); act((a) => { delete a.restEnd; }); }}>Skip</button>
   </div>`;
 }
