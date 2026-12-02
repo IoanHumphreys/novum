@@ -1,6 +1,6 @@
 // Renuvia service worker: keeps a complete copy of one release of the app for instant, offline starts.
 // Bump VERSION when you deploy changes: phones then download the whole new release and drop the old one.
-const VERSION = 'renuvia-v154';
+const VERSION = 'renuvia-v155';
 // Cartoon avatars from DiceBear are kept here (separately, so updates don't wipe them) for instant, offline loading
 const AVATARS = 'novum-avatars-2'; // renamed so any broken copies kept by the old version are dropped
 // Images from other sites that are cached: host → [cache, how many to keep]
@@ -9,22 +9,19 @@ const ASSETS = [
   // Written by build.mjs: edit the icons here, the rest is replaced on every build
   './',
   'manifest.json',
-  'dist/styles-35DBVH2Q.css',
+  'dist/styles-GTWJN5IZ.css',
   'dist/boot-CEYGHKDQ.js',
-  'dist/app-IR4SVHAH.js',
+  'dist/app-Y32YSYXM.js',
   'dist/c-2FGPMY5N.js',
   'dist/c-2YIIHCWV.js',
-  'dist/c-37U4V7BV.js',
   'dist/c-3F4IAIO5.js',
   'dist/c-4Z6MBNVS.js',
   'dist/c-5NISA5KH.js',
-  'dist/c-6NEPNS7G.js',
   'dist/c-6ONMZ2LL.js',
-  'dist/c-72O5KW65.js',
   'dist/c-B7UXEF3A.js',
-  'dist/c-BI76H47W.js',
   'dist/c-D3VPUN6E.js',
   'dist/c-DFK4MEQ7.js',
+  'dist/c-DMVY6VKF.js',
   'dist/c-DQYNXUAV.js',
   'dist/c-DZURQ2FF.js',
   'dist/c-E4LVK7YE.js',
@@ -32,15 +29,14 @@ const ASSETS = [
   'dist/c-FAADTTJS.js',
   'dist/c-G7GF7B3N.js',
   'dist/c-G7TYAF55.js',
-  'dist/c-H5XAOLPL.js',
   'dist/c-IIFHEOCK.js',
   'dist/c-IJ7JMKLI.js',
-  'dist/c-IXITHHXX.js',
   'dist/c-J4PUPDJO.js',
   'dist/c-JGM3TGKA.js',
   'dist/c-JGXFSYH2.js',
   'dist/c-JOKUTVVZ.js',
   'dist/c-KV5WZGGY.js',
+  'dist/c-MD2YYCRX.js',
   'dist/c-MGJ6E74B.js',
   'dist/c-MR5P2NFI.js',
   'dist/c-NJTBMSIO.js',
@@ -55,8 +51,12 @@ const ASSETS = [
   'dist/c-TQINDNGX.js',
   'dist/c-TXYA4TPT.js',
   'dist/c-VDRFH3DV.js',
+  'dist/c-VYQ2VSWC.js',
   'dist/c-WAGRBTIP.js',
+  'dist/c-WJMS6EEG.js',
   'dist/c-X6736KVP.js',
+  'dist/c-XR7QI6NE.js',
+  'dist/c-XSN6UGET.js',
   'dist/c-XV6LEJ32.js',
   'dist/c-ZZNI65F5.js',
   'icons/icon-192-v5.png',

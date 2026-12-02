@@ -59,10 +59,24 @@ const send = (method, params = {}) => new Promise((ok) => { const id = ++seq; pe
 const ev = async (expr) => (await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }))?.result?.value;
 const click = (sel, text) => ev(`(() => { const el = [...document.querySelectorAll(${JSON.stringify(sel)})].find((e) => ${text ? `e.textContent.includes(${JSON.stringify(text)})` : 'true'}); if (!el) return false; el.click(); return true; })()`);
 const closeSheets = async () => { for (let i = 0; i < 3; i++) { if (!(await click('.sheet button, .sheet-bar button', 'Done')) && !(await click('.sheet button', 'Cancel')) && !(await click('.sheet button', 'Close'))) break; await sleep(500); } };
+// SNAPSHOT=file.json: after each screen, record the computed style of every element (layout, spacing, colour, type;
+// not the properties animations change). Comparing two snapshots shows whether a stylesheet change altered anything.
+const SNAP = process.env.SNAPSHOT;
+const snapshot = {};
+const PROPS = ['display', 'position', 'width', 'height', 'margin', 'padding', 'gap', 'color', 'background-color', 'background-image', 'border', 'border-radius',
+  'font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-align', 'grid-template-columns', 'flex-direction', 'align-items', 'justify-content', 'overflow', 'z-index', 'visibility'];
+const snap = async (name) => {
+  if (!SNAP) return;
+  snapshot[name] = await ev(`(() => { const P = ${JSON.stringify(PROPS)}; const out = []; let i = 0;
+    for (const el of document.querySelectorAll('body *')) { if (el.closest('svg') && el.tagName !== 'svg') continue; const cs = getComputedStyle(el);
+      out.push((i++) + ' ' + el.tagName.toLowerCase() + '.' + [...el.classList].join('.') + ' ' + P.map((p) => { let v = cs.getPropertyValue(p); if (p === 'width' || p === 'height') v = String(Math.round(parseFloat(v) || 0)); return v; }).join('|')); }
+    return out; })()`);
+};
 const step = async (name, fn, expect) => {
   try {
     const ok = await fn();
     await sleep(900);
+    await snap(name);
     const seen = expect ? await ev(`!!document.querySelector(${JSON.stringify(expect)})`) : true;
     if (ok === false || !seen) problems.push(`${name}: didn't open${expect ? ` (no ${expect})` : ''}`);
     else console.log('  ok', name);
@@ -112,6 +126,7 @@ function finish() {
   try { ws?.close(); } catch { /* closed */ }
   chrome.kill(); srv.close();
   try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* Chrome may still hold files */ }
+  if (SNAP) fs.writeFileSync(SNAP, JSON.stringify(snapshot));
   if (problems.length) { console.error(`\nSmoke test FAILED (${problems.length}):\n- ${[...new Set(problems)].join('\n- ')}`); process.exit(1); }
   console.log('\nSmoke test passed: every screen opened with no errors.');
   process.exit(0);
