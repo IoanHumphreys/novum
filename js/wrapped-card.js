@@ -3,7 +3,7 @@
 import { useState, useEffect } from '../vendor/preact-htm.js';
 import { html, haptic, lazy } from './ui.js';
 
-const Wrapped = lazy(() => import('./wrapped.js'), 'Wrapped', () => html`<div class="wr"><div class="wr-load">✨</div></div>`);
+const Wrapped = lazy(() => import('./wrapped.js'), 'Wrapped', () => html`<div class="wr"><div class="wr-load"></div></div>`);
 
 // Which year to show, and whether it's the proper end-of-year moment (December and January)
 export function wrappedYear(now = new Date()) {

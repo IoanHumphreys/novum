@@ -4,8 +4,9 @@ import * as S from './store.js';
 import { html, haptic, Icon, Ring, useNow, openSheet, closeAllSheets, SheetBar, Segmented, Group, Field, toast } from './ui.js';
 import { HEALTH_NOTE, healthFor, ADDICTIONS, addictionByKind, TRIGGERS, minutesFor, MINUTES_RANGE } from './content.js';
 import { openShareSheet, cardFor } from './celebrate.js';
-import { DAY, fmtLeft, confirmSheet, milestoneInfo, CostField } from './shared.js';
+import { DAY, fmtLeft, confirmSheet, milestoneInfo, CostField, QuitIcon } from './shared.js';
 import { openSos } from './sos.js';
+import { lineIcon } from './goal-icons.js';
 
 // A name someone types for their own quit starts with a capital: "mushrooms" → "Mushrooms"
 export const capQuit = (t) => { const v = t.trim(); return v ? v[0].toUpperCase() + v.slice(1) : v; };
@@ -18,9 +19,6 @@ export const QUIT_COLORS = ['#3B9BFF', '#5AC8FA', '#30D158', '#A2D96A', '#FFD60A
 export function QuitLook({ emoji, color, onEmoji, onColor }) {
   const emojis = QUIT_EMOJIS.includes(emoji) ? QUIT_EMOJIS : [emoji, ...QUIT_EMOJIS];
   return html`<div class="ql">
-    <div class="ql-grid" role="radiogroup" aria-label="Icon">
-      ${emojis.map((e) => html`<button key=${e} role="radio" aria-checked=${e === emoji} class="ql-e ${e === emoji ? 'on' : ''}" style="--c:${color}" onClick=${() => { haptic(6); onEmoji(e); }}>${e}</button>`)}
-    </div>
     <div class="ql-cols" role="radiogroup" aria-label="Colour">
       ${QUIT_COLORS.map((c) => html`<button key=${c} role="radio" aria-checked=${c === color} aria-label=${c} class="ql-c ${c === color ? 'on' : ''}" style="--c:${c}" onClick=${() => { haptic(6); onColor(c); }}></button>`)}
     </div>
@@ -58,7 +56,7 @@ export function AddQuit({ close }) {
     <div class="sheet-body">
       <div class="pick-grid">
         ${options.map((o) => html`<button class="pick ${kind === o.kind ? 'on' : ''}" style="--c:${o.color}" onClick=${() => { haptic(); setKind(o.kind); }}>
-          <span class="pick-e">${o.emoji}</span><span class="pick-l">${o.label}</span><span class="pick-tick">${Icon.check()}</span></button>`)}
+          <span class="pick-e"><${QuitIcon} q=${o} /></span><span class="pick-l">${o.label}</span><span class="pick-tick">${Icon.check()}</span></button>`)}
       </div>
       ${kind && html`
         <${Group} header="Details" footer="Quitting soon? Pick a future date and Renuvia will count down to it.">
@@ -92,7 +90,7 @@ function QuitView({ id, close }) {
   const hrs = Math.floor((elapsed % DAY) / 36e5);
   const action = (icon, label, fn) => html`<button class="qv-act" onClick=${fn}><span style=${`--c:${q.color}`}>${icon}</span><small>${label}</small></button>`;
   return html`
-    <${SheetBar} title=${`${q.emoji} ${q.label}`} right=${html`<button class="link b" onClick=${close}>Done</button>`} />
+    <${SheetBar} title=${q.label} right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body">
       <div class="qv-hero" style=${`--c:${q.color}`}>
         <${Ring} pct=${upcoming ? 0 : mi.pct} size=${188} stroke=${14} color=${q.color}>
@@ -183,7 +181,7 @@ export function Timeline({ initial, close }) {
   return html`
     <${SheetBar} title="Recovery timeline" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body">
-      ${opts.length > 1 && html`<div class="pad-b"><${Segmented} small=${opts.length > 3} options=${opts.map((x) => ({ value: x.id, label: `${x.emoji} ${x.label}` }))} value=${q.id} onChange=${setQid} /></div>`}
+      ${opts.length > 1 && html`<div class="pad-b"><${Segmented} small=${opts.length > 3} options=${opts.map((x) => ({ value: x.id, label: x.label }))} value=${q.id} onChange=${setQid} /></div>`}
       <ol class="timeline" style="--c:${q.color}">
         ${items.map((it) => {
           const done = hours >= it.h;
@@ -219,7 +217,7 @@ export function Slip({ id, close }) {
   if (done) return html`
     <${SheetBar} right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body slip-done">
-      <div class="wiz-emoji">🌱</div>
+      <div class="wiz-emoji">${lineIcon('sprout')}</div>
       <h2 class="auth-title center">Fresh start</h2>
       <p class="wiz-sub center">Your ${q.label.toLowerCase()} counter starts again now. That’s all a slip is: a restart, not a reset of you.</p>
       <div class="stats3">
@@ -248,12 +246,12 @@ export function Slip({ id, close }) {
     <${SheetBar} title="Slipped up" left=${html`<button class="link" onClick=${close}>Cancel</button>`} />
     <div class="sheet-body">
       <div class="slip-hero">
-        <div class="wiz-emoji">🤍</div>
+        <div class="wiz-emoji">${lineIcon('heart')}</div>
         <h2 class="auth-title center">A slip isn’t starting over</h2>
         <p class="wiz-sub center">Most people who quit for good had a few goes first. What matters is the next hour, not the last one.</p>
       </div>
       ${started.length > 1 && html`<${Group} header="Which one">
-        <div class="pad"><${Segmented} options=${started.map((x) => ({ value: x.id, label: `${x.emoji} ${x.label}` }))} value=${qid} onChange=${setQid} /></div>
+        <div class="pad"><${Segmented} options=${started.map((x) => ({ value: x.id, label: x.label }))} value=${qid} onChange=${setQid} /></div>
       <//>`}
       <${Group} header="When" footer=${!validAt ? html`<span class="err">Pick a time after your quit date and not in the future.</span>` : ''}>
         <div class="pad"><${Segmented} options=${[{ value: 'now', label: 'Just now' }, { value: 'earlier', label: 'Earlier' }]} value=${when} onChange=${setWhen} /></div>
@@ -266,8 +264,8 @@ export function Slip({ id, close }) {
         <div class="note-wrap"><textarea class="note" rows="2" maxlength="280" placeholder="What happened, how you felt, what might help next time…" value=${note} onInput=${(e) => setNote(e.target.value)}></textarea></div>
       <//>
       <div class="card pad slip-keep">
-        <div><span>🏅</span><span>Your best run of <b>${Math.floor(best / DAY)} day${Math.floor(best / DAY) === 1 ? '' : 's'}</b> stays on record.</span></div>
-        ${q.monthly > 0 && html`<div><span>💷</span><span>You’ve still saved <b>${S.money(life, 0)}</b> overall. That doesn’t go anywhere.</span></div>`}
+        <div><span>${lineIcon('ui:medal')}</span><span>Your best run of <b>${Math.floor(best / DAY)} day${Math.floor(best / DAY) === 1 ? '' : 's'}</b> stays on record.</span></div>
+        ${q.monthly > 0 && html`<div><span>${lineIcon('piggy-bank')}</span><span>You’ve still saved <b>${S.money(life, 0)}</b> overall. That doesn’t go anywhere.</span></div>`}
       </div>
       <button class="btn btn-primary block big" disabled=${!validAt} onClick=${confirm}>Restart My Counter</button>
     </div>`;

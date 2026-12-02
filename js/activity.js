@@ -8,6 +8,7 @@ import { CheerBar } from './cheers.js';
 import { confirmSheet } from './shared.js';
 import { Avatar, openPerson } from './profile.js';
 import { refreshBuddies } from './social.js';
+import { emojiIcon } from './goal-icons.js';
 
 // The last feed that loaded is kept on the phone (per account), so it shows instantly on open,
 // offline, or when the server can't be reached.
@@ -141,7 +142,7 @@ const Badge = ({ x }) => { const k = kindOf(x); return html`<i class="act-kind" 
 function words(x) {
   const n = html`<b>${x.who.firstName}</b>`;
   switch (x.kind) {
-    case 'cheer': { if (x.data?.kind === 'water') return html`${n} watered your garden 💧`; const k = cheerOf(x); return html`${n} sent you ${k.e} <i>${k.l.toLowerCase()}</i>`; }
+    case 'cheer': { if (x.data?.kind === 'water') return html`${n} watered your garden`; const k = cheerOf(x); return html`${n} sent you <i>${k.l.toLowerCase()}</i>`; }
     case 'buddy_request': return html`${n} wants to be buddies`;
     case 'buddy_accepted': return html`You and ${n} are now buddies`;
     case 'follow': return html`${n} started following you`;
@@ -307,9 +308,9 @@ function Activity({ close }) {
     if (done[x.id]) return html`<div class="act-done">✓ ${done[x.id]}</div>`;
     if (x.kind === 'sos' && x.who.buddy) {
       return html`<${CheerBar} who=${x.who} small class="act-cheers"
-        onSent=${(c, queued) => setDone((o) => ({ ...o, [x.id]: queued ? 'Will send when you’re back online' : `Sent ${c.e} ${c.l.toLowerCase()}` }))} />`;
+        onSent=${(c, queued) => setDone((o) => ({ ...o, [x.id]: queued ? 'Will send when you’re back online' : `Sent ${c.l.toLowerCase()}` }))} />`;
     }
-    if (x.kind === 'cheer' && x.who.buddy) return html`<button class="act-chip" onClick=${() => act(x, () => A.cheer(x.who.username, 'heart'), `Sent 💙 back to ${x.who.firstName}`)}>💙 Send one back</button>`;
+    if (x.kind === 'cheer' && x.who.buddy) return html`<button class="act-chip" onClick=${() => act(x, () => A.cheer(x.who.username, 'heart'), `Sent a cheer back to ${x.who.firstName}`)}>Send One Back</button>`;
     // A request you already answered (here, in Buddies, or on another device): no buttons, just what happened
     if ((x.kind === 'buddy_request' || x.kind === 'follow_request') && x.state && x.state !== 'pending') return x.state === 'accepted' ? html`<div class="act-done">✓ Accepted</div>` : null;
     if (x.kind === 'buddy_request') return html`<div class="act-btns">
@@ -349,7 +350,7 @@ function Activity({ close }) {
       <div class="ms-sub">${x.data.quit}</div>
       ${done[x.id] ? html`<div class="act-done">✓ ${done[x.id]}</div>`
       : x.who.buddy && html`<${CheerBar} who=${x.who} small class="ms-cheers"
-          onSent=${(c, queued) => setDone((o) => ({ ...o, [x.id]: queued ? 'Will send when you’re back online' : `Sent ${c.e} ${c.l.toLowerCase()}` }))} />`}
+          onSent=${(c, queued) => setDone((o) => ({ ...o, [x.id]: queued ? 'Will send when you’re back online' : `Sent ${c.l.toLowerCase()}` }))} />`}
     </div>`;
   };
 
@@ -357,7 +358,7 @@ function Activity({ close }) {
   const group = (g) => {
     const isOpen = open[g.id];
     const unread = g.items.some((x) => !x.read);
-    const kinds = [...new Set(g.items.map((x) => (g.kind === 'cheer' ? cheerOf(x).e : '👤')))].slice(0, 3).join('');
+    const kinds = [...new Set(g.items.map((x) => (g.kind === 'cheer' ? cheerOf(x).e : '👤')))].slice(0, 3).map((e) => html`<span class="stack-ic">${emojiIcon(e)}</span>`);
     return html`<div class="act-group-row">
       <button class="act-item act-stack ${unread ? 'new' : ''} ${isOpen ? 'open' : ''}" aria-expanded=${!!isOpen} onClick=${() => { haptic(); setOpen((o) => ({ ...o, [g.id]: !o[g.id] })); }}>
         <span class="stack-avs" aria-hidden="true">${[...new Map(g.items.map((x) => [x.who.username, x])).values()].slice(0, 3).map((x, i) => html`<span class="stack-av" key=${x.id} style=${`z-index:${3 - i}`}><${Avatar} a=${x.who.avatar} name=${x.who.firstName} size=${34} /></span>`)}</span>

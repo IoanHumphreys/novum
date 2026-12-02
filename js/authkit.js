@@ -2,6 +2,7 @@
 // "Send again", the show-password eye, and the new-sign-up flag. Kept apart so the Profile tab doesn't
 // have to load all of onboarding.js, which only loads when someone is logged out or setting up.
 import { html, haptic, useNow } from './ui.js';
+import { lineIcon } from './goal-icons.js';
 
 // Set just before a sign-up so the app can bring over pre-account data on this device
 let newSignup = false;
@@ -40,7 +41,7 @@ export const isMicrosoftMail = (email) => MICROSOFT.test(String(email || '').tri
 export function JunkHint({ email }) {
   if (!isMicrosoftMail(email)) return null;
   return html`<div class="junk-hint" role="note">
-    <span class="junk-ic" aria-hidden="true">📥</span>
+    <span class="junk-ic" aria-hidden="true">${lineIcon('ui:mail')}</span>
     <span><b>Using Hotmail or Outlook?</b> Check your <b>Junk</b> folder. If the code is there, tap <b>Not junk</b> so the next one lands in your inbox.</span>
   </div>`;
 }

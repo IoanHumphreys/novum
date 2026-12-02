@@ -7,6 +7,7 @@ import * as A from './api.js';
 import { wrappedYear, closeWrapped } from './wrapped-card.js';
 import { MOODS, SLOGAN } from './content.js';
 import { Avatar } from './profile.js';
+import { emojiIcon } from './goal-icons.js';
 import { openImageShare } from './celebrate.js';
 
 const DAY = 864e5;
@@ -36,7 +37,7 @@ export function buildSlides(s, year, server, user, now = Date.now()) {
     slides.push({
       kind: 'days', colors: [top.q.color, '#0b2a5c'], emoji: top.q.emoji, kicker: 'Days free',
       num: Math.floor(top.ms / DAY), label: `days ${top.q.label} free this year`,
-      sub: perQuit.length > 1 ? perQuit.slice(1).map((x) => `${x.q.emoji} ${Math.floor(x.ms / DAY)} days ${x.q.label} free`).join(' · ') : 'Every one of them was a choice you made.',
+      sub: perQuit.length > 1 ? perQuit.slice(1).map((x) => `${Math.floor(x.ms / DAY)} days ${x.q.label} free`).join(' · ') : 'Every one of them was a choice you made.',
     });
   }
 
@@ -48,7 +49,7 @@ export function buildSlides(s, year, server, user, now = Date.now()) {
     const times = Math.floor(saved / thing.price);
     slides.push({
       kind: 'money', colors: ['#11998e', '#0d3b3b'], emoji: '💷', kicker: 'Money saved', num: Math.round(saved), prefix: '£', label: 'not spent on it this year',
-      sub: thing.plural ? `That’s about ${times} ${thing.name} with mates.` : times > 1 ? `That’s ${thing.emoji} ${lc(thing.name)} ×${times}.` : `That’s ${thing.emoji} ${lc(thing.name)}, covered.`,
+      sub: thing.plural ? `That’s about ${times} ${thing.name} with mates.` : times > 1 ? `That’s ${lc(thing.name)} ×${times}.` : `That’s ${thing.emoji} ${lc(thing.name)}, covered.`,
     });
   }
 
@@ -137,7 +138,7 @@ export function Wrapped() {
     const t = setTimeout(next, 6000);
     return () => clearTimeout(t);
   }, [i, paused, server === undefined]);
-  if (server === undefined) return html`<div class="wr"><div class="wr-load">✨</div></div>`;
+  if (server === undefined) return html`<div class="wr"><div class="wr-load"></div></div>`;
   const share = () => openImageShare(() => drawSlide(slide, year), `${slide.kicker}: ${slide.big ?? `${slide.prefix || ''}${slide.num}${slide.suffix || ''}`} ${slide.label}`, 'Share this slide');
   return html`<div class="wr" style=${`--c1:${slide.colors[0]};--c2:${slide.colors[1]}`} role="dialog" aria-modal="true" aria-label=${`Renuvia Rewind ${year}`}>
     <div class="wr-bars">${slides.map((_, k) => html`<i class=${k < i ? 'done' : k === i ? (paused ? 'now paused' : 'now') : ''} key=${k + '-' + (k === i ? i : '')}></i>`)}</div>
@@ -145,7 +146,7 @@ export function Wrapped() {
     <div class="wr-tap left" onClick=${prev}></div>
     <div class="wr-tap right" onClick=${next} onPointerDown=${() => setPaused(true)} onPointerUp=${() => setPaused(false)} onPointerLeave=${() => setPaused(false)}></div>
     <div class="wr-slide" key=${i}>
-      ${slide.avatar !== undefined ? html`<div class="wr-av"><${Avatar} a=${slide.avatar} name=${slide.avatarName} size=${120} /></div>` : html`<div class="wr-emoji">${slide.emoji}</div>`}
+      ${slide.avatar !== undefined ? html`<div class="wr-av"><${Avatar} a=${slide.avatar} name=${slide.avatarName} size=${120} /></div>` : html`<div class="wr-emoji">${emojiIcon(slide.emoji)}</div>`}
       <div class="wr-kicker">${slide.kicker}</div>
       <div class=${`wr-big ${typeof slide.big === "string" && slide.big.length > 7 ? "txt" : ""}`}>${slide.big ?? html`${slide.prefix || ''}<${Count} to=${slide.num} />${slide.suffix || ''}`}</div>
       <div class="wr-label">${slide.label}</div>
@@ -194,7 +195,10 @@ async function drawSlide(sl, year) {
     lines.forEach((l, k) => ctx.fillText(l, W / 2, y + k * size * 1.35)); ctx.globalAlpha = 1;
     return y + lines.length * size * 1.35;
   };
-  ctx.font = `200px ${FONT}`; ctx.fillText(sl.emoji || '✨', W / 2, 620);
+  // A soft glowing circle where the slide's emoji used to be (no emoji on share images, DESIGN.md)
+  const glow = ctx.createRadialGradient(W / 2, 560, 0, W / 2, 560, 120);
+  glow.addColorStop(0, 'rgba(255,255,255,0.55)'); glow.addColorStop(0.45, 'rgba(255,255,255,0.18)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(W / 2, 560, 120, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff';
   ctx.font = `800 46px ${FONT}`; ctx.globalAlpha = 0.8; ctx.fillText(sl.kicker.toUpperCase(), W / 2, 790); ctx.globalAlpha = 1;
   const big = sl.big ?? `${sl.prefix || ''}${Number(sl.num).toLocaleString('en-GB')}${sl.suffix || ''}`;
   fit(big, 900, 230, 960); ctx.fillText(big, W / 2, 1020);

@@ -189,7 +189,7 @@ export async function cheer(username, kind) {
     if (!e.offline || !getSession()) throw e;
     const q = readOutbox();
     if (q.length < 20) { q.push({ username, kind, at: Date.now() }); writeOutbox(q); }
-    const queued = new Error('No signal right now. Your cheer will send by itself when you’re back online 💙');
+    const queued = new Error('No signal right now. Your cheer will send by itself when you’re back online.');
     queued.queued = true;
     throw queued;
   }

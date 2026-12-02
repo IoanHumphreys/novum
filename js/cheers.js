@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from '../vendor/preact-htm.js';
 import { html, haptic, toast } from './ui.js';
 import * as A from './api.js';
 import { CHEER_KINDS } from './content.js';
+import { QuitIcon } from './shared.js';
+import { lineIcon, emojiIcon } from './goal-icons.js';
 
 export function CheerBar({ who, small, onSent, class: cls = '' }) {
   const [sent, setSent] = useState(null);
@@ -15,7 +17,7 @@ export function CheerBar({ who, small, onSent, class: cls = '' }) {
     setSent(c.kind);
     try {
       await A.cheer(who.username, c.kind);
-      toast(`Sent ${c.e} to ${who.firstName}`);
+      toast(`Sent “${c.l}” to ${who.firstName}`);
       onSent?.(c);
     } catch (e) {
       toast(e.message);
@@ -29,7 +31,7 @@ export function CheerBar({ who, small, onSent, class: cls = '' }) {
   return html`<div class="cheer-bar ${small ? 'sm' : ''} ${cls}" role="group" aria-label=${`Send ${who.firstName} a cheer`}>
     ${CHEER_KINDS.map((c) => html`<button key=${c.kind} class="cheer-pill ${sent === c.kind ? 'sent' : ''}" disabled=${!!sent && sent !== c.kind}
       aria-label=${`Send ${c.l}`} onClick=${() => send(c)}>
-      <span class="cp-e" aria-hidden="true">${sent === c.kind ? '✓' : c.e}</span><span class="cp-l">${sent === c.kind ? 'Sent' : c.l}</span>
+      <span class="cp-e" aria-hidden="true">${sent === c.kind ? lineIcon('ui:check') : emojiIcon(c.e)}</span><span class="cp-l">${sent === c.kind ? 'Sent' : c.l}</span>
     </button>`)}
   </div>`;
 }
@@ -39,9 +41,9 @@ export function StreakChips({ card, now }) {
   const DAY = 864e5;
   if (!card) return html`<span class="schips muted">Not sharing streaks</span>`;
   const q = card.quits || [];
-  if (!q.length) return html`<span class="schips muted">${card.checkinStreak ? `✍️ ${card.checkinStreak}-day check-in streak` : 'Nothing tracked yet'}</span>`;
+  if (!q.length) return html`<span class="schips muted">${card.checkinStreak ? `${card.checkinStreak}-day check-in streak` : 'Nothing tracked yet'}</span>`;
   return html`<span class="schips">${q.map((x) => {
     const d = x.startMs > now ? null : Math.floor((now - x.startMs) / DAY);
-    return html`<span class="schip" key=${x.label} style="--c:${x.color || '#3B9BFF'}" title=${x.label}>${x.emoji} ${d == null ? 'soon' : `${d}d`}</span>`;
+    return html`<span class="schip" key=${x.label} style="--c:${x.color || '#3B9BFF'}" title=${x.label}><span class="schip-ic"><${QuitIcon} q=${x} /></span> ${d == null ? 'soon' : `${d}d`}</span>`;
   })}</span>`;
 }

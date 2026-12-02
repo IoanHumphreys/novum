@@ -9,6 +9,7 @@ import { html, haptic, useNow, openSheet, SheetBar, Group, Icon } from '../ui.js
 import { TRIGGERS } from '../content.js';
 import { DAY } from '../shared.js';
 import { BotAvatar, bgStyle, renuOpen } from './bot.js';
+import { lineIcon } from '../goal-icons.js';
 
 export const CRAVING_SECS = 600;
 const LINE_SECS = 30;
@@ -88,7 +89,7 @@ function CravingMode({ close }) {
     S.update((d) => {
       d.cravings.push({ id: S.uid(), t: Date.now(), quitIds: d.quits.map((q) => q.id), triggers, beaten, secs: secs() });
       d.bot.chat.push(beaten
-        ? { id: S.uid(), role: 'bot', text: `You rode out a craving in ${mins} ${mins === 1 ? 'minute' : 'minutes'}. That’s **${n}** beaten 🛡️`, t: Date.now(), sug: ['What else helps with cravings?', 'Why do cravings pass?'] }
+        ? { id: S.uid(), role: 'bot', text: `You rode out a craving in ${mins} ${mins === 1 ? 'minute' : 'minutes'}. That’s **${n}** beaten.`, t: Date.now(), sug: ['What else helps with cravings?', 'Why do cravings pass?'] }
         : { id: S.uid(), role: 'bot', text: 'Thanks for being honest with me. One slip doesn’t undo the work you’ve put in. Want to talk about what happened, or plan for next time?', t: Date.now(), sug: ['Help me plan for next time', 'What set it off?'] });
       d.bot.chat = d.bot.chat.slice(-80);
     });
@@ -125,7 +126,7 @@ function CravingMode({ close }) {
   } else {
     const won = step === 'won';
     body = html`<div class="cm-done">
-      <div class="cm-done-e">${won ? '🛡️' : '🤝'}</div>
+      <div class="cm-done-e">${lineIcon(won ? 'ui:shield' : 'users')}</div>
       <h2>${won ? 'You rode it out.' : 'That’s okay.'}</h2>
       <p>${won ? 'Every craving you beat makes the next one a little weaker.' : 'Most people who quit for good slipped along the way. What matters is the next choice.'}</p>
       ${s.quits.length > 0 && !won && html`<p class="cm-small">To restart a counter, open that quit from Home.</p>`}

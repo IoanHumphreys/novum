@@ -11,6 +11,15 @@ const DAY = 864e5;
 const joinNames = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 export const freeOf = (quits) => (quits.length === 1 ? `${quits[0].label} free` : `free of ${joinNames(quits.map((q) => q.label))}`);
 
+// A heart drawn on share images (the Lucide heart, scaled; share cards don't use emoji, see DESIGN.md)
+function drawHeart(ctx, cx, cy, size) {
+  const p = new Path2D('M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z');
+  const k = size / 24;
+  ctx.save(); ctx.translate(cx - 12 * k, cy - 12 * k); ctx.scale(k, k);
+  ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.strokeStyle = '#ffffff'; ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.fill(p); ctx.stroke(p); ctx.restore();
+}
+
 /* ---------- which milestones are new ---------- */
 // Returns the celebration to show (or null) and records every milestone reached so none repeat.
 // A quit seen for the first time only celebrates if its latest milestone was in the last 2 days.
@@ -57,7 +66,7 @@ function checkMoney(s, now, record) {
   if (top <= done) return;
   record.money = top;
   haptic(20);
-  toast(`💷 ${S.money(top, 0)} saved by quitting. Treat yourself.`);
+  toast(`${S.money(top, 0)} saved by quitting. Treat yourself.`);
   if (s.social?.shareMoney) A.shareMilestone({ label: `${S.money(top, 0)} saved`, quit: 'by quitting', emoji: '💷' }).catch(() => {});
 }
 
@@ -160,7 +169,7 @@ function drawRows(ctx, list, x, y, w, rowH, big) {
     ctx.font = `${Math.round(rowH * 0.36)}px ${FONT}`; ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.55;
     // Two quits: an invite to the app. More: the next few emoji and how many aren't shown
     const text = more > 0 ? `+${more} more on Renuvia` : 'See all your progress on Renuvia';
-    if (more > 0) ctx.fillText(list.slice(2, 5).map((it) => it.e).join(' '), x + 30, mid + 3);
+    if (more > 0) list.slice(2, 5).forEach((it, k) => { ctx.beginPath(); ctx.arc(x + 44 + k * 34, mid, 11, 0, Math.PI * 2); ctx.fillStyle = lighten(it.c); ctx.fill(); });
     ctx.globalAlpha = 1;
     ctx.fillStyle = 'rgba(255,255,255,0.75)'; fitFont(ctx, text, 800, Math.round(rowH * 0.3), more > 0 ? w * 0.62 : w - 60);
     ctx.textAlign = more > 0 ? 'right' : 'center'; ctx.fillText(text, more > 0 ? x + w - 30 : x + w / 2, mid + 2);
@@ -171,7 +180,8 @@ function drawRows(ctx, list, x, y, w, rowH, big) {
     ctx.strokeStyle = hexA(it.c, 0.45); ctx.lineWidth = 3; ctx.stroke();
     const mid = top + rowH / 2;
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    ctx.fillStyle = '#fff'; ctx.font = `${Math.round(rowH * 0.5)}px ${FONT}`; ctx.fillText(it.e, x + 30, mid + 4);
+    // A dot in the quit's colour where the emoji used to be (no emoji on share cards, DESIGN.md)
+    ctx.beginPath(); ctx.arc(x + 30 + rowH * 0.22, mid, rowH * 0.17, 0, Math.PI * 2); ctx.fillStyle = lighten(it.c); ctx.fill();
     ctx.fillStyle = '#fff'; fitFont(ctx, `${it.l} free`, 800, Math.round(rowH * 0.34), w * 0.45); ctx.fillText(`${it.l} free`, x + 30 + rowH * 0.7, mid + 2);
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = `800 ${Math.round(rowH * 0.22)}px ${FONT}`;
@@ -274,9 +284,9 @@ export async function drawCard(card, format = 'story') {
   ctx.fillText(card.headline, 540, 1470);
   if (card.saved >= 1) {
     ctx.fillStyle = '#5aaeff'; ctx.font = `800 58px ${FONT}`;
-    ctx.fillText(`${S.money(card.saved, 0)} saved 💙`, 540, 1560);
+    ctx.fillText(`${S.money(card.saved, 0)} saved`, 540, 1560);
   } else {
-    ctx.font = `64px ${FONT}`; ctx.fillText('💙', 540, 1560);
+    drawHeart(ctx, 540, 1540, 60);
   }
   ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = `500 36px ${FONT}`;
   ctx.fillText(SLOGAN, 540, 1760);
@@ -359,7 +369,7 @@ async function drawSquare(card) {
     g.addColorStop(0, c); g.addColorStop(1, lighten(c));
     ctx.strokeStyle = g; ctx.beginPath(); ctx.arc(RX, RY, r, -Math.PI / 2, Math.PI * 1.5 - 0.0001); ctx.stroke();
   });
-  ctx.textAlign = 'center'; ctx.font = `90px ${FONT}`; ctx.fillText(card.emoji || '💙', RX, RY + 32);
+  ctx.textAlign = 'center'; drawHeart(ctx, RX, RY, 84);
   }
   // headline and saved
   ctx.textAlign = 'left'; ctx.fillStyle = '#fff';

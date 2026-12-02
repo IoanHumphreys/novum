@@ -35,7 +35,7 @@ function Credits({ close }) {
   return html`
     <${SheetBar} title="Credits & licences" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body credits">
-      <p class="muted center sheet-intro">Renuvia is built with work by these people. Thank you. 💙</p>
+      <p class="muted center sheet-intro">Renuvia is built with work by these people. Thank you.</p>
       <${Group} header="Avatars" footer=${html`Drawn by <a href="https://www.dicebear.com" ...${ext}>DiceBear</a> from these artists’ styles, on the background colour you pick, with no other changes.`}>
         ${AVATARS.map((x) => html`<a class="row tap credit" key=${x.s} href=${`https://www.dicebear.com/styles/${x.s}/`} ...${ext}>
           <span class="row-main"><span class="row-title">“${x.n}” by ${x.a}</span><span class="row-sub">${x.l}</span></span>

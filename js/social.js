@@ -9,6 +9,7 @@ import { Avatar, openPerson } from './profile.js';
 import { CheerBar, StreakChips } from './cheers.js';
 import { StatusTag, TogetherTag, isTough } from './connect.js';
 import { earnedBadges } from './badges.js';
+import { lineIcon } from './goal-icons.js';
 
 const DAY = 864e5;
 
@@ -65,11 +66,11 @@ const initial = (b) => (b.firstName || b.username || '?')[0].toUpperCase();
 async function sendCheer(b, kind) {
   haptic(12);
   const c = CHEER_KINDS.find((x) => x.kind === kind) || CHEER_KINDS[0];
-  try { await A.cheer(b.username, c.kind); toast(`Sent ${c.e} to ${b.firstName}`); } catch (e) { toast(e.message); }
+  try { await A.cheer(b.username, c.kind); toast(`Sent “${c.l}” to ${b.firstName}`); } catch (e) { toast(e.message); }
 }
 async function respond(b, accept) {
   haptic();
-  try { await A.buddyRespond(b.username, accept); toast(accept ? `You and ${b.firstName} are buddies 🤝` : 'Request declined'); } catch (e) { toast(e.message); }
+  try { await A.buddyRespond(b.username, accept); toast(accept ? `You and ${b.firstName} are buddies` : 'Request declined'); } catch (e) { toast(e.message); }
   refreshBuddies();
 }
 
@@ -88,7 +89,7 @@ export function BuddiesSection() {
       <button class="icon-btn muted" aria-label="Decline" onClick=${() => respond(b, false)}>×</button>
     </div>`)}
     ${none ? html`<button class="card buddy-empty tap" onClick=${openBuddies}>
-        <span class="buddy-e">🤝</span>
+        <span class="buddy-e">${lineIcon('users')}</span>
         <span class="row-main"><span class="row-title">Quit with a mate</span><span class="row-sub">Add friends and cheer each other on</span></span>
         <span class="row-chev">${Icon.chevron()}</span>
       </button>`
@@ -99,7 +100,7 @@ export function BuddiesSection() {
             <span class="row-main"><span class="row-title">${b.firstName} <${StatusTag} status=${b.status} now=${now} /></span>
               <span class="row-sub"><span class="schips-row"><${StreakChips} card=${b.card} now=${now} /><${TogetherTag} s=${S.getState()} buddy=${b} now=${now} /></span></span></span>
           </button>
-          <button class="cheer-btn ${isTough(b.status, now) ? 'hot' : ''}" aria-label=${`Send ${b.firstName} a cheer`} onClick=${() => sendCheer(b, isTough(b.status, now) ? 'heart' : 'keepgoing')}>${isTough(b.status, now) ? '💙' : '💪'}</button>
+          <button class="cheer-btn ${isTough(b.status, now) ? 'hot' : ''}" aria-label=${`Send ${b.firstName} a cheer`} onClick=${() => sendCheer(b, isTough(b.status, now) ? 'heart' : 'keepgoing')}>${lineIcon(isTough(b.status, now) ? 'heart' : 'zap')}</button>
         </div>`)}
       </div>`}
   </section>`;
@@ -126,7 +127,7 @@ function Buddies({ close }) {
     try {
       const r = await A.buddyRequest(u);
       haptic(15); setName('');
-      toast(r.status === 'accepted' ? 'You’re buddies now 🤝' : `Request sent to @${u}`);
+      toast(r.status === 'accepted' ? 'You’re buddies now' : `Request sent to @${u}`);
       refreshBuddies();
     } catch (e) { setErr(e.message); }
     setBusy(false);
@@ -142,17 +143,17 @@ function Buddies({ close }) {
     <div class="sheet-body">
       <${Group} footer="Buddies (and anyone who can see your profile) see each quit’s name, emoji and how long it’s been. Never your check-ins, notes or weight, and money only if you switch that on.">
         <div class="row">
-          <span class="row-ic" style="background:#3B9BFF">👀</span>
+          <span class="row-ic" style="background:#3B9BFF">${lineIcon('ui:eye')}</span>
           <span class="row-main"><span class="row-title">Share my streaks with buddies</span></span>
           <${Toggle} on=${sharing} label="Share my streaks" onChange=${setShare} />
         </div>
         <div class="row">
-          <span class="row-ic" style="background:#FFD60A">🎉</span>
+          <span class="row-ic" style="background:#FFD60A">${lineIcon('sparkles')}</span>
           <span class="row-main"><span class="row-title">Tell buddies about my milestones</span><span class="row-sub">1 week, 1 month, 100 days… with a button to cheer</span></span>
           <${Toggle} on=${shareMs} label="Tell buddies about milestones" onChange=${setMs} />
         </div>
         <div class="row">
-          <span class="row-ic" style="background:#30D158">💷</span>
+          <span class="row-ic" style="background:#30D158">${lineIcon('piggy-bank')}</span>
           <span class="row-main"><span class="row-title">Tell buddies about money saved</span><span class="row-sub">Only the round numbers: £50, £100, £250, £500…</span></span>
           <${Toggle} on=${shareMoney} label="Tell buddies about money saved" onChange=${setMoney} />
         </div>
@@ -184,7 +185,7 @@ function Buddies({ close }) {
                 <span class="bc-name">${b.firstName} <span class="bc-user">@${b.username}</span></span>
                 <${StatusTag} status=${b.status} now=${now} />
                 <span class="schips-row"><${StreakChips} card=${b.card} now=${now} /><${TogetherTag} s=${s} buddy=${b} now=${now} /></span>
-                ${b.card && b.card.quits.some((q) => q.bestMs > 0) && html`<span class="bc-best">Best run ${b.card.quits.filter((q) => q.bestMs > 0).map((q) => `${q.emoji} ${Math.floor(Math.max(q.bestMs, now - q.startMs) / DAY)} days`).join(' · ')}</span>`}
+                ${b.card && b.card.quits.some((q) => q.bestMs > 0) && html`<span class="bc-best">Best run ${b.card.quits.filter((q) => q.bestMs > 0).map((q) => `${Math.floor(Math.max(q.bestMs, now - q.startMs) / DAY)} days`).join(' · ')}</span>`}
               </span>
             </button>
             <button class="icon-btn muted" aria-label=${`Remove ${b.firstName}`} onClick=${() => remove(b)}>${Icon.trash()}</button>

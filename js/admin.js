@@ -6,6 +6,7 @@ import { html, haptic, openSheet, SheetBar, Group, Row, toast, Skeleton } from '
 import * as A from './api.js';
 import { confirmSheet } from './shared.js';
 import { CodeInput, JunkHint } from './authkit.js';
+import { lineIcon } from './goal-icons.js';
 
 const ago = (t) => {
   if (!t) return 'never';
@@ -18,7 +19,7 @@ const ago = (t) => {
   return `${d} day${d === 1 ? '' : 's'} ago`;
 };
 const when = (t) => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const EVENT = { delivered: '✅ Delivered', requests: '📤 Sent', opened: '👀 Opened', clicks: '👆 Clicked', softBounces: '⚠️ Soft bounce', hardBounces: '❌ Bounced', blocked: '⛔ Blocked', spam: '🚫 Marked spam', error: '❌ Error', deferred: '⏳ Delayed', invalid: '❌ Invalid address' };
+const EVENT = { delivered: 'Delivered', requests: 'Sent', opened: 'Opened', clicks: 'Clicked', softBounces: 'Soft bounce', hardBounces: 'Bounced', blocked: 'Blocked', spam: 'Marked spam', error: 'Error', deferred: 'Delayed', invalid: 'Invalid address' };
 
 export function openAdmin() { openSheet((close) => html`<${Admin} close=${close} />`, { tall: true }); }
 
@@ -37,11 +38,11 @@ function Admin({ close }) {
       ${d && html`
         ${d.health && html`<${Health} h=${d.health} />`}
         <div class="tiles admin-tiles">
-          <div class="tile"><span class="tile-k">👥 Accounts</span><b>${d.users.length}/${d.maxUsers}</b><span class="tile-u">spaces used</span></div>
-          <div class="tile"><span class="tile-k">✉️ Email codes</span><b>${d.emailCodes ? 'On' : 'Off'}</b><span class="tile-u">Brevo</span></div>
-          <div class="tile"><span class="tile-k">🤖 Bot check</span><b>${d.turnstile ? 'On' : 'Off'}</b><span class="tile-u">Turnstile</span></div>
-          <div class="tile ${d.errorsToday ? 'warn' : ''}"><span class="tile-k">⚠️ Errors</span><b>${d.errorsToday ?? 0}</b><span class="tile-u">in the last 24 hours</span></div>
-          <div class="tile"><span class="tile-k">🚩 Reports</span><b>${d.reports?.length ?? 0}</b><span class="tile-u">to look at</span></div>
+          <div class="tile"><span class="tile-k">Accounts</span><b>${d.users.length}/${d.maxUsers}</b><span class="tile-u">spaces used</span></div>
+          <div class="tile"><span class="tile-k">Email codes</span><b>${d.emailCodes ? 'On' : 'Off'}</b><span class="tile-u">Brevo</span></div>
+          <div class="tile"><span class="tile-k">Bot check</span><b>${d.turnstile ? 'On' : 'Off'}</b><span class="tile-u">Turnstile</span></div>
+          <div class="tile ${d.errorsToday ? 'warn' : ''}"><span class="tile-k">Errors</span><b>${d.errorsToday ?? 0}</b><span class="tile-u">in the last 24 hours</span></div>
+          <div class="tile"><span class="tile-k">Reports</span><b>${d.reports?.length ?? 0}</b><span class="tile-u">to look at</span></div>
         </div>
 
         <${Group} header="People" footer="Tap someone to reset their password if they’re locked out.">
@@ -51,7 +52,7 @@ function Admin({ close }) {
 
         ${d.reports?.length > 0 && html`<${Group} header="Reports" footer="Reported people are blocked for the reporter if they chose to. Reset a password or ask them to delete their account if needed.">
           ${d.reports.map((r, i) => html`<div class="row" key=${i}>
-            <span class="row-ic" style="background:#FF9F0A">🚩</span>
+            <span class="row-ic" style="background:#FF9F0A">${lineIcon('ui:alert')}</span>
             <span class="row-main"><span class="row-title">@${r.reported} · ${r.reason}</span><span class="row-sub">From @${r.reporter} · ${when(r.at)}${r.note ? ` · “${r.note}”` : ''}</span></span>
           </div>`)}
         <//>`}
@@ -60,7 +61,7 @@ function Admin({ close }) {
           ${d.versions.map((v, i) => {
             const bad = i === 0 && (v.people >= 3 || v.startup >= 2);
             return html`<div class="row" key=${v.version}>
-              <span class="row-ic" style=${`background:${bad ? '#FF453A' : v.n ? '#FF9F0A' : '#30D158'}`}>${bad ? '🔥' : '🏷️'}</span>
+              <span class="row-ic" style=${`background:${bad ? '#FF453A' : v.n ? '#FF9F0A' : '#30D158'}`}>${lineIcon(bad ? 'flame' : 'target')}</span>
               <span class="row-main"><span class="row-title">${v.version.replace(/^(?:novum|renuvia)-/, '')} · ${v.n} error${v.n === 1 ? '' : 's'} from ${v.people || 'no'} ${v.people === 1 ? 'person' : 'people'}${v.startup ? ` · ${v.startup} startup` : ''}</span>
                 <span class="row-sub">${v.top ? `Most common: ${v.top}` : ''}${v.top ? ' · ' : ''}last ${ago(v.last)}</span></span>
             </div>`;
@@ -73,7 +74,7 @@ function Admin({ close }) {
 
         ${d.errors?.length > 0 && html`<${Group} header="Errors (last 14 days)" footer="“App” errors happened on someone’s phone; “server” errors on Renuvia’s server. Send me the message if one keeps happening.">
           ${d.errors.map((e, i) => html`<div class="row" key=${i}>
-            <span class="row-ic" style="background:${e.side === 'server' ? '#FF453A' : '#FF9F0A'}">⚠️</span>
+            <span class="row-ic" style="background:${e.side === 'server' ? '#FF453A' : '#FF9F0A'}">${lineIcon('ui:alert')}</span>
             <span class="row-main"><span class="row-title">${e.message}</span><span class="row-sub">${e.side === 'server' ? 'Server' : 'App'} · ${e.place || '?'} · ${when(e.at)}</span></span>
           </div>`)}
         <//>`}
@@ -121,15 +122,15 @@ function Health({ h }) {
   const max = Math.max(1, ...h.push.days.map((x) => x.ok + x.failed + x.gone));
   return html`<section class="group first">
     <div class="ah-status ${ok ? 'ok' : 'warn'}">
-      <span class="ah-ic">${ok ? '✅' : '⚠️'}</span>
+      <span class="ah-ic">${lineIcon(ok ? 'ui:check' : 'ui:alert')}</span>
       <span class="row-main"><b>${ok ? 'All good' : 'Needs a look'}</b>
         <span>${ok ? 'No startup problems today and notifications are getting through.' : h.issues.join(' · ')}</span></span>
     </div>
     <div class="tiles admin-tiles">
-      <div class="tile"><span class="tile-k">🟢 Active</span><b>${h.active.day}</b><span class="tile-u">today · ${h.active.week} this week · ${h.active.month} this month</span></div>
-      <div class="tile ${h.push.rate != null && h.push.rate < 0.9 ? 'warn' : ''}"><span class="tile-k">🔔 Delivered</span><b>${pct(h.push.rate)}</b><span class="tile-u">${h.push.tracked ? `${h.push.ok} of ${h.push.ok + h.push.failed} notifications, 7 days` : 'starts after the server update'}</span></div>
-      <div class="tile ${h.startup.day ? 'warn' : ''}"><span class="tile-k">🚀 Startup problems</span><b>${h.startup.day}</b><span class="tile-u">today · ${h.startup.total} in 14 days</span></div>
-      <div class="tile"><span class="tile-k">📱 Phones</span><b>${h.devices.total}</b><span class="tile-u">with notifications, ${h.devices.people} people</span></div>
+      <div class="tile"><span class="tile-k">Active</span><b>${h.active.day}</b><span class="tile-u">today · ${h.active.week} this week · ${h.active.month} this month</span></div>
+      <div class="tile ${h.push.rate != null && h.push.rate < 0.9 ? 'warn' : ''}"><span class="tile-k">Delivered</span><b>${pct(h.push.rate)}</b><span class="tile-u">${h.push.tracked ? `${h.push.ok} of ${h.push.ok + h.push.failed} notifications, 7 days` : 'starts after the server update'}</span></div>
+      <div class="tile ${h.startup.day ? 'warn' : ''}"><span class="tile-k">Startup problems</span><b>${h.startup.day}</b><span class="tile-u">today · ${h.startup.total} in 14 days</span></div>
+      <div class="tile"><span class="tile-k">Phones</span><b>${h.devices.total}</b><span class="tile-u">with notifications, ${h.devices.people} people</span></div>
     </div>
     ${h.push.tracked && html`<div class="card pad ah-push">
       <div class="ah-h">Notifications, last 7 days</div>
@@ -147,7 +148,7 @@ function Health({ h }) {
     </div>`}
     ${h.startup.list.length > 0 && html`<${Group} header="Startup problems (14 days)" footer="Sent when the app couldn’t start on someone’s phone. Lots from the same device after a release usually means a bad offline copy: ask them to close and reopen Renuvia twice.">
       ${h.startup.list.map((e, i) => html`<div class="row" key=${i}>
-        <span class="row-ic" style="background:#FF9F0A">🚀</span>
+        <span class="row-ic" style="background:#FF9F0A">${lineIcon('zap')}</span>
         <span class="row-main"><span class="row-title">${e.message}</span><span class="row-sub">${e.device} · ${when(e.at)}</span></span>
       </div>`)}
     <//>`}
@@ -188,12 +189,12 @@ function Backups({ list: initial }) {
   const stale = !last || Date.now() - last.at > 8 * 864e5;
   return html`<${Group} header="Backups" footer="Every table in the database, made each Sunday at 3am and kept for 5 weeks. App data inside is still encrypted. To restore one, save it and follow “Restoring a backup” in the server’s README.">
     ${list.length ? list.map((b) => html`<div class="row" key=${b.id}>
-      <span class="row-ic" style="background:#30D158">💾</span>
+      <span class="row-ic" style="background:#30D158">${lineIcon('ui:download')}</span>
       <span class="row-main"><span class="row-title">${when(b.at)}</span><span class="row-sub">${size(b.bytes)} · ${b.rows} rows · ${ago(b.at)}</span></span>
       <button class="link sm" disabled=${!!busy} onClick=${() => download(b)}>${busy === b.id ? 'Saving…' : 'Save'}</button>
     </div>`) : html`<div class="row"><span class="row-main"><span class="row-sub">No backups yet. The first one is made next Sunday, or tap below.</span></span></div>`}
     <div class="row">
-      <span class="row-ic" style=${`background:${stale ? '#FF9F0A' : '#8E8E93'}`}>${stale ? '⚠️' : '➕'}</span>
+      <span class="row-ic" style=${`background:${stale ? '#FF9F0A' : '#8E8E93'}`}>${lineIcon(stale ? 'ui:alert' : 'ui:plus')}</span>
       <span class="row-main"><span class="row-title">${stale && list.length ? 'Last backup is over a week old' : 'Back up now'}</span></span>
       <button class="link sm b" disabled=${!!busy} onClick=${now}>${busy === 'new' ? 'Backing up…' : 'Back up'}</button>
     </div>
@@ -214,7 +215,7 @@ function Unlock({ onDone }) {
     setBusy(false);
   };
   return html`<div class="admin-lock">
-    <div class="wiz-emoji">🔐</div>
+    <div class="wiz-emoji">${lineIcon('ui:key')}</div>
     <h2 class="auth-title center">${hint ? 'Check your email' : 'Admin is locked'}</h2>
     <p class="wiz-sub center">${hint ? html`We sent a 6-digit code to <b class="wiz-em">${hint}</b>.` : 'To keep everyone’s details safe, Admin needs a code from your email. It then stays open on this device for 30 minutes.'}</p>
     ${hint ? html`<${JunkHint} email=${hint} /><${CodeInput} value=${code} onChange=${(v) => { setErr(''); setCode(v); }} onComplete=${verify} />

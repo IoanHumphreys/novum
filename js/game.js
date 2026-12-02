@@ -2,6 +2,7 @@
 // left edge to the right. Absorbing visual puzzles keep the part of your mind busy that cravings use.
 import { useState, useEffect, useRef } from '../vendor/preact-htm.js';
 import { html, haptic, useNow } from './ui.js';
+import { lineIcon } from './goal-icons.js';
 
 const GAME_SECS = 120;
 // Directions: 0 up, 1 right, 2 down, 3 left. Tile shapes at rotation 0.
@@ -119,14 +120,14 @@ export function FlowGame({ onExit }) {
   };
 
   return html`<div class="flow">
-    <div class="fl-top"><span>🧩 Connect the flow</span><b>${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</b><span>${solved} solved</span></div>
+    <div class="fl-top"><span>Connect the flow</span><b>${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</b><span>${solved} solved</span></div>
     ${left > 0 ? html`
       <div class="fl-board ${win ? 'win' : ''}" style=${`--n:${pz.n}`}>
         <i class="fl-in" style=${`top:${((pz.start.r0 + 0.5) / pz.n) * 100}%`}></i>
         ${pz.grid.map((row, y) => row.map((t, x) => html`<${Tile} key=${`${level}-${x}-${y}`} t=${t} lit=${lit.has(`${x},${y}`)} onTap=${() => tap(x, y)} />`))}
       </div>
       <p class="fl-help">Tap tiles to turn them. Get the light from the left side out the right side.</p>`
-    : html`<div class="fl-done"><div class="wiz-emoji">🎉</div><b>Time’s up. You solved ${solved}.</b><p class="muted">Two minutes your mind wasn’t on the craving. How is it now?</p></div>`}
+    : html`<div class="fl-done"><div class="wiz-emoji">${lineIcon('sparkles')}</div><b>Time’s up. You solved ${solved}.</b><p class="muted">Two minutes your mind wasn’t on the craving. How is it now?</p></div>`}
     <button class="link center-link" onClick=${onExit}>Back to breathing</button>
   </div>`;
 }

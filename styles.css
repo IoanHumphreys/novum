@@ -3343,3 +3343,13 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .data-full.over { box-shadow: inset 0 0 0 1px rgba(255, 159, 10, 0.45); }
 .data-full.over b { color: #FFB340; }
 .data-full-btn { margin-top: 12px; background: rgba(255, 255, 255, 0.92); color: #0b0f17; }
+
+/* ---------- No emoji on screen (v153, DESIGN.md): line icons sit where emoji were, at the emoji's size ---------- */
+.wiz-emoji .ic, .lung-hero .ic, .sos-done-e .ic, .cm-done-e .ic, .letter-env .ic, .lc-env .ic, .tour-e .ic, .ev-e .ic, .buddy-e .ic,
+.sos-card-e .ic, .so-e .ic, .cp-e .ic, .sos-ic .ic, .ring-txt .ic, .junk-ic .ic, .hs-tip-ic .ic, .ph-banner-edit .ic, .sos-cheer-e .ic,
+.wr-emoji .ic, .pick-e .ic, .stack-ic .ic, .schip-ic .ic, .wd-badge > span .ic, .ig-perks .ic, .status-tag .ic, .together .ic, .pill .ic,
+.owner-badge .ic, .fl-top .ic { width: 1em; height: 1em; vertical-align: -0.14em; }
+.wiz-emoji, .lung-hero, .sos-done-e, .cm-done-e, .letter-env, .lc-env, .wr-emoji { color: #b9c4ff; }
+.wiz-emoji .ic, .sos-done-e .ic, .cm-done-e .ic, .lung-hero .ic, .letter-env .ic, .wr-emoji .ic { stroke-width: 1.6; }
+.stack-ic { display: inline-grid; place-items: center; }
+.sos-card-e .ic { width: 28px; height: 28px; color: #b9c4ff; }

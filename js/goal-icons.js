@@ -3,7 +3,7 @@
 // The full licence texts are in THIRD-PARTY-NOTICES.txt and credited in the app under Credits & licences.
 // Generated from the package's SVG files: each goal stores the icon key (g.icon) plus a matching emoji (g.emoji),
 // which notifications use because they can only show text.
-import { html } from './ui.js';
+import { html, Icon } from './ui.js';
 
 const L = (body) => html`<svg class="ic gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 
@@ -72,8 +72,28 @@ const FROM_EMOJI = {
 };
 export const iconFor = (g) => BY_KEY[g?.icon] || BY_KEY[FROM_EMOJI[g?.emoji]] || null;
 
-// The goal's icon (or its emoji if it has no matching icon)
+// The goal's icon (a target if it has no matching icon: no emoji on screen, see DESIGN.md)
 export function GoalIcon({ g }) {
-  const ic = iconFor(g);
-  return ic ? ic.s() : html`<span class="gi-emoji">${g?.emoji || '🎯'}</span>`;
+  return (iconFor(g) || BY_KEY.target).s();
 }
+
+// A line icon by name: a Lucide key above, or 'ui:name' for the app's own icons (Icon in ui.js)
+export const lineIcon = (k) => (k?.startsWith('ui:') ? (Icon[k.slice(3)] || Icon.sparkle)() : (BY_KEY[k] || BY_KEY.sparkles).s());
+// The line icon to draw in place of an emoji. Data keeps its emoji (notifications can only show text); screens show
+// these instead (DESIGN.md: no emoji on screen). Anything not listed becomes sparkles.
+const EMOJI_ICON = {
+  '💧': 'droplet', '💙': 'heart', '❤️': 'heart', '🤍': 'heart', '💌': 'ui:mail', '✉️': 'ui:mail', '📬': 'ui:mail', '📥': 'ui:mail',
+  '👤': 'ui:person', '👥': 'users', '🤝': 'users', '🌍': 'users', '👀': 'ui:eye', '👋': 'smile', '🙂': 'smile', '😊': 'smile',
+  '🎲': 'ui:refresh', '🔁': 'ui:refresh', '💷': 'piggy-bank', '🪙': 'piggy-bank', '💰': 'piggy-bank', '💳': 'wallet', '💎': 'sparkles',
+  '✍️': 'pen-line', '📓': 'book', '📖': 'book-open', '🔥': 'flame', '💪': 'dumbbell', '🏋️': 'dumbbell', '🏃': 'footprints',
+  '🧩': 'gamepad-2', '🎮': 'gamepad-2', '🎉': 'sparkles', '✨': 'sparkles', '🌟': 'star', '⭐': 'star', '💯': 'star', '🎂': 'star',
+  '📱': 'ui:phone', '📲': 'ui:phone', '🔔': 'ui:bell', '⚡': 'zap', '🚀': 'zap', '🔒': 'ui:lock', '🔐': 'ui:key', '🔑': 'ui:key',
+  '🫁': 'wind', '💨': 'wind', '🌬️': 'wind', '⛈️': 'wind', '🎙️': 'ui:mic', '🧭': 'ui:compass', '📅': 'ui:calendar', '🗓️': 'ui:calendar',
+  '🌱': 'sprout', '🌿': 'leaf', '🍃': 'leaf', '🏅': 'ui:medal', '🏆': 'trophy', '👑': 'trophy', '🛡️': 'ui:shield', '📏': 'ui:ruler',
+  '⚖️': 'ui:scale', '🚪': 'sprout', '🎨': 'palette', '🍔': 'utensils', '🍽️': 'utensils', '🌗': 'moon', '🌙': 'moon', '😴': 'bed',
+  '🌊': 'waves', '🎯': 'target', '🏷️': 'target', '👆': 'target', '📉': 'ui:pulse', '📈': 'ui:pulse', '🟢': 'ui:pulse',
+  '🤖': 'ui:shield', '⚠️': 'ui:alert', '🚩': 'ui:alert', '⛔': 'ui:alert', '❌': 'ui:alert', '✅': 'ui:check', '💾': 'ui:download',
+  '➕': 'ui:plus', '🔎': 'ui:search', '📤': 'ui:share', '🏠': 'house', '💬': 'smile', '🧠': 'brain', '☕': 'coffee', '🚬': 'cigarette-off',
+  '🍺': 'wine-off', '🍷': 'wine-off', '🥃': 'wine-off', '🧘': 'brain', '🩸': 'heart-pulse', '🩺': 'shield-check', '👃': 'sparkles', '💭': 'moon',
+};
+export const emojiIcon = (e) => lineIcon(EMOJI_ICON[e] || FROM_EMOJI[e] || 'sparkles');

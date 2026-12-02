@@ -2,6 +2,7 @@
 // No images or outside services, so every banner is original and there's nothing to moderate.
 import { useState } from '../vendor/preact-htm.js';
 import { html, haptic, openSheet, SheetBar, Group } from './ui.js';
+import { lineIcon } from './goal-icons.js';
 
 export const BANNER_STYLES = [
   { id: 'mesh', l: 'Mesh' }, { id: 'aurora', l: 'Aurora' }, { id: 'linear', l: 'Linear' },
@@ -162,7 +163,7 @@ function BannerPicker({ current, onPick, close }) {
         ${seeds.map((sd) => html`<button key=${style + palette + sd} class="bp-opt ${seed === sd ? 'on' : ''}" aria-label="Banner option" onClick=${() => { haptic(6); setSeed(sd); }}>
           <${Banner} b=${{ style, palette, seed: sd }} /></button>`)}
       </div>
-      <button class="btn btn-tinted block" onClick=${shuffle}>🎲 Shuffle</button>
+      <button class="btn btn-tinted block" onClick=${shuffle}>${lineIcon('ui:refresh')} Shuffle</button>
       <${Group} header="Colours">
         <div class="bp-pals">${Object.keys(PALETTES).map((p) => html`<button key=${p} class="bp-pal ${palette === p ? 'on' : ''}" onClick=${() => { haptic(); setPalette(p); }}>
           <i style=${`background:linear-gradient(135deg, ${PALETTES[p][1]}, ${PALETTES[p][2]} 55%, ${PALETTES[p][3]})`}></i><span>${PALETTE_NAMES[p]}</span></button>`)}</div>

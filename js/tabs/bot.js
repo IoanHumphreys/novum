@@ -305,7 +305,7 @@ function runAct(s, m, a, i) {
     const total = s.cravings.filter((c) => c.beaten).length + 1;
     S.update((d) => d.cravings.push({ id: S.uid(), t: Date.now(), quitIds: d.quits.map((q) => q.id), triggers: [], beaten: true, secs: 0 }));
     markDone(m.id, i);
-    toast(`Craving beaten. That’s ${total} 🛡️`);
+    toast(`Craving beaten. That’s ${total}.`);
   }
 }
 function Actions({ s, m }) {

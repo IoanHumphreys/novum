@@ -11,9 +11,9 @@ import { Avatar, openAvatarPicker } from './profile.js';
 import { Banner, openBannerPicker, PALETTES } from './banner.js';
 import { EyeButton, CodeInput, Resend, setNewSignup, JunkHint, suggestEmail } from './authkit.js';
 import { pendingAdd } from './connect.js';
-import { DobPicker } from './shared.js';
+import { DobPicker, QuitIcon } from './shared.js';
 import { PROGRAMMES } from './fitness/data.js';
-import { iconFor } from './goal-icons.js';
+import { iconFor, lineIcon, emojiIcon } from './goal-icons.js';
 import { addProgramme } from './fitness/routines.js';
 export { EyeButton, CodeInput, Resend, consumeNewSignup } from './authkit.js';
 
@@ -35,7 +35,7 @@ function Wizard({ step, total, dir, onBack, badge, children }) {
   </div>`;
 }
 function Q({ emoji, title, sub }) {
-  return html`${emoji && html`<div class="wiz-emoji">${emoji}</div>`}<h1 class="wiz-q">${title}</h1>${sub && html`<p class="wiz-sub">${sub}</p>`}`;
+  return html`${emoji && html`<div class="wiz-emoji">${emojiIcon(emoji)}</div>`}<h1 class="wiz-q">${title}</h1>${sub && html`<p class="wiz-sub">${sub}</p>`}`;
 }
 // Focus the first input when a step appears (opens the keyboard where the browser allows)
 function useAutoFocus(dep) {
@@ -118,10 +118,10 @@ export function AuthScreen() {
     </div>
     <${WelcomeDemo} />
     <div class="wl-actions">
-      ${pendingAdd() && html`<p class="add-hint">🤝 Sign up or log in and you can add <b>@${pendingAdd()}</b> as your buddy straight away.</p>`}
+      ${pendingAdd() && html`<p class="add-hint">Sign up or log in and you can add <b>@${pendingAdd()}</b> as your buddy straight away.</p>`}
       <button class="btn btn-primary block big glow" onClick=${() => { haptic(); setMode('signup'); }}>Get Started. It’s Free</button>
       <button class="btn btn-plain block big" onClick=${() => { haptic(); setMode('login'); }}>I Already Have an Account</button>
-      <p class="wl-fine">🔒 Private by default · Encrypted · <button type="button" class="link inline" onClick=${openPrivacy}>Privacy</button></p>
+      <p class="wl-fine">Private by default · Encrypted · <button type="button" class="link inline" onClick=${openPrivacy}>Privacy</button></p>
       <${HomeScreenTip} />
     </div>
   </div>`;
@@ -137,14 +137,14 @@ function WelcomeDemo() {
   const saved = (45 * ms) / 864e5 / 30.4375;
   return html`<div class="wl-demo" aria-hidden="true">
     <div class="wd-card wd-streak">
-      <div class="wd-k">💨 Vaping free</div>
+      <div class="wd-k">Vaping free</div>
       <div class="wd-time"><b>${d}</b><small>d</small> <b>${p2(h)}</b><small>h</small> <b>${p2(m)}</b><small>m</small> <b class="dim">${p2(sec)}</b><small>s</small></div>
     </div>
     <div class="wd-row">
-      <div class="wd-card wd-money"><div class="wd-k">💷 Saved</div><b>£${saved.toFixed(2)}</b></div>
-      <div class="wd-card wd-badge"><span>🏅</span><div><b>2 weeks</b><small>unlocked</small></div></div>
+      <div class="wd-card wd-money"><div class="wd-k">Saved</div><b>£${saved.toFixed(2)}</b></div>
+      <div class="wd-card wd-badge"><span>${lineIcon('ui:medal')}</span><div><b>2 weeks</b><small>unlocked</small></div></div>
     </div>
-    <div class="wd-card wd-cheer"><span class="wd-av">J</span><span><b>Jamie</b> sent you 💪 <small>keep going</small></span></div>
+    <div class="wd-card wd-cheer"><span class="wd-av">J</span><span><b>Jamie</b> sent you <small>keep going</small></span></div>
   </div>`;
 }
 
@@ -549,7 +549,7 @@ export function DayZero({ user }) {
     // The ready step already offered notifications, so skip the "you added it" welcome in the Home Screen app
     if (isStandalone()) markWelcomed();
     if (!user.dob && dob) A.updateMe({ dob }).catch(() => { /* sent again on next open */ });
-    toast(`Welcome to Renuvia, ${user.firstName} 💙`);
+    toast(`Welcome to Renuvia, ${user.firstName}`);
   };
   const turnOnPush = async () => { setPushMsg(''); try { await enablePush(); setPushMsg('on'); haptic(15); } catch (e) { setPushMsg(e.message); } };
 
@@ -587,7 +587,7 @@ export function DayZero({ user }) {
         <${Q} emoji="🚪" title="What are you leaving behind?" sub="Pick everything you’re quitting. Each gets its own counter, milestones and money tracker." />
         <div class="pick-grid">
           ${ADDICTIONS.map((a) => html`<button type="button" class="pick ${picked.includes(a.kind) ? 'on' : ''}" style="--c:${a.color}" onClick=${() => toggle(a.kind)} aria-pressed=${picked.includes(a.kind)}>
-            <span class="pick-e">${a.emoji}</span><span class="pick-l">${a.label}</span><span class="pick-tick">${Icon.check()}</span>
+            <span class="pick-e"><${QuitIcon} q=${a} /></span><span class="pick-l">${a.label}</span><span class="pick-tick">${Icon.check()}</span>
           </button>`)}
         </div>
         ${picked.includes('other') && html`<${BigInput} class="wiz-in mt12" placeholder="What is it? e.g. Social media" maxlength="24" value=${otherName} onInput=${(e) => setOtherName(e.target.value)} />`}`}
@@ -597,7 +597,7 @@ export function DayZero({ user }) {
         ${picked.map((k) => {
           const a = addictionByKind(k); const d = detailFor(k);
           return html`<div class="card dz-q" key=${k}>
-            <div class="dz-q-h"><span class="row-ic" style="background:${a.color}">${a.emoji}</span><b>${k === 'other' ? otherName : a.label}</b></div>
+            <div class="dz-q-h"><span class="row-ic" style="background:${a.color}"><${QuitIcon} q=${a} /></span><b>${k === 'other' ? otherName : a.label}</b></div>
             <label class="dz-f"><span>Quit</span><input type="datetime-local" value=${d.start} onInput=${(e) => setDetail(k, { start: e.target.value })} /></label>
             <div class="dz-per"><${Segmented} small options=${[{ value: 'week', label: 'Per week' }, { value: 'month', label: 'Per month' }]} value=${d.per || 'month'}
               onChange=${(p) => { const v = parseFloat(d.monthly) || 0; setDetail(k, { per: p, monthly: v && p !== (d.per || 'month') ? String(Math.round((p === 'week' ? v / (52 / 12) : v * (52 / 12)) * 100) / 100) : d.monthly }); }} /></div>
@@ -645,7 +645,7 @@ export function DayZero({ user }) {
           <p class="wiz-sub center">${picked.length ? `Tracking ${picked.length} ${picked.length === 1 ? 'thing' : 'things'}. Every hour from here counts.` : `${plan ? 'Your training plan is waiting in Fitness.' : 'Head to Fitness to start your first workout.'}`}</p>
         </div>
         <div class="card list">
-          <div class="row"><span class="row-ic" style="background:#FF453A">🔔</span>
+          <div class="row"><span class="row-ic" style="background:#FF453A">${lineIcon('ui:bell')}</span>
             <span class="row-main"><span class="row-title">Reminders and milestones</span>
               <span class="row-sub">${pushMsg === 'on' ? 'On. You’re all set.' : pushMsg || (pushSupported() ? 'A nudge when you hit milestones and at check-in time.' : 'Add Renuvia to your Home Screen first, then turn these on in Profile.')}</span></span>
             ${pushSupported() && pushMsg !== 'on' && html`<button type="button" class="btn btn-tinted sm" onClick=${turnOnPush}>Turn on</button>`}

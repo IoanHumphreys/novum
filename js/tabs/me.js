@@ -12,6 +12,7 @@ import { CodeInput, Resend, EyeButton, JunkHint } from '../authkit.js';
 import { openInstallGuide, canInstall, installEnv } from '../install.js';
 import { openBuddies, refreshBuddies, useBuddies } from '../social.js';
 import { refreshActivity } from '../activity.js';
+import { lineIcon } from '../goal-icons.js';
 const openAdmin = lazyOpen(() => import('../admin.js'), 'openAdmin');
 import { ProfileHeader, openPeople } from '../profile.js';
 const openPrivacy = lazyOpen(() => import('../privacy.js'), 'openPrivacy');
@@ -485,7 +486,7 @@ export function DeleteAccount({ close }) {
         <button class="btn btn-danger block" disabled=${!pw || busy} onClick=${sendCode}>${busy ? 'Checking…' : 'Continue'}</button>`
       : html`
         <div class="del-code">
-          <div class="wiz-emoji">📬</div>
+          <div class="wiz-emoji">${lineIcon('ui:mail')}</div>
           <h2 class="auth-title center">Check your email</h2>
           <p class="wiz-sub center">Step 2 of 2. We sent a 6-digit code to <b class="wiz-em">${codeFor.emailHint}</b>. Enter it to delete your account for good.</p>
           <${JunkHint} email=${codeFor.emailHint} />
@@ -592,7 +593,7 @@ export function NotifySettings({ s, header = 'Notifications' }) {
     if (busy) return;
     setErr(''); setBusy(true);
     try {
-      if (on) { await enablePush(); toast('Notifications on 🔔'); } else { await disablePush(); toast('Notifications off'); }
+      if (on) { await enablePush(); toast('Notifications on'); } else { await disablePush(); toast('Notifications off'); }
     } catch (e) { setErr(e.message); }
     setDev(deviceState());
     setBusy(false);

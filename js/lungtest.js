@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from '../vendor/preact-htm.js';
 import { html, haptic, SheetBar, toast } from './ui.js';
 import * as S from './store.js';
 import { TARGET, MAX, scoreWord, strengthWord, lungScore } from './lungs.js';
+import { lineIcon } from './goal-icons.js';
 
 export function LungTest({ close }) {
   const [phase, setPhase] = useState('intro'); // intro → calib → count → blow → result | error
@@ -97,7 +98,7 @@ export function LungTest({ close }) {
 
   const save = () => {
     S.update((d) => { d.lungTests = [...(d.lungTests || []), result].slice(-200); });
-    toast('Saved to Progress 🫁');
+    toast('Saved to Progress');
     close();
   };
   const prev = (S.getState().lungTests || []).slice(-1)[0];
@@ -107,7 +108,7 @@ export function LungTest({ close }) {
     <${SheetBar} title="Lung test" left=${html`<button class="link" onClick=${() => { stop(); close(); }}>Close</button>`} />
     <div class="sheet-body lung-test">
       ${phase === 'intro' && html`
-        <div class="lung-hero">🫁</div>
+        <div class="lung-hero">${lineIcon('wind')}</div>
         <h2 class="auth-title center">Blow as long as you can</h2>
         <ol class="lung-steps">
           <li>Sit up straight somewhere quiet.</li>
@@ -122,7 +123,7 @@ export function LungTest({ close }) {
         <div class="lung-orb live" style=${`--lv:${level}`}><b>${secs.toFixed(1)}</b><small>seconds</small></div>
         <div class="lung-bar"><i style=${`width:${Math.min(100, (secs / TARGET) * 100)}%`}></i></div>
         <p class="lung-say">${secs === 0 ? 'Blow!' : secs < 8 ? 'Keep going…' : secs < 15 ? 'Strong! Keep it steady' : 'Amazing, nearly there'}</p></div>`}
-      ${phase === 'error' && html`<div class="lung-stage"><div class="lung-hero">🎙️</div><p class="auth-err center">${err}</p>
+      ${phase === 'error' && html`<div class="lung-stage"><div class="lung-hero">${lineIcon('ui:mic')}</div><p class="auth-err center">${err}</p>
         <button class="btn btn-primary block" onClick=${start}>Try Again</button></div>`}
       ${phase === 'result' && result && html`
         <div class="lung-result">

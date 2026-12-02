@@ -3,13 +3,14 @@ import { useState, useEffect, useRef } from '../vendor/preact-htm.js';
 import * as S from './store.js';
 import { html, haptic, useNow, Icon, openSheet, SheetBar, Toggle, Group, toast, lazy } from './ui.js';
 import { TRIGGERS, DISTRACTIONS, REASON_IDEAS } from './content.js';
-import { DAY, pad2, fmtLeft, milestoneInfo } from './shared.js';
+import { DAY, pad2, fmtLeft, milestoneInfo, QuitIcon } from './shared.js';
 import * as A from './api.js';
 import { CHEER_KINDS } from './content.js';
 import { useBuddies } from './social.js';
 import { Avatar } from './profile.js';
 import { SosPlan } from './plans.js';
 import { sosLetter, openLetter } from './letters.js';
+import { lineIcon, emojiIcon } from './goal-icons.js';
 /* ============ CRAVING SOS ============ */
 export const SOS_SECS = 300;
 
@@ -17,7 +18,7 @@ export const BREATH = ['Breathe in', 'Hold', 'Breathe out']; // 4s, 4s, 6s = 14s
 
 export function SosButton({ compact }) {
   return html`<button class="sos tap ${compact ? 'compact' : ''}" onClick=${openSos}>
-    <span class="sos-ic">🫁</span>
+    <span class="sos-ic">${lineIcon('wind')}</span>
     <span class="row-main"><span class="sos-t">Craving? Tap here</span>
       ${!compact && html`<span class="sos-s">Breathe through it for 5 minutes. It will pass.</span>`}</span>
     <span class="row-chev">${Icon.chevron()}</span>
@@ -80,7 +81,7 @@ export function Sos({ close }) {
     S.update((d) => d.cravings.push({ id: S.uid(), t: Date.now(), quitIds, triggers, beaten, secs }));
     restart.forEach((id) => S.restartQuit(id));
     close();
-    toast(beaten ? `Craving beaten. That’s ${total} 🛡️` : restart.length ? 'Counter restarted. Go again.' : 'Logged. Keep going.');
+    toast(beaten ? `Craving beaten. That’s ${total}.` : restart.length ? 'Counter restarted. Go again.' : 'Logged. Keep going.');
   };
 
   if (step === 'log') {
@@ -88,21 +89,21 @@ export function Sos({ close }) {
       <${SheetBar} title=${beaten ? 'Craving beaten' : 'That’s okay'} right=${html`<button class="link b" onClick=${save}>Save</button>`} />
       <div class="sheet-body">
         <div class="sos-done">
-          <div class="sos-done-e">${beaten ? '🛡️' : '🤝'}</div>
+          <div class="sos-done-e">${lineIcon(beaten ? 'ui:shield' : 'users')}</div>
           <h2>${beaten ? 'You rode it out.' : 'One slip doesn’t undo the work.'}</h2>
           <p class="muted">${beaten
             ? `${secs < 60 ? 'Under a minute' : `${Math.round(secs / 60)} minute${Math.round(secs / 60) === 1 ? '' : 's'}`} and it passed. Every craving you beat makes the next one weaker.`
             : 'Most people who quit for good slipped along the way. What matters is the next choice. Logging it honestly helps you spot the pattern.'}</p>
         </div>
         <${Group} header="Which craving?">
-          <div class="chip-row">${s.quits.map((q) => html`<button class="chip big ${quitIds.includes(q.id) ? 'on' : ''}" style="--c:${q.color}" onClick=${() => toggleIn(quitIds, setQuitIds, q.id)}>${q.emoji} ${q.label}</button>`)}</div>
+          <div class="chip-row">${s.quits.map((q) => html`<button class="chip big ${quitIds.includes(q.id) ? 'on' : ''}" style="--c:${q.color}" onClick=${() => toggleIn(quitIds, setQuitIds, q.id)}>${q.label}</button>`)}</div>
         <//>
         <${Group} header="What set it off?" footer="Pick any that fit. Progress shows your most common triggers.">
           <div class="chip-row">${TRIGGERS.map((t) => html`<button class="chip big ${triggers.includes(t) ? 'on' : ''}" style="--c:#3B9BFF" onClick=${() => toggleIn(triggers, setTriggers, t)}>${t}</button>`)}</div>
         <//>
         ${!beaten && html`<${Group} header="Counter" footer="Only restart if you actually used. Thinking about it, or a close call, doesn’t count.">
           ${s.quits.filter((q) => quitIds.includes(q.id)).map((q) => html`<div class="row" key=${q.id}>
-            <span class="row-ic tint-ic" style="--c:${q.color}">${q.emoji}</span>
+            <span class="row-ic tint-ic" style="--c:${q.color}"><${QuitIcon} q=${q} /></span>
             <span class="row-main"><span class="row-title">Restart ${q.label.toLowerCase()} counter</span><span class="row-sub">Best run is kept on record</span></span>
             <${Toggle} on=${restart.includes(q.id)} label=${`Restart ${q.label}`} onChange=${() => toggleIn(restart, setRestart, q.id)} />
           </div>`)}
@@ -124,21 +125,21 @@ export function Sos({ close }) {
       <div class="sos-timer">${left > 0 ? html`<b>${mm}:${ss}</b><span>Cravings peak and fade within 5–10 minutes. Ride the wave.</span>`
         : html`<b>Done</b><span>Five minutes. How’s the craving now?</span>`}</div>
       <div class="card sos-card" key=${card.t}>
-        <span class="sos-card-e">${card.e}</span>
+        <span class="sos-card-e">${emojiIcon(card.e)}</span>
         <div><div class="sos-card-k">${card.k}</div><div class="sos-card-t">${card.t}</div></div>
       </div>
       <div class="sos-tools">
-        <${SosTool} ic="🧩" c="#845EF7" label="Puzzle" onClick=${() => setMode('game')} />
-        ${letter && html`<${SosTool} ic="💌" c="#FF375F" label="Letter" dot=${!letter.openedAt} onClick=${() => openLetter(letter.id)} />`}
-        <${SosTool} ic="🧭" c="#5E5CE6" label="My plan" on=${tool === 'plan'} onClick=${() => setTool(tool === 'plan' ? '' : 'plan')} />
-        ${ask.can && html`<${SosTool} ic="🤝" c="#30D158" label=${ask.asked ? 'Asked' : ask.busy ? 'Asking…' : 'Buddies'} on=${!!ask.asked} onClick=${ask.go} />`}
+        <${SosTool} ic=${lineIcon('gamepad-2')} c="#845EF7" label="Puzzle" onClick=${() => setMode('game')} />
+        ${letter && html`<${SosTool} ic=${lineIcon('ui:mail')} c="#FF375F" label="Letter" dot=${!letter.openedAt} onClick=${() => openLetter(letter.id)} />`}
+        <${SosTool} ic=${lineIcon('ui:compass')} c="#5E5CE6" label="My plan" on=${tool === 'plan'} onClick=${() => setTool(tool === 'plan' ? '' : 'plan')} />
+        ${ask.can && html`<${SosTool} ic=${lineIcon('users')} c="#30D158" label=${ask.asked ? 'Asked' : ask.busy ? 'Asking…' : 'Buddies'} on=${!!ask.asked} onClick=${ask.go} />`}
       </div>
       ${tool === 'plan' && html`<${SosPlan} s=${s} picked=${triggers} onPick=${(t) => setTriggers(triggers.includes(t) ? triggers.filter((x) => x !== t) : [...triggers, t])} />`}
       ${!!ask.asked && html`<${SosCheers} ask=${ask} />`}
       <details class="sos-more">
         <summary>Need more help?${Icon.chevron()}</summary>
         <div class="sos-more-b">
-          ${pulse && html`<p class="sos-pulse">🌍 ${pulse.now > 0 ? html`<b>${pulse.now === 1 ? 'Someone else is' : `${pulse.now} others are`}</b> riding one out right now. ` : ''}${pulse.beaten > 0 ? html`<b>${pulse.beaten}</b> craving${pulse.beaten === 1 ? '' : 's'} beaten on Renuvia in the last day. You’re next.` : 'You’re not alone in this. Every craving passes.'}</p>`}
+          ${pulse && html`<p class="sos-pulse">${pulse.now > 0 ? html`<b>${pulse.now === 1 ? 'Someone else is' : `${pulse.now} others are`}</b> riding one out right now. ` : ''}${pulse.beaten > 0 ? html`<b>${pulse.beaten}</b> craving${pulse.beaten === 1 ? '' : 's'} beaten on Renuvia in the last day. You’re next.` : 'You’re not alone in this. Every craving passes.'}</p>`}
           ${s.reasons.length === 0 && html`<button class="link sm center-link" onClick=${openReasons}>Add your reasons for quitting, so they show up here</button>`}
           <a class="sos-line" href="tel:03001236600"><b>FRANK</b><span>Drugs advice, 24/7 · 0300 123 6600</span></a>
           <a class="sos-line" href="tel:116123"><b>Samaritans</b><span>If you’re struggling, any time · 116 123</span></a>
@@ -174,7 +175,7 @@ export function Reasons({ close }) {
       </div>
       ${s.reasons.length > 0 && html`<${Group} header="Your reasons">
         ${s.reasons.map((r) => html`<div class="row" key=${r.id}>
-          <span class="row-ic" style="background:#3B9BFF">💙</span>
+          <span class="row-ic" style="background:#3B9BFF">${lineIcon('heart')}</span>
           <span class="row-main"><span class="row-title">${r.text}</span></span>
           <button class="icon-btn muted" aria-label="Delete reason" onClick=${() => S.update((d) => { d.reasons = d.reasons.filter((x) => x.id !== r.id); })}>${Icon.trash()}</button>
         </div>`)}
@@ -242,7 +243,7 @@ function SosCheers({ ask }) {
       return html`<div class="sos-cheer" key=${c.id}>
         <${Avatar} a=${c.who.avatar} name=${c.who.firstName} size=${32} />
         <span class="sos-cheer-t"><b>${c.who.firstName}</b><small>${k.l}</small></span>
-        <span class="sos-cheer-e" aria-hidden="true">${k.e}</span>
+        <span class="sos-cheer-e" aria-hidden="true">${emojiIcon(k.e)}</span>
       </div>`;
     })}</div>`}
   </div>`;

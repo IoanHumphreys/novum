@@ -4,6 +4,7 @@
 import { useState, useEffect, useLayoutEffect } from '../vendor/preact-htm.js';
 import * as S from './store.js';
 import { html, haptic } from './ui.js';
+import { emojiIcon } from './goal-icons.js';
 
 const STEPS = [
   { tab: 'home', e: '🏠', t: 'Home', d: 'Your streaks, money saved and what your body is doing right now. Craving? The big “Tap here” button gives you five minutes of guided breathing. The 🔔 at the top shows cheers from buddies.' },
@@ -50,7 +51,7 @@ export function Tour({ s, go }) {
   return html`<div class="tour" role="dialog" aria-modal="true" aria-label="Renuvia tour">
     <div class="tour-dim" onClick=${next}></div>
     <div class="tour-card" key=${i}>
-      <div class="tour-top"><span class="tour-e">${st.e}</span><span class="tour-step">${i + 1} of ${STEPS.length}</span>
+      <div class="tour-top"><span class="tour-e">${emojiIcon(st.e)}</span><span class="tour-step">${i + 1} of ${STEPS.length}</span>
         ${!last && html`<button class="link sm tour-skip" onClick=${finish}>Skip</button>`}</div>
       <h3 class="tour-t">${st.t}</h3>
       <p class="tour-d">${st.d}</p>

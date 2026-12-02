@@ -84,7 +84,7 @@ export function checkNewBadges(now = Date.now()) {
   S.update((d) => { d.badgesSeen = [...new Set([...(d.badgesSeen || []), ...fresh])]; });
   const b = badgeById(fresh[fresh.length - 1]);
   haptic(20);
-  toast(`🏅 New badge: ${b.e} ${b.t}`);
+  toast(`New badge: ${b.t}`);
 }
 
 const when = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });

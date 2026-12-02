@@ -2,7 +2,7 @@
 // milestones, today, body.
 import { useState, useEffect } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
-import { GoalIcon } from '../goal-icons.js';
+import { GoalIcon, lineIcon } from '../goal-icons.js';
 import { html, haptic, useNow, Icon, Ring, openSheet, SheetBar, Page, Segmented, Group, Legend, lazyOpen, Empty } from '../ui.js';
 import { openProgress } from './progress.js';
 // The workout logger loads only when a workout is started from Home
@@ -303,7 +303,7 @@ export function QuitCard({ q }) {
       <${Ring} pct=${mi.pct} size=${70} stroke=${8} color=${q.color} live className=${burst ? 'ring-burst' : ''}>
         ${mi.next
           ? html`<span class="ring-txt" aria-label=${`Next milestone ${RING_LABEL[mi.next.days]}, ${ringLeft(mi.next.days - days)} to go`}><small>next</small><b>${RING_LABEL[mi.next.days]}</b><small>in ${ringLeft(mi.next.days - days)}</small></span>`
-          : html`<span class="ring-txt">🏆</span>`}
+          : html`<span class="ring-txt">${lineIcon('trophy')}</span>`}
       <//>
     </div>
     <div class="qc-foot">${mi.next ? `Next milestone: ${mi.next.label}, in ${fmtLeft(mi.next.days - days)}` : 'Every milestone earned. Legend.'}</div>

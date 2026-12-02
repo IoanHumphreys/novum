@@ -4,6 +4,7 @@
 import { useState, useEffect } from '../vendor/preact-htm.js';
 import { html, haptic, Icon, openSheet, SheetBar, toast } from './ui.js';
 import { isIOS, isStandalone, pushConfigured, pushSupported, permission, deviceState, enablePush } from './push.js';
+import { lineIcon } from './goal-icons.js';
 
 const ua = navigator.userAgent;
 const IN_APPS = [
@@ -149,7 +150,7 @@ export function InstallGuide({ onSkip, skipLabel = 'Not now', compact }) {
 
   if (env.kind === 'installed') return html`<div class="ig-done"><div class="ready-ring"><span>✓</span></div>
     <h2 class="auth-title center">Renuvia’s on your Home Screen</h2><p class="wiz-sub center">You’re using the app version. Nothing else to do.</p></div>`;
-  if (env.kind === 'desktop') return html`<div class="ig-done"><div class="wiz-emoji">📱</div>
+  if (env.kind === 'desktop') return html`<div class="ig-done"><div class="wiz-emoji">${lineIcon('ui:phone')}</div>
     <h2 class="auth-title center">Open Renuvia on your phone</h2><p class="wiz-sub center">Go to <b>renuvia.app</b> in Safari on your iPhone (or Chrome on Android) and follow the steps there.</p></div>`;
 
   const install = async () => {
@@ -178,7 +179,7 @@ export function InstallGuide({ onSkip, skipLabel = 'Not now', compact }) {
       <p class="wiz-sub center">${env.kind === 'inapp'
         ? 'You’re inside another app’s browser. Open Renuvia in Safari so you can add it to your Home Screen.'
         : 'Takes 10 seconds. Renuvia then opens full-screen like a normal app, and it’s the only way your phone lets it send you notifications.'}</p>
-      <div class="ig-perks"><span>🔔 Notifications</span><span>📱 Full-screen</span><span>⚡ Opens instantly</span></div>
+      <div class="ig-perks"><span>${lineIcon('ui:bell')} Notifications</span><span>${lineIcon('ui:phone')} Full-screen</span><span>${lineIcon('zap')} Opens instantly</span></div>
     </div>`}
     <ol class="ig-steps">
       ${steps.map((st, k) => html`<li key=${k} class="ig-step ${k === active ? 'on' : ''}">
@@ -209,7 +210,7 @@ export function HomeScreenTip() {
   if (!canInstall()) return null;
   const inapp = installEnv().kind === 'inapp';
   return html`<button type="button" class="hs-tip tap" onClick=${openInstallGuide}>
-    <span class="hs-tip-ic">📲</span>
+    <span class="hs-tip-ic">${lineIcon('ui:phone')}</span>
     <span class="row-main"><b>${inapp ? 'Open Renuvia in Safari' : 'Add Renuvia to your Home Screen'}</b>
       <span>For notifications and full-screen. Show me how.</span></span>
     <span class="row-chev">${Icon.chevron()}</span>
@@ -222,7 +223,7 @@ export function InstallBanner() {
   if (!show) return null;
   return html`<div class="ig-banner">
     <button class="ig-banner-main" onClick=${openInstallGuide}>
-      <span>📲</span><span><b>Get notifications</b> · Add Renuvia to your Home Screen</span>
+      <span>${lineIcon('ui:bell')}</span><span><b>Get notifications</b> · Add Renuvia to your Home Screen</span>
     </button>
     <button class="icon-btn muted" aria-label="Hide for now" onClick=${() => { hideBanner(); setShow(false); haptic(); }}>×</button>
   </div>`;
@@ -244,7 +245,7 @@ function WelcomeSheet({ close }) {
   const [busy, setBusy] = useState(false);
   const on = async () => {
     setErr(''); setBusy(true);
-    try { await enablePush(); haptic(15); toast('Notifications on 🔔'); close(); } catch (e) { setErr(e.message); }
+    try { await enablePush(); haptic(15); toast('Notifications on'); close(); } catch (e) { setErr(e.message); }
     setBusy(false);
   };
   return html`<div class="sheet-body ig-welcome">

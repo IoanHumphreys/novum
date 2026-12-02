@@ -6,6 +6,7 @@ import { html, haptic, Icon, openSheet, SheetBar, Group, Row, Segmented, toast, 
 import { MILESTONES } from './content.js';
 import { confirmSheet } from './shared.js';
 import * as A from './api.js';
+import { lineIcon } from './goal-icons.js';
 
 const DAY = 864e5;
 const fmt = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -36,7 +37,7 @@ export function LetterCard({ s }) {
   const l = ready[0];
   return html`<section class="group">
     <button class="card letter-card tap" onClick=${() => openLetter(l.id)}>
-      <span class="lc-env" aria-hidden="true">💌</span>
+      <span class="lc-env" aria-hidden="true">${lineIcon('ui:mail')}</span>
       <span class="row-main"><b>A letter from past you</b><span>Written ${fmt(l.at)}. It just unlocked.${ready.length > 1 ? ` (${ready.length} waiting)` : ''}</span></span>
       <span class="btn btn-primary sm">Open</span>
     </button>
@@ -68,9 +69,9 @@ function Letters({ close }) {
       ${sorted.length > 0 && html`<${Group} header="Your letters">
         ${sorted.map((l) => {
           const open = isUnlocked(l, s, now);
-          return html`<${Row} key=${l.id} icon=${open ? (l.openedAt ? '📖' : '💌') : '🔒'} iconBg=${open ? '#FF375F' : '#8E8E93'}
+          return html`<${Row} key=${l.id} icon=${lineIcon(open ? (l.openedAt ? 'book-open' : 'ui:mail') : 'ui:lock')} iconBg=${open ? '#FF375F' : '#8E8E93'}
             title=${`Written ${fmt(l.at)}${l.audio ? ' · voice' : ''}`} sub=${open && l.unlock?.type !== 'sos' ? (l.openedAt ? 'Opened' : 'Ready to open') : unlockText(l, s)}
-            chevron=${open} onClick=${open ? () => openLetter(l.id) : () => toast(`${unlockText(l, s)}. No peeking 😉`)} />`;
+            chevron=${open} onClick=${open ? () => openLetter(l.id) : () => toast(`${unlockText(l, s)}. No peeking.`)} />`;
         })}
       <//>`}
     </div>`;
@@ -134,7 +135,7 @@ function Write({ close }) {
     haptic(20);
     const unlock = type === 'days' ? { type, days, quitId: q0?.id } : type === 'date' ? { type, date } : { type: 'sos' };
     S.update((d) => { d.letters = [...d.letters, { id: S.uid(), at: Date.now(), text: text.trim().slice(0, 2000), audio: null, unlock, openedAt: null }]; });
-    toast('Sealed 💌 Future you will thank you');
+    toast('Sealed. Future you will thank you');
     close();
   };
   return html`
@@ -174,7 +175,7 @@ function Letter({ id, close }) {
     <${SheetBar} title="From past you" left=${html`<button class="link danger" onClick=${del}>Delete</button>`} right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body">
       <div class="letter ${opened ? 'open' : ''}">
-        <div class="letter-env" aria-hidden="true">💌</div>
+        <div class="letter-env" aria-hidden="true">${lineIcon('ui:mail')}</div>
         <div class="letter-paper">
           <div class="lp-k">Written ${fmt(l.at)}${days > 0 ? ` · ${days} day${days === 1 ? '' : 's'} ago` : ''}</div>
           ${l.audio && html`<audio controls autoplay src=${l.audio} preload="auto"></audio>`}

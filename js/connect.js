@@ -6,6 +6,7 @@ import * as S from './store.js';
 import * as A from './api.js';
 import { html, haptic, openSheet, SheetBar, toast } from './ui.js';
 import { STATUSES, statusOf } from './content.js';
+import { emojiIcon, lineIcon } from './goal-icons.js';
 
 const DAY = 864e5;
 
@@ -14,7 +15,7 @@ const DAY = 864e5;
 export function MyStatus({ s }) {
   const st = statusOf(s.social?.status);
   return html`<button class="status-chip ${st ? 'set' : ''}" style=${st ? `--c:${st.c}` : ''} onClick=${openStatusPicker}>
-    ${st ? html`<span>${st.e}</span>${st.l}` : html`<span>＋</span>Set today’s status`}
+    ${st ? html`<span>${emojiIcon(st.e)}</span>${st.l}` : html`<span>＋</span>Set today’s status`}
   </button>`;
 }
 export function openStatusPicker() { haptic(); openSheet((close) => html`<${StatusPicker} close=${close} />`); }
@@ -36,7 +37,7 @@ function StatusPicker({ close }) {
       <p class="muted center sheet-intro">How are you doing today? Your buddies see this for 24 hours, so they know when to send a cheer.</p>
       <div class="status-grid">
         ${STATUSES.map((x) => html`<button key=${x.kind} class="status-opt ${cur?.kind === x.kind ? 'on' : ''}" style=${`--c:${x.c}`} onClick=${() => set(x.kind)}>
-          <span class="so-e">${x.e}</span><b>${x.l}</b></button>`)}
+          <span class="so-e">${emojiIcon(x.e)}</span><b>${x.l}</b></button>`)}
       </div>
       ${cur && html`<button class="btn btn-plain block mt12" onClick=${() => set(null)}>Clear My Status</button>`}
     </div>`;
@@ -44,7 +45,7 @@ function StatusPicker({ close }) {
 // A buddy's status, as a small coloured tag
 export function StatusTag({ status, now }) {
   const st = statusOf(status, now);
-  return st ? html`<span class="status-tag" style=${`--c:${st.c}`}>${st.e} ${st.l}</span>` : null;
+  return st ? html`<span class="status-tag" style=${`--c:${st.c}`}>${emojiIcon(st.e)} ${st.l}</span>` : null;
 }
 export const isTough = (status, now) => statusOf(status, now)?.kind === 'tough';
 
@@ -61,7 +62,7 @@ export function togetherDays(s, buddy, now = Date.now()) {
 export function TogetherTag({ s, buddy, now, long }) {
   const d = togetherDays(s, buddy, now);
   if (d == null) return null;
-  return html`<span class="together" title="Days you’ve both stayed quit">🔥 ${long ? `You and ${buddy.firstName}: ${d} day${d === 1 ? '' : 's'} quit together` : `${d}d together`}</span>`;
+  return html`<span class="together" title="Days you’ve both stayed quit">${lineIcon('flame')} ${long ? `You and ${buddy.firstName}: ${d} day${d === 1 ? '' : 's'} quit together` : `${d}d together`}</span>`;
 }
 
 /* ---------- QR code and add-me link ---------- */
@@ -82,7 +83,7 @@ export function openShareProfile() { haptic(); openSheet((close) => html`<${Shar
 function ShareProfile({ close }) {
   const user = A.getSession()?.user || {};
   const link = addLink(user.username);
-  const text = `Quit with me on Renuvia 💙 Tap to add me as a buddy: @${user.username}`;
+  const text = `Quit with me on Renuvia. Tap to add me as a buddy: @${user.username}`;
   const share = async () => {
     haptic();
     try { if (navigator.share) { await navigator.share({ title: 'Renuvia', text, url: link }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
