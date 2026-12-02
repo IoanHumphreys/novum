@@ -70,7 +70,8 @@ function ProgressCard({ s }) {
   const moods = days.map((x) => x.mood).filter(Boolean);
   const avg = moods.length ? MOODS[Math.round(moods.reduce((a, b) => a + b, 0) / moods.length) - 1] : null;
   const beaten = s.cravings.filter((c) => c.beaten && c.t > Date.now() - 7 * 864e5).length;
-  const line = [beaten && `${beaten} ${beaten === 1 ? 'craving' : 'cravings'} beaten`, avg && `mood ${avg.l}`].filter(Boolean).join(' · ') || 'Charts, your week and Rewind';
+  const raw = [beaten && `${beaten} ${beaten === 1 ? 'craving' : 'cravings'} beaten`, avg && `mood ${avg.l}`].filter(Boolean).join(' · ') || 'Charts, your week and Rewind';
+  const line = raw.charAt(0).toUpperCase() + raw.slice(1);
   return html`<button class="card ai-card prog-card tap" onClick=${openProgress} aria-label="Progress">
     <div class="pc-top"><span class="row-ic ai-ic pc-ic">${Icon.pulse()}</span><span class="pc-t"><b>Progress</b><small>Your last 7 days</small></span><span class="row-chev">${Icon.chevron()}</span></div>
     <div class="pc-days" aria-hidden="true">${days.map(({ d, mood }, i) => html`<div key=${i} class="pc-day ${i === 6 ? 'today' : ''}">
