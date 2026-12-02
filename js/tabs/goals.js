@@ -88,7 +88,7 @@ export function GoalDetail({ id, close }) {
     const weeks = Array.from({ length: 12 }, (_, i) => S.addDays(ws, -7 * (11 - i)));
     const ticks = new Set(g.ticks || []);
     body = html`
-      <button class="btn block big ${done ? 'btn-done' : 'btn-primary'}" style="--c:${g.color}" onClick=${() => toggleTick(id)}>
+      <button class=${`btn block big dh-main ${done ? 'on' : ''}`} onClick=${() => toggleTick(id)}>
         ${done ? html`${Icon.check()} Done Today` : 'Mark Done Today'}</button>
       <div class="stats3">
         <div><b>${st.value}</b><span>${st.unit} streak</span></div>
@@ -108,17 +108,17 @@ export function GoalDetail({ id, close }) {
         </div>
       </div>`;
   } else if (g.type === 'numeric' && g.auto === 'money') {
-    body = html`<div class="card pad info">This goal fills itself from your quit counters. Every hour you stay quit adds to it, counting from ${S.fmtDate(S.goalWindow(g).start)}.</div>`;
+    body = html`<p class="dh-info">This goal fills itself from your quit counters. Every hour you stay quit adds to it, counting from ${S.fmtDate(S.goalWindow(g).start)}.</p>`;
   } else if (g.type === 'numeric' && g.auto === 'weight') {
-    body = html`<div class="card pad info">Uses the latest weight from your Profile.</div>
-      <button class="btn btn-tinted block" onClick=${openWeightSheet}>Log Weight</button>`;
+    body = html`<p class="dh-info">Uses the latest weight from your Profile.</p>
+      <button class="btn block big dh-main" onClick=${openWeightSheet}>Log Weight</button>`;
   } else if (g.type === 'numeric') {
     const entries = [...(g.entries || [])].reverse();
     body = html`
       <div class="card entry-add">
         <input type="number" inputmode="decimal" step="any" placeholder=${g.mode === 'level' ? `New value${g.unit ? ' (' + g.unit + ')' : ''}` : g.unit === '£' ? 'Amount you saved (£)' : `Add amount${g.unit ? ' (' + g.unit + ')' : ''}`}
           value=${val} onInput=${(e) => setVal(e.target.value)} onKeyDown=${(e) => e.key === 'Enter' && addEntry()} />
-        <button class="btn btn-primary sm" disabled=${val === ''} onClick=${addEntry}>${g.mode === 'level' ? 'Log' : 'Add'}</button>
+        <button class="btn sm dh-add" disabled=${val === ''} onClick=${addEntry}>${g.mode === 'level' ? 'Log' : 'Add'}</button>
       </div>
       ${entries.length > 0 && html`<${Group} header="History">
         ${entries.slice(0, 30).map((e) => html`<div class="row" key=${e.id}>
@@ -128,9 +128,9 @@ export function GoalDetail({ id, close }) {
       <//>`}`;
   } else if (g.type === 'quit') {
     const q = s.quits.find((x) => x.id === g.quitId) || s.quits[0];
-    body = html`<div class="card pad info">${q.emoji} Linked to your ${q.label.toLowerCase()} counter. Every day you stay ${q.label} free ${g.period === '2027' ? `from ${S.fmtDate(S.quitWindowStart(g, q))} to the end of 2027 ` : ''}fills this ring, including the days before you added this goal.</div>`;
+    body = html`<p class="dh-info">Linked to your ${q.label.toLowerCase()} counter. Every day you stay ${q.label} free ${g.period === '2027' ? `from ${S.fmtDate(S.quitWindowStart(g, q))} to the end of 2027 ` : ''}fills this ring, including the days before you added this goal.</p>`;
   } else {
-    body = html`<button class="btn block big ${g.done ? 'btn-done' : 'btn-primary'}" style="--c:${g.color}"
+    body = html`<button class=${`btn block big dh-main ${g.done ? 'on' : ''}`}
       onClick=${() => { haptic(15); S.update((d) => { const x = d.goals.find((y) => y.id === id); x.done = !x.done; x.doneDate = x.done ? todayKey : null; }); if (!g.done) toast('Milestone complete'); }}>
       ${g.done ? html`${Icon.check()} Completed` : 'Mark as Complete'}</button>`;
   }
@@ -140,16 +140,16 @@ export function GoalDetail({ id, close }) {
       right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body">
       <div class="detail-hero">
-        <${Ring} pct=${p.pct} size=${168} stroke=${18} color=${g.color}>
+        <${Ring} pct=${p.pct} size=${150} stroke=${8} color=${g.color}>
           <div class="dh-in"><span class="dh-e dh-gi" style=${`color:${g.color}`}><${GoalIcon} g=${g} /></span><b>${Math.round(p.pct * 100)}%</b></div>
         <//>
         <h2 class="dh-name">${g.name}</h2>
         <div class="dh-label">${p.label} <span class="muted">${p.sub}</span></div>
         ${S.goalStartsLater(g) && html`<div class="dh-note">Counts from ${S.fmtDate(S.goalWindow(g).start)}. Ticks before then still build your streak.</div>`}
-        <div class="chips"><span class="chip" style="--c:${cat.color}">${cat.label}</span><span class="chip">${typeText(g)}</span><span class="chip">${deadlineText(g)}</span></div>
+        <div class="dh-meta">${cat.label} · ${typeText(g)} · ${deadlineText(g)}</div>
       </div>
       ${body}
-      <button class="btn btn-plain danger block mt16" onClick=${del}>Delete Goal</button>
+      <button class="fx-discard" onClick=${del}>Delete Goal</button>
     </div>`;
 }
 
