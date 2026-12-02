@@ -10,6 +10,7 @@ const startWorkout = lazyOpen(() => import('../fitness/logger.js'), 'startWorkou
 const openLogger = lazyOpen(() => import('../fitness/logger.js'), 'openLogger');
 import { MILESTONES, healthFor, MOODS, MOOD_COLORS, WISH_IDEAS, SLOGAN, ADDICTIONS } from '../content.js';
 import { InstallBanner } from '../install.js';
+import { DataFullNote } from '../datafull.js';
 import { BuddiesSection, refreshBuddies } from '../social.js';
 import { ActivityBell, refreshActivity } from '../activity.js';
 import { Avatar } from '../profile.js';
@@ -96,6 +97,7 @@ export function Home({ s, go }) {
       sub=${SLOGAN} titleRight=${html`<${ActivityBell} />`} onRefresh=${refresh}>
     <p class="greet"><button class="greet-av" aria-label="Your profile" onClick=${() => go('profile')}><${Avatar} a=${s.social?.avatar} name=${firstName()} size=${36} /></button><span>${greet}${firstName() ? `, ${firstName()}` : ''}.</span></p>
     <${InstallBanner} />
+    <${DataFullNote} from=${0.999} />
 
     ${!hasQuits && html`<section class="group first"><h2 class="group-h">Training</h2><${WorkoutCard} s=${s} go=${go} /></section>`}
 

@@ -727,7 +727,8 @@ export function Bot({ s }) {
   useEffect(() => { document.documentElement.classList.toggle('typing', typing); }, [typing]);
   useEffect(() => () => document.documentElement.classList.remove('typing'), []);
   const formRef = useRef(null);
-  const [page, setPage] = useState('chat');
+  // 'Free Up Space' (datafull.js) opens Renu straight on History
+  const [page, setPage] = useState(() => { let p = ''; try { p = sessionStorage.getItem('renuPage') || ''; sessionStorage.removeItem('renuPage'); } catch { /* blocked */ } return p === 'history' ? 'history' : 'chat'; });
   const end = useRef(null);
   const box = useRef(null);
   const age = S.ageOf(s.profile);

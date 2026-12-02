@@ -6,7 +6,8 @@ import { html, haptic, capName, useNow, Icon, openSheet, closeAllSheets, SheetBa
 import { healthFor, ADDICTIONS, SLOGAN, MOODS, MOOD_COLORS } from '../content.js';
 import { pushConfigured, pushSupported, isStandalone, isIOS, permission, blockedMessage, enablePush, disablePush, stopPushSync, deviceState } from '../push.js';
 import * as A from '../api.js';
-import { stopSync, flush, forgetMeta, syncStatus, onSyncStatus, syncNow, dataFull } from '../sync.js';
+import { stopSync, flush, forgetMeta, syncStatus, onSyncStatus, syncNow } from '../sync.js';
+import { DataFullNote } from '../datafull.js';
 import { CodeInput, Resend, EyeButton, JunkHint } from '../authkit.js';
 import { openInstallGuide, canInstall, installEnv } from '../install.js';
 import { openBuddies, refreshBuddies, useBuddies } from '../social.js';
@@ -104,8 +105,7 @@ export function Profile({ s }) {
     <${ProfileHeader} key=${headerKey} s=${s} />
     ${s.quits.length > 0 && html`<${StatsStrip} s=${s} />`}
     <section class="group"><${MyGarden} s=${s} waterers=${waterers} /></section>
-    ${dataFull() > 0.7 && html`<section class="group"><div class="card pad data-full"><b>Your saved data is ${Math.round(dataFull() * 100)}% full</b>
-      <p>Renuvia keeps your data in one encrypted save with a size limit. To make room, delete old chats in Renu’s History. Nothing is lost until you choose.</p></div></section>`}
+    <${DataFullNote} />
     <section class="group"><${ProgressCard} s=${s} /></section>
     <section class="group">
       <button class="card ai-card find-card tap" onClick=${() => openPeople('discover')}>
