@@ -9,6 +9,7 @@ import { MOODS } from '../content.js';
 import { confirmSheet } from '../shared.js';
 import { openSos } from '../sos.js';
 import { openEvent } from '../plans.js';
+import { GoalIcon } from '../goal-icons.js';
 // Craving mode loads the first time it's opened
 const openCravingMode = () => import('./craving.js').then((m) => m.openCravingMode()).catch(() => toast('Couldn’t open craving mode. Check your connection.'));
 
@@ -275,7 +276,7 @@ const libraryText = async () => library || (library = (await fitData()).EXERCISE
 const markDone = (msgId, i, extra = {}) => S.update((d) => { const a = d.bot.chat.find((m) => m.id === msgId)?.acts?.[i]; if (a) Object.assign(a, { done: true }, extra); });
 const findRoutine = (s, name) => s.fitness.routines.find((r) => r.name.trim().toLowerCase() === String(name).trim().toLowerCase());
 const ACT_LOOK = {
-  craving_mode: { icon: () => Icon.lifebuoy(), c: '#FF9F0A', label: 'Ride it out' },
+  craving_mode: { icon: () => html`<${GoalIcon} g=${{ icon: 'waves' }} />`, c: '#5AC8FA', label: 'Ride it out' },
   breathe: { icon: () => html`<${Lungs} />`, c: '#5AC8FA', label: 'Start breathing' },
   log_craving: { icon: () => Icon.shield(), c: '#30D158', label: 'Log craving beaten', done: 'Logged' },
   check_in: { icon: () => Icon.checkin(), c: '#A26BFF', label: 'Check in now' },
@@ -608,7 +609,7 @@ export function shortcutFor(q) {
 
 // Shown before the first message: a greeting, today at a glance, and four ways to start
 const STARTS = [
-  { open: () => openCravingMode(), t: 'I’m craving', sub: 'Ride it out together', icon: () => Icon.lifebuoy(), c: '#FF9F0A' },
+  { open: () => openCravingMode(), t: 'I’m craving', sub: 'Ride it out together', icon: () => html`<${GoalIcon} g=${{ icon: 'waves' }} />`, c: '#5AC8FA' },
   { q: 'Plan a workout for me', t: 'Plan a workout', sub: 'Fits your routines', icon: () => Icon.dumbbell(), c: '#30D158' },
   { q: 'How am I doing?', t: 'How am I doing?', sub: 'A look at your week', icon: () => Icon.progress(), c: '#3B9BFF' },
   { q: 'Tips for sleeping better', t: 'Sleep better', sub: 'Simple tips tonight', icon: () => html`<${Moon} />`, c: '#A26BFF' },
@@ -740,7 +741,7 @@ export function Bot({ s }) {
   const canPick = !blocked && !!b.agreedAt;
   const show = (p) => { if (p === page) return; haptic(); setPage(p); window.scrollTo(0, 0); };
   const head = html`<header class="bot-head">
-    <span class="bot-aura float ${st.thinking ? 'busy' : ''}" role=${canPick ? 'button' : undefined} tabindex=${canPick ? 0 : undefined} aria-label=${canPick ? `${b.name}: personality` : undefined} onClick=${() => canPick && show('personality')}><${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} alive /></span>
+    <span class="bot-aura float ${st.thinking ? 'busy' : ''}" role=${canPick ? 'button' : undefined} tabindex=${canPick ? 0 : undefined} aria-label=${canPick ? `Customise ${b.name}'s personality` : undefined} onClick=${() => canPick && show('personality')}><${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} alive />${canPick && html`<span class="bot-face-edit" aria-hidden="true">${Icon.pencil()}</span>`}</span>
     <div class="bot-who island ${st.thinking ? 'busy' : ''} ${canPick ? 'tappable' : ''}" key=${status} role=${canPick ? 'button' : undefined} tabindex=${canPick ? 0 : undefined} onClick=${() => canPick && show('personality')}>
       <div class="bot-name">${b.name}</div>
       ${status && html`<div class="bot-status ${st.thinking ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status"><i class="island-dot" aria-hidden="true"></i>${status}</div>`}
