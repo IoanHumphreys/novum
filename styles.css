@@ -3225,3 +3225,16 @@ html.typing .tabbar { display: none; }
    above the keyboard; when the keyboard can be measured, the inline bottom still wins. */
 html.typing .bot-compose { bottom: 8px; padding-bottom: 0; }
 html.typing .screen-bot { padding-bottom: 96px; }
+
+/* Write with Renu on letters (v143) */
+.lw { padding: 16px; margin-bottom: 12px; }
+.lw-q { margin-bottom: 14px; }
+.lw-l { display: block; font-size: 15px; font-weight: 600; margin: 0 0 6px 2px; }
+.lw .rb-in { width: 100%; }
+.lw .rb-ideas { margin-top: 8px; }
+.lw-go { width: 100%; margin-top: 2px; }
+.lw-sub { margin: 0 0 10px; color: var(--text-2); font-size: 14px; }
+.lw-polish { display: flex; gap: 8px; flex-wrap: wrap; }
+.lw-p { background: rgba(255, 255, 255, 0.08); color: var(--text); border: 0.5px solid rgba(255, 255, 255, 0.14); min-height: 36px; padding: 0 14px; gap: 5px; }
+.lw-p.undo { color: var(--text-2); }
+.lw-p .ic { width: 15px; height: 15px; }

@@ -606,17 +606,34 @@ function useAtEnd() {
   }, []);
   return at;
 }
+// The keyboard: how tall it is (kb), and where the bottom of what you can see sits (vb, from the top of the page).
+// iPhones send several resize events while the keyboard slides, and the page height (innerHeight) sometimes updates
+// a moment late, so a reading could stick with an old height. Everything is read again after each event and once
+// more shortly after, and the message box is placed from vb (visual viewport only), which doesn't need innerHeight.
 function useKeyboard() {
-  const [kb, setKb] = useState(0);
+  const [k, setK] = useState({ kb: 0, vb: 0 });
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return undefined;
-    const on = () => setKb(Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)));
+    const read = () => setK((o) => {
+      const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      const vb = Math.round(vv.offsetTop + vv.height);
+      return o.kb === kb && o.vb === vb ? o : { kb, vb };
+    });
+    let t1, t2;
+    const on = () => { read(); clearTimeout(t1); clearTimeout(t2); t1 = setTimeout(read, 120); t2 = setTimeout(read, 450); };
     vv.addEventListener('resize', on); vv.addEventListener('scroll', on);
-    return () => { vv.removeEventListener('resize', on); vv.removeEventListener('scroll', on); };
+    window.addEventListener('resize', on); window.addEventListener('focusin', on); window.addEventListener('focusout', on);
+    read();
+    return () => {
+      clearTimeout(t1); clearTimeout(t2);
+      vv.removeEventListener('resize', on); vv.removeEventListener('scroll', on);
+      window.removeEventListener('resize', on); window.removeEventListener('focusin', on); window.removeEventListener('focusout', on);
+    };
   }, []);
-  useEffect(() => { document.documentElement.classList.toggle('kb-open', kb > 80); return () => document.documentElement.classList.remove('kb-open', 'typing'); }, [kb > 80]);
-  return kb > 80 ? kb : 0;
+  const kb = k.kb > 80 ? k.kb : 0;
+  useEffect(() => { document.documentElement.classList.toggle('kb-open', kb > 0); return () => document.documentElement.classList.remove('kb-open', 'typing'); }, [kb > 0]);
+  return { kb, vb: k.vb };
 }
 
 // The line under Bot's name: what it's doing right now
@@ -653,7 +670,7 @@ function Welcome({ s, name, onAsk }) {
     <div class="bot-today">
       ${top && html`<div><b>${days}</b><small>${days === 1 ? 'Day' : 'Days'} ${top.label} Free</small></div>`}
       <div><b class=${checked ? 'ok' : ''}>${checked ? 'Done' : 'Not yet'}</b><small>Check-in today</small></div>
-      <div><b>${wos}</b><small>${wos === 1 ? 'workout' : 'workouts'} this week</small></div>
+      <div><b>${wos}</b><small>${wos === 1 ? 'Workout' : 'Workouts'} this week</small></div>
     </div>
     <div class="bot-starts">${STARTS.map((x) => html`<button class="bot-start" style=${`--c:${x.c}`} onClick=${() => (x.open ? x.open() : onAsk(x.q))}>
       <span class="bs-ic">${x.icon()}</span><b>${x.t}</b><small>${x.sub}</small></button>`)}</div>
@@ -703,7 +720,9 @@ export function Bot({ s }) {
   const b = s.bot;
   const [st, setSt] = useState({ thinking: busy, error: '', left: null });
   const [text, setText] = useState('');
-  const kb = useKeyboard();
+  const { kb, vb } = useKeyboard();
+  const [typing, setTyping] = useState(false);
+  const formRef = useRef(null);
   const [page, setPage] = useState('chat');
   const end = useRef(null);
   const box = useRef(null);
@@ -742,7 +761,7 @@ export function Bot({ s }) {
     const f = requestAnimationFrame(fix);
     const t = setTimeout(fix, 320);
     return () => { cancelAnimationFrame(f); clearTimeout(t); };
-  }, [kb]);
+  }, [kb, typing]);
   // A tapped suggestion that's an app shortcut opens that screen without asking Renu (saves a message);
   // anything typed always goes to Renu
   const ask = (q) => send(q, onState);
@@ -819,10 +838,10 @@ export function Bot({ s }) {
     <div class="bot-bg" style=${bgStyle('night')} aria-hidden="true"><i class="glow g1"></i><i class="glow g2"></i><i class="glow g3"></i><i class="glow g4"></i></div>
     ${head}
     ${body}
-    ${canType && html`<form class=${`bot-compose ${st.thinking ? 'thinking' : ''}`} style=${kb ? `bottom:${kb}px` : ''} onSubmit=${(e) => { e.preventDefault(); go(); }}>
+    ${canType && html`<form ref=${formRef} class=${`bot-compose ${st.thinking ? 'thinking' : ''}`} style=${(typing || kb) && vb ? `top:${Math.max(8, vb - (formRef.current?.offsetHeight || 64) - 8)}px;bottom:auto` : ''} onSubmit=${(e) => { e.preventDefault(); go(); }}>
       ${sugs.length > 0 && html`<div class=${`bot-sugs dock ${atEnd ? "" : "away"}`} key=${lastMsg.id} aria-hidden=${!atEnd}>${sugs.map((q) => html`<button type="button" class="bot-sug" onClick=${() => tapSuggestion(q)}>${q}</button>`)}</div>`}
       <div class="bot-field">
-        <textarea ref=${box} rows="1" onFocus=${() => { document.documentElement.classList.add('typing'); setTimeout(() => end.current?.scrollIntoView({ block: 'end' }), 350); }} onBlur=${() => document.documentElement.classList.remove('typing')} maxlength=${MAX_LEN} placeholder=${`Talk to ${b.name}`} value=${text} aria-label=${`Talk to ${b.name}`}
+        <textarea ref=${box} rows="1" onFocus=${() => { setTyping(true); document.documentElement.classList.add('typing'); setTimeout(() => end.current?.scrollIntoView({ block: 'end' }), 350); }} onBlur=${() => { setTyping(false); document.documentElement.classList.remove('typing'); }} maxlength=${MAX_LEN} placeholder=${`Talk to ${b.name}`} value=${text} aria-label=${`Talk to ${b.name}`}
           onInput=${(e) => { setText(e.target.value); e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; }}
           onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); go(); } }}></textarea>
         ${st.thinking ? html`<button class="bot-send stop" type="button" onClick=${stopReply} aria-label="Stop">${StopIc()}</button>`

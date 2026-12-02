@@ -6,6 +6,7 @@ import * as S from './store.js';
 import { html, haptic, Icon, openSheet, SheetBar, Group, Row, Segmented, toast, Empty } from './ui.js';
 import { MILESTONES } from './content.js';
 import { confirmSheet } from './shared.js';
+import * as A from './api.js';
 
 const DAY = 864e5;
 const MAX_SECS = 40;
@@ -78,6 +79,46 @@ function Letters({ close }) {
     </div>`;
 }
 
+/* ---------- Write with Renu: three quick questions turn into a letter; then Warmer, Shorter or Fix Spelling ---------- */
+// Same rules as the rest of Renu: open to you (owner only for now), adults only, and you've agreed to Renu's terms
+const canUseRenu = (s) => !!A.getSession()?.user?.isAdmin && !s.bot?.blocked && !(S.ageOf(s.profile) != null && S.ageOf(s.profile) < 18) && !!s.bot?.agreedAt;
+const QUESTIONS = [
+  { k: 'why', q: 'Why did you start?', ideas: ['My health', 'My family', 'The money', 'To feel in control'] },
+  { k: 'hard', q: 'What’s been hardest?', ideas: ['Evenings', 'Stress at work', 'Friends who still use', 'Boredom'] },
+  { k: 'remember', q: 'What should future you remember?', ideas: ['You can do hard things', 'Cravings pass', 'Why you started', 'How far you’ve come'] },
+];
+const POLISH = [{ mode: 'warmer', l: 'Warmer' }, { mode: 'shorter', l: 'Shorter' }, { mode: 'spelling', l: 'Fix Spelling' }];
+function WithRenu({ text, setText, when }) {
+  const [answers, setAnswers] = useState({ why: '', hard: '', remember: '' });
+  const [busy, setBusy] = useState('');
+  const [undo, setUndo] = useState(null);
+  const ask = async (mode) => {
+    if (busy) return;
+    haptic(10); setBusy(mode);
+    try {
+      const r = await A.call('POST', '/bot/letter', mode === 'write' ? { mode, answers, when } : { mode, text, when });
+      setUndo(text); setText(r.text);
+      haptic([15, 30, 15]); toast(mode === 'write' ? 'Renu wrote a draft. Make it yours' : 'Done. Undo if you liked it before');
+    } catch (e) { toast(e.message || 'Renu couldn’t help with that. Try again'); }
+    finally { setBusy(''); }
+  };
+  const any = Object.values(answers).some((v) => v.trim());
+  return html`<div class=${`card ai-card lw ${busy ? 'busy' : ''}`}>
+    <div class="rb-k">${Icon.sparkle()} Write with Renu</div>
+    ${!text.trim() ? html`
+      ${QUESTIONS.map((x) => html`<div class="lw-q" key=${x.k}>
+        <label class="lw-l" for=${`lw-${x.k}`}>${x.q}</label>
+        <input id=${`lw-${x.k}`} class="rb-in" maxlength="300" placeholder="A few words is enough" value=${answers[x.k]} disabled=${!!busy}
+          onInput=${(e) => setAnswers((a) => ({ ...a, [x.k]: e.target.value }))} />
+        <div class="rb-ideas">${x.ideas.map((i) => html`<button key=${i} type="button" disabled=${!!busy} onClick=${() => { haptic(4); setAnswers((a) => ({ ...a, [x.k]: a[x.k].trim() ? `${a[x.k].trim()}, ${i.toLowerCase()}` : i })); }}>${i}</button>`)}</div>
+      </div>`)}
+      <button class="btn block rb-go lw-go" disabled=${!any || !!busy} onClick=${() => ask('write')}>${busy === 'write' ? 'Writing…' : 'Write My Letter'}</button>`
+    : html`<p class="lw-sub">Want Renu to touch it up?</p>
+      <div class="lw-polish">${POLISH.map((p) => html`<button key=${p.mode} class="btn sm lw-p" disabled=${!!busy} onClick=${() => ask(p.mode)}>${busy === p.mode ? '…' : p.l}</button>`)}
+        ${undo != null && html`<button class="btn sm lw-p undo" disabled=${!!busy} onClick=${() => { haptic(); setText(undo); setUndo(null); }}>${Icon.undo()} Undo</button>`}</div>`}
+  </div>`;
+}
+
 /* ---------- writing one ---------- */
 export function openWrite() { openSheet((close) => html`<${Write} close=${close} />`, { tall: true }); }
 function Write({ close }) {
@@ -104,6 +145,8 @@ function Write({ close }) {
   return html`
     <${SheetBar} title="Write to future you" left=${html`<button class="link" onClick=${close}>Cancel</button>`} right=${html`<button class="link b" disabled=${!ok} onClick=${save}>Seal</button>`} />
     <div class="sheet-body">
+      ${canUseRenu(s) && html`<${WithRenu} text=${text} setText=${setText}
+        when=${type === 'days' ? `when they reach ${MILESTONES.find((m) => m.days === days)?.label || `${days} days`} free` : type === 'date' ? `on ${date}` : 'in the middle of a craving, from Craving SOS'} />`}
       <${Group} header="Dear future me…" footer="Why you started, how today feels, what you want to remember when it gets hard.">
         <textarea class="note letter-text" rows="7" maxlength="2000" placeholder="If you’re reading this, you made it this far. Remember why you started…" value=${text} onInput=${(e) => setText(e.target.value)}></textarea>
       <//>
