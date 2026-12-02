@@ -2746,10 +2746,6 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .bot-who.island, .bot-who.island::after { animation: none; } }
 
-/* Admin: the one-off "Novum is now Renuvia" announcement, shown exactly as it'll go out */
-.announce b { display: block; font-size: 16px; margin-bottom: 4px; }
-.announce-k { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 4px 0 6px; }
-.announce-t { white-space: pre-line; font-size: 14px; color: var(--text-2); margin: 0 0 16px; line-height: 1.45; }
 
 /* Home "Today": the check-in card and the Start training card share one layout, so their icons line up in one column */
 .checkin-card, .fx-home { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; text-align: left; }
@@ -3193,3 +3189,20 @@ body:has(.bot-page) { background-color: transparent; background-image: none; }
 .bot-welcome { padding: 6px 0 4px; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; max-width: 330px; }
 .bot-today { border: 0.5px solid rgba(255, 255, 255, 0.12); -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%); }
 .bot-start { -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%); }
+
+/* Typing to Renu (v140): the tab bar stays pinned at the bottom, hidden behind the keyboard, never floating up over the chat */
+html.typing .tabbar { display: none; }
+
+/* Fitness Start card (v140): quieter kicker; Start Workout and Build With Renu side by side */
+.fx-hero-k { font-weight: 500; letter-spacing: 0; font-size: 13.5px; color: #9fcfff; }
+.fx-hero-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.fx-hero-btns .fx-hero-btn { margin-top: 0; }
+.fx-hero-btn.renu { background: rgba(255, 255, 255, 0.08); color: var(--text); border: 0.5px solid rgba(255, 255, 255, 0.16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.fx-hero-btn.renu .ic { color: #b9c4ff; stroke-width: 2; }
+.fx-hero-btn.renu:active { background: rgba(255, 255, 255, 0.14); }
+/* Check-in week dots match the Profile Progress card (v140): clean mood colour, softened, soft inner light */
+.ci-wd.has i { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 70%, #fff), var(--c) 70%); opacity: 0.85; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 16%, transparent); }
+.fx-hero-btns { flex-wrap: nowrap; width: 100%; }
+.fx-hero-btns .fx-hero-btn { flex: 1 1 0; min-width: 0; padding: 0 12px; white-space: nowrap; justify-content: center; }
+.fx-hero-btns .fx-hero-btn { font-size: 15px; padding: 0 10px; gap: 6px; }
+.fx-hero-btn.renu .ic { width: 15px; height: 15px; }

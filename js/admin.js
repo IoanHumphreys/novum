@@ -35,7 +35,6 @@ function Admin({ close }) {
       ${err && html`<p class="auth-err center">${err}</p>`}
       ${!d && !err && !locked && html`<${Skeleton} rows=${4} avatar />`}
       ${d && html`
-        <${AnnounceMove} />
         ${d.health && html`<${Health} h=${d.health} />`}
         <div class="tiles admin-tiles">
           <div class="tile"><span class="tile-k">👥 Accounts</span><b>${d.users.length}/${d.maxUsers}</b><span class="tile-u">spaces used</span></div>
@@ -117,37 +116,6 @@ export function RenuUsage({ r }) {
 /* ---------- health check: is Renuvia working for people? ---------- */
 const pct = (r) => (r == null ? '–' : `${Math.round(r * 100)}%`);
 const dayName = (ymd) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short' });
-// One-off (Dec 2026): tell everyone Novum is now Renuvia. Shows exactly what goes out and to how many, and only
-// sends when you tap the button and confirm. The server refuses a second send.
-function AnnounceMove() {
-  const [a, setA] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState('');
-  const load = () => A.call('GET', '/admin/announce-move').then(setA).catch((e) => setMsg(e.message));
-  useEffect(() => { load(); }, []);
-  if (!a) return msg ? html`<p class="auth-err center">${msg}</p>` : null;
-  const send = () => confirmSheet({
-    title: 'Send to everyone?', text: `An email to ${a.people} ${a.people === 1 ? 'person' : 'people'} and a notification to ${a.phones} ${a.phones === 1 ? 'phone' : 'phones'} with notifications on. This can only be sent once.`,
-    confirm: 'Send Now', danger: false,
-    onConfirm: async () => {
-      setBusy(true);
-      try { const r = await A.call('POST', '/admin/announce-move', { send: true }); haptic(20); toast(`Sent: ${r.emailed} emails, notification to ${r.phones} phones`); load(); }
-      catch (e) { toast(e.message); }
-      finally { setBusy(false); }
-    },
-  });
-  return html`<${Group} header="Tell everyone about Renuvia" footer=${a.sentAt ? `Sent ${new Date(a.sentAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. It can't be sent again.` : 'A one-off email to every account, plus a notification to phones that still have notifications on. Tapping either opens renuvia.app.'}>
-    <div class="pad announce">
-      <div class="announce-k">Email · ${a.people} ${a.people === 1 ? 'person' : 'people'}</div>
-      <b>${a.email.subject}</b>
-      <p class="announce-t">${a.email.text.split('\n\n—')[0]}</p>
-      <div class="announce-k">Notification · ${a.phones} ${a.phones === 1 ? 'phone' : 'phones'}</div>
-      <b>${a.push.title}</b><p class="announce-t">${a.push.body}</p>
-      ${a.sentAt ? html`<p class="muted">Already sent.</p>` : html`<button class="btn btn-primary block" disabled=${busy} onClick=${send}>${busy ? 'Sending…' : 'Send to Everyone'}</button>`}
-    </div>
-  <//>`;
-}
-
 function Health({ h }) {
   const ok = !h.issues.length;
   const max = Math.max(1, ...h.push.days.map((x) => x.ok + x.failed + x.gone));

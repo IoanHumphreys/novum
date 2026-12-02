@@ -7,7 +7,8 @@ import { html, Icon, Page, openSheet, SheetBar, useNow, lazyOpen } from '../ui.j
 import { EXERCISES, exById, history, nextRoutine } from '../fitness/data.js';
 import { startWorkout, openLogger, Elapsed } from '../fitness/logger.js';
 import { openLibrary } from '../fitness/library.js';
-import { openRoutines, openProgrammes } from '../fitness/routines.js';
+import { openRoutines, openProgrammes, openRoutineEditor } from '../fitness/routines.js';
+import { renuOpen } from './bot.js';
 import { openWeek, openHistory } from '../fitness/history.js';
 import { Tile, weekData, ago, plural } from '../fitness/parts.js';
 const openFitnessProgress = lazyOpen(() => import('../fitness/progress.js'), 'openFitnessProgress');
@@ -51,12 +52,17 @@ function StartCard({ a, next, s }) {
     <span class="row-main"><span class="row-title">${a.name}</span><span class="row-sub">In progress · <${Elapsed} start=${a.start} /></span></span>
     <span class="btn btn-primary sm">Resume</span>
   </button>`;
-  return html`<button class="card fx-hero tap" onClick=${() => startWorkout(next)}>
+  // Renu can build a workout from a description (same rules as Build it with Renu on New routine)
+  const canAsk = renuOpen() && !s.bot?.blocked && !(S.ageOf(s.profile) != null && S.ageOf(s.profile) < 18) && !!s.bot?.agreedAt;
+  return html`<div class="card fx-hero">
     <span class="fx-hero-k">${next ? 'Up next' : 'Ready when you are'}</span>
     <b>${next ? next.name : 'Start a workout'}</b>
     <span class="fx-hero-s">${next ? `${plural(next.ex.length, 'exercise')} · ${next.ex.slice(0, 3).map((e) => exById(e.x, s).n).join(', ')}${next.ex.length > 3 ? '…' : ''}` : 'Add exercises as you go, or pick a routine.'}</span>
-    <span class="btn fx-hero-btn">Start Workout</span>
-  </button>`;
+    <div class="fx-hero-btns">
+      <button class="btn fx-hero-btn" onClick=${() => startWorkout(next)}>Start Workout</button>
+      ${canAsk && html`<button class="btn fx-hero-btn renu" onClick=${() => openRoutineEditor()}>${Icon.sparkle()} Build With Renu</button>`}
+    </div>
+  </div>`;
 }
 
 // Goals & habits on their own screen
