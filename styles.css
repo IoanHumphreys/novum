@@ -3215,3 +3215,9 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .wiz-emoji .ic, .sos-done-e .ic, .cm-done-e .ic, .lung-hero .ic, .letter-env .ic, .wr-emoji .ic { stroke-width: 1.6; }
 .stack-ic { display: inline-grid; place-items: center; }
 .sos-card-e .ic { width: 28px; height: 28px; color: #b9c4ff; }
+
+/* Home (v156): "For you today" shows the three most useful cards, the rest open with See everything */
+.for-you { margin-bottom: -18px; }
+.see-all { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; margin: 26px 0 8px; min-height: 48px;
+  border-radius: 14px; background: rgba(255, 255, 255, 0.06); border: 0.5px solid rgba(255, 255, 255, 0.1); color: var(--text-2); font-size: 15px; font-weight: 600; }
+.see-all .ic { width: 15px; height: 15px; transform: rotate(90deg); }

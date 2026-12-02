@@ -22,7 +22,7 @@ import { openAddQuit, openQuitEditor, openTimeline, openSlip } from '../quits.js
 const openSos = lazyOpen(() => import('../sos.js'), 'openSos');
 const openReasons = lazyOpen(() => import('../sos.js'), 'openReasons');
 import { TipCard, FutureYou, reclaimed, hm, openTimeSheet } from '../future.js';
-import { LetterCard } from '../letters.js';
+import { LetterCard, isUnlocked } from '../letters.js';
 import { EventsCard, openPlans } from '../plans.js';
 import { openShareSheet, cardFor } from '../celebrate.js';
 
@@ -93,6 +93,73 @@ export function Home({ s, go }) {
   // One quit: share it straight away. Several: pick one, or "all of them" (days free of every one)
   const shareStreak = () => { haptic(); started.length === 1 ? shareQuits(started) : openShareChooser(started); };
 
+  // Below "When it gets hard": the three cards most useful today ("For you today"), then everything else behind
+  // "See everything". Worked out here on the phone from what's going on (a letter just opened, an event soon, a
+  // milestone close), so Home stays short but nothing is lost.
+  const letterReady = s.letters.some((l) => !l.openedAt && l.unlock?.type !== 'sos' && isUnlocked(l, s, now));
+  const eventSoon = s.events.some((e) => !e.outcome && e.date >= S.dayKey(S.addDays(new Date(now), -3)) && e.date <= S.dayKey(S.addDays(new Date(now), 3)));
+  const nextMs = hasQuits ? MILESTONES.find((m) => m.days > bDays) : null;
+  const msClose = nextMs && nextMs.days - bDays <= 3;
+  const canBuy = s.wishlist.some((w) => w.price <= savedNow(s, now));
+  const cards = [
+    { k: 'letter', score: letterReady ? 100 : 0, show: letterReady, render: () => html`<${LetterCard} s=${s} />` },
+    { k: 'events', score: eventSoon ? 90 : 35, show: hasQuits && s.events.some((e) => !e.outcome), render: () => hasQuits && html`<${EventsCard} s=${s} />` },
+    { k: 'milestones', score: msClose ? 80 : 20, show: hasQuits, render: () => hasQuits && html`<section class="group">
+      <div class="group-h-row">
+        <h2 class="group-h">Milestones</h2>
+        ${!sameStart && html`<${Segmented} small options=${s.quits.map((q) => ({ value: q.id, label: q.label }))} value=${bq.id} onChange=${setBadgeQuit} />`}
+      </div>
+      <div class="badges">
+        ${MILESTONES.map((m, i) => {
+          const got = bDays >= m.days;
+          const next = !got && (i === 0 || bDays >= MILESTONES[i - 1].days);
+          return html`<div class="badge ${got ? 'got' : ''} ${next ? 'next' : ''}">
+            <div class="badge-medal">${got ? Icon.check() : m.short}</div>
+            <div class="badge-l">${m.label}</div>
+            <div class="badge-s">${got ? 'Earned' : `in ${fmtLeft(m.days - bDays)}`}</div>
+          </div>`;
+        })}
+      </div>
+      ${sameStart && s.quits.length > 1 && html`<p class="group-f">Counting for all of them, since you stopped at the same time.</p>`}
+    </section>` },
+    { k: 'body', score: 60, show: withHealth.length > 0, render: () => html`<section class="group">
+      <h2 class="group-h">Right now in your body</h2>
+      <div class="card list">
+        ${withHealth.map((q) => {
+          const h = S.quitElapsed(q, now) / 36e5;
+          const st = stageInfo(q, h);
+          return html`<button class="row tap body-row" onClick=${() => openTimeline(q.id)}>
+            <span class="row-ic tinted" style="--c:${q.color}" title=${st.current ? st.current.area : "Getting started"}><${AreaIcon} area=${st.current ? st.current.area : 'Long term'} /></span>
+            <span class="row-main">
+              <span class="row-title">${st.current ? st.current.title : 'Just getting started'}</span>
+              <span class="row-sub">${st.current ? st.current.text : 'Your first changes start within hours.'}</span>
+              ${st.next && html`<span class="row-next">Next: ${st.next.title.toLowerCase()} in ${fmtLeft(st.next.h / 24 - h / 24)}</span>`}
+            </span>
+            <span class="row-chev">${Icon.chevron()}</span>
+          </button>`;
+        })}
+      </div>
+      <p class="group-f">General information, not medical advice.</p>
+    </section>` },
+    { k: 'wonback', score: canBuy ? 75 : 50, show: hasQuits, render: () => hasQuits && html`<${WonBack} s=${s} monthly=${monthly} now=${now} />` },
+    { k: 'buddies', score: 40, show: true, render: () => html`<${BuddiesSection} />` },
+    { k: 'tip', score: 30, show: hasQuits, render: () => hasQuits && html`<${TipCard} s=${s} />` },
+    { k: 'future', score: 25, show: hasQuits, render: () => hasQuits && html`<${FutureYou} s=${s} />` },
+    { k: 'ny', score: toNY > 0 && toNY <= 31 ? 45 : 10, show: true, render: () => (toNY > 0 ? html`
+      <button class="card ny-card tap" onClick=${openNewYear}>
+        <div class="ny-year">2027</div>
+        <div class="ny-t">${toNY} day${toNY === 1 ? '' : 's'} to go. Plan your year.</div>
+        <div class="ny-s">Pick goals for health, fitness, money and study. Start with ideas made for you.</div>
+        <span class="btn btn-primary sm">See Ideas</span>
+      </button>`
+    : html`<button class="card ny-card tap" onClick=${openProgress}>
+        <div class="ny-year">2027</div><div class="ny-t">See your year at a glance</div><span class="btn btn-primary sm">Open</span>
+      </button>`) },
+  ].filter((c) => c.show);
+  const top = [...cards].sort((a, b) => b.score - a.score).slice(0, 3);
+  const others = cards.filter((c) => !top.includes(c));
+  const [showAll, setShowAll] = useState(false);
+
   // Pull down to refresh: sync data, buddies and activity
   const refresh = () => Promise.all([Promise.resolve(syncNow()).catch(() => {}), refreshBuddies(), refreshActivity()]);
   return html`<${Page} title=${html`<span class="brand-mark"><img src="icons/icon-192-v5.png" alt="" width="28" height="28" /><span>Renuvia</span></span>`} brand eyebrow=${new Date(now).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
@@ -133,26 +200,6 @@ export function Home({ s, go }) {
       ${habits.map((g) => html`<div class="mt8" key=${g.id}><${HabitTickRow} g=${g} /></div>`)}
     </section>
 
-    ${withHealth.length > 0 && html`<section class="group">
-      <h2 class="group-h">Right now in your body</h2>
-      <div class="card list">
-        ${withHealth.map((q) => {
-          const h = S.quitElapsed(q, now) / 36e5;
-          const st = stageInfo(q, h);
-          return html`<button class="row tap body-row" onClick=${() => openTimeline(q.id)}>
-            <span class="row-ic tinted" style="--c:${q.color}" title=${st.current ? st.current.area : "Getting started"}><${AreaIcon} area=${st.current ? st.current.area : 'Long term'} /></span>
-            <span class="row-main">
-              <span class="row-title">${st.current ? st.current.title : 'Just getting started'}</span>
-              <span class="row-sub">${st.current ? st.current.text : 'Your first changes start within hours.'}</span>
-              ${st.next && html`<span class="row-next">Next: ${st.next.title.toLowerCase()} in ${fmtLeft(st.next.h / 24 - h / 24)}</span>`}
-            </span>
-            <span class="row-chev">${Icon.chevron()}</span>
-          </button>`;
-        })}
-      </div>
-      <p class="group-f">General information, not medical advice.</p>
-    </section>`}
-
     ${hasQuits && html`<section class="group">
       <h2 class="group-h">When it gets hard</h2>
       <div class="card support">
@@ -178,48 +225,11 @@ export function Home({ s, go }) {
             </button>`}
       </div>
     </section>`}
-
-    ${hasQuits && html`<${EventsCard} s=${s} />`}
-
-    <${LetterCard} s=${s} />
-
-    ${hasQuits && html`<${TipCard} s=${s} />`}
-
-    <${BuddiesSection} />
-
-    ${hasQuits && html`<${WonBack} s=${s} monthly=${monthly} now=${now} />`}
-
-    ${hasQuits && html`<${FutureYou} s=${s} />`}
-
-    ${hasQuits && html`<section class="group">
-      <div class="group-h-row">
-        <h2 class="group-h">Milestones</h2>
-        ${!sameStart && html`<${Segmented} small options=${s.quits.map((q) => ({ value: q.id, label: q.label }))} value=${bq.id} onChange=${setBadgeQuit} />`}
-      </div>
-      <div class="badges">
-        ${MILESTONES.map((m, i) => {
-          const got = bDays >= m.days;
-          const next = !got && (i === 0 || bDays >= MILESTONES[i - 1].days);
-          return html`<div class="badge ${got ? 'got' : ''} ${next ? 'next' : ''}">
-            <div class="badge-medal">${got ? Icon.check() : m.short}</div>
-            <div class="badge-l">${m.label}</div>
-            <div class="badge-s">${got ? 'Earned' : `in ${fmtLeft(m.days - bDays)}`}</div>
-          </div>`;
-        })}
-      </div>
-      ${sameStart && s.quits.length > 1 && html`<p class="group-f">Counting for all of them, since you stopped at the same time.</p>`}
-    </section>`}
-
-    ${toNY > 0 ? html`
-      <button class="card ny-card tap" onClick=${openNewYear}>
-        <div class="ny-year">2027</div>
-        <div class="ny-t">${toNY} day${toNY === 1 ? '' : 's'} to go. Plan your year.</div>
-        <div class="ny-s">Pick goals for health, fitness, money and study. Start with ideas made for you.</div>
-        <span class="btn btn-primary sm">See Ideas</span>
-      </button>`
-    : html`<button class="card ny-card tap" onClick=${openProgress}>
-        <div class="ny-year">2027</div><div class="ny-t">See your year at a glance</div><span class="btn btn-primary sm">Open</span>
-      </button>`}
+    ${top.length > 0 && html`<section class="group for-you"><h2 class="group-h">For you today</h2></section>`}
+    ${top.map((c) => html`<div class="fy-item" key=${c.k}>${c.render()}</div>`)}
+    ${others.length > 0 && (showAll
+      ? others.map((c) => html`<div class="fy-item" key=${c.k}>${c.render()}</div>`)
+      : html`<button class="see-all" onClick=${() => { haptic(); setShowAll(true); }}>See everything ${Icon.chevron()}</button>`)}
   <//>`;
 }
 

@@ -181,9 +181,10 @@ export function legacyState() {
 }
 export function clearLegacy() { try { localStorage.removeItem(LEGACY_KEY); } catch { /* ignore */ } }
 
-export function exportJSON(account = null) {
+export function exportJSON(account = null, server = null) {
   // account: your name, username, email and birthday, so the file is a full copy of what Renuvia holds about you
-  return JSON.stringify({ app: 'renuvia', exportedAt: new Date().toISOString(), ...(account ? { account } : {}), data: state }, null, 2);
+  // server: what Renuvia's server holds about you outside this save (profile, buddies, follows, activity, devices)
+  return JSON.stringify({ app: 'renuvia', exportedAt: new Date().toISOString(), ...(account ? { account } : {}), data: state, ...(server ? { server } : {}) }, null, 2);
 }
 export function importJSON(text) {
   const obj = JSON.parse(text);

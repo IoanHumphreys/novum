@@ -252,7 +252,7 @@ function DataSheet({ close }) {
         <${Row} icon=${Icon.star()} tint=${TINT.settings} title="Credits & licences" sub="The artists and code Renuvia is built with" chevron onClick=${openCredits} />
       <//>
       <${Group} header="Backups">
-        <${Row} icon=${Icon.share()} tint=${TINT.tools} title="Export a copy" sub="Everything: account, profile, check-ins, goals" chevron onClick=${doExport} />
+        <${Row} icon=${Icon.share()} tint=${TINT.tools} title="Download my data" sub="Everything: progress, Renu chats, buddies and account" chevron onClick=${doExport} />
         <${Row} icon=${Icon.download()} tint=${TINT.tools} title="Restore from a file" sub="Replaces your account’s data" chevron onClick=${() => fileRef.current.click()} />
         <input type="file" accept="application/json,.json" ref=${fileRef} onChange=${onImport} hidden />
       <//>
@@ -267,8 +267,11 @@ function DataSheet({ close }) {
 
 export async function doExport() {
   const u = A.getSession()?.user || {};
-  const text = S.exportJSON({ firstName: u.firstName, lastName: u.lastName, username: u.username, email: u.email, dob: u.dob, memberSince: u.createdAt ? new Date(u.createdAt).toISOString() : '' });
-  const name = `renuvia-backup-${S.dayKey()}.json`;
+  // What the server holds about you outside your save (profile, buddies, follows, activity, devices); skipped offline
+  let server = null;
+  try { server = await A.call('GET', '/me/export'); } catch { /* offline: the file still has everything on this phone */ }
+  const text = S.exportJSON({ firstName: u.firstName, lastName: u.lastName, username: u.username, email: u.email, dob: u.dob, memberSince: u.createdAt ? new Date(u.createdAt).toISOString() : '' }, server);
+  const name = `renuvia-my-data-${S.dayKey()}.json`;
   const file = new File([text], name, { type: 'application/json' });
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Renuvia backup' }); return; }
