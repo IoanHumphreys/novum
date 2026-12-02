@@ -122,11 +122,52 @@ export function contextFor(s, now = Date.now(), fit = null) {
 // For now only the owner can use Renu (the server refuses everyone else too); others see "coming soon"
 export const renuOpen = () => !!A.getSession()?.user?.isAdmin;
 
+/* ---------- chat history ---------- */
+// After 10 minutes with no messages, Renu starts a new, empty chat and the old one goes into History
+// (s.bot.history, newest first). An old chat can be opened and carried on: it becomes the chat again.
+// Renu's saved notes ("Things Renu remembers") carry across every chat.
+const IDLE = 10 * 60 * 1000;
+const HISTORY_MAX = 30;
+const HISTORY_CHARS = 200_000; // keeps your saved data well under the server's size limit
+const lastActive = (b) => Math.max(b.chat[b.chat.length - 1]?.t || 0, b.activeAt || 0);
+export const chatTitle = (chat) => (chat.find((m) => m.role === 'me')?.text || chat[0]?.text || 'Chat').replace(/\s+/g, ' ').trim().slice(0, 90);
+// Inside S.update: put the current chat (and its summary) into History and start an empty one
+function shelve(d) {
+  const chat = d.bot.chat.filter((m) => !m.failed).map(({ sug, ...m }) => m);
+  if (chat.length) {
+    const h = { id: S.uid(), start: chat[0].t, end: chat[chat.length - 1].t, title: chatTitle(chat), chat, ...(d.bot.summary ? { summary: d.bot.summary } : {}) };
+    let size = 0;
+    d.bot.history = [h, ...(d.bot.history || [])].slice(0, HISTORY_MAX).filter((c) => c === h || (size += JSON.stringify(c).length) <= HISTORY_CHARS);
+  }
+  d.bot.chat = []; delete d.bot.summary; d.bot.activeAt = Date.now();
+}
+// Called when Renu's tab opens, when the app comes back, and before sending
+export function freshIfIdle() {
+  const b = S.getState().bot;
+  if (busy || !b?.chat?.length || Date.now() - lastActive(b) < IDLE) return false;
+  S.update(shelve);
+  return true;
+}
+const newChat = () => { if (!busy) S.update(shelve); };
+function resumeChat(id) {
+  if (busy) return;
+  S.update((d) => {
+    const i = (d.bot.history || []).findIndex((c) => c.id === id);
+    if (i < 0) return;
+    const [c] = d.bot.history.splice(i, 1);
+    shelve(d);
+    d.bot.chat = c.chat;
+    if (c.summary) d.bot.summary = c.summary;
+  });
+}
+const deleteChat = (id) => S.update((d) => { d.bot.history = (d.bot.history || []).filter((c) => c.id !== id); });
+
 /* ---------- sending ---------- */
 let busy = false;
 async function send(text, onState) {
   const t = text.trim().slice(0, MAX_LEN);
   if (!t || busy) return;
+  freshIfIdle();
   busy = true; onState({ thinking: true, error: '' });
   const id = S.uid();
   S.update((d) => { d.bot.chat.push({ id, role: 'me', text: t, t: Date.now() }); d.bot.chat = d.bot.chat.slice(-KEEP); });
@@ -516,6 +557,7 @@ function Personality({ s }) {
       </${Group}>
       <${Group}>
         <${Row} icon=${Icon.trash()} danger title="Clear chat" onClick=${() => confirmSheet({ title: 'Clear chat?', text: `This deletes your messages with ${b.name} on all your devices.`, confirm: 'Clear Chat', onConfirm: () => { S.update((d) => { d.bot.chat = []; delete d.bot.summary; }); toast('Chat cleared'); } })} />
+        ${(b.history || []).length > 0 && html`<${Row} icon=${Icon.trash()} danger title="Delete chat history" onClick=${() => confirmSheet({ title: 'Delete chat history?', text: `This deletes all ${b.history.length} past chats on all your devices. Your current chat and the things ${b.name} remembers stay.`, confirm: 'Delete History', onConfirm: () => { S.update((d) => { d.bot.history = []; }); toast('History deleted'); } })} />`}
       </${Group}>
     </div>`;
 }
@@ -591,6 +633,45 @@ function Welcome({ s, name, onAsk }) {
   </div>`;
 }
 
+/* ---------- History: past chats, newest first; open one to read it, then carry on or delete it ---------- */
+const whenText = (t) => {
+  const d = new Date(t); const today = S.dayKey(new Date()); const k = S.dayKey(d);
+  const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  if (k === today) return `Today, ${time}`;
+  if (k === S.dayKey(S.addDays(new Date(), -1))) return `Yesterday, ${time}`;
+  return `${S.fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' })}, ${time}`;
+};
+function History({ s, onBack }) {
+  const b = s.bot;
+  const [open, setOpen] = useState(null);
+  const list = b.history || [];
+  const c = open && list.find((x) => x.id === open);
+  if (c) {
+    const goOn = () => { haptic(10); resumeChat(c.id); onBack(); };
+    const del = () => confirmSheet({ title: 'Delete this chat?', text: `It comes out of your history on all your devices. Things ${b.name} remembers stay.`, confirm: 'Delete Chat',
+      onConfirm: () => { deleteChat(c.id); setOpen(null); toast('Chat deleted'); } });
+    return html`<div class="bot-hist">
+      <button class="link bot-hist-back" onClick=${() => { haptic(); setOpen(null); }}>${Icon.chevron()} All chats</button>
+      <p class="bot-hist-when">${whenText(c.start)}</p>
+      <div class="bot-chat read">
+        ${c.chat.map((m) => (m.role === 'me'
+          ? html`<div class="bot-msg me" key=${m.id}><div class="bot-col"><div class="bot-bubble">${m.text}</div></div></div>`
+          : html`<div class="bot-msg bot" key=${m.id}><${BotAvatar} look=${b.look} size=${30} /><div class="bot-col"><div class="bot-text"><${Rich} text=${m.text} /></div></div></div>`))}
+      </div>
+      <button class="btn block big bot-hist-go" onClick=${goOn}>Continue This Chat</button>
+      <button class="fx-discard" onClick=${del}>Delete Chat</button>
+    </div>`;
+  }
+  return html`<div class="bot-hist">
+    ${b.chat.length > 0 && html`<button class="btn block bot-hist-go" onClick=${() => { haptic(10); newChat(); onBack(); }}>${Icon.plus()} New Chat</button>`}
+    ${list.length ? html`<${Group} footer=${`A new chat starts after 10 minutes away. ${b.name} still remembers what’s in Personality, in every chat.`}>
+      ${list.map((x) => html`<button class="row tap bot-hist-row" key=${x.id} onClick=${() => { haptic(); setOpen(x.id); window.scrollTo(0, 0); }}>
+        <span class="row-main"><span class="row-title">${x.title}</span><span class="row-sub">${whenText(x.start)} · ${x.chat.length} ${x.chat.length === 1 ? 'message' : 'messages'}</span></span>
+        <span class="row-chev">${Icon.chevron()}</span></button>`)}
+    <//>` : html`<p class="bot-hist-none">No past chats yet. When you come back after 10 minutes, ${b.name} starts a new chat and the old one is kept here.</p>`}
+  </div>`;
+}
+
 export function Bot({ s }) {
   const b = s.bot;
   const [st, setSt] = useState({ thinking: busy, error: '', left: null });
@@ -604,6 +685,13 @@ export function Bot({ s }) {
   const blocked = soon || b.blocked || (age != null && age < 18);
   const count = b.chat.length;
   const onState = (x) => setSt((o) => ({ ...o, ...x }));
+  // Away 10 minutes or more: start a new chat (the old one goes into History). Checked when the tab opens and when the app comes back.
+  useEffect(() => {
+    freshIfIdle();
+    const back = () => { if (document.visibilityState === 'visible') freshIfIdle(); };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, []);
   // Newest message in view: straight away when the tab opens, smoothly as new ones arrive
   const first = useRef(true);
   useLayoutEffect(() => {
@@ -658,7 +746,7 @@ export function Bot({ s }) {
       ${status && html`<div class="bot-status ${st.thinking ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status"><i class="island-dot" aria-hidden="true"></i>${status}</div>`}
     </div>
     ${canPick && html`<div class="bot-pages" role="tablist" aria-label=${`${b.name} pages`}>
-      ${[['chat', 'Chat'], ['personality', 'Personality']].map(([id, l]) => html`<button key=${id} role="tab" aria-selected=${page === id} class=${page === id ? 'on' : ''} onClick=${() => show(id)}>${l}</button>`)}
+      ${[['chat', 'Chat'], ['history', 'History'], ['personality', 'Personality']].map(([id, l]) => html`<button key=${id} role="tab" aria-selected=${page === id} class=${page === id ? 'on' : ''} onClick=${() => show(id)}>${l}</button>`)}
     </div>`}
   </header>`;
 
@@ -681,6 +769,8 @@ export function Bot({ s }) {
       ${point(Icon.lock(), '#A26BFF', 'Private', 'Replies are written by Claude, an AI from Anthropic. It gets your messages and a short summary of your Renuvia data (you can turn that off). Your chat is saved in your own encrypted data.')}
       <button class="btn btn-primary block big" onClick=${() => { haptic(10); S.update((d) => { d.bot.agreedAt = Date.now(); }); }}>Start Chatting</button>
     </div>`;
+  } else if (page === 'history') {
+    body = html`<${History} s=${s} onBack=${() => show('chat')} />`;
   } else if (page === 'personality') {
     body = html`<${Personality} s=${s} />`;
   } else {

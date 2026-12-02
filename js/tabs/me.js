@@ -159,6 +159,8 @@ export function Profile({ s }) {
 // Which release this is (set by the build), and whether the offline copy (service worker) is running. If it isn't,
 // the app still works online but can't open offline or show the update banner.
 // Tap it to check for an update now. It shows the offline copy's own release too, so a mismatch is easy to spot.
+// Release 131 shows as v1.31, 200 as v2.00 (only the label: the release number itself is unchanged)
+const verLabel = (n) => (/^\d+$/.test(n) ? `v${Math.floor(n / 100)}.${String(n % 100).padStart(2, '0')}` : `Version ${n}`);
 function AppStatus() {
   const sw = navigator.serviceWorker;
   const [on, setOn] = useState(!!sw?.controller);
@@ -181,8 +183,8 @@ function AppStatus() {
     catch { toast('Couldn’t check. Are you online?'); }
     finally { setBusy(false); }
   };
-  const copy = !on ? 'Offline copy not running' : swv && swv !== n ? `Offline copy ${swv}` : 'Offline copy ready';
-  return html`<button class="tiny app-status" onClick=${check}>Version ${n} · ${copy}<br />${busy ? 'Checking…' : 'Tap to check for updates'}</button>`;
+  const copy = !on ? 'Offline copy not running' : swv && swv !== n ? `Offline copy ${verLabel(swv)}` : 'Offline copy ready';
+  return html`<button class="tiny app-status" onClick=${check}>${verLabel(n)} · ${copy}<br />${busy ? 'Checking…' : 'Tap to check for updates'}</button>`;
 }
 
 /* ---------- body: age, height, weight and BMI ---------- */

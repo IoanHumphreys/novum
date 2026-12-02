@@ -166,8 +166,8 @@ function RoutineEditor({ id, close }) {
           </button>`;
         }) : html`<div class="row"><span class="row-main"><span class="row-sub">${canAsk && !id ? 'Ask Renu above, or add your own below.' : 'No exercises yet. Add some below.'}</span></span></div>`}
       <//>
-      <button class="btn btn-tinted block big fx-add-ex" onClick=${addEx}>${Icon.plus()} Add Exercises</button>
-      ${id && html`<button class="btn btn-plain danger block" onClick=${del}>Delete Routine</button>`}
+      <button class="btn block big fx-add-ex fx-add-soft" onClick=${addEx}>${Icon.plus()} Add Exercises</button>
+      ${id && html`<button class="fx-discard" onClick=${del}>Delete Routine</button>`}
     </div>`;
 }
 

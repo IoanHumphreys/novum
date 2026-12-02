@@ -312,7 +312,8 @@ function endLabels(series, lastIdx, x, y, top, bottom, gap = 13) {
   return ls;
 }
 // series: [{ name, color, values: (number|null)[] }], keys: dayKey[] aligned with values
-export function LineChart({ series, keys, yMin = 0, yMax = 10, yTicks = [0, 5, 10], yFmt = (v) => v, height = 180, unit = '' }) {
+// labels: optional names for each point (e.g. weeks), used on the x axis and in the tip instead of the day's date
+export function LineChart({ series, keys, labels, tips = labels, yMin = 0, yMax = 10, yTicks = [0, 5, 10], yFmt = (v) => v, height = 180, unit = '', empty = 'No check-ins yet. Your trend will show up here.' }) {
   const ref = useRef();
   const w = useWidth(ref);
   const [hover, setHover] = useState(null);
@@ -332,11 +333,14 @@ export function LineChart({ series, keys, yMin = 0, yMax = 10, yTicks = [0, 5, 1
   const smoothFor = (vals) => {
     const pts = vals.map((v, i) => (v == null ? null : [x(i), y(v)])).filter(Boolean);
     if (pts.length < 2) return { d: '', pts };
+    // Monotone curve (Fritsch-Butland): smooth, but never swings above a peak or below a dip between two points
+    const sl = pts.slice(1).map((p, i) => (p[1] - pts[i][1]) / ((p[0] - pts[i][0]) || 1));
+    const tan = pts.map((_, i) => (i === 0 ? sl[0] : i === pts.length - 1 ? sl[i - 1] : sl[i - 1] * sl[i] <= 0 ? 0 : 2 / (1 / sl[i - 1] + 1 / sl[i])));
     let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
     for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[i - 1] || pts[i]; const p1 = pts[i]; const p2 = pts[i + 1]; const p3 = pts[i + 2] || p2;
-      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      const p1 = pts[i]; const p2 = pts[i + 1]; const h = (p2[0] - p1[0]) / 3;
+      const c1 = [p1[0] + h, p1[1] + tan[i] * h];
+      const c2 = [p2[0] - h, p2[1] - tan[i + 1] * h];
       d += `C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
     }
     return { d, pts };
@@ -364,11 +368,12 @@ export function LineChart({ series, keys, yMin = 0, yMax = 10, yTicks = [0, 5, 1
     <svg width=${w} height=${height} role="img" aria-label=${series.map((s) => s.name).join(' and ') + ' chart'}
       onPointerMove=${onMove} onPointerDown=${onMove} onPointerLeave=${() => setHover(null)} onTouchMove=${onMove} onTouchEnd=${() => setHover(null)}>
       ${yTicks.map((t) => html`<g><line x1=${P.l} x2=${P.l + iw} y1=${y(t)} y2=${y(t)} class="grid" /><text x=${P.l - 8} y=${y(t) + 4} class="axis" text-anchor="end">${yFmt(t)}</text></g>`)}
-      ${xl.map((i) => html`<text x=${x(i)} y=${height - 6} class="axis" text-anchor=${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}>${fmtDate(keys[i], { day: 'numeric', month: 'short' })}</text>`)}
+      ${xl.map((i) => html`<text x=${x(i)} y=${height - 6} class="axis" text-anchor=${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}>${labels ? labels[i] : fmtDate(keys[i], { day: 'numeric', month: 'short' })}</text>`)}
       <defs><linearGradient id="aiLine" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5AC8FA" /><stop offset="1" stop-color="#A26BFF" /></linearGradient>
-        <linearGradient id="aiFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7F8CFF" stop-opacity="0.32" /><stop offset="1" stop-color="#5AC8FA" stop-opacity="0" /></linearGradient></defs>
-      ${series.filter((s) => s.color === 'ai').map((s) => html`<path class="ai-area" d=${smoothArea(s.values)} fill="url(#aiFill)" stroke="none" />`)}
-      ${series.map((s) => html`<path d=${s.color === 'ai' ? smoothFor(s.values).d : pathFor(s.values)} fill="none" class=${s.color === 'ai' ? 'ai-line' : ''} stroke=${s.color === 'ai' ? 'url(#aiLine)' : s.color} stroke-width=${s.color === 'ai' ? 2.5 : 2} stroke-linejoin="round" stroke-linecap="round" />`)}
+        <linearGradient id="aiFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7F8CFF" stop-opacity="0.32" /><stop offset="1" stop-color="#5AC8FA" stop-opacity="0" /></linearGradient>
+        <clipPath id=${`aiClip${height}`}><rect x="0" y="0" width=${w} height=${P.t + ih + 1} /></clipPath></defs>
+      ${series.filter((s) => s.color === 'ai').map((s) => html`<path class="ai-area" d=${smoothArea(s.values)} fill="url(#aiFill)" stroke="none" clip-path=${`url(#aiClip${height})`} />`)}
+      ${series.map((s) => html`<path d=${s.color === 'ai' ? smoothFor(s.values).d : pathFor(s.values)} fill="none" clip-path=${s.color === 'ai' ? `url(#aiClip${height})` : undefined} class=${s.color === 'ai' ? 'ai-line' : ''} stroke=${s.color === 'ai' ? 'url(#aiLine)' : s.color} stroke-width=${s.color === 'ai' ? 2.5 : 2} stroke-linejoin="round" stroke-linecap="round" />`)}
       ${series.map((s) => s.values.map((v, i) => {
         const isolated = v != null && (s.color === 'ai' ? s.values.filter((z) => z != null).length === 1 : s.values[i - 1] == null && s.values[i + 1] == null);
         return isolated ? html`<circle cx=${x(i)} cy=${y(v)} r="4" fill=${s.color === 'ai' ? '#7FA2FF' : s.color} stroke="var(--card)" stroke-width="2" />` : null;
@@ -379,9 +384,9 @@ export function LineChart({ series, keys, yMin = 0, yMax = 10, yTicks = [0, 5, 1
         ${series.map((s) => s.values[hover] != null && html`<circle cx=${x(hover)} cy=${y(s.values[hover])} r="5" fill=${s.color === 'ai' ? '#7FA2FF' : s.color} stroke="var(--card)" stroke-width="2" />`)}
       </g>`}
     </svg>
-    ${!hasData && html`<div class="chart-empty">No check-ins yet. Your trend will show up here.</div>`}
+    ${!hasData && html`<div class="chart-empty">${empty}</div>`}
     ${hover != null && hasData && html`<div class="tip" style="left:${tipLeft}px">
-      <div class="tip-d">${fmtDate(keys[hover], { weekday: 'short', day: 'numeric', month: 'short' })}</div>
+      <div class="tip-d">${tips ? tips[hover] : fmtDate(keys[hover], { weekday: 'short', day: 'numeric', month: 'short' })}</div>
       ${series.map((s) => html`<div class="tip-r"><i style="background:${s.color}"></i>${s.name}<b>${s.values[hover] == null ? '—' : yFmt(s.values[hover]) + unit}</b></div>`)}
     </div>`}
   </div>`;

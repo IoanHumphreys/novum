@@ -170,7 +170,6 @@ function App({ s }) {
   return html`<div class="app">
     <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
     <main class="screen ${tab === 'bot' ? 'screen-bot' : ''}" key=${tab}><${Screen} s=${s} go=${go} /></main>
-    ${s.fitness?.active && html`<button class="fx-bar" onClick=${openLogger}><span class="fx-live-dot"></span><span>${s.fitness.active.name}</span><b>Resume</b></button>`}
     <${TabBar} tab=${tab} go=${go} dot=${needCheckin} unread=${act.unread || 0} bot=${s.bot} />
     <${ActivityPopup} />
     <${Tour} s=${s} go=${go} />

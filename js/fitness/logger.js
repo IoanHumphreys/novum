@@ -136,8 +136,8 @@ function Logger({ close }) {
       ${totalSets > 0 && html`<div class="fx-prog" aria-label=${`${doneSets} of ${totalSets} sets done`}><i style=${`width:${(doneSets / totalSets) * 100}%`}></i></div>`}
       ${a.ex.map((e, i) => html`<${ExerciseCard} key=${`${e.x}-${i}`} e=${e} i=${i} s=${s} count=${a.ex.length} current=${i === currentEx} />`)}
       ${!a.ex.length && html`<p class="muted center pad">Add your first exercise to get going.</p>`}
-      <button class="btn btn-tinted block" onClick=${addEx}>${Icon.plus()} Add Exercises</button>
-      <button class="btn btn-plain danger block" onClick=${discard}>Discard Workout</button>
+      <button class="btn block fx-add-soft" onClick=${addEx}>${Icon.plus()} Add Exercises</button>
+      <button class="fx-discard" onClick=${discard}>Discard Workout</button>
       <div class="fx-rest-space"></div>
     </div>
     <${RestBar} restEnd=${a.restEnd} rest=${s.fitness.rest || 90} />`;
