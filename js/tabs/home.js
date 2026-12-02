@@ -117,8 +117,8 @@ export function Home({ s, go }) {
       <h2 class="group-h">Today</h2>
       <button class="card checkin-card tap" onClick=${() => go('checkin')}>
         ${ci && ci.mood ? html`
-          <span class="row-ic tinted cc-ic" style="--c:#3B9BFF">${Icon.check()}</span>
-          <span class="cc-main"><b>Checked in · feeling ${MOODS[ci.mood - 1].l.toLowerCase()}</b>
+          <span class="row-ic tinted cc-ic" style="--c:#3B9BFF">${Icon.checks()}</span>
+          <span class="cc-main"><b>Checked in · Feeling ${MOODS[ci.mood - 1].l}</b>
             <span>${s.quits.map((q) => `${q.label} craving ${ci[q.id] ?? '–'}/10`).join(' · ')}</span></span>`
         : html`
           <span class="row-ic tinted cc-ic" style="--c:#3B9BFF">${Icon.checkin()}</span>

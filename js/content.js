@@ -241,10 +241,10 @@ export function tipsFor(quits) {
 
 // Today's status, shown to buddies for 24 hours
 export const STATUSES = [
-  { kind: 'strong', e: '💪', l: 'Feeling strong', c: '#30D158' },
-  { kind: 'okay', e: '🙂', l: 'Doing okay', c: '#5AC8FA' },
-  { kind: 'tough', e: '😮‍💨', l: 'Tough day', c: '#FF9F0A' },
-  { kind: 'distract', e: '🎮', l: 'Need a distraction', c: '#BF5AF2' },
+  { kind: 'strong', e: '💪', l: 'Feeling Strong', c: '#30D158' },
+  { kind: 'okay', e: '🙂', l: 'Doing Okay', c: '#5AC8FA' },
+  { kind: 'tough', e: '😮‍💨', l: 'Tough Day', c: '#FF9F0A' },
+  { kind: 'distract', e: '🎮', l: 'Need a Distraction', c: '#BF5AF2' },
 ];
 export const statusOf = (st, now = Date.now()) => (st && now - st.at < 24 * 3600e3 ? STATUSES.find((x) => x.kind === st.kind) || null : null);
 

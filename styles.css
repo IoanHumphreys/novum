@@ -3311,3 +3311,9 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .prog-card .pc-ic { color: #AEB6C6; background: rgba(255, 255, 255, 0.06); }
 .prog-card .pc-day.today small { color: var(--text); }
 .prog-card .pc-day.today i:not(.has) { background: none; border: 0; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35); }
+
+/* Craving mode (v148): Renu's glow was a drop-shadow filter on the element that scales with your breath, and iPhones
+   clip a filter on a changing transform to a square. The glow is now a round gradient behind Renu (no filter). */
+.cm-av { position: relative; filter: none; will-change: transform; }
+.cm-av::before { content: ''; position: absolute; inset: -38%; border-radius: 50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, rgba(90, 200, 250, 0.32) 0%, rgba(90, 200, 250, 0.14) 38%, rgba(90, 200, 250, 0) 68%); }

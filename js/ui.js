@@ -54,6 +54,7 @@ export const Icon = {
   chevron: () => I(html`<path d="m9 5 7 7-7 7"/>`),
   left: () => I(html`<path d="m15 5-7 7 7 7"/>`),
   check: () => I(html`<path d="m5 12.5 4.5 4.5L19 7.5"/>`),
+  checks: () => I(html`<path d="m2.5 12.5 4.5 4.5L16.5 7.5"/><path d="m11.5 16 1 1L21.5 7.5"/>`),
   trash: () => I(html`<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>`),
   share: () => I(html`<path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/>`),
   download: () => I(html`<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>`),

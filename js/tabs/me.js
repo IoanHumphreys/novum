@@ -105,7 +105,6 @@ export function Profile({ s }) {
     ${s.quits.length > 0 && html`<${StatsStrip} s=${s} />`}
     <section class="group"><${MyGarden} s=${s} waterers=${waterers} /></section>
     <section class="group"><${ProgressCard} s=${s} /></section>
-    <section class="group"><${BadgeShelf} earned=${earnedBadges(s, now)} mine s=${s} /></section>
     <section class="group">
       <button class="card ai-card find-card tap" onClick=${() => openPeople('discover')}>
         <span class="row-ic find-ic ai-ic">${Icon.search()}</span>
@@ -113,6 +112,7 @@ export function Profile({ s }) {
         <span class="row-chev">${Icon.chevron()}</span>
       </button>
     </section>
+    <section class="group"><${BadgeShelf} earned=${earnedBadges(s, now)} mine s=${s} /></section>
 
     <${Group} header="Your quits">
       ${s.quits.map((q) => {

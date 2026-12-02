@@ -39,10 +39,13 @@ for (const f of fs.existsSync(OUT) ? fs.readdirSync(OUT) : []) if (!keep.has(`${
 const RELEASE = (fs.readFileSync('sw.js', 'utf8').match(/const VERSION = '([^']+)'/) || [])[1] || 'dev';
 
 // The app: js/app.js and everything it imports. Each import('./x.js') becomes its own file.
+// FRESH_NAMES: change it (r1 → r2 …) to give every built file a new name. Use it when Cloudflare's edge near
+// someone has kept a "not found" for a file (asked for a moment before a deploy reached it): new names dodge it.
+const FRESH_NAMES = 'r1';
 const app = await esbuild.build({
   entryPoints: ['js/app.js'], bundle: true, splitting: true, format: 'esm', minify: true,
   target: 'es2020', outdir: OUT, entryNames: '[name]-[hash]', chunkNames: 'c-[hash]',
-  legalComments: 'eof', metafile: true, logLevel: 'warning', charset: 'utf8',
+  legalComments: 'eof', metafile: true, logLevel: 'warning', charset: 'utf8', banner: { js: `/*${FRESH_NAMES}*/` },
   // The release name, shown at the bottom of Profile (with whether the offline copy is running)
   define: { __RELEASE__: JSON.stringify(RELEASE) },
 });
