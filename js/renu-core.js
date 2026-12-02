@@ -49,5 +49,5 @@ export function BotAvatar({ look, size = 72, thinking = false, alive = false, fa
 }
 
 // For now only the owner can use Renu (the server refuses everyone else too); others see "coming soon"
-export const renuOpen = () => !!A.getSession()?.user?.isAdmin;
+export const renuOpen = () => { const u = A.getSession()?.user; return !!(u?.isAdmin || u?.renu); };
 export const bgStyle = (id) => { const g = bgOf(id); return `background:radial-gradient(120% 70% at 50% 0%, ${g.top}, ${g.bottom} 75%)`; };

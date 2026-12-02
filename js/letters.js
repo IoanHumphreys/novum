@@ -7,6 +7,7 @@ import { MILESTONES } from './content.js';
 import { confirmSheet } from './shared.js';
 import * as A from './api.js';
 import { lineIcon } from './goal-icons.js';
+import { renuOpen } from './renu-core.js';
 
 const DAY = 864e5;
 const fmt = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -79,7 +80,7 @@ function Letters({ close }) {
 
 /* ---------- Write with Renu: three quick questions turn into a letter; then Warmer, Shorter or Fix Spelling ---------- */
 // Same rules as the rest of Renu: open to you (owner only for now), adults only, and you've agreed to Renu's terms
-const canUseRenu = (s) => !!A.getSession()?.user?.isAdmin && !s.bot?.blocked && !(S.ageOf(s.profile) != null && S.ageOf(s.profile) < 18) && !!s.bot?.agreedAt;
+const canUseRenu = (s) => renuOpen() && !s.bot?.blocked && !(S.ageOf(s.profile) != null && S.ageOf(s.profile) < 18) && !!s.bot?.agreedAt;
 const QUESTIONS = [
   { k: 'why', q: 'Why did you start?', ideas: ['My health', 'My family', 'The money', 'To feel in control'] },
   { k: 'hard', q: 'What’s been hardest?', ideas: ['Evenings', 'Stress at work', 'Friends who still use', 'Boredom'] },
