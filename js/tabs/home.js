@@ -184,6 +184,8 @@ export function Home({ s, go }) {
       </button>`}
     </section>
 
+    <${FinishSetup} s=${s} go=${go} />
+
     <section class="group">
       <h2 class="group-h">Today</h2>
       <button class="card checkin-card tap" onClick=${() => go('checkin')}>
@@ -451,4 +453,26 @@ export function Wishlist({ close }) {
           <span class="wl-idea-ic">${wishIcon(w.name)}</span><span>${w.name}</span><b>${S.money(w.price, 0)}</b></button>`)}</div>
         <p class="group-f">Rough prices. Tap one to add it.</p></section>`}
     </div>`;
+}
+
+// Finish setting up (v157): Day Zero now only asks what's needed to start counting; the rest is offered here until
+// it's done or the card is closed. Each item opens the screen that sets it.
+const openBodyEditor = lazyOpen(() => import('./me.js'), 'openBodyEditor');
+const openProgrammes = lazyOpen(() => import('../fitness/routines.js'), 'openProgrammes');
+function FinishSetup({ s }) {
+  if (!s.setupShort || s.setupCardDone) return null; // only for accounts set up with the short Day Zero
+  const items = [
+    !s.reasons.length && { k: 'why', t: 'Add your reasons', d: 'Renuvia shows them when cravings hit', ic: 'heart', go: openReasons },
+    !s.profile.heightCm && { k: 'body', t: 'Add your height and weight', d: 'For BMI and tracking changes', ic: 'ui:scale', go: openBodyEditor },
+    !s.fitness.routines.length && !s.fitness.workouts.length && { k: 'train', t: 'Pick a starter training plan', d: 'It’ll be waiting in Fitness', ic: 'dumbbell', go: openProgrammes },
+  ].filter(Boolean);
+  if (!items.length) return null;
+  const close = () => { haptic(); S.update((d) => { d.setupCardDone = true; }); };
+  return html`<section class="group">
+    <div class="group-h-row"><h2 class="group-h">Finish setting up</h2><button class="link sm" onClick=${close}>Not Now</button></div>
+    <div class="card list">${items.map((x) => html`<button class="row tap" key=${x.k} onClick=${() => { haptic(); x.go(); }}>
+      <span class="row-ic ai-ic">${lineIcon(x.ic)}</span>
+      <span class="row-main"><span class="row-title">${x.t}</span><span class="row-sub">${x.d}</span></span>
+      <span class="row-chev">${Icon.chevron()}</span></button>`)}</div>
+  </section>`;
 }

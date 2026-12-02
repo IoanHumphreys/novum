@@ -3221,3 +3221,14 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .see-all { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; margin: 26px 0 8px; min-height: 48px;
   border-radius: 14px; background: rgba(255, 255, 255, 0.06); border: 0.5px solid rgba(255, 255, 255, 0.1); color: var(--text-2); font-size: 15px; font-weight: 600; }
 .see-all .ic { width: 15px; height: 15px; transform: rotate(90deg); }
+/* v157: more room under "For you today"; the cards' own headings inside it smaller and semi-bold */
+.for-you { margin-bottom: 0; }
+.for-you + .fy-item > .group, .for-you + .fy-item > section { margin-top: 14px; }
+.fy-item .group-h { font-size: 16px; font-weight: 600; color: var(--text-2); letter-spacing: 0; }
+.fy-item .group-h-row .group-h { margin-bottom: 0; }
+/* v157: status icons smaller and centred on the line (Profile chip, buddy tags, the status picker) */
+.status-chip span { display: inline-grid; place-items: center; width: 16px; height: 16px; font-size: 0; }
+.status-chip span .ic { width: 15px; height: 15px; vertical-align: 0; }
+.status-tag .ic { width: 12px; height: 12px; vertical-align: 0; flex: none; }
+.so-e { display: grid; place-items: center; height: 30px; }
+.so-e .ic { width: 24px; height: 24px; vertical-align: 0; }

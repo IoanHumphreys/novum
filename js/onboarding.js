@@ -454,7 +454,10 @@ function LogInForm({ back, toSignup, forgot }) {
 }
 
 /* ============ Day Zero, one step at a time ============ */
-const DZ = ['dob', 'height', 'weight', 'habits', 'details', 'why', 'train', 'look', 'ready'];
+// Short on purpose (v157): only what's needed to start counting. Height, weight, reasons and a training plan are
+// offered afterwards on Home ("Finish setting up"); the avatar and banner start random and can be changed in Profile.
+// (The old steps' screens below are kept but no longer reached.)
+const DZ = ['dob', 'habits', 'details', 'ready'];
 const nowInput = () => S.toLocalInput(new Date());
 
 export function DayZero({ user }) {
@@ -507,8 +510,8 @@ export function DayZero({ user }) {
   }[step];
 
   const go = (n) => { haptic(); setDir(n > i ? 'fwd' : 'back'); setI(n); window.scrollTo(0, 0); };
-  const next = (e) => { e?.preventDefault(); if (!valid) return; if (step === 'habits' && picked.length === 0) { go(DZ.indexOf('train')); return; } go(i + 1); };
-  const prev = () => { if (step === 'train' && picked.length === 0) { go(DZ.indexOf('habits')); return; } go(i - 1); };
+  const next = (e) => { e?.preventDefault(); if (!valid) return; if (step === 'habits' && picked.length === 0) { go(DZ.indexOf('ready')); return; } go(i + 1); };
+  const prev = () => { if (step === 'ready' && picked.length === 0) { go(DZ.indexOf('habits')); return; } go(i - 1); };
   const toggle = (k) => {
     haptic();
     if (picked.includes(k)) { setPicked(picked.filter((x) => x !== k)); return; }
@@ -522,9 +525,9 @@ export function DayZero({ user }) {
     haptic(25);
     S.update((d) => {
       d.profile.dob = dob;
-      d.profile.heightCm = Math.round(heightCm);
+      if (heightCm >= 100 && heightCm <= 250) d.profile.heightCm = Math.round(heightCm);
       const kg = +weightKg.toFixed(1);
-      if (!latest || Math.abs(latest - kg) >= 0.05) {
+      if (kg >= 30 && kg <= 300 && (!latest || Math.abs(latest - kg) >= 0.05)) {
         const today = S.dayKey();
         d.profile.weights = (d.profile.weights || []).filter((x) => x.date !== today);
         d.profile.weights.push({ date: today, kg });
@@ -544,6 +547,7 @@ export function DayZero({ user }) {
       d.reasons = d.reasons.filter((r) => reasons.includes(r.text));
       d.social = { ...d.social, avatar: look.avatar, banner: look.banner };
       d.setupDone = true;
+      d.setupShort = true; // the short Day Zero: Home offers the rest (Finish setting up)
     });
     if (plan && !S.getState().fitness.routines.some((r) => r.prog === plan)) addProgramme(plan, { quiet: true });
     // The ready step already offered notifications, so skip the "you added it" welcome in the Home Screen app

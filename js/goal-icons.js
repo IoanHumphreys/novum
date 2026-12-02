@@ -94,6 +94,6 @@ const EMOJI_ICON = {
   '🌊': 'waves', '🎯': 'target', '🏷️': 'target', '👆': 'target', '📉': 'ui:pulse', '📈': 'ui:pulse', '🟢': 'ui:pulse',
   '🤖': 'ui:shield', '⚠️': 'ui:alert', '🚩': 'ui:alert', '⛔': 'ui:alert', '❌': 'ui:alert', '✅': 'ui:check', '💾': 'ui:download',
   '➕': 'ui:plus', '🔎': 'ui:search', '📤': 'ui:share', '🏠': 'house', '💬': 'smile', '🧠': 'brain', '☕': 'coffee', '🚬': 'cigarette-off',
-  '🍺': 'wine-off', '🍷': 'wine-off', '🥃': 'wine-off', '🧘': 'brain', '🩸': 'heart-pulse', '🩺': 'shield-check', '👃': 'sparkles', '💭': 'moon',
+  '🍺': 'wine-off', '🍷': 'wine-off', '🥃': 'wine-off', '🧘': 'brain', '🩸': 'heart-pulse', '🩺': 'shield-check', '👃': 'sparkles', '💭': 'moon', '😮‍💨': 'wind', '😮': 'wind',
 };
 export const emojiIcon = (e) => lineIcon(EMOJI_ICON[e] || FROM_EMOJI[e] || 'sparkles');
