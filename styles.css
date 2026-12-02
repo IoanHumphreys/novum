@@ -3335,3 +3335,8 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .sheet-body .stats3 b { font-weight: 600; }
 .sheet-body .stats3 span { color: var(--text-3); }
 .sheet-body .mini-h { font-weight: 600; color: var(--text-2); }
+
+/* Saved data getting full (v150): a calm note on Profile; Admin flags people over 70% */
+.data-full b { display: block; font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.data-full p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--text-2); }
+.ah-warn { color: #FF9F0A; }

@@ -151,10 +151,16 @@ function Health({ h }) {
         <span class="row-main"><span class="row-title">${e.message}</span><span class="row-sub">${e.device} · ${when(e.at)}</span></span>
       </div>`)}
     <//>`}
+    ${h.storage?.largest?.length > 0 && html`<${Group} header="Saved data, largest" footer=${`Each person’s saved data can be up to about ${Math.round(h.storage.cap / 1000)} KB. Over 70% gets flagged above, and they see a note on Profile.`}>
+      ${h.storage.largest.map((x) => html`<div class="row" key=${x.username}>
+        <span class="row-main"><span class="row-title">@${x.username}</span><span class="row-sub">${Math.round(x.chars / 1000)} KB</span></span>
+        <span class=${`row-detail ${x.pct >= 70 ? 'ah-warn' : ''}`}>${x.pct}%</span>
+      </div>`)}
+    <//>`}
   </section>`;
 }
 
-/* ---------- backups: made every Monday at 3am, kept for 5 weeks ---------- */
+/* ---------- backups: made every Sunday at 3am UTC, kept for 5 weeks ---------- */
 const size = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 function Backups({ list: initial }) {
   const [list, setList] = useState(initial);
@@ -180,12 +186,12 @@ function Backups({ list: initial }) {
   };
   const last = list[0];
   const stale = !last || Date.now() - last.at > 8 * 864e5;
-  return html`<${Group} header="Backups" footer="Every table in the database, made each Monday at 3am and kept for 5 weeks. App data inside is still encrypted. To restore one, save it and follow “Restoring a backup” in the server’s README.">
+  return html`<${Group} header="Backups" footer="Every table in the database, made each Sunday at 3am and kept for 5 weeks. App data inside is still encrypted. To restore one, save it and follow “Restoring a backup” in the server’s README.">
     ${list.length ? list.map((b) => html`<div class="row" key=${b.id}>
       <span class="row-ic" style="background:#30D158">💾</span>
       <span class="row-main"><span class="row-title">${when(b.at)}</span><span class="row-sub">${size(b.bytes)} · ${b.rows} rows · ${ago(b.at)}</span></span>
       <button class="link sm" disabled=${!!busy} onClick=${() => download(b)}>${busy === b.id ? 'Saving…' : 'Save'}</button>
-    </div>`) : html`<div class="row"><span class="row-main"><span class="row-sub">No backups yet. The first one is made next Monday, or tap below.</span></span></div>`}
+    </div>`) : html`<div class="row"><span class="row-main"><span class="row-sub">No backups yet. The first one is made next Sunday, or tap below.</span></span></div>`}
     <div class="row">
       <span class="row-ic" style=${`background:${stale ? '#FF9F0A' : '#8E8E93'}`}>${stale ? '⚠️' : '➕'}</span>
       <span class="row-main"><span class="row-title">${stale && list.length ? 'Last backup is over a week old' : 'Back up now'}</span></span>

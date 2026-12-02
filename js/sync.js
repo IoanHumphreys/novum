@@ -15,8 +15,16 @@ const setStatus = (s) => { status = { ...status, ...s }; listeners.forEach((f) =
 export const syncStatus = () => status;
 export const onSyncStatus = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
+// Each save can be up to about 1,000,000 characters (the server's limit). How full this account's data is,
+// 0-1, measured on every save; Profile shows a note past 70% so there's time to clear things out.
+export const DATA_CAP = 1_000_000;
+const sizeKey = () => `renuvia.dataSize:${uid}`;
+export const dataFull = () => { try { return Number(localStorage.getItem(sizeKey())) || 0; } catch { return 0; } };
+
 async function push(meta) {
-  const r = await call('PUT', '/data', { data: S.getState(), baseVersion: meta.version });
+  const data = S.getState();
+  try { localStorage.setItem(sizeKey(), String(JSON.stringify(data).length / DATA_CAP)); } catch { /* storage full or blocked */ }
+  const r = await call('PUT', '/data', { data, baseVersion: meta.version });
   writeMeta({ version: r.version, dirty: false });
 }
 

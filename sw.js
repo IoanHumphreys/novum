@@ -1,6 +1,6 @@
 // Renuvia service worker: keeps a complete copy of one release of the app for instant, offline starts.
 // Bump VERSION when you deploy changes: phones then download the whole new release and drop the old one.
-const VERSION = 'renuvia-v149';
+const VERSION = 'renuvia-v150';
 // Cartoon avatars from DiceBear are kept here (separately, so updates don't wipe them) for instant, offline loading
 const AVATARS = 'novum-avatars-2'; // renamed so any broken copies kept by the old version are dropped
 // Images from other sites that are cached: host → [cache, how many to keep]
@@ -9,28 +9,28 @@ const ASSETS = [
   // Written by build.mjs: edit the icons here, the rest is replaced on every build
   './',
   'manifest.json',
-  'dist/styles-CZ5GNFMB.css',
+  'dist/styles-H527LDAY.css',
   'dist/boot-CEYGHKDQ.js',
-  'dist/app-GWHCLU4J.js',
-  'dist/c-2KJ3H6OM.js',
+  'dist/app-2ED4ZU5F.js',
   'dist/c-3HF2BQMO.js',
+  'dist/c-3TFSLSNL.js',
   'dist/c-57HXZE5Z.js',
   'dist/c-57NMD6XM.js',
   'dist/c-5QGMVOPK.js',
+  'dist/c-6M7OQPGP.js',
   'dist/c-APB5HJHP.js',
   'dist/c-BTONHZOC.js',
   'dist/c-CCJ5H2XG.js',
   'dist/c-DBV7Q6XL.js',
   'dist/c-DFK4MEQ7.js',
-  'dist/c-FYIW3DFQ.js',
   'dist/c-H2UAV3QP.js',
   'dist/c-HCTMSN4D.js',
   'dist/c-IWY4673Y.js',
   'dist/c-J22IGX5S.js',
+  'dist/c-K7J36CUH.js',
   'dist/c-KDZCQDMA.js',
   'dist/c-KELVPCWE.js',
   'dist/c-KV5WZGGY.js',
-  'dist/c-N644NVCK.js',
   'dist/c-OV7QZY3M.js',
   'dist/c-QBH4CHXY.js',
   'dist/c-RIPKWKXT.js',

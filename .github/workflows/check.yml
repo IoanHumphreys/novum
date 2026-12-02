@@ -1,6 +1,7 @@
-# Checks every push: the app builds without errors (a typo in any file fails the build), and the built files
-# in dist/ match the code (i.e. `npm run build` was run before committing). A red ✗ on GitHub means
-# don't trust that version: Cloudflare Pages still publishes main, so fix it straight away.
+# Checks every push: the app builds without errors (a typo in any file fails the build), the built files
+# in dist/ match the code (i.e. `npm run build` was run before committing), and the smoke test opens every
+# tab and main screen in headless Chrome with no errors. A red ✗ on GitHub means don't trust that version:
+# Cloudflare Pages still publishes the branch, so fix it straight away. (Locally: `npm run smoke` before pushing.)
 name: Check
 on:
   push:
@@ -17,7 +18,10 @@ jobs:
           fetch-depth: 0 # the build keeps the previous release's files, found in git history
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: npm run smoke
+        env:
+          CHROME: /usr/bin/google-chrome
