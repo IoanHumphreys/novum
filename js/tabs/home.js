@@ -1,6 +1,6 @@
 // Home tab: streaks, support card, tip of the day, buddies, money saved (and what it could buy), future you,
 // milestones, today, body.
-import { useState } from '../../vendor/preact-htm.js';
+import { useState, useEffect } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
 import { GoalIcon } from '../goal-icons.js';
 import { html, haptic, useNow, Icon, Ring, openSheet, SheetBar, Page, Segmented, Group, Legend, lazyOpen, Empty } from '../ui.js';
@@ -324,6 +324,39 @@ export function HabitTickRow({ g }) {
 /* ============ WHAT YOUR MONEY COULD BUY ============ */
 export const savedNow = (s, now = Date.now()) => s.quits.reduce((a, q) => a + S.savedFor(q, S.quitElapsed(q, now)), 0);
 
+// About how much quitting saves a week (from what each started quit used to cost)
+const weeklySaving = (s, now = Date.now()) => s.quits.filter((q) => S.quitElapsed(q, now) > 0).reduce((a, q) => a + (q.monthly || 0), 0) * 12 / 52;
+// A calm line icon for a goal, from its name (no emoji)
+function wishIcon(name = '') {
+  const n = name.toLowerCase();
+  if (/game|console|laptop|computer|pc\b/.test(n)) return Icon.laptop();
+  if (/phone/.test(n)) return Icon.phone();
+  if (/earbud|headphone|audio|speaker/.test(n)) return Icon.headphones();
+  if (/gym|weights|bike|fitness/.test(n)) return Icon.dumbbell();
+  if (/takeaway|meal|dinner|food|restaurant/.test(n)) return Icon.heart();
+  if (/\b(weekend|trip|holiday|away|flight|travel|city|beach)\b/.test(n)) return Icon.compass();
+  if (/trainer|shoe|clothes|jacket|outfit/.test(n)) return Icon.person();
+  if (/gig|festival|ticket|concert|show/.test(n)) return Icon.star();
+  if (/camera/.test(n)) return Icon.camera();
+  return Icon.gift();
+}
+const readyBy = (left, weekly, now) => (weekly > 0 ? new Date(now + (left / weekly) * 7 * DAY) : null);
+const shortDate = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+// Treat yourself at a milestone: going through the next few milestones in order, each gets the cheapest goal
+// still on the list that you'll have saved for by then (so the treats grow as you go)
+function milestoneRewards(s, items, saved, weekly, now) {
+  const days = Math.max(0, ...s.quits.map((q) => S.quitElapsed(q, now))) / DAY;
+  const left = [...items].sort((a, b) => a.price - b.price);
+  const out = [];
+  for (const m of MILESTONES.filter((x) => x.days > days && x.days >= 7).slice(0, 5)) {
+    const by = saved + (weekly * (m.days - days)) / 7;
+    const i = left.findIndex((w) => w.price <= by);
+    if (i >= 0) { out.push({ m, w: left[i] }); left.splice(i, 1); }
+  }
+  return out;
+}
+
 export function WishLine({ s }) {
   const now = useNow(60000);
   const saved = savedNow(s, now);
@@ -332,8 +365,8 @@ export function WishLine({ s }) {
   const got = items.filter((w) => w.price <= saved);
   const next = items.find((w) => w.price > saved);
   return html`<div class="wish-line">
-    ${got.length > 0 && html`<div class="wl-got">✓ That’s ${got[got.length - 1].emoji} ${got[got.length - 1].name}${got.length > 1 ? ` and ${got.length - 1} more` : ''}</div>`}
-    ${next && html`<div class="wl-next"><span>Next: ${next.emoji} ${next.name}</span><b>${Math.floor((saved / next.price) * 100)}%</b></div>
+    ${got.length > 0 && html`<div class="wl-got">${Icon.check()} That’s ${got[got.length - 1].name}${got.length > 1 ? ` and ${got.length - 1} more` : ''}</div>`}
+    ${next && html`<div class="wl-next"><span>Next: ${next.name}</span><b>${Math.floor((saved / next.price) * 100)}%</b></div>
       <div class="wl-bar"><i style="width:${Math.min(100, (saved / next.price) * 100)}%"></i></div>`}
   </div>`;
 }
@@ -341,50 +374,67 @@ export function WishLine({ s }) {
 export function openWishlist() { openSheet((close) => html`<${Wishlist} close=${close} />`, { tall: true }); }
 
 export function Wishlist({ close }) {
-  const s = S.getState();
+  const [s, setS] = useState(S.getState());
+  useEffect(() => S.subscribe(setS), []);
   const now = useNow(1000);
   const saved = savedNow(s, now);
-  const [emoji, setEmoji] = useState('🎁');
+  const weekly = weeklySaving(s, now);
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const items = [...s.wishlist].sort((a, b) => a.price - b.price);
   const have = new Set(s.wishlist.map((w) => w.name.toLowerCase()));
-  const add = (w) => { haptic(10); S.update((d) => { d.wishlist.push({ id: S.uid(), emoji: w.emoji || '🎁', name: w.name.trim().slice(0, 40), price: +w.price }); }); };
+  const add = (w) => { haptic(10); S.update((d) => { d.wishlist.push({ id: S.uid(), emoji: '', name: w.name.trim().slice(0, 40), price: +w.price }); }); };
   const valid = name.trim() && parseFloat(price) > 0;
+  const rewards = milestoneRewards(s, items, saved, weekly, now);
+  // Renu's take: worked out here on the phone (no AI call)
+  const nextUp = items.find((w) => w.price > saved);
+  const take = !items.length ? 'Add something you’d love, and Renu works out when your savings get you there.'
+    : !weekly ? 'Add what each quit used to cost you (tap a quit on Home) and Renu can say when you’ll get there.'
+      : nextUp ? `At about ${S.money(weekly, 0)} a week, you’ll have enough for ${nextUp.name.charAt(0).toLowerCase() + nextUp.name.slice(1)} by ${shortDate(readyBy(nextUp.price - saved, weekly, now))}.${rewards[0] ? ` At ${rewards[0].m.label}, treat yourself to ${rewards[0].w.name.charAt(0).toLowerCase() + rewards[0].w.name.slice(1)}?` : ''}`
+        : 'You could buy everything on your list already. Time to add something bigger, or treat yourself.';
   return html`
     <${SheetBar} title="What it could buy" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
-    <div class="sheet-body">
-      <div class="wish-hero"><div class="kicker">Saved by quitting</div><div class="mc-big">${S.money(saved)}</div>
-        <p class="muted">Money you’d have spent. Put some aside and treat yourself when you hit one.</p></div>
-      ${items.length === 0 && html`<${Empty} icon=${Icon.gift()} color="#FFD60A" title="Nothing to save for yet" text="Pick something below, or add your own, and see how close your savings get you." />`}
+    <div class="sheet-body wl-sheet">
+      <div class="card ai-card wl-hero">
+        <div class="wl-k">Saved by quitting</div>
+        <div class="wl-big">${S.money(saved)}</div>
+        ${weekly > 0 && html`<div class="wl-rate">About ${S.money(weekly, 0)} a week</div>`}
+        <div class="wl-take"><span class="wl-take-k">${Icon.sparkle()} Renu’s take</span><p>${take}</p></div>
+      </div>
+
       ${items.length > 0 && html`<${Group} header="Saving for">
         ${items.map((w) => {
           const pct = Math.min(1, saved / w.price);
+          const when = pct < 1 ? readyBy(w.price - saved, weekly, now) : null;
           return html`<div class="row wish-row" key=${w.id}>
-            <span class="row-ic" style="background:var(--fill-2)">${w.emoji}</span>
+            <span class="row-ic ai-ic">${wishIcon(w.name)}</span>
             <span class="row-main"><span class="row-title">${w.name}</span>
-              <span class="row-sub">${pct >= 1 ? '✓ You could buy this now' : `${S.money(w.price - saved, 0)} to go · ${Math.floor(pct * 100)}%`}</span>
-              <span class="wl-bar"><i style="width:${pct * 100}%;${pct >= 1 ? 'background:var(--green)' : ''}"></i></span></span>
+              <span class="row-sub">${pct >= 1 ? 'You could buy this now' : `${S.money(w.price - saved, 0)} to go${when ? ` · ready around ${shortDate(when)}` : ''}`}</span>
+              <span class="wl-bar"><i style="width:${pct * 100}%"></i></span></span>
             <span class="row-detail">${S.money(w.price, 0)}</span>
             <button class="icon-btn muted" aria-label=${`Remove ${w.name}`} onClick=${() => S.update((d) => { d.wishlist = d.wishlist.filter((x) => x.id !== w.id); })}>${Icon.trash()}</button>
           </div>`;
         })}
       <//>`}
+
+      ${rewards.length > 0 && html`<${Group} header="Treat yourself at" footer="Renu matched your list to your next milestones, by what you’ll have saved by then.">
+        ${rewards.map(({ m, w }) => html`<div class="row wl-rw" key=${m.days}>
+          <span class="row-ic ai-ic">${Icon.medal()}</span>
+          <span class="row-main"><span class="row-title">${m.label}</span><span class="row-sub">${w.name}</span></span>
+          <span class="row-detail">${S.money(w.price, 0)}</span>
+        </div>`)}
+      <//>`}
+
       <${Group} header="Add your own">
         <div class="wish-add">
-          <input class="wish-emoji" aria-label="Emoji" maxlength="4" value=${emoji} onInput=${(e) => setEmoji(e.target.value)} />
-          <input placeholder="e.g. Festival ticket" maxlength="40" value=${name} onInput=${(e) => setName(e.target.value)} />
-          <span class="wish-price">£<input type="number" inputmode="decimal" placeholder="0" value=${price} onInput=${(e) => setPrice(e.target.value)} /></span>
-          <button class="btn btn-primary sm" disabled=${!valid} onClick=${() => { add({ emoji, name, price: parseFloat(price) }); setName(''); setPrice(''); setEmoji('🎁'); }}>Add</button>
+          <input placeholder="e.g. Festival ticket" maxlength="40" value=${name} onInput=${(e) => setName(e.target.value)} aria-label="What you’d like" />
+          <span class="wish-price">£<input type="number" inputmode="decimal" placeholder="0" value=${price} onInput=${(e) => setPrice(e.target.value)} aria-label="Price" /></span>
+          <button class="btn sm wl-add" disabled=${!valid} onClick=${() => { add({ name, price: parseFloat(price) }); setName(''); setPrice(''); }}>Add</button>
         </div>
       <//>
-      ${WISH_IDEAS.some((w) => !have.has(w.name.toLowerCase())) && html`<${Group} header="Ideas" footer="Rough prices. Add one, then delete and re-add it with your own price if it’s different.">
-        ${WISH_IDEAS.filter((w) => !have.has(w.name.toLowerCase())).map((w) => html`<button class="row tap" key=${w.name} onClick=${() => add(w)}>
-          <span class="row-ic" style="background:var(--fill-2)">${w.emoji}</span>
-          <span class="row-main"><span class="row-title">${w.name}</span></span>
-          <span class="row-detail">${S.money(w.price, 0)}</span>
-          <span class="add-pill">${Icon.plus()}</span>
-        </button>`)}
-      <//>`}
+      ${WISH_IDEAS.some((w) => !have.has(w.name.toLowerCase())) && html`<section class="group"><h2 class="group-h">Ideas</h2>
+        <div class="wl-ideas">${WISH_IDEAS.filter((w) => !have.has(w.name.toLowerCase())).map((w) => html`<button key=${w.name} class="wl-idea" onClick=${() => add(w)}>
+          <span class="wl-idea-ic">${wishIcon(w.name)}</span><span>${w.name}</span><b>${S.money(w.price, 0)}</b></button>`)}</div>
+        <p class="group-f">Rough prices. Tap one to add it.</p></section>`}
     </div>`;
 }

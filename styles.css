@@ -3285,3 +3285,29 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .jr-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #5AC8FA, #A26BFF); box-shadow: 0 0 10px rgba(127, 140, 255, 0.55); transition: width .6s var(--spring); }
 .jr-sub { font-size: 13.5px; color: var(--text-2); }
 .jr-cheer { margin-top: 14px; }
+
+/* ---------- What it could buy, AI-native (v147): hero card with Renu's take, line icons, gradient bars, idea chips ---------- */
+.wl-hero { padding: 18px 16px 16px; text-align: center; margin-bottom: 6px; }
+.wl-k { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.wl-big { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 2px 0; }
+.wl-rate { font-size: 14px; color: #b9c4ff; }
+.wl-take { margin-top: 14px; padding-top: 12px; border-top: 0.5px solid rgba(255, 255, 255, 0.08); text-align: left; }
+.wl-take-k { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 650; color: #8fd3ff; }
+.wl-take-k .ic { width: 15px; height: 15px; }
+.wl-take p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--text); }
+.wl-sheet .wish-row .wl-bar i { background: linear-gradient(90deg, #5AC8FA, #A26BFF); }
+.wl-sheet .row-ic.ai-ic .ic { width: 19px; height: 19px; }
+.wl-ideas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wl-idea { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 12px; border-radius: 15px; text-align: left;
+  background: rgba(255, 255, 255, 0.05); border: 0.5px solid rgba(255, 255, 255, 0.1); }
+.wl-idea:active { background: rgba(255, 255, 255, 0.1); }
+.wl-idea-ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; margin-bottom: 4px; color: #b9c4ff; background: linear-gradient(135deg, rgba(90, 200, 250, 0.18), rgba(162, 107, 255, 0.18)); }
+.wl-idea-ic .ic { width: 16px; height: 16px; }
+.wl-idea span:not(.wl-idea-ic) { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.wl-idea b { font-size: 13px; font-weight: 500; color: var(--text-2); }
+.wl-add { background: rgba(255, 255, 255, 0.92); color: #0b0f17; }
+.wl-got .ic { width: 14px; height: 14px; vertical-align: -2px; }
+/* v147: the Profile Progress card is a plain card again (no Renu edge or aurora), with a calm grey icon */
+.prog-card .pc-ic { color: #AEB6C6; background: rgba(255, 255, 255, 0.06); }
+.prog-card .pc-day.today small { color: var(--text); }
+.prog-card .pc-day.today i:not(.has) { background: none; border: 0; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35); }
