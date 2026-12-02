@@ -179,7 +179,7 @@ function Progress({ s }) {
       <h2 class="group-h">Cravings</h2>
       <div class="card chart-card">
         ${cravSeries.length > 1 && html`<${Legend} series=${cravSeries} />`}
-        <${LineChart} keys=${keys} series=${cravSeries} yMin=${0} yMax=${10} yTicks=${[0, 5, 10]} unit="/10" height=${190} />
+        <${LineChart} keys=${keys} series=${cravSeries} ends=${cravSeries.length < 2} yMin=${0} yMax=${10} yTicks=${[0, 5, 10]} unit="/10" height=${190} />
         ${insight && html`<p class="insight">${insight}</p>`}
       </div>
     </section>`}

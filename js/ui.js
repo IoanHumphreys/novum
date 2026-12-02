@@ -313,11 +313,11 @@ function endLabels(series, lastIdx, x, y, top, bottom, gap = 13) {
 }
 // series: [{ name, color, values: (number|null)[] }], keys: dayKey[] aligned with values
 // labels: optional names for each point (e.g. weeks), used on the x axis and in the tip instead of the day's date
-export function LineChart({ series, keys, labels, tips = labels, yMin = 0, yMax = 10, yTicks = [0, 5, 10], yFmt = (v) => v, height = 180, unit = '', empty = 'No check-ins yet. Your trend will show up here.' }) {
+export function LineChart({ series, keys, labels, tips = labels, ends = true, yMin = 0, yMax = 10, yTicks = [0, 5, 10], yFmt = (v) => v, height = 180, unit = '', empty = 'No check-ins yet. Your trend will show up here.' }) {
   const ref = useRef();
   const w = useWidth(ref);
   const [hover, setHover] = useState(null);
-  const multi = series.length > 1;
+  const multi = series.length > 1 && ends; // names at the line ends (off when a legend is shown above instead)
   const longest = Math.max(...yTicks.map((t) => String(yFmt(t)).length));
   const P = { l: Math.max(30, 14 + longest * 7), r: multi ? 44 : 12, t: 12, b: 24 };
   const iw = Math.max(10, w - P.l - P.r), ih = height - P.t - P.b;
