@@ -337,13 +337,13 @@ function WorkoutCard({ s, m, a, i }) {
     markDone(m.id, i, { rid });
     toast('Saved to your routines in Fitness');
   };
-  return html`<div class="bot-wo">
+  return html`<div class="bot-wo ai-card">
     <div class="bwo-head"><span class="bwo-ic">${Icon.dumbbell()}</span>
       <div><b>${a.name}</b><small>${a.exercises.length} ${a.exercises.length === 1 ? 'exercise' : 'exercises'} · ${sets} sets</small></div></div>
     <ol class="bwo-list">${a.exercises.map((e, n) => html`<li key=${n}><span class="bwo-n">${n + 1}</span><span class="bwo-name">${nameOf(e.id)}</span><span class="bwo-sets">${e.sets} × ${repsText(e.reps) || '—'}</span></li>`)}</ol>
     <div class="bwo-btns">
-      ${saved ? html`<span class="bwo-saved">${Icon.check()} Saved</span>` : html`<button class="bwo-save" onClick=${save}>Save as routine</button>`}
-      <button class="bwo-start" disabled=${!!s.fitness.active} onClick=${() => { haptic(12); startWorkout(asRoutine()); }}>Start now</button>
+      ${saved ? html`<span class="bwo-saved">${Icon.check()} Saved</span>` : html`<button class="bwo-save" onClick=${save}>Save as Routine</button>`}
+      <button class="bwo-start" disabled=${!!s.fitness.active} onClick=${() => { haptic(12); startWorkout(asRoutine()); }}>Start Now</button>
     </div>
   </div>`;
 }

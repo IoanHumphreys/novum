@@ -3238,3 +3238,31 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .lw-p { background: rgba(255, 255, 255, 0.08); color: var(--text); border: 0.5px solid rgba(255, 255, 255, 0.14); min-height: 36px; padding: 0 14px; gap: 5px; }
 .lw-p.undo { color: var(--text-2); }
 .lw-p .ic { width: 15px; height: 15px; }
+
+/* ---------- Renu's widgets in chat, AI-native glass (v144): the workout card gets Renu's moving edge and aurora,
+   blue-violet icon and numbers, a glass Save and a soft white Start; action buttons are glass with a gradient icon ---------- */
+.bot-wo.ai-card { background: rgba(255, 255, 255, 0.05); -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%); }
+.bot-wo .bwo-ic { color: #b9c4ff; background: linear-gradient(135deg, rgba(90, 200, 250, 0.2), rgba(162, 107, 255, 0.2)); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
+.bot-wo .bwo-list li { border-top-color: rgba(255, 255, 255, 0.07); }
+.bot-wo .bwo-n { color: #dfe4ff; background: linear-gradient(135deg, rgba(90, 200, 250, 0.25), rgba(162, 107, 255, 0.25)); }
+.bot-wo .bwo-save { background: rgba(255, 255, 255, 0.08); color: var(--text); border: 0.5px solid rgba(255, 255, 255, 0.16); }
+.bot-wo .bwo-saved { color: #b9c4ff; }
+.bot-wo .bwo-start { background: rgba(255, 255, 255, 0.92); color: #0b0f17; }
+.bot-btn { background: rgba(255, 255, 255, 0.07); color: var(--text); border: 0.5px solid rgba(255, 255, 255, 0.14); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.bot-btn .bb-ic { color: #dfe4ff; background: linear-gradient(135deg, #3f8fe6, #8a5cff); }
+
+/* ---------- Growth rings garden (v144): inside an AI card; calm motion only ---------- */
+.rings-garden { background: transparent; }
+.rg-days { font-size: 26px; font-weight: 700; fill: #fff; letter-spacing: -0.02em; font-family: var(--font); }
+.rg-unit { font-size: 10.5px; fill: rgba(235, 238, 255, 0.6); font-family: var(--font); }
+.rg-next-t { font-size: 10px; fill: rgba(235, 238, 255, 0.5); font-family: var(--font); }
+.rg-orbit { transform-box: view-box; transform-origin: 180px 90px; animation: rgSpin 140s linear infinite; }
+@keyframes rgSpin { to { transform: rotate(360deg); } }
+.rg-light { animation: gGlow 4s ease-in-out infinite; }
+.rg-ring { animation: rgBreathe 7s ease-in-out infinite; }
+@keyframes rgBreathe { 50% { opacity: 0.35; } }
+.rg-next { transition: stroke-dasharray .8s var(--spring); filter: drop-shadow(0 0 4px rgba(127, 140, 255, 0.7)); }
+.rg-ripple { transform-box: view-box; transform-origin: 180px 90px; animation: rgRipple 2.4s ease-out infinite; }
+@keyframes rgRipple { from { transform: scale(0.9); opacity: 0.8; } to { transform: scale(1.35); opacity: 0; } }
+.garden-card.ai-card .gc-foot, .garden-big.ai-card + .garden-legend { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .rg-orbit, .rg-light, .rg-ring, .rg-ripple { animation: none; } }
