@@ -20,6 +20,7 @@ const openPlans = lazyOpen(() => import('./plans.js'), 'openPlans');
 const openLetters = lazyOpen(() => import('./letters.js'), 'openLetters');
 // The Sunday recap notification opens "Your week" (#recap); its code loads only then
 const openRecap = lazyOpen(() => import('./recap.js'), 'openRecap');
+const openNudges = lazyOpen(() => import('./fitness/nudges.js'), 'openNudges');
 import { WrappedHost } from './wrapped-card.js';
 import { Tour } from './tour.js';
 import { checkNewBadges } from './badges.js';
@@ -93,7 +94,9 @@ function App({ s }) {
   // #goals is the old Goals tab (habit reminders still link to it): goals now live in Fitness
   // #progress is the old Progress tab: it now opens from Profile
   const startProgress = location.hash === '#progress';
-  const initial = location.hash === '#reset' ? 'profile' : location.hash === '#goals' ? 'fitness' : location.hash === '#progress' ? 'profile' : location.hash.slice(1);
+  // #nudges (a nudge notification) opens Fitness with Nudges on top
+  const startNudges = location.hash === '#nudges';
+  const initial = location.hash === '#reset' ? 'profile' : location.hash === '#goals' || startNudges ? 'fitness' : location.hash === '#progress' ? 'profile' : location.hash.slice(1);
   const [tab, setTab] = useState(TABS.some((t) => t.id === initial) ? initial : 'home');
   useEffect(() => {
     if (initial === 'activity') { history.replaceState(null, '', '#home'); setTimeout(openActivity, 400); }
@@ -102,6 +105,7 @@ function App({ s }) {
     if (initial === 'letters') { history.replaceState(null, '', '#home'); setTimeout(openLetters, 400); }
     if (startProgress) { history.replaceState(null, '', '#profile'); setTimeout(openProgress, 400); }
     if (initial === 'recap') { history.replaceState(null, '', '#home'); setTimeout(openRecap, 400); }
+    if (startNudges) { history.replaceState(null, '', '#fitness'); setTimeout(openNudges, 400); }
   }, []);
   const scrolls = useRef({});
   const go = (t, { quiet } = {}) => {
@@ -132,6 +136,7 @@ function App({ s }) {
       if (h === 'recap') { setTab('home'); history.replaceState(null, '', '#home'); openRecap(); return; }
       if (h === 'progress') { setTab('profile'); history.replaceState(null, '', '#profile'); openProgress(); return; }
       if (h === 'goals') { setTab('fitness'); history.replaceState(null, '', '#fitness'); return; }
+      if (h === 'nudges') { setTab('fitness'); history.replaceState(null, '', '#fitness'); openNudges(); return; }
       if (TABS.some((t) => t.id === h)) setTab(h);
     };
     window.addEventListener('hashchange', on);

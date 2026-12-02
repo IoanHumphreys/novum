@@ -71,6 +71,13 @@ export function settingsPayload(s) {
     lastCheckin: Object.keys(s.checkins).filter((k) => s.checkins[k].mood).sort().pop() || null,
     habits: s.goals.filter((g) => g.type === 'habit').map((g) => ({ id: g.id, name: g.name, emoji: g.emoji, perWeek: g.perWeek || 7, remindAt: g.remindAt || '', ticks: (g.ticks || []).filter((k) => k >= since) })),
     peaks: cravingPeaks(s),
+    // Nudges (Fitness): name, times, days (Monday first, [] = every day) and the last 2 days' ticks, so a
+    // notification doesn't go out for one already ticked
+    nudges: (s.fitness.nudges || []).slice(0, 20).map((n) => ({ id: n.id, name: n.name, times: n.times || [], days: n.days || [],
+      ticks: Object.fromEntries(Object.entries(n.log || {}).filter(([k]) => k >= S.dayKey(S.addDays(new Date(), -1)))) })),
+    // Planned workout days: the morning reminder, skipped once you've trained that day
+    workouts: s.fitness.planAt ? { at: s.fitness.planAt, plan: s.fitness.routines.filter((r) => r.days?.length).slice(0, 10).map((r) => ({ name: r.name, days: r.days })),
+      trained: s.fitness.workouts.length ? S.dayKey(new Date(Math.max(...s.fitness.workouts.map((w) => w.start)))) : null } : null,
     // Tough days you planned for: only the date (never the name or your plan), for the reminders
     // Letters to future you: only when each unlocks (never what's in them)
     letters: (s.letters || []).filter((l) => !l.openedAt && l.unlock?.type !== 'sos').map((l) => ({ id: l.id, at: unlockAt(l, s) })).filter((l) => l.at && l.at > Date.now() - 3 * 864e5).slice(0, 20),

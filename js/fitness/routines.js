@@ -133,7 +133,7 @@ function RoutineEditor({ id, close }) {
   const save = () => {
     if (!ok) return;
     S.update((d) => {
-      const r = { id: id || S.uid(), name: name.trim().slice(0, 40), prog: orig?.prog, ex: ex.map(({ k, ...e }) => e) };
+      const r = { id: id || S.uid(), name: name.trim().slice(0, 40), prog: orig?.prog, ...(orig?.days?.length ? { days: orig.days } : {}), ex: ex.map(({ k, ...e }) => e) };
       if (id) d.fitness.routines = d.fitness.routines.map((x) => (x.id === id ? r : x));
       else d.fitness.routines.push(r);
     });

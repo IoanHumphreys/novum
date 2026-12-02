@@ -35,7 +35,10 @@ export const DEFAULT_PREFS = { milestones: true, checkin: true, checkinAt: '21:0
 //   workouts: [{ id, start, end, name, rid (routine id or null), note, ex: [{ x: exerciseId, note, sets: [{ kg, r, s (secs), w (warm-up), d (done), pb }] }] }]
 //   routines: [{ id, name, ex: [{ x, sets, reps }] }] · custom: your own exercises [{ id, n, m, s, eq, t, how }]
 //   active: the workout in progress (same shape as a workout, no end; restEnd = when the rest timer ends) · rest: rest timer in seconds
-export const defaultFitness = () => ({ workouts: [], routines: [], custom: [], active: null, rest: 90 });
+// routines: { id, name, prog, ex, days: [0-6, Monday first] (planned days, optional) }
+// nudges (v161): small daily things to tick off, { id, name, icon, times: ['HH:MM'], days: [0-6] ([] = every day), log: { 'YYYY-MM-DD': n } }
+// planAt: 'HH:MM' for the "workout planned today" notification, '' = off
+export const defaultFitness = () => ({ workouts: [], routines: [], custom: [], active: null, rest: 90, nudges: [], planAt: '08:00' });
 
 export const defaultBot = () => ({ v: 3, name: 'Renu', look: 'blue', bg: 'night', useData: true, agreedAt: 0, chat: [], history: [],
   // "Your coach": style sliders 0-4 (2 = middle), a preset id, focus areas, and things the coach remembers [{ id, text }]
