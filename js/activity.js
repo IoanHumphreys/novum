@@ -131,6 +131,10 @@ const KIND = {
   follow_accepted: { ic: 'check', c: '#30D158', f: 'requests' },
   sos: { ic: 'lifebuoy', c: '#64D2FF', f: 'buddies' },
   milestone: { ic: 'medal', c: '#FFB340', f: 'buddies' },
+  challenge_invite: { ic: 'star', c: '#A26BFF', f: 'buddies' },
+  challenge_accepted: { ic: 'check', c: '#30D158', f: 'buddies' },
+  challenge_tick: { ic: 'heart', c: '#5AC8FA', f: 'buddies' },
+  challenge_done: { ic: 'medal', c: '#FFB340', f: 'buddies' },
 };
 const isMoney = (x) => x.kind === 'milestone' && x.data?.emoji === '💷';
 function kindOf(x) {
@@ -150,6 +154,10 @@ function words(x) {
     case 'follow_accepted': return html`${n} accepted your follow request`;
     case 'sos': return html`${n} was having a craving and asked for support`;
     case 'milestone': return html`${n} hit <b class="act-hl">${x.data.label}</b> ${x.data.quit}`;
+    case 'challenge_invite': return html`${n} challenged you to stay quit together for <b class="act-hl">${x.data.days} days</b>`;
+    case 'challenge_accepted': return html`${n} accepted your <b class="act-hl">${x.data.days}-day</b> challenge`;
+    case 'challenge_tick': return html`${n} stayed quit today: day ${x.data.n} of ${x.data.days}`;
+    case 'challenge_done': return html`You and ${n} finished your <b class="act-hl">${x.data.days}-day</b> challenge`;
     default: return html`${n}`;
   }
 }

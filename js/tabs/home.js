@@ -12,6 +12,7 @@ const openLogger = lazyOpen(() => import('../fitness/logger.js'), 'openLogger');
 import { MILESTONES, healthFor, MOODS, MOOD_COLORS, WISH_IDEAS, SLOGAN, ADDICTIONS } from '../content.js';
 import { InstallBanner } from '../install.js';
 import { DataFullNote } from '../datafull.js';
+import { ChallengesCard, useChallenges, challengeScore, refreshChallenges } from '../challenges.js';
 import { BuddiesSection, refreshBuddies } from '../social.js';
 import { ActivityBell, refreshActivity } from '../activity.js';
 import { Avatar } from '../profile.js';
@@ -101,7 +102,9 @@ export function Home({ s, go }) {
   const nextMs = hasQuits ? MILESTONES.find((m) => m.days > bDays) : null;
   const msClose = nextMs && nextMs.days - bDays <= 3;
   const canBuy = s.wishlist.some((w) => w.price <= savedNow(s, now));
+  const chs = useChallenges();
   const cards = [
+    { k: 'challenges', score: challengeScore(chs), show: chs.length > 0, render: () => html`<${ChallengesCard} />` },
     { k: 'letter', score: letterReady ? 100 : 0, show: letterReady, render: () => html`<${LetterCard} s=${s} />` },
     { k: 'events', score: eventSoon ? 90 : 35, show: hasQuits && s.events.some((e) => !e.outcome), render: () => hasQuits && html`<${EventsCard} s=${s} />` },
     { k: 'milestones', score: msClose ? 80 : 20, show: hasQuits, render: () => hasQuits && html`<section class="group">
@@ -161,7 +164,7 @@ export function Home({ s, go }) {
   const [showAll, setShowAll] = useState(false);
 
   // Pull down to refresh: sync data, buddies and activity
-  const refresh = () => Promise.all([Promise.resolve(syncNow()).catch(() => {}), refreshBuddies(), refreshActivity()]);
+  const refresh = () => Promise.all([Promise.resolve(syncNow()).catch(() => {}), refreshBuddies(), refreshActivity(), refreshChallenges()]);
   return html`<${Page} title=${html`<span class="brand-mark"><img src="icons/icon-192-v5.png" alt="" width="28" height="28" /><span>Renuvia</span></span>`} brand eyebrow=${new Date(now).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
       sub=${SLOGAN} titleRight=${html`<${ActivityBell} />`} onRefresh=${refresh}>
     <p class="greet"><button class="greet-av" aria-label="Your profile" onClick=${() => go('profile')}><${Avatar} a=${s.social?.avatar} name=${firstName()} size=${36} /></button><span>${greet}${firstName() ? `, ${firstName()}` : ''}.</span></p>

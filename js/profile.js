@@ -10,6 +10,7 @@ import { refreshBuddies, useBuddies, openBuddies as openBuddiesSheet } from './s
 import { MyStatus, StatusTag, TogetherTag, openShareProfile } from './connect.js';
 import { BadgeShelf } from './badges.js';
 import { emojiIcon, lineIcon } from './goal-icons.js';
+import { openStartChallenge } from './challenges.js';
 const openCredits = lazyOpen(() => import('./credits.js'), 'openCredits');
 import { BuddyGarden, gardenOf } from './garden.js';
 import { Banner, openBannerPicker, PALETTES, DEFAULT_BANNER } from './banner.js';
@@ -318,7 +319,7 @@ function Person({ username, close, onChange }) {
         <div class="row-sub center">@${p.username} · <${Vis} pub=${p.public} />${r.followsMe === 'accepted' ? ' · Follows you' : ''}</div>
         <div class="ph-counts center"><span><b>${p.counts.followers}</b> followers</span><span><b>${p.counts.following}</b> following</span></div>
         ${(p.status || bud) && html`<div class="pp-tags"><${StatusTag} status=${p.status} now=${now} />${bud && html`<${TogetherTag} s=${me} buddy=${bud} now=${now} long />`}</div>`}
-        ${!r.blockedByMe && html`<div class="pp-actions">${p.canFollow !== false && followBtn}${buddyBtn}</div>`}
+        ${!r.blockedByMe && html`<div class="pp-actions">${p.canFollow !== false && followBtn}${buddyBtn}${r.buddy && html`<button class="btn btn-tinted sm" onClick=${() => { haptic(); openStartChallenge(p); }}>${lineIcon('star')} Start a Challenge</button>`}</div>`}
       </div>
       ${!r.blockedByMe && !p.private && p.bio && html`<${Bio} text=${p.bio} banner=${p.banner} className="pp-bio" />`}
       ${!r.blockedByMe && p.garden && html`<${BuddyGarden} g=${p.garden} person=${p} />`}
