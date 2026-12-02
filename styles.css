@@ -2896,8 +2896,8 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .bot-head .bot-pages { margin-top: 7px; }
 
 /* Home's title: the same RENUVIA wordmark as the foot of Profile (spaced capitals), scaled up (v121) */
-.large-title.brand { letter-spacing: 0.22em; font-size: 28px; font-weight: 700; }
-.nav-title.brand { letter-spacing: 0.3em; font-size: 15px; }
+.large-title.brand { letter-spacing: -0.01em; font-size: 24px; font-weight: 600; }
+.nav-title.brand { letter-spacing: 0; font-size: 16px; font-weight: 600; }
 
 /* ---------- Renu, v122: header stays put and is see-through (messages show behind it); status only while something's happening ---------- */
 .bot-head, .bot-head.away { background: none; transform: none; opacity: 1; pointer-events: auto; }
@@ -3116,3 +3116,9 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 /* Find People on Profile, AI-native (v133): Renu's moving edge and aurora, blue-violet icon */
 .ai-ic { display: grid; place-items: center; color: #b9c4ff; background: linear-gradient(135deg, rgba(90, 200, 250, 0.2), rgba(162, 107, 255, 0.2)); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
 .find-card.ai-card .row-title { font-weight: 650; }
+
+/* Home title (v134): the small sunrise logo beside "Renuvia" in a medium weight, like an app header */
+.brand-mark { display: inline-flex; align-items: center; gap: 10px; }
+.brand-mark img { width: 28px; height: 28px; border-radius: 8px; flex: none; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.1); }
+.nav-title .brand-mark { gap: 7px; }
+.nav-title .brand-mark img { width: 20px; height: 20px; border-radius: 6px; }
