@@ -1,7 +1,7 @@
 // Ways to connect with buddies: today's status, the "days quit together" streak, and a QR code / link
 // that adds you as a buddy (renuvia.app/#add=username).
-import { useState } from '../vendor/preact-htm.js';
-import qrcode from '../vendor/qrcode.js';
+import { useState, useEffect } from '../vendor/preact-htm.js';
+// The QR library (21 KB) loads only when a QR code is first shown
 import * as S from './store.js';
 import * as A from './api.js';
 import { html, haptic, openSheet, SheetBar, toast } from './ui.js';
@@ -67,7 +67,11 @@ export function TogetherTag({ s, buddy, now, long }) {
 
 /* ---------- QR code and add-me link ---------- */
 export const addLink = (username) => `https://renuvia.app/#add=${encodeURIComponent(username)}`;
+let qrcode = null;
 export function QrCode({ text, size = 220 }) {
+  const [, setReady] = useState(!!qrcode);
+  useEffect(() => { if (!qrcode) import('../vendor/qrcode.js').then((m) => { qrcode = m.default; setReady(true); }).catch(() => {}); }, []);
+  if (!qrcode) return html`<div class="qr" style=${`width:${size}px;height:${size}px`}></div>`;
   const q = qrcode(0, 'M');
   q.addData(text);
   q.make();

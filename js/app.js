@@ -11,13 +11,13 @@ import { startShareSync, stopShareSync, resetBuddies } from './social.js';
 import { startProfileSync, stopProfileSync } from './profile.js';
 import { Home } from './tabs/home.js';
 import { CheckIn } from './tabs/checkin.js';
-import { openProgress } from './tabs/progress.js';
-import { Profile } from './tabs/me.js';
-import { Bot, BotAvatar } from './tabs/bot.js';
+const openProgress = lazyOpen(() => import('./tabs/progress.js'), 'openProgress');
+// Profile and Renu load the first time they're opened (lighter start-up); Renu's face for the tab bar is in renu-core
+import { BotAvatar } from './renu-core.js';
 import { openActivity, resetActivity, reloadActivityCache, useActivity, ActivityPopup } from './activity.js';
-import { openSos } from './sos.js';
-import { openPlans } from './plans.js';
-import { openLetters } from './letters.js';
+const openSos = lazyOpen(() => import('./sos.js'), 'openSos');
+const openPlans = lazyOpen(() => import('./plans.js'), 'openPlans');
+const openLetters = lazyOpen(() => import('./letters.js'), 'openLetters');
 // The Sunday recap notification opens "Your week" (#recap); its code loads only then
 const openRecap = lazyOpen(() => import('./recap.js'), 'openRecap');
 import { WrappedHost } from './wrapped-card.js';
@@ -35,6 +35,8 @@ const splash = () => html`<div class="boot">RENUVIA</div>`;
 const AuthScreen = lazy(() => import('./onboarding.js'), 'AuthScreen', splash);
 const DayZero = lazy(() => import('./onboarding.js'), 'DayZero', splash);
 // The Fitness tab (and its exercise library) loads the first time it's opened
+const Profile = lazy(() => import('./tabs/me.js'), 'Profile', () => html`<div class="page"><div class="lt"><h1 class="large-title">Profile</h1></div></div>`);
+const Bot = lazy(() => import('./tabs/bot.js'), 'Bot', () => html`<div class="bot-page"></div>`);
 const Fitness = lazy(() => import('./tabs/fitness.js'), 'Fitness', () => html`<div class="page"><div class="lt"><h1 class="large-title">Fitness</h1></div></div>`);
 const openLogger = lazyOpen(() => import('./fitness/logger.js'), 'openLogger');
 // Cardio (v80-v81, since removed) kept a recording in progress on the phone: clear any left behind

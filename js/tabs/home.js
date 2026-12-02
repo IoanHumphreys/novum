@@ -4,7 +4,8 @@ import { useState, useEffect } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
 import { GoalIcon, lineIcon } from '../goal-icons.js';
 import { html, haptic, useNow, Icon, Ring, openSheet, SheetBar, Page, Segmented, Group, Legend, lazyOpen, Empty } from '../ui.js';
-import { openProgress } from './progress.js';
+// Screens opened from Home load the first time they're used (lighter start-up)
+const openProgress = lazyOpen(() => import('./progress.js'), 'openProgress');
 // The workout logger loads only when a workout is started from Home
 const startWorkout = lazyOpen(() => import('../fitness/logger.js'), 'startWorkout');
 const openLogger = lazyOpen(() => import('../fitness/logger.js'), 'openLogger');
@@ -16,9 +17,10 @@ import { ActivityBell, refreshActivity } from '../activity.js';
 import { Avatar } from '../profile.js';
 import { syncNow } from '../sync.js';
 import { DAY, pad2, NEW_YEAR, fmtLeft, RING_LABEL, ringLeft, milestoneInfo, firstName, stageInfo, typeText, toggleTick, MoodFace, QuitIcon, AreaIcon } from '../shared.js';
-import { openNewYear } from './goals.js';
+const openNewYear = lazyOpen(() => import('./goals.js'), 'openNewYear');
 import { openAddQuit, openQuitEditor, openTimeline, openSlip } from '../quits.js';
-import { openSos, openReasons } from '../sos.js';
+const openSos = lazyOpen(() => import('../sos.js'), 'openSos');
+const openReasons = lazyOpen(() => import('../sos.js'), 'openReasons');
 import { TipCard, FutureYou, reclaimed, hm, openTimeSheet } from '../future.js';
 import { LetterCard } from '../letters.js';
 import { EventsCard, openPlans } from '../plans.js';

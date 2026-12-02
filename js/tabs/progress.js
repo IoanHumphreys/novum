@@ -10,7 +10,7 @@ import { WrappedCard } from '../wrapped-card.js';
 import { iconFor } from '../goal-icons.js';
 import { QuitIcon } from '../shared.js';
 import { closeAllSheets } from '../ui.js';
-import { renuOpen } from './bot.js';
+import { renuOpen } from '../renu-core.js';
 
 /* ============ RENU'S TAKE ============ */
 // Two short lines on how the last 30 days went, worked out on the phone from your own numbers (no AI, nothing sent)

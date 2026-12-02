@@ -8,7 +8,7 @@ import { EXERCISES, exById, history, nextRoutine } from '../fitness/data.js';
 import { startWorkout, openLogger, Elapsed } from '../fitness/logger.js';
 import { openLibrary } from '../fitness/library.js';
 import { openRoutines, openProgrammes, openRoutineEditor } from '../fitness/routines.js';
-import { renuOpen } from './bot.js';
+import { renuOpen } from '../renu-core.js';
 import { openWeek, openHistory } from '../fitness/history.js';
 import { Tile, weekData, ago, plural } from '../fitness/parts.js';
 const openFitnessProgress = lazyOpen(() => import('../fitness/progress.js'), 'openFitnessProgress');
