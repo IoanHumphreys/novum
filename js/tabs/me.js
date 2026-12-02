@@ -106,8 +106,8 @@ export function Profile({ s }) {
     <section class="group"><${ProgressCard} s=${s} /></section>
     <section class="group"><${BadgeShelf} earned=${earnedBadges(s, now)} mine s=${s} /></section>
     <section class="group">
-      <button class="card find-card tap" onClick=${() => openPeople('discover')}>
-        <span class="row-ic tinted find-ic" style=${`--c:${TINT.social}`}>${Icon.search()}</span>
+      <button class="card ai-card find-card tap" onClick=${() => openPeople('discover')}>
+        <span class="row-ic find-ic ai-ic">${Icon.search()}</span>
         <span class="row-main"><span class="row-title">Find people</span><span class="row-sub">Search or browse public profiles</span></span>
         <span class="row-chev">${Icon.chevron()}</span>
       </button>

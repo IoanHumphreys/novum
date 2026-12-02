@@ -40,8 +40,19 @@ const MY_REACTIONS = ['❤️', '👍', '😂', '🙌', '🔥', '🤔'];
 
 // alive: the face moves on its own (blinks, glances left and right). Thinking: eyes look up to the side and the
 // smile becomes a small "o", wherever the avatar is shown.
-export function BotAvatar({ look, size = 72, thinking = false, alive = false }) {
+// Renu's face for each personality role (the Personality cards): focused coach, big-smile friend, calm mentor, cheering
+const INK = '#0b1020';
+const FACES = {
+  coach: html`<path d="M11.5 13l5 1.2M28.5 13l-5 1.2" stroke=${INK} stroke-width="1.8" stroke-linecap="round" /><ellipse cx="14.5" cy="18.5" rx="2.3" ry="2.6" fill=${INK} /><ellipse cx="25.5" cy="18.5" rx="2.3" ry="2.6" fill=${INK} /><path d="M15 26q5 2 10 0" stroke=${INK} stroke-width="2.2" fill="none" stroke-linecap="round" />`,
+  friend: html`<ellipse cx="14.5" cy="18" rx="2.4" ry="3.2" fill=${INK} /><ellipse cx="25.5" cy="18" rx="2.4" ry="3.2" fill=${INK} /><path d="M13 24.5q7 6.5 14 0" stroke=${INK} stroke-width="2.2" fill="none" stroke-linecap="round" />`,
+  mentor: html`<path d="M11.8 18.6q2.7-2.6 5.4 0M22.8 18.6q2.7-2.6 5.4 0" stroke=${INK} stroke-width="2" fill="none" stroke-linecap="round" /><path d="M15.5 26q4.5 2.8 9 0" stroke=${INK} stroke-width="2.2" fill="none" stroke-linecap="round" />`,
+  cheer: html`<ellipse cx="14.5" cy="17" rx="2.4" ry="3.2" fill=${INK} /><ellipse cx="25.5" cy="17" rx="2.4" ry="3.2" fill=${INK} /><path d="M14 23.5h12q-.8 6.5-6 6.5t-6-6.5z" fill=${INK} />`,
+};
+export function BotAvatar({ look, size = 72, thinking = false, alive = false, face = '' }) {
   const l = lookOf(look);
+  if (face && FACES[face] && !thinking) {
+    return html`<span class="bot-av" style=${`--a:${l.a};--b:${l.b};--c:${l.c};--size:${size}px`} aria-hidden="true"><svg viewBox="0 0 40 40">${FACES[face]}</svg></span>`;
+  }
   return html`<span class="bot-av ${thinking ? 'thinking' : ''} ${alive ? 'alive' : ''}" style=${`--a:${l.a};--b:${l.b};--c:${l.c};--size:${size}px`} aria-hidden="true">
     <svg viewBox="0 0 40 40">
       <g class="bv-eyes"><ellipse class="bv-eye" cx="14.5" cy="18" rx="2.4" ry="3.2" fill="#0b1020" /><ellipse class="bv-eye" cx="25.5" cy="18" rx="2.4" ry="3.2" fill="#0b1020" /></g>
@@ -203,7 +214,7 @@ async function askAgain(id, onState, again = false) {
     let failed = null;
     let dropped = false;
     await A.stream('/bot/stream', { reqId: id, messages: list.map((m) => ({ role: m.role, text: m.text })), context: s.bot.useData ? contextFor(s, Date.now(), await fitData().catch(() => null)) : '', botName: s.bot.name, library: await libraryText(),
-      style: s.bot.style, focus: s.bot.focus || [], memory: (s.bot.memory || []).map((m) => m.text), learn: s.bot.learn !== false,
+      role: s.bot.role || '', touches: s.bot.touches || [], focus: s.bot.focus || [], memory: (s.bot.memory || []).map((m) => m.text), learn: s.bot.learn !== false,
       summary: s.bot.summary?.text || '', ...(roll ? { rollBefore: roll.text.slice(0, 80) } : {}), ...(tidy ? { tidy: autos.map((m) => m.text) } : {}) }, (l) => {
       if (l.t === 'd') { live += l.x; onState({ live }); }
       else if (l.t === 'reset') { live = ''; onState({ live }); }
@@ -477,37 +488,53 @@ const Smile = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke=
 const Moon = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>`;
 
 /* ---------- settings ---------- */
-// "Your coach": how the coach looks, how it talks (presets and four sliders, with an example reply), what it focuses on,
-// and things it remembers. Saved in your own data and sent with each message.
-const STYLE0 = { tone: 2, length: 2, energy: 2, push: 2 };
-const SLIDERS = [
-  { k: 'tone', a: 'Gentle', b: 'Direct' },
-  { k: 'length', a: 'Short', b: 'Detailed' },
-  { k: 'energy', a: 'Calm', b: 'Upbeat' },
-  { k: 'push', a: 'Supportive', b: 'Challenging' },
+// Personality: who Renu is (one role card) and up to two touches, then focus, things it remembers, look and background.
+// Only the ids are saved and sent; the server holds the words for each, so nobody can type in a personality.
+export const ROLES = [
+  { id: 'coach', l: 'Coach', d: 'Practical, next steps' },
+  { id: 'friend', l: 'Friend', d: 'Warm and on your side' },
+  { id: 'mentor', l: 'Mentor', d: 'Calm, big-picture' },
+  { id: 'cheer', l: 'Cheerleader', d: 'Upbeat, celebrates wins' },
 ];
-const PRESETS = [
-  { id: 'coach', l: 'Coach', style: { tone: 3, length: 2, energy: 3, push: 3 } },
-  { id: 'friend', l: 'Friend', style: { tone: 1, length: 1, energy: 3, push: 1 } },
-  { id: 'calm', l: 'Calm guide', style: { tone: 0, length: 2, energy: 0, push: 0 } },
-  { id: 'straight', l: 'Straight talker', style: { tone: 4, length: 0, energy: 2, push: 3 } },
+const TOUCHES = [
+  { id: 'funny', l: 'Funny', d: 'Light, kind humour', icon: () => Smile() },
+  { id: 'short', l: 'Short Answers', d: 'A few sentences', icon: () => Lines() },
+  { id: 'tough', l: 'Tough Love', d: 'Holds you to your goals', icon: () => Icon.medal() },
+  { id: 'science', l: 'Science-Backed', d: 'The why behind the advice', icon: () => Flask() },
 ];
+const MAX_TOUCHES = 2;
+const Lines = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 8h14M5 12h9M5 16h6"/></svg>`;
+const Flask = () => html`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5h5M10.5 3.5v5.5L5.5 18a2 2 0 0 0 1.8 2.8h9.4a2 2 0 0 0 1.8-2.8l-5-9V3.5"/><path d="M8 15h8"/></svg>`;
 const FOCUS = [{ id: 'quitting', l: 'Quitting' }, { id: 'fitness', l: 'Fitness' }, { id: 'sleep', l: 'Sleep' }, { id: 'mood', l: 'Mood' }, { id: 'money', l: 'Money' }];
-// A short sample of how the coach would answer "I'm craving", so the sliders' effect is easy to see
-function exampleReply(st) {
-  const first = st.tone >= 3 ? 'Breathe. Ten slow breaths, right now.' : st.tone <= 1 ? 'No pressure. Maybe try a few slow breaths and see how you feel?' : 'Let’s ride this out. Try ten slow breaths.';
-  const why = st.length >= 3 ? ' Cravings usually peak within a few minutes, so slowing down gives this one time to pass.' : '';
-  const push = st.push >= 3 ? ' Then a five-minute walk.' : st.push <= 1 ? ' I’m here if it gets hard.' : '';
-  const lift = st.energy >= 3 ? ' You’ve got this!' : st.energy <= 1 ? '' : ' You can do this.';
-  return st.length === 0 ? first : `${first}${why}${push}${lift}`;
+// A short sample of how Renu would answer "I'm craving" with this mix, so the effect is easy to see
+function exampleReply(role, touches) {
+  const has = (t) => touches.includes(t);
+  const first = { coach: 'Right, let’s handle this. Ten slow breaths, then a glass of water.', friend: 'Ah, I get it, these are rough. Let’s breathe through it together.', mentor: 'This feeling is a wave. Breathe slowly and watch it rise and fall.', cheer: 'You’ve beaten every one so far, and you’ll beat this one too! Ten slow breaths.' }[role] || 'Let’s ride this out. Try ten slow breaths.';
+  if (has('short')) return first;
+  const why = has('science') ? ' Cravings usually peak within a few minutes, so slowing down gives this one time to pass.' : '';
+  const push = has('tough') ? ' You made a promise to yourself. Keep it.' : '';
+  const fun = has('funny') ? ' Your lungs are already writing you a thank-you note.' : '';
+  return `${first}${why}${push}${fun}`;
 }
 
-// The Personality page, shown in Renu's tab when you pick "Personality" under its name (Renu's name itself is fixed)
+// The Personality sheet, opened by tapping Renu's face (with its pencil) or the island (Renu's name itself is fixed)
+export function openPersonality() { haptic(); openSheet((close) => html`<${PersonalitySheet} close=${close} />`, { tall: true }); }
+function PersonalitySheet({ close }) {
+  const [s, setS] = useState(S.getState());
+  useEffect(() => S.subscribe(setS), []);
+  return html`<${SheetBar} title="Personality" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
+    <div class="sheet-body bot-psheet"><${Personality} s=${s} /></div>`;
+}
 function Personality({ s }) {
   const [memText, setMemText] = useState('');
   const b = s.bot;
-  const style = { ...STYLE0, ...(b.style || {}) };
+  const touches = b.touches || [];
   const set = (patch) => { haptic(6); S.update((d) => Object.assign(d.bot, patch)); };
+  const toggleTouch = (id) => {
+    const on = touches.includes(id);
+    if (!on && touches.length >= MAX_TOUCHES) { toast(`Pick up to ${MAX_TOUCHES}. Turn one off first.`); return; }
+    set({ touches: on ? touches.filter((x) => x !== id) : [...touches, id] });
+  };
   const addMemory = () => {
     const t = memText.trim().slice(0, 120);
     if (!t) return;
@@ -515,20 +542,23 @@ function Personality({ s }) {
     setMemText('');
   };
   return html`<div class="bot-personality">
-      <${Group} header="Talk to me like a…" footer="A quick start. It sets the sliders below, which you can still fine-tune.">
-        <div class="chip-row pad-chips coach-presets">${PRESETS.map((p) => html`<button key=${p.id} class="chip big ${b.preset === p.id ? 'on' : ''}" style="--c:#3B9BFF"
-          onClick=${() => set({ preset: b.preset === p.id ? '' : p.id, style: b.preset === p.id ? { ...STYLE0 } : { ...p.style } })}>${p.l}</button>`)}</div>
-      </${Group}>
-
-      <${Group} header="Coaching style" footer="Safety and accuracy always come first, whatever the style.">
-        <div class="pad coach-sliders">
-          ${SLIDERS.map((x) => { const v = style[x.k]; return html`<div class="coach-slider" key=${x.k}>
-            <div class="coach-ends"><span class=${v < 2 ? 'on' : ''}>${x.a}</span><span class=${v > 2 ? 'on' : ''}>${x.b}</span></div>
-            <input type="range" min="0" max="4" step="1" value=${v} aria-label=${`${x.a} to ${x.b}`} style=${`--c:#3B9BFF;--p:${v * 25}%`}
-              onInput=${(e) => { const n = +e.target.value; if (n !== v) { haptic(4); S.update((d) => { d.bot.style = { ...STYLE0, ...d.bot.style, [x.k]: n }; d.bot.preset = ''; }); } }} />
-          </div>`; })}
-          <div class="coach-example"><${BotAvatar} look=${b.look} size=${26} /><p>${exampleReply(style)}</p></div>
+      <section class="group">
+        <h2 class="group-h">Who ${b.name} is</h2>
+        <div class="role-grid" role="radiogroup" aria-label=${`Who ${b.name} is`}>
+          ${ROLES.map((r) => { const on = b.role === r.id; return html`<button key=${r.id} class="role-card ${on ? 'on' : ''}" role="radio" aria-checked=${on}
+            onClick=${() => set({ role: on ? '' : r.id })}>
+            <${BotAvatar} look=${b.look} size=${46} face=${r.id} />
+            <b>${r.l}</b><small>${r.d}</small>
+            ${on && html`<span class="role-tick">${Icon.check()}</span>`}
+          </button>`; })}
         </div>
+        <p class="group-f">Pick one, or none for ${b.name}’s usual self.</p>
+      </section>
+
+      <${Group} header="Touches" footer=${`Up to ${MAX_TOUCHES}. Safety and accuracy always come first, whatever you pick.`}>
+        ${TOUCHES.map((t) => html`<${Row} key=${t.id} icon=${t.icon()} tint="#AEB6C6" title=${t.l} sub=${t.d}>
+          <${Toggle} on=${touches.includes(t.id)} onChange=${() => toggleTouch(t.id)} label=${t.l} /></${Row}>`)}
+        <div class="pad coach-example"><${BotAvatar} look=${b.look} size=${26} face=${b.role || ''} /><p>${exampleReply(b.role, touches)}</p></div>
       </${Group}>
 
       <${Group} header="Focus on" footer=${`${b.name}’s ideas and suggestions lean towards these.`}>
@@ -616,7 +646,7 @@ const STARTS = [
 ];
 function Welcome({ s, name, onAsk }) {
   const first = A.getSession()?.user?.firstName;
-  const top = [...s.quits].sort((a, b) => S.quitElapsed(b) - S.quitElapsed(a))[0];
+  const top = s.quits[0]; // the first quit in their list
   const days = top ? Math.floor(S.quitElapsed(top) / DAY) : null;
   const checked = !!s.checkins[S.dayKey()]?.mood;
   const weekFrom = S.weekStart(new Date()).getTime();
@@ -625,7 +655,7 @@ function Welcome({ s, name, onAsk }) {
     <h2>Hi${first ? ` ${first}` : ''}</h2>
     <p>I’m ${name}. Ask me anything about cravings, training, sleep or habits.</p>
     <div class="bot-today">
-      ${top && html`<div><b>${days}</b><small>${days === 1 ? 'day' : 'days'} ${top.label} free</small></div>`}
+      ${top && html`<div><b>${days}</b><small>${days === 1 ? 'Day' : 'Days'} ${top.label} Free</small></div>`}
       <div><b class=${checked ? 'ok' : ''}>${checked ? 'Done' : 'Not yet'}</b><small>Check-in today</small></div>
       <div><b>${wos}</b><small>${wos === 1 ? 'workout' : 'workouts'} this week</small></div>
     </div>
@@ -737,17 +767,17 @@ export function Bot({ s }) {
   const lastMsg = b.chat[b.chat.length - 1];
   const sugs = !st.thinking && !blocked && b.agreedAt && lastMsg?.role === 'bot' && lastMsg.sug?.length ? lastMsg.sug : [];
 
-  // Under Renu's name: pick the page, Chat or Personality (tapping Renu's face opens Personality too)
+  // Under Renu's name: Chat or History. Tapping Renu's face (it has a pencil) or the island opens the Personality sheet
   const canPick = !blocked && !!b.agreedAt;
   const show = (p) => { if (p === page) return; haptic(); setPage(p); window.scrollTo(0, 0); };
   const head = html`<header class="bot-head">
-    <span class="bot-aura float ${st.thinking ? 'busy' : ''}" role=${canPick ? 'button' : undefined} tabindex=${canPick ? 0 : undefined} aria-label=${canPick ? `Customise ${b.name}'s personality` : undefined} onClick=${() => canPick && show('personality')}><${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} alive />${canPick && html`<span class="bot-face-edit" aria-hidden="true">${Icon.pencil()}</span>`}</span>
-    <div class="bot-who island ${st.thinking ? 'busy' : ''} ${canPick ? 'tappable' : ''}" key=${status} role=${canPick ? 'button' : undefined} tabindex=${canPick ? 0 : undefined} onClick=${() => canPick && show('personality')}>
+    <span class="bot-aura float ${st.thinking ? 'busy' : ''}" role=${canPick ? 'button' : undefined} tabindex=${canPick ? 0 : undefined} aria-label=${canPick ? `Customise ${b.name}'s personality` : undefined} onClick=${() => canPick && openPersonality()}><${BotAvatar} look=${b.look} size=${64} thinking=${st.thinking} alive />${canPick && html`<span class="bot-face-edit" aria-hidden="true">${Icon.pencil()}</span>`}</span>
+    <div class="bot-who island ${st.thinking ? 'busy' : ''} ${canPick ? 'tappable' : ''}" key=${status} role=${canPick ? 'button' : undefined} tabindex=${canPick ? 0 : undefined} onClick=${() => canPick && openPersonality()}>
       <div class="bot-name">${b.name}</div>
       ${status && html`<div class="bot-status ${st.thinking ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status"><i class="island-dot" aria-hidden="true"></i>${status}</div>`}
     </div>
     ${canPick && html`<div class="bot-pages" role="tablist" aria-label=${`${b.name} pages`}>
-      ${[['chat', 'Chat'], ['history', 'History'], ['personality', 'Personality']].map(([id, l]) => html`<button key=${id} role="tab" aria-selected=${page === id} class=${page === id ? 'on' : ''} onClick=${() => show(id)}>${l}</button>`)}
+      ${[['chat', 'Chat'], ['history', 'History']].map(([id, l]) => html`<button key=${id} role="tab" aria-selected=${page === id} class=${page === id ? 'on' : ''} onClick=${() => show(id)}>${l}</button>`)}
     </div>`}
   </header>`;
 
@@ -772,8 +802,6 @@ export function Bot({ s }) {
     </div>`;
   } else if (page === 'history') {
     body = html`<${History} s=${s} onBack=${() => show('chat')} />`;
-  } else if (page === 'personality') {
-    body = html`<${Personality} s=${s} />`;
   } else {
     const lastId = b.chat[b.chat.length - 1]?.id;
     const lastMineId = [...b.chat].reverse().find((m) => m.role === 'me')?.id;

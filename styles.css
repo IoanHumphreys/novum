@@ -3082,3 +3082,37 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
   background: rgba(38, 42, 52, 0.92); border: 0.5px solid rgba(255, 255, 255, 0.16); color: var(--text); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .bot-face-edit .ic { width: 13px; height: 13px; }
+
+/* ---------- Renu's welcome, smaller and narrower in the middle (v133) ---------- */
+.bot-welcome { max-width: 320px; margin: 0 auto; }
+.bot-welcome h2 { font-size: 24px; margin: 2px 0 2px; }
+.bot-welcome > p { font-size: 14px; max-width: 260px; margin-bottom: 14px; }
+.bot-today { border-radius: 15px; margin-bottom: 10px; }
+.bot-today > div { padding: 9px 6px; }
+.bot-today b { font-size: 17px; }
+.bot-today small { font-size: 10.5px; }
+.bot-starts { gap: 8px; }
+.bot-start { padding: 11px 12px; border-radius: 15px; }
+.bot-start .bs-ic { width: 32px; height: 32px; border-radius: 10px; margin-bottom: 8px; }
+.bot-start .bs-ic .ic { width: 17px; height: 17px; }
+.bot-start b { font-size: 14px; }
+.bot-start small { font-size: 11.5px; }
+
+/* ---------- Personality sheet with role cards (v133) ---------- */
+.bot-psheet .bot-personality { animation: none; }
+.bot-psheet .group:first-child { margin-top: 6px; }
+.role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.role-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 16px 10px 14px; border-radius: 18px;
+  background: var(--card); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08); text-align: center; transition: transform .2s var(--bounce), background .2s, box-shadow .2s; }
+.role-card:active { transform: scale(0.97); }
+.role-card .bot-av { margin-bottom: 8px; }
+.role-card b { font-size: 15px; }
+.role-card small { font-size: 12.5px; color: var(--text-2); line-height: 1.3; }
+.role-card.on { background: color-mix(in srgb, #3B9BFF 12%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, #3B9BFF 55%, transparent); }
+.role-tick { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #3B9BFF; color: #fff; }
+.role-tick .ic { width: 13px; height: 13px; }
+.bot-psheet .coach-example { margin: 4px 12px 12px; }
+
+/* Find People on Profile, AI-native (v133): Renu's moving edge and aurora, blue-violet icon */
+.ai-ic { display: grid; place-items: center; color: #b9c4ff; background: linear-gradient(135deg, rgba(90, 200, 250, 0.2), rgba(162, 107, 255, 0.2)); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
+.find-card.ai-card .row-title { font-weight: 650; }

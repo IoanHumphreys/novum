@@ -39,7 +39,19 @@ export const defaultFitness = () => ({ workouts: [], routines: [], custom: [], a
 
 export const defaultBot = () => ({ v: 3, name: 'Renu', look: 'blue', bg: 'night', useData: true, agreedAt: 0, chat: [], history: [],
   // "Your coach": style sliders 0-4 (2 = middle), a preset id, focus areas, and things the coach remembers [{ id, text }]
-  style: { tone: 2, length: 2, energy: 2, push: 2 }, preset: '', focus: [], memory: [], learn: true });
+  style: { tone: 2, length: 2, energy: 2, push: 2 }, preset: '', focus: [], memory: [], learn: true,
+  // Personality cards (v133): one role id ('' = Renu's usual self) and up to two touch ids
+  role: '', touches: [] });
+// Before v133 you picked a preset and four sliders: carry that over to the cards once (v: 4)
+const ROLE_OF_PRESET = { coach: 'coach', friend: 'friend', calm: 'mentor', straight: 'coach' };
+function withCards(b) {
+  if (b.v >= 4) return b;
+  const st = b.style || {};
+  const touches = [];
+  if (b.preset === 'straight' || st.push >= 4) touches.push('tough');
+  if (st.length <= 0) touches.push('short');
+  return { ...b, v: 4, role: ROLE_OF_PRESET[b.preset] || '', touches: touches.slice(0, 2) };
+}
 
 export function defaultState() {
   return {
@@ -118,7 +130,7 @@ export function migrate(s) {
     notifyPrefs: { ...DEFAULT_PREFS, ...(s.notifyPrefs || {}), ...pickPrefs(s.notify) },
     fitness: { ...defaultFitness(), ...(s.fitness || {}) },
     // The coach is always called Renu (it was Bot, then Nova; for a while you could rename it, but not any more)
-    bot: { ...defaultBot(), ...(s.bot || {}), name: 'Renu' },
+    bot: withCards({ ...defaultBot(), ...(s.bot || {}), name: 'Renu' }),
   };
 }
 const pickPrefs = (n) => (n ? Object.fromEntries(Object.keys(DEFAULT_PREFS).filter((k) => k in n).map((k) => [k, n[k]])) : {});
