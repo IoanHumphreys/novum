@@ -151,7 +151,7 @@ function Plans({ close }) {
 }
 
 // Stripe's customer portal: change card, switch plan, see invoices, cancel. flow goes straight to one step:
-// 'card' (update the card), 'cancel' (monthly plans get a half-price offer first, once), 'yearly' (switch to yearly)
+// 'card' (update the card), 'cancel' (Stripe's cancel page; no offer to stay), 'yearly' (switch to yearly)
 export async function openManage(flow) {
   haptic();
   try { const r = await A.call('POST', '/billing/portal', typeof flow === 'string' ? { flow } : {}); location.href = r.url; }

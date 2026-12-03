@@ -30,7 +30,7 @@ function Terms({ close }) {
       <h3>Renewing and cancelling</h3>
       <ul>
         <li>Your plan starts as soon as you pay and renews automatically each month or year until you cancel. We’ll email you before a yearly plan renews.</li>
-        <li>Cancel any time in Profile → Subscription → Cancel Plan. The first time you cancel a monthly plan, we may offer you next month at half price to stay; it’s up to you. You keep your plan until the end of the period you’ve paid for, and it won’t renew after that.</li>
+        <li>Cancel any time in Profile → Subscription → Cancel Plan. You keep your plan until the end of the period you’ve paid for, and it won’t renew after that.</li>
         <li>If a payment fails, Stripe will try again for a few days and you keep access meanwhile. If it still fails, your plan ends.</li>
         <li>When a plan or trial ends, your data stays in your account. SOS, crisis numbers, downloading your data and deleting your account always work, paid or not.</li>
       </ul>
