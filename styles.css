@@ -1491,10 +1491,20 @@ input:autofill { background: transparent; }
 @keyframes fadeIn { from { opacity: 0; } }
 
 /* ---------- admin: health check ---------- */
-.ah-status { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-lg); margin-bottom: 10px; }
-.ah-status.ok { background: rgba(48, 209, 88, 0.12); border: 0.5px solid rgba(48, 209, 88, 0.3); }
-.ah-status.warn { background: rgba(255, 159, 10, 0.12); border: 0.5px solid rgba(255, 159, 10, 0.35); }
-.ah-status .ah-ic { font-size: 24px; }
+.ah-status { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-lg); margin-bottom: 10px; background: var(--card); }
+.ah-status .ah-ic { font-size: 24px; color: var(--text-2); }
+.ah-status.warn .ah-ic { color: #ffb340; }
+
+/* ---------- admin: the summary screen (status, four numbers, then rows that open each part) ---------- */
+.admin .group { margin-top: 22px; }
+.admin-status { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border-radius: var(--r-lg); text-align: left; color: inherit; }
+.admin-status .row-sub { line-height: 1.4; }
+.admin-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #30d158; }
+.admin-status.warn .admin-dot { background: #ff9f0a; }
+.admin .admin-tiles { margin-top: 10px; }
+.admin-hero { display: flex; flex-direction: column; padding: 18px; border-radius: var(--r-lg); }
+.admin-hero b { font-size: 36px; font-weight: 800; letter-spacing: -0.02em; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+.admin-page .group:first-child { margin-top: 0; }
 .ah-status b { display: block; font-size: 16px; }
 .ah-status .row-main > span { font-size: 13.5px; color: var(--text-2); line-height: 1.4; }
 .ah-push { margin-top: 10px; }
@@ -1896,12 +1906,29 @@ input:autofill { background: transparent; }
 .bill-trial-go { display: inline-flex; align-items: center; gap: 2px; color: #b9c4ff; font-size: 14px; font-weight: 600; flex: none; }
 .bill-trial-go .ic { width: 15px; height: 15px; }
 
-.bill-alert { color: #ffb340; margin-bottom: 12px; }
+.bill-trial-main { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; color: inherit; }
+.bill-trial .btn { flex: none; }
+
+.bill-alert { color: #ffb340; margin-bottom: 12px; border-radius: 18px; }
+.bill-alert p { margin: 0 0 10px; }
+
+/* Top-up: one tap to 100 more messages */
+.bill-topup { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; margin-bottom: 14px; border-radius: 18px; text-align: left; color: inherit; }
+.bill-topup-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 255, 255, .08); }
+.bill-topup-ic svg, .bill-topup-ic .ic { width: 18px; height: 18px; color: #b9c4ff; }
+.bill-topup-p { flex: none; font-size: 16px; font-variant-numeric: tabular-nums; }
+
+/* Monthly to yearly: Home (until Not Now) and Subscription */
+.bill-yearly { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; margin-bottom: 14px; border-radius: 18px; }
+.bill-yearly-b { display: flex; align-items: center; gap: 14px; }
+.bill-cancel { display: flex; justify-content: center; margin: 18px 0 2px; }
+.bill-cancel .link { color: var(--text-2); }
 .bill-locked { padding: calc(14px + var(--sat, 0px)) 16px calc(24px + var(--sab, 0px)); max-width: 560px; margin: 0 auto; }
 .bill-locked .bill-hero { padding-bottom: 22px; }
 .bill-locked .bill-cta { margin: 0 0 8px; }
 .bill-locked .group { margin-top: 26px; }
-.bot-upsell { display: block; margin: 4px auto 10px; }
+.bot-upsells { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 10px; }
+.bot-upsell { display: block; margin: 0; }
 .bot-note.warn { color: #ffb340; }
 
 /* ---------- admin: Renu's spend today ---------- */

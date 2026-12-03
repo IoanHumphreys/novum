@@ -46,7 +46,8 @@ export function meterText(b) {
   if (!b?.renu) return '';
   const r = b.renu;
   if (b.state === 'trial') return `${r.used} of ${r.allowance} trial messages`;
-  return r.left === 0 && r.freesAt ? `All ${r.allowance} used · more from ${day(r.freesAt)}` : `${r.used} of ${r.allowance} ${b.interval === 'year' ? 'in the last 30 days' : 'this month'}`;
+  if (r.left === 0 && r.freesAt) return `All ${r.allowance} used · more from ${day(r.freesAt)}`;
+  return `${r.used} of ${r.allowance} ${b.interval === 'year' ? 'in the last 30 days' : 'this month'}${r.extra ? ` (${r.extra} from top-ups)` : ''}`;
 }
 export function Meter({ b }) {
   if (!b?.renu?.allowance) return null;
@@ -149,11 +150,19 @@ function Plans({ close }) {
     </div>`;
 }
 
-// Stripe's customer portal: change card, switch plan, see invoices, cancel
-export async function openManage() {
+// Stripe's customer portal: change card, switch plan, see invoices, cancel. flow goes straight to one step:
+// 'card' (update the card), 'cancel' (monthly plans get a half-price offer first, once), 'yearly' (switch to yearly)
+export async function openManage(flow) {
   haptic();
-  try { const r = await A.call('POST', '/billing/portal', {}); location.href = r.url; }
+  try { const r = await A.call('POST', '/billing/portal', typeof flow === 'string' ? { flow } : {}); location.href = r.url; }
   catch (e) { toast(e.message || 'Couldn’t open your subscription. Try again.'); }
+}
+// A Renu top-up: 100 more messages for £1.99, paid once on Stripe's page (paid plans only)
+export const TOPUP_PRICE = '£1.99';
+export async function buyTopup() {
+  haptic();
+  try { const r = await A.call('POST', '/billing/topup', {}); location.href = r.url; }
+  catch (e) { if (e.data?.plans) openPricing(); else toast(e.message || 'Couldn’t open payment. Try again.'); }
 }
 
 /* ---------- Profile: Subscription ---------- */
@@ -178,28 +187,86 @@ function Subscription({ close }) {
     ${bar}
     <div class="sheet-body bill-sub-sheet">
       <${RenuHero} title=${title} sub=${sub} compact size=${56} />
-      ${b.pastDue && html`<div class="card pad bill-alert">Your last payment didn’t go through. Update your card in Manage Subscription to keep your plan.</div>`}
+      ${b.pastDue && html`<div class="card pad bill-alert"><p>Your last payment didn’t go through. Update your card to keep your plan.</p>
+        <button class="btn btn-tinted sm" onClick=${() => openManage('card')}>Update Card</button></div>`}
+      ${b.yearlyOffer && html`<${YearlyOffer} b=${b} />`}
       ${b.renu?.allowance > 0 && html`<div class="card glass pad bill-meter-card"><${Meter} b=${b} />
         <p class="tiny muted">${b.state === 'trial' ? 'Your trial includes 25 messages with Renu.' : `${b.interval === 'year' ? `Up to ${b.renu.allowance} in any 30 days on yearly` : 'A fresh allowance each time your plan renews'}. Up to ${b.renu.dailyMax || 40} a day; builds and letters count as one each.`}</p></div>`}
+      ${b.topup && html`<button class="card glass bill-topup tap" onClick=${buyTopup}>
+        <span class="bill-topup-ic">${lineIcon('sparkles')}</span>
+        <span class="row-main"><span class="row-title">100 more Renu messages</span><span class="row-sub">On top of your plan, for 30 days. Paid once, nothing renews.</span></span>
+        <b class="bill-topup-p">${TOPUP_PRICE}</b></button>`}
       ${b.state === 'active'
-        ? html`<button class="btn block bill-glass-btn" onClick=${openManage}>Manage Subscription</button>
-            <p class="tiny muted center">Change your card or plan, see receipts, or cancel. Cancelling keeps your plan until ${b.until ? day(b.until) : 'the end of the period'}.</p>`
+        ? html`<button class="btn block bill-glass-btn" onClick=${() => openManage()}>Manage Subscription</button>
+            <p class="tiny muted center">Change your card or plan and see receipts.</p>
+            ${!b.cancelAtPeriodEnd && html`<div class="bill-cancel"><button class="link sm" onClick=${() => openManage('cancel')}>Cancel Plan</button></div>
+              <p class="tiny muted center">You keep your plan until ${b.until ? day(b.until) : 'the end of the period'}.</p>`}`
         : html`<button class="btn bill-cta block big" onClick=${() => { close(); setTimeout(openPricing, 350); }}>Choose a Plan</button>`}
     </div>`;
 }
 
-/* ---------- Home: the trial countdown ---------- */
+/* ---------- switching monthly to yearly (offered after two paid months) ---------- */
+function YearlyOffer({ b, onClose }) {
+  const saved = PRICES[b.plan]?.saved;
+  if (!saved) return null;
+  return html`<div class="card glass bill-yearly">
+    <span class="row-main"><span class="row-title">Switch to yearly, save ${saved}</span>
+      <span class="row-sub">${b.planName} for ${PRICES[b.plan].year} a year instead of ${PRICES[b.plan].month} a month. Stripe credits what’s left of this month.</span></span>
+    <div class="bill-yearly-b">
+      <button class="btn btn-tinted sm" onClick=${() => openManage('yearly')}>Switch to Yearly</button>
+      ${onClose && html`<button class="link sm" onClick=${onClose}>Not Now</button>`}
+    </div>
+  </div>`;
+}
+
+/* ---------- Home: the trial, a card problem, or the yearly offer ---------- */
+const YEARLY_SEEN = 'renuvia.yearlyOffer';
 export function TrialCard() {
   const b = useBilling();
-  if (!billingOn() || b?.state !== 'trial') return null;
+  const [hidden, setHidden] = useState(() => { try { return !!localStorage.getItem(YEARLY_SEEN); } catch { return false; } });
+  if (!billingOn() || !b) return null;
+  if (b.state === 'active' && b.pastDue) {
+    return html`<div class="card ai-card bill-trial soon">
+      <span class="row-main"><span class="row-title">Your last payment didn’t go through</span><span class="row-sub">Update your card to keep your plan.</span></span>
+      <button class="btn btn-tinted sm" onClick=${() => openManage('card')}>Update Card</button>
+    </div>`;
+  }
+  if (b.state === 'active' && b.yearlyOffer && !hidden) {
+    // Shown on Home until they switch or tap Not Now (it stays in Subscription after that)
+    return html`<${YearlyOffer} b=${b} onClose=${() => { haptic(6); try { localStorage.setItem(YEARLY_SEEN, '1'); } catch { /* blocked */ } setHidden(true); }} />`;
+  }
+  if (b.state !== 'trial') return null;
   const left = daysLeft(b.until);
-  const soon = left <= 2; // day 5 onwards: say so clearly
-  return html`<button class=${`card ai-card bill-trial tap ${soon ? 'soon' : ''}`} onClick=${openPricing}>
-    <${DaysRing} left=${left} soon=${soon} />
-    <span class="row-main"><span class="row-title">${left === 0 ? 'Free trial ends today' : `${daysWord(left)} left in your trial`}</span>
-      <span class="row-sub">${soon ? 'Choose a plan to keep everything going.' : meterText(b)}</span></span>
-    <span class="bill-trial-go">Plans ${Icon.chevron()}</span>
-  </button>`;
+  const soon = left <= 2; // day 5 onwards: say so clearly, with what they've done so far
+  const fresh = left >= 6; // the first two days: show what Renu can do
+  const line = soon ? trialRecap(b) || 'Choose a plan to keep everything going.'
+    : fresh ? 'Try asking Renu to build you a workout or talk you through a craving.' : meterText(b);
+  return html`<div class=${`card ai-card bill-trial ${soon ? 'soon' : ''}`}>
+    <button class="bill-trial-main tap" onClick=${fresh ? () => { haptic(); location.hash = '#bot'; } : openPricing}>
+      <${DaysRing} left=${left} soon=${soon} />
+      <span class="row-main"><span class="row-title">${left === 0 ? 'Free trial ends today' : `${daysWord(left)} left in your trial`}</span>
+        <span class="row-sub">${line}</span></span>
+      <span class="bill-trial-go">${fresh ? 'Try Renu' : 'Plans'} ${Icon.chevron()}</span>
+    </button>
+  </div>`;
+}
+// "In your trial: 4 check-ins, 3 cravings beaten, 2 workouts, 12 chats with Renu" (what they'd keep going with)
+export function trialRecap(b, s = S.getState()) {
+  const from = b.until - 7 * 864e5;
+  const fromDay = new Date(from).toISOString().slice(0, 10);
+  const n = {
+    checkins: Object.keys(s.checkins || {}).filter((k) => k >= fromDay).length,
+    cravings: (s.cravings || []).filter((c) => c.t >= from && c.beaten).length,
+    workouts: (s.fitness?.workouts || []).filter((w) => (w.end || w.start) >= from).length,
+    renu: b.renu?.used || 0,
+  };
+  const parts = [
+    n.checkins && `${n.checkins} check-in${n.checkins === 1 ? '' : 's'}`,
+    n.cravings && `${n.cravings} craving${n.cravings === 1 ? '' : 's'} beaten`,
+    n.workouts && `${n.workouts} workout${n.workouts === 1 ? '' : 's'}`,
+    n.renu && `${n.renu} chat${n.renu === 1 ? '' : 's'} with Renu`,
+  ].filter(Boolean);
+  return parts.length ? `So far: ${parts.join(', ')}.` : '';
 }
 
 /* ---------- when the trial has ended with no plan ---------- */

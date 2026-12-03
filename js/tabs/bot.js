@@ -11,7 +11,7 @@ import { openSos } from '../sos.js';
 import { openEvent } from '../plans.js';
 import { GoalIcon } from '../goal-icons.js';
 import { LOOKS, BGS, lookOf, bgOf, BotAvatar, renuOpen, bgStyle } from '../renu-core.js';
-import { billingOn, checkRenuWarnings, useBilling, meterText, openPricing } from '../billing.js';
+import { billingOn, checkRenuWarnings, useBilling, meterText, openPricing, buyTopup, TOPUP_PRICE } from '../billing.js';
 export { LOOKS, BGS, BotAvatar, renuOpen, bgStyle };
 // Craving mode loads the first time it's opened
 const openCravingMode = () => import('./craving.js').then((m) => m.openCravingMode()).catch(() => toast('Couldn’t open craving mode. Check your connection.'));
@@ -227,7 +227,7 @@ async function askAgain(id, onState, again = false) {
     });
     if (r.reaction) haptic(10);
     noteLeft(r.left);
-    onState({ thinking: false, live: '', error: '', upsell: false, left: r.left });
+    onState({ thinking: false, live: '', error: '', upsell: false, topup: false, left: r.left });
     // Paid plans: refresh the meter, and a heads-up at 80% and 95% of the month's messages
     if (billingOn()) checkRenuWarnings();
   } catch (e) {
@@ -246,7 +246,8 @@ async function askAgain(id, onState, again = false) {
     S.update((d) => { const mine = d.bot.chat.find((m) => m.id === id); if (mine) mine.failed = true; });
     // Trial over, or this month's messages used: say so, with a way to choose a plan (not a dead end)
     const upsell = !!(e.data?.paywall || (e.data?.allowance && (e.data.plan === 'trial' || e.data.plan === 'base')));
-    onState({ thinking: false, live: '', error: e.message, upsell });
+    // On a paid plan with the messages used: 100 more for £1.99 straight away (no plan change needed)
+    onState({ thinking: false, live: '', error: e.message, upsell, topup: !!e.data?.topup });
   } finally { busy = false; if (current?.id === id) current = null; }
 }
 // Stop: tell the server to stop writing (it stops paying for the rest), then let go of the reply
@@ -833,7 +834,10 @@ export function Bot({ s }) {
         ? html`<div class="bot-text live" aria-live="polite"><${Rich} text=${st.live} /></div>`
         : html`<div class="bot-typing" aria-label="Typing"><i></i><i></i><i></i></div>`}</div></div>`}
       ${st.error && html`<p class="bot-err">${st.error}</p>`}
-      ${st.error && st.upsell && html`<button class="btn btn-tinted bot-upsell" onClick=${openPricing}>${bill?.state === 'active' ? 'See Renuvia Plus' : 'See Plans'}</button>`}
+      ${st.error && (st.upsell || st.topup) && html`<div class="bot-upsells">
+        ${st.topup && html`<button class="btn btn-tinted bot-upsell" onClick=${buyTopup}>Get 100 More · ${TOPUP_PRICE}</button>`}
+        ${st.upsell && html`<button class=${`btn ${st.topup ? 'bill-glass-btn' : 'btn-tinted'} bot-upsell`} onClick=${openPricing}>${bill?.state === 'active' ? 'See Renuvia Plus' : 'See Plans'}</button>`}
+      </div>`}
       ${billingOn()
         ? bill?.renu?.allowance > 0 && html`<p class=${`bot-note ${bill.renu.used / bill.renu.allowance >= 0.8 ? 'warn' : ''}`}>${meterText(bill)}</p>`
         : st.left != null && st.left <= 5 && html`<p class="bot-note">${st.left ? `${st.left} ${st.left === 1 ? 'message' : 'messages'} left today` : 'That’s today’s messages used. Renu’s back tomorrow.'}</p>`}

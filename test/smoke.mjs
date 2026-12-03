@@ -47,7 +47,39 @@ const state = {
     { id: 'm2', role: 'bot', text: 'Here you go:', t: now - 50000, acts: [{ type: 'save_routine', name: 'Leg day', exercises: [{ id: 'squat', sets: 3, reps: '8-10' }] }] }],
     history: [{ id: 'h1', start: now - 2 * DAY, end: now - 2 * DAY, title: 'Sleep tips', chat: [{ id: 'a', role: 'me', text: 'Sleep tips?', t: now - 2 * DAY }] }] },
 };
-const session = { token: 'smoke', user: { id: 'smoke1', username: 'smoke', firstName: 'Sam', isAdmin: true } };
+const session = { token: 'smoke', user: { id: 'smoke1', username: 'smoke', firstName: 'Sam', isAdmin: true, access: 'trial' } };
+
+/* ---------- a pretend server for the paid-plan and Admin screens (everything else stays offline) ---------- */
+// window.__plan switches /billing/status from a trial to a paid plan part-way through
+const billing = {
+  trial: { on: true, state: 'trial', plan: 'trial', planName: 'Free trial', until: now + 3 * DAY, renu: { used: 6, allowance: 25, left: 19, extra: 0, dailyMax: 40, today: 2 } },
+  active: { on: true, state: 'active', plan: 'base', planName: 'Renuvia', interval: 'month', until: now + 20 * DAY, cancelAtPeriodEnd: false, pastDue: false, yearlyOffer: true,
+    topup: { messages: 100, price: 199 }, renu: { used: 120, allowance: 300, extra: 100, left: 180, window: 30, dailyMax: 40, today: 4 } },
+};
+const health = { active: { day: 3, week: 7, month: 9 }, issues: [], push: { days: [0, 1, 2, 3, 4, 5, 6].map((i) => ({ day: key(now - i * DAY), ok: 4, failed: 0, gone: 0 })), ok: 28, failed: 0, gone: 0, rate: 1, tracked: true },
+  storage: { cap: 400000, largest: [{ username: 'smoke', chars: 12000, pct: 3 }], near: 0 }, startup: { day: 0, total: 0, list: [] }, devices: { total: 4, people: 3 } };
+const renu = { tracked: true, today: { spent: 0.42, cap: 10, limit: 40 }, perReply: 0.012, people: 3, cacheShare: 0.7,
+  total: { cost: 1.2, replies: 100, input: 1000, cached: 500000, written: 200000, output: 40000, reused: 0 },
+  days: [0, 1, 2, 3, 4, 5, 6].map((i) => ({ day: key(now - i * DAY), replies: 10, cost: 0.1 })), votes: { up: 5, down: 1, reasons: { unhelpful: 1, wrong: 0, long: 0, style: 0 } } };
+const api = {
+  '/admin/overview': { health, renu, users: [{ id: 'smoke1', username: 'smoke', name: 'Sam Smoke', email: 's@example.com', createdAt: now - 40 * DAY, lastSeen: now, sessions: 1, buddies: 2, devices: 1 }],
+    maxUsers: 50, emailCodes: true, turnstile: true, errorsToday: 1, errors: [{ at: now - 3600e3, side: 'app', place: 'home', message: 'Test error' }],
+    versions: [{ version: 'renuvia-v172', n: 1, people: 1, startup: 0, last: now - 3600e3, top: 'Test error' }], reports: [], backups: [{ id: 'b1', at: now - 2 * DAY, bytes: 50000, rows: 900 }],
+    mail: [{ at: now - 3600e3, event: 'delivered', to: 's***@example.com', subject: 'Your code' }], tester: true },
+  '/admin/money': { paying: 2, mrr: 1015, plans: { base_month: 1, base_year: 1 }, pastDue: 0, ending: 0, left30: 0, churn: 0,
+    trials: { running: 3, ended: 4, converted: 2, rate: 0.5 }, renu: { perPayer: 0.8, perMessage: 0.012, total: 1.2, messages: 100 }, topups: { n: 1, pence: 199 }, billingOn: false, testers: ['smoke'] },
+};
+const mockFetch = `(() => {
+  const real = window.fetch;
+  const API = ${JSON.stringify(api)}, BILL = ${JSON.stringify(billing)};
+  window.fetch = (u, o) => {
+    const url = String(u && u.url || u);
+    let path = ''; try { path = new URL(url, location.href).pathname; } catch {}
+    const body = path === '/billing/status' ? BILL[window.__plan || 'trial'] : API[path];
+    if (url.includes('api.renuvia.app') && body) return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    return real(u, o);
+  };
+})();`;
 
 /* ---------- drive Chrome over the DevTools protocol ---------- */
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rs'));
@@ -77,6 +109,8 @@ const step = async (name, fn, expect) => {
     const ok = await fn();
     await sleep(900);
     await snap(name);
+    // SHOTS=folder: a screenshot of each screen
+    if (process.env.SHOTS) { const r = await send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(process.env.SHOTS, name.replace(/[^a-z0-9]+/gi, '-') + '.png'), Buffer.from(r.data, 'base64')); }
     const seen = expect ? await ev(`!!document.querySelector(${JSON.stringify(expect)})`) : true;
     if (ok === false || !seen) problems.push(`${name}: didn't open${expect ? ` (no ${expect})` : ''}`);
     else console.log('  ok', name);
@@ -100,7 +134,8 @@ const run = async () => {
   };
   await send('Runtime.enable'); await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: `if (!sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.setItem('novum.session', ${JSON.stringify(JSON.stringify(session))}); localStorage.setItem('novum.v1:smoke1', ${JSON.stringify(JSON.stringify(state))}); }` });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: mockFetch });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('renuOffer', new Date().toLocaleDateString('en-GB', { timeZone: 'Europe/London' })); if (!sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.setItem('novum.session', ${JSON.stringify(JSON.stringify(session))}); localStorage.setItem('novum.v1:smoke1', ${JSON.stringify(JSON.stringify(state))}); }` });
   await send('Page.navigate', { url: `http://localhost:${PORT}/#home` });
   await sleep(4000);
 
@@ -118,6 +153,22 @@ const run = async () => {
   await step('Profile', () => ev(`location.hash = '#profile'`), '.jr-card');
   await step('Profile Progress', () => click('.prog-card'), '.prog-sheet'); await closeSheets();
   await step('Your journey', () => click('.jr-card'), '.sheet'); await closeSheets();
+
+  // Paid plans (with the pretend server): the trial card, the plans, Subscription on a trial and on a paid plan
+  const closeTop = async () => { await ev(`(() => { const b = [...document.querySelectorAll('.sheet-bar button')].filter((e) => e.textContent.includes('Done')).pop(); if (b) b.click(); })()`); await sleep(600); };
+  await step('Trial card', () => ev(`location.hash = '#home'`), '.bill-trial');
+  await step('Plans', () => click('.bill-trial-main'), '.bill-plans'); await closeSheets();
+  await step('Subscription (trial)', async () => { await ev(`location.hash = '#profile'`); await sleep(700); return click('.row', 'Subscription'); }, '.bill-sub-sheet'); await closeSheets();
+  await ev('window.__plan = "active"');
+  await step('Subscription (paid)', () => click('.row', 'Subscription'), '.bill-topup'); 
+  await step('Yearly offer', async () => true, '.bill-yearly'); await closeSheets();
+  // Admin: the summary, then each part on its own screen
+  await step('Admin', () => click('.row', 'Admin'), '.admin-status');
+  for (const [row, sel] of [['Money', '.admin-hero'], ['Renu', '.ru-bars'], ['Accounts', '.sheet .row'], ['Reports', '.sheet'], ['Errors', '.sheet .row'], ['Emails', '.sheet .row'], ['Backups', '.sheet .row'], ['Refund calculator', '.refund-form']]) {
+    await step(`Admin: ${row}`, () => click('.admin .row', row), sel); await closeTop();
+  }
+  await step('Admin: Health', () => click('.admin-status'), '.ah-status'); await closeTop();
+  await step('Admin: start test again', () => click('.admin .row', 'Start my billing test again'), '.confirm-text'); await closeSheets();
 };
 
 const timer = setTimeout(() => { problems.push('timed out'); finish(); }, 120000);

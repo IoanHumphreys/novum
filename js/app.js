@@ -38,6 +38,18 @@ async function afterPayment() {
   }
   toast('Your payment went through, but your plan is taking a moment. Pull down on Home to refresh.', { ms: 8000 });
 }
+// The top-up's messages appear once Stripe has told the server (usually a second or two)
+async function afterTopup() {
+  toast('Payment received. Adding your messages…');
+  const m = await import('./billing.js');
+  const before = (await m.loadBilling())?.renu?.extra || 0;
+  for (let i = 0; i < 8; i++) {
+    await new Promise((r) => setTimeout(r, 2000));
+    const b = await m.loadBilling();
+    if ((b?.renu?.extra || 0) > before || (b?.renu?.left || 0) > 0) { toast('100 more messages added. Thank you.'); return; }
+  }
+  toast('Your payment went through. The messages can take a minute to appear.', { ms: 8000 });
+}
 import { WrappedHost } from './wrapped-card.js';
 import { Tour } from './tour.js';
 import { checkNewBadges } from './badges.js';
@@ -126,6 +138,8 @@ function App({ s }) {
     // #pricing (the trial-ending email) opens the plan picker; #billing=cancelled (back from Stripe without paying) just tidies up
     if (initial === 'pricing') { history.replaceState(null, '', '#home'); setTimeout(openPricing, 400); }
     if (initial === 'billing=cancelled') history.replaceState(null, '', '#home');
+    // Back from paying for a top-up: Stripe tells the server a moment later, so check a few times
+    if (initial === 'billing=topup') { history.replaceState(null, '', '#bot'); setTab('bot'); afterTopup(); }
     // Just logged in with a password found in a data breach elsewhere: suggest changing it
     if (A.takeBreachNote()) setTimeout(openBreachWarning, 900);
     // Nudges ticked with Done on a notification while the app was closed
