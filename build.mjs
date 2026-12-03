@@ -25,13 +25,21 @@ function previousRelease() {
     const current = ver(fs.readFileSync('sw.js', 'utf8'));
     for (const h of execSync('git log --format=%H -n 40 -- sw.js', { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean)) {
       const t = execSync(`git show ${h}:sw.js`, { encoding: 'utf8' });
-      if (ver(t) !== current) return new Set((t.match(/'dist\/[^']+'/g) || []).map((x) => x.slice(1, -1)));
+      if (ver(t) !== current) return { commit: h, files: new Set((t.match(/'dist\/[^']+'/g) || []).map((x) => x.slice(1, -1))) };
     }
   } catch { /* no git history: keep nothing extra */ }
-  return new Set();
+  return { commit: '', files: new Set() };
 }
-const keep = previousRelease();
+const prev = previousRelease();
+const keep = prev.files;
 for (const f of fs.existsSync(OUT) ? fs.readdirSync(OUT) : []) if (!keep.has(`${OUT}/${f}`)) fs.rmSync(path.join(OUT, f), { force: true });
+// Put back any of the previous release's files that are missing (an earlier build, run before sw.js's VERSION was
+// bumped, treats the release before that as "previous" and deletes the current live files). Taken from git as committed.
+fs.mkdirSync(OUT, { recursive: true });
+for (const f of keep) {
+  if (fs.existsSync(f) || !prev.commit) continue;
+  try { fs.writeFileSync(f, execSync(`git show ${prev.commit}:${f}`, { maxBuffer: 64 * 1024 * 1024 })); } catch { /* not in git: nothing to restore */ }
+}
 
 // The release name (sw.js VERSION), shown at the bottom of Profile. Files keep content-based names, so an update only
 // downloads the files that changed. (v99-v103 put the release name in every file, renaming all of them each time, which
