@@ -1812,6 +1812,14 @@ input:autofill { background: transparent; }
 .fx-up-plan, .nudge-add-t { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-weight: 500; }
 .fx-up-plan .ic, .nudge-add-t .ic { width: 16px; height: 16px; }
 
+/* ---------- admin: Renu's spend today ---------- */
+.ru-today { margin-bottom: 10px; }
+.ru-today-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--text-2); margin-bottom: 8px; }
+.ru-today-h b { color: var(--text); font-size: 17px; }
+.ru-today-bar { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; margin-bottom: 8px; }
+.ru-today-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.ru-today.warn .ru-today-bar i { background: #ff9f0a; }
+
 /* ---------- breached password warning ---------- */
 .breach { text-align: center; padding-top: 28px; }
 .breach-ic { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--fill); color: var(--text); margin-bottom: 14px; }

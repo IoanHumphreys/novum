@@ -97,6 +97,11 @@ export function RenuUsage({ r }) {
   const v = r.votes;
   const rated = v.up + v.down;
   return html`<${Group} header="Renu (7 days)" footer=${`Estimated at Claude Opus 5.5’s list prices. “From cache” is chat Renu had already read, at a small fraction of the price. ${r.total.reused ? `${r.total.reused} retr${r.total.reused === 1 ? 'y' : 'ies'} after a dropped connection got the saved reply for free.` : ''}`}>
+    ${r.today && html`<div class=${`card pad ru-today ${r.today.spent >= r.today.cap * 0.8 ? 'warn' : ''}`}>
+      <div class="ru-today-h"><span>Today’s spend</span><b>${usd(r.today.spent)} of $${r.today.cap}</b></div>
+      <div class="ru-today-bar"><i style=${`width:${Math.min(100, (r.today.spent / r.today.cap) * 100)}%`}></i></div>
+      <span class="tile-u">${r.today.spent >= r.today.cap ? 'Limit reached: Renu is resting until midnight UTC.' : `Renu rests for everyone at $${r.today.cap} (RENU_DAILY_USD). Each person can send ${r.today.limit} a day.`}</span>
+    </div>`}
     <div class="tiles admin-tiles">
       <div class="tile"><span class="tile-k">Cost</span><b>${usd(r.total.cost)}</b><span class="tile-u">${usd(r.perReply)} a reply</span></div>
       <div class="tile"><span class="tile-k">Replies</span><b>${r.total.replies}</b><span class="tile-u">from ${r.people} ${r.people === 1 ? 'person' : 'people'}</span></div>

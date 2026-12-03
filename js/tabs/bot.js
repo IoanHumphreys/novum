@@ -103,6 +103,13 @@ export function contextFor(s, now = Date.now(), fit = null) {
 }
 
 
+/* ---------- messages left today ---------- */
+// The server says how many messages are left after each reply. Kept for the day on this phone, so the
+// "N left today" line (from 5 down) is there when Renu opens again, not only after a reply.
+const LEFT_KEY = 'renuvia.renuLeft';
+function noteLeft(n) { try { if (Number.isFinite(n)) localStorage.setItem(LEFT_KEY, JSON.stringify({ day: S.dayKey(), n })); } catch { /* blocked */ } }
+function leftToday() { try { const v = JSON.parse(localStorage.getItem(LEFT_KEY) || 'null'); return v && v.day === S.dayKey() && Number.isFinite(v.n) ? v.n : null; } catch { return null; } }
+
 /* ---------- chat history ---------- */
 // After 10 minutes with no messages, Renu starts a new, empty chat and the old one goes into History
 // (s.bot.history, newest first). An old chat can be opened and carried on: it becomes the chat again.
@@ -218,6 +225,7 @@ async function askAgain(id, onState, again = false) {
       d.bot.chat = d.bot.chat.slice(-KEEP);
     });
     if (r.reaction) haptic(10);
+    noteLeft(r.left);
     onState({ thinking: false, live: '', error: '', left: r.left });
   } catch (e) {
     // Stopped: keep what Renu had written so far, marked as stopped
@@ -703,7 +711,7 @@ function History({ s, onBack }) {
 
 export function Bot({ s }) {
   const b = s.bot;
-  const [st, setSt] = useState({ thinking: busy, error: '', left: null });
+  const [st, setSt] = useState(() => ({ thinking: busy, error: '', left: leftToday() }));
   // "Set it up with Renu" (Nudges) opens the chat with the start of a message ready to finish
   const [text, setText] = useState(() => { try { const d = sessionStorage.getItem('renuDraft') || ''; sessionStorage.removeItem('renuDraft'); return d; } catch { return ''; } });
   const { kb, vb } = useKeyboard();
@@ -819,7 +827,7 @@ export function Bot({ s }) {
         ? html`<div class="bot-text live" aria-live="polite"><${Rich} text=${st.live} /></div>`
         : html`<div class="bot-typing" aria-label="Typing"><i></i><i></i><i></i></div>`}</div></div>`}
       ${st.error && html`<p class="bot-err">${st.error}</p>`}
-      ${st.left != null && st.left <= 10 && html`<p class="bot-note">${st.left} ${st.left === 1 ? 'message' : 'messages'} left today</p>`}
+      ${st.left != null && st.left <= 5 && html`<p class="bot-note">${st.left ? `${st.left} ${st.left === 1 ? 'message' : 'messages'} left today` : 'That’s today’s messages used. Renu’s back tomorrow.'}</p>`}
       <div ref=${end} class="bot-end ${sugs.length ? 'with-sugs' : ''}"></div>
     </div>`;
   }
