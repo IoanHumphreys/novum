@@ -19,26 +19,34 @@ const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 // Keep the previous release's files for one more release. A phone still running it (the update arrives
 // while the app is open) can then still load the screens it hasn't opened yet, instead of finding them gone.
 // The previous release is the newest commit whose sw.js has a different VERSION (so rebuilding is repeatable).
-function previousRelease() {
+// Keeps the last TWO releases, not one: a release that only went to preview (never live) would otherwise be "previous"
+// and the live release's files would be dropped (happened with v164, Dec 2026). For each, the newest commit with it.
+function previousRelease(count = 2) {
+  const out = [];
   try {
     const ver = (t) => (t.match(/const VERSION = '([^']+)'/) || [])[1];
-    const current = ver(fs.readFileSync('sw.js', 'utf8'));
-    for (const h of execSync('git log --format=%H -n 40 -- sw.js', { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean)) {
+    const seen = new Set([ver(fs.readFileSync('sw.js', 'utf8'))]);
+    for (const h of execSync('git log --format=%H -n 80 -- sw.js', { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean)) {
       const t = execSync(`git show ${h}:sw.js`, { encoding: 'utf8' });
-      if (ver(t) !== current) return { commit: h, files: new Set((t.match(/'dist\/[^']+'/g) || []).map((x) => x.slice(1, -1))) };
+      const v = ver(t);
+      if (seen.has(v)) continue;
+      seen.add(v);
+      out.push({ commit: h, files: (t.match(/'dist\/[^']+'/g) || []).map((x) => x.slice(1, -1)) });
+      if (out.length === count) break;
     }
   } catch { /* no git history: keep nothing extra */ }
-  return { commit: '', files: new Set() };
+  return out;
 }
-const prev = previousRelease();
-const keep = prev.files;
+const prevs = previousRelease();
+const keep = new Set(prevs.flatMap((p) => p.files));
+const commitOf = (f) => prevs.find((p) => p.files.includes(f))?.commit;
 for (const f of fs.existsSync(OUT) ? fs.readdirSync(OUT) : []) if (!keep.has(`${OUT}/${f}`)) fs.rmSync(path.join(OUT, f), { force: true });
 // Put back any of the previous release's files that are missing (an earlier build, run before sw.js's VERSION was
 // bumped, treats the release before that as "previous" and deletes the current live files). Taken from git as committed.
 fs.mkdirSync(OUT, { recursive: true });
 for (const f of keep) {
-  if (fs.existsSync(f) || !prev.commit) continue;
-  try { fs.writeFileSync(f, execSync(`git show ${prev.commit}:${f}`, { maxBuffer: 64 * 1024 * 1024 })); } catch { /* not in git: nothing to restore */ }
+  if (fs.existsSync(f) || !commitOf(f)) continue;
+  try { fs.writeFileSync(f, execSync(`git show ${commitOf(f)}:${f}`, { maxBuffer: 64 * 1024 * 1024 })); } catch { /* not in git: nothing to restore */ }
 }
 
 // The release name (sw.js VERSION), shown at the bottom of Profile. Files keep content-based names, so an update only
