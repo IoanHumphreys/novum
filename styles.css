@@ -1816,12 +1816,16 @@ input:autofill { background: transparent; }
 /* Renu's face over a soft drifting aurora (the same blue and violet as .ai-card) */
 .bill-hero { position: relative; isolation: isolate; text-align: center; padding: 30px 8px 18px; }
 /* (faded to nothing at every edge by the mask, and kept clear of the top so its drift never reaches the edge where the sheet clips it: that showed as a square) */
-.bill-hero-aurora { position: absolute; left: 0; right: 0; top: 38px; height: 190px; z-index: -1; pointer-events: none; opacity: .9;
+.bill-hero-aurora { position: absolute; left: 24px; right: 24px; top: 38px; height: 190px; z-index: -1; pointer-events: none; opacity: .9;
   background: radial-gradient(38% 50% at 36% 42%, rgba(90, 200, 250, .26), transparent 70%), radial-gradient(40% 52% at 66% 54%, rgba(162, 107, 255, .24), transparent 70%);
   -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%); mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
-  animation: heroDrift 13s ease-in-out infinite alternate; }
+  animation: billDrift 13s ease-in-out infinite alternate; }
+/* (a gentler drift than heroDrift, so it never reaches past the screen edge and lets the page move sideways) */
+@keyframes billDrift { to { transform: translate(3%, -2%) scale(1.04); } }
 .bill-hero.compact .bill-hero-aurora { top: 34px; height: 150px; }
-.bill-hero-face { display: inline-block; filter: drop-shadow(0 8px 20px rgba(80, 140, 255, .36)); }
+/* The glow is a round box-shadow on the face itself: a drop-shadow filter on the animated face shows as a blue square on iPhone */
+.bill-hero-face { display: inline-block; }
+.bill-hero-face .bot-av { box-shadow: 0 8px 26px rgba(80, 140, 255, .42), 0 0 0 1px rgba(255, 255, 255, .06); }
 .bill-hero-t { font-size: 25px; font-weight: 700; margin: 12px 0 6px; letter-spacing: -.01em; }
 .bill-hero.compact .bill-hero-t { font-size: 21px; margin-top: 8px; }
 .bill-hero-s { color: var(--text-2); font-size: 15px; line-height: 1.42; max-width: 330px; margin: 0 auto; }
@@ -1829,6 +1833,8 @@ input:autofill { background: transparent; }
 
 /* Plan cards: the chosen one has the moving AI edge, the other is frosted glass */
 .bill-plans .seg { margin: 2px 0 14px; }
+/* These screens only scroll up and down */
+.sheet-body.bill-plans, .sheet-body.bill-sub-sheet, .bill-locked { overflow-x: hidden; touch-action: pan-y; }
 .glass { background: rgba(255, 255, 255, .045); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12); }
 .bill-plan { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; padding: 16px 16px 15px; margin-bottom: 10px; border-radius: 18px; text-align: left; transition: transform .25s var(--spring); }
 .bill-plan:active { transform: scale(.985); }
@@ -1840,15 +1846,32 @@ input:autofill { background: transparent; }
 .bill-pick .ic { width: 13px; height: 13px; stroke-width: 3; }
 .bill-price { font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .bill-price small { font-size: 13px; font-weight: 500; color: var(--text-2); }
-.bill-sub { font-size: 13px; color: var(--text-2); padding-left: 32px; margin-top: -4px; }
+.bill-amount { display: flex; align-items: baseline; gap: 3px; padding-left: 32px; margin-top: 2px; }
+.bill-amount b { font-size: 30px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.bill-amount small { font-size: 15px; color: var(--text-2); font-weight: 500; }
+.bill-sub { font-size: 13.5px; color: var(--text-2); padding-left: 32px; margin-top: -6px; }
+.bill-save { font-size: 13.5px; font-weight: 600; color: #8ee6a8; padding-left: 32px; margin-top: -4px; }
+.bill-save.soft { color: var(--text-3); font-weight: 500; }
+.bill-renu { display: flex; align-items: flex-start; gap: 9px; margin: 4px 0 0 32px; padding-top: 10px; border-top: .5px solid rgba(255, 255, 255, .1); font-size: 14.5px; line-height: 1.3; }
+.bill-renu > svg, .bill-renu .ic { width: 17px; height: 17px; flex: none; margin-top: 1px; color: #b9c4ff; }
+.bill-renu b { font-weight: 650; }
+.bill-renu small { display: block; font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+.bill-incl { margin: 6px 2px 14px; }
+.bill-incl-h { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); margin: 0 0 10px 4px; }
+.bill-incl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.bill-incl-grid span { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.bill-incl-grid svg, .bill-incl-grid .ic { width: 17px; height: 17px; flex: none; color: var(--text-2); }
+.bill-secure { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 10px 0 0; }
+.bill-secure .ic { width: 13px; height: 13px; }
 .bill-feat { display: flex; align-items: flex-start; gap: 9px; font-size: 14.5px; line-height: 1.35; padding-left: 32px; }
 .bill-feat > svg, .bill-feat .ic { width: 16px; height: 16px; flex: none; margin-top: 1px; color: var(--text-2); stroke-width: 2.4; }
 .bill-feat.ai > svg, .bill-feat.ai .ic { color: #b9c4ff; }
 .bill-feat b { font-weight: 650; }
 
 /* The main action: blue to violet, with a soft glow */
-.bill-cta { background: linear-gradient(120deg, #3b9bff 0%, #6f7bff 50%, #a26bff 100%); color: #fff; font-weight: 650; box-shadow: 0 10px 30px rgba(110, 110, 255, .35), inset 0 1px 0 rgba(255, 255, 255, .25); margin-top: 6px; }
-.bill-cta:active { filter: brightness(.95); }
+/* The main action: light with dark text, like Start Workout on Fitness, showing what you'll pay */
+.bill-cta { background: rgba(255, 255, 255, .92); color: #0b0f17; font-weight: 650; margin-top: 6px; }
+.bill-cta:active { background: #fff; }
 .bill-cta:disabled { opacity: .6; }
 .bill-glass-btn { background: rgba(255, 255, 255, .08); color: var(--text); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .16); }
 .bill-fine { margin-top: 12px; }

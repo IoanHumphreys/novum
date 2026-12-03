@@ -11,12 +11,18 @@ import * as S from './store.js';
 import { BotAvatar } from './renu-core.js';
 import { lineIcon } from './goal-icons.js';
 
-// save: yearly against 12 months (base £49.99 vs £71.88, Plus £89.99 vs £119.88)
-export const PRICES = { base: { month: '£5.99', year: '£49.99', perMonth: '£4.17', save: '30%' }, plus: { month: '£9.99', year: '£89.99', perMonth: '£7.50', save: '25%' } };
+// save / saved: yearly against 12 months (base £49.99 vs £71.88, Plus £89.99 vs £119.88)
+export const PRICES = { base: { month: '£5.99', year: '£49.99', perMonth: '£4.17', save: '30%', saved: '£21.89' }, plus: { month: '£9.99', year: '£89.99', perMonth: '£7.50', save: '25%', saved: '£29.89' } };
+// perDay: the allowance in everyday terms (a month's messages over 30 days, rounded down)
 const PLAN_INFO = {
-  base: { name: 'Renuvia', renu: 200, blurb: 'Everything in Renuvia, with Renu for everyday support.' },
-  plus: { name: 'Renuvia Plus', renu: 500, blurb: 'For people who talk to Renu most days.' },
+  base: { name: 'Renuvia', renu: 200, perDay: 6 },
+  plus: { name: 'Renuvia Plus', renu: 500, perDay: 16 },
 };
+// What every plan includes, listed once under the cards
+const INCLUDED = [
+  ['ui:shield', 'Quit tracking & SOS'], ['ui:checkin', 'Daily check-ins'],
+  ['dumbbell', 'Fitness & Nudges'], ['ui:users', 'Buddies & challenges'],
+];
 
 /* ---------- the server's view, shared by every screen ---------- */
 let cache = null;
@@ -109,20 +115,25 @@ function Plans({ close }) {
       <${Segmented} value=${interval} onChange=${(v) => { haptic(6); setInterval(v); }} options=${[{ value: 'month', label: 'Monthly' }, { value: 'year', label: 'Yearly' }]} />
       ${['base', 'plus'].map((p) => {
         const on = plan === p;
+        const yearly = interval === 'year';
         return html`<button key=${p} class=${`card bill-plan ${on ? 'ai-card on' : 'glass'}`} aria-pressed=${on} onClick=${() => { haptic(6); setPlan(p); }}>
           <span class="bill-plan-top">
             <span class="bill-pick" aria-hidden="true">${on && Icon.check()}</span>
             <b>${PLAN_INFO[p].name}</b>
-            <span class="bill-price">${PRICES[p][interval]}<small>/${interval === 'year' ? 'year' : 'month'}</small></span>
           </span>
-          <span class="bill-sub">${interval === 'year' ? `${PRICES[p].perMonth} a month, billed yearly · save ${PRICES[p].save}` : 'Billed monthly · cancel any time'}</span>
-          <span class="bill-feat ai">${lineIcon('sparkles')} <span><b>${PLAN_INFO[p].renu} messages</b> a month with Renu</span></span>
-          <span class="bill-feat">${Icon.check()} <span>Every feature: tracking, check-ins, SOS, Fitness, Nudges, buddies</span></span>
-          ${p === 'plus' && html`<span class="bill-feat">${Icon.check()} <span>For people who talk to Renu most days</span></span>`}
+          <span class="bill-amount"><b>${yearly ? PRICES[p].perMonth : PRICES[p].month}</b><small>/month</small></span>
+          <span class="bill-sub">${yearly ? `${PRICES[p].year} billed once a year` : 'Billed monthly · cancel any time'}</span>
+          ${yearly ? html`<span class="bill-save">You save ${PRICES[p].saved} a year</span>` : html`<span class="bill-save soft">Save ${PRICES[p].saved} a year with yearly</span>`}
+          <span class="bill-renu">${lineIcon('sparkles')}<span><b>${PLAN_INFO[p].renu} Renu messages</b> a month<small>about ${PLAN_INFO[p].perDay} a day</small></span></span>
         </button>`;
       })}
-      <button class="btn bill-cta block big" disabled=${busy} onClick=${go}>${busy ? 'Opening Payment…' : 'Continue to Payment'}</button>
-      <p class="tiny muted center bill-fine">Payment is handled securely by Stripe. Your plan starts straight away and renews automatically. Cancel any time in Profile → Subscription and keep it until the end of the period you’ve paid for. Prices include VAT where it applies.</p>
+      <div class="bill-incl">
+        <span class="bill-incl-h">Both plans include</span>
+        <div class="bill-incl-grid">${INCLUDED.map(([ic, t]) => html`<span key=${t}>${lineIcon(ic)}${t}</span>`)}</div>
+      </div>
+      <button class="btn bill-cta block big" disabled=${busy} onClick=${go}>${busy ? 'Opening Payment…' : `Continue · ${PRICES[plan][interval]} a ${interval === 'year' ? 'year' : 'month'}`}</button>
+      <p class="tiny muted center bill-secure">${Icon.lock()} Secure payment by Stripe</p>
+      <p class="tiny muted center bill-fine">Your plan starts straight away and renews automatically. Cancel any time in Profile → Subscription and keep it until the end of the period you’ve paid for. Prices include VAT where it applies.</p>
       <p class="tiny muted center"><button class="link sm" onClick=${() => import('./terms.js').then((m) => m.openTerms())}>Terms of Sale</button></p>
     </div>`;
 }
