@@ -41,12 +41,12 @@ export function useBilling() {
 const day = (ms) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 export const daysLeft = (ms) => Math.max(0, Math.ceil((ms - Date.now()) / 864e5));
 
-// "142 of 200 in the last 30 days" (or the trial's 25). Paid allowances count the last 30 days, whatever the billing dates.
+// "142 of 200 this month" (or the trial's 25). Each monthly payment starts a fresh allowance; yearly is up to the allowance in any 30 days.
 export function meterText(b) {
   if (!b?.renu) return '';
   const r = b.renu;
   if (b.state === 'trial') return `${r.used} of ${r.allowance} trial messages`;
-  return r.left === 0 && r.freesAt ? `All ${r.allowance} used · more from ${day(r.freesAt)}` : `${r.used} of ${r.allowance} in the last 30 days`;
+  return r.left === 0 && r.freesAt ? `All ${r.allowance} used · more from ${day(r.freesAt)}` : `${r.used} of ${r.allowance} ${b.interval === 'year' ? 'in the last 30 days' : 'this month'}`;
 }
 export function Meter({ b }) {
   if (!b?.renu?.allowance) return null;
@@ -69,7 +69,7 @@ export async function checkRenuWarnings() {
   try { shown = Number(localStorage.getItem(key) || 0); } catch { /* blocked */ }
   if (!level || shown >= level) return;
   try { localStorage.setItem(key, String(level)); } catch { /* blocked */ }
-  toast(b.state === 'trial' ? `${b.renu.left} trial messages left with Renu` : `${b.renu.left} Renu messages left in your 30 days`, { ms: 6000 });
+  toast(b.state === 'trial' ? `${b.renu.left} trial messages left with Renu` : `${b.renu.left} Renu messages left this month`, { ms: 6000 });
 }
 
 /* ---------- the Renu-led look shared by these screens ---------- */
@@ -170,7 +170,7 @@ function Subscription({ close }) {
       <${RenuHero} title=${title} sub=${sub} compact size=${56} />
       ${b.pastDue && html`<div class="card pad bill-alert">Your last payment didn’t go through. Update your card in Manage Subscription to keep your plan.</div>`}
       ${b.renu?.allowance > 0 && html`<div class="card glass pad bill-meter-card"><${Meter} b=${b} />
-        <p class="tiny muted">${b.state === 'trial' ? 'Your trial includes 25 messages with Renu.' : `Counts your messages over the last 30 days, so it never runs out all at once. Up to ${b.renu.dailyMax || 40} a day; builds and letters count as one each.`}</p></div>`}
+        <p class="tiny muted">${b.state === 'trial' ? 'Your trial includes 25 messages with Renu.' : `${b.interval === 'year' ? `Up to ${b.renu.allowance} in any 30 days on yearly` : 'A fresh allowance each time your plan renews'}. Up to ${b.renu.dailyMax || 40} a day; builds and letters count as one each.`}</p></div>`}
       ${b.state === 'active'
         ? html`<button class="btn block bill-glass-btn" onClick=${openManage}>Manage Subscription</button>
             <p class="tiny muted center">Change your card or plan, see receipts, or cancel. Cancelling keeps your plan until ${b.until ? day(b.until) : 'the end of the period'}.</p>`

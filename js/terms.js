@@ -21,7 +21,7 @@ function Terms({ close }) {
         <li><b>Free trial:</b> 7 days of everything, including 25 messages with Renu. No card needed, and nothing is charged when it ends.</li>
         <li><b>Renuvia:</b> £5.99 a month or £49.99 a year. Everything in the app, and up to 200 messages with Renu a month.</li>
         <li><b>Renuvia Plus:</b> £9.99 a month or £89.99 a year. Everything, and up to 500 messages with Renu a month.</li>
-        <li>Your Renu messages count over the last 30 days, whatever your billing dates: “200 a month” means up to 200 in any 30 days. As older messages pass 30 days, they stop counting. Cancelling and subscribing again doesn’t start a new count. Messages from your free trial count if they were in the last 30 days.</li>
+        <li>Each payment gives you a fresh set of Renu messages when your monthly plan renews. On yearly plans you can use up to your plan’s messages in any 30 days. Unused messages don’t carry over. If you’ve had a cooling-off refund in the last 30 days, a new payment doesn’t give a fresh set: the messages you used before the refund still count until they’re 30 days old.</li>
         <li>Renu allows up to 40 messages a day on any plan. A workout built or a letter written with Renu counts as one message. The app shows how many you’ve used and warns you before you run out.</li>
         <li>Prices include VAT where it applies. Payment is taken by Stripe; Renuvia never sees your card details.</li>
       </ul>
