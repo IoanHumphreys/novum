@@ -5,6 +5,7 @@ import { html, haptic, Icon, openSheet, SheetBar, Group, toast } from '../ui.js'
 import { confirmSheet } from '../shared.js';
 import { exById, history, workoutStats, setText } from './data.js';
 import { WeekStrip, StatRow, WorkoutRow, weekData, volText, plural, upcoming } from './parts.js';
+import { missed } from './plan.js';
 import { startWorkout } from './logger.js';
 import { ExIcon } from './library.js';
 
@@ -17,18 +18,20 @@ function Week({ close }) {
   const now = Date.now();
   const wk = weekData(s, now);
   const next = upcoming(s, now);
+  const gone = missed(s, now);
   const planned = s.fitness.routines.some((r) => r.days?.length);
   const dayName = (k) => { const d = S.daysBetween(new Date(now), S.parseDay(k)); return d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : S.fmtDate(S.parseDay(k), { weekday: 'long' }); };
   return html`
     <${SheetBar} title="This week" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body">
       <div class="card fx-week">
-        <${WeekStrip} days=${wk.days} plan=${next} />
+        <${WeekStrip} days=${wk.days} plan=${next} missed=${gone} />
         <${StatRow} items=${[{ n: wk.list.length, l: wk.list.length === 1 ? 'workout' : 'workouts' }, { n: wk.sets, l: 'sets' }, { n: wk.mins, l: wk.mins === 1 ? 'minute' : 'minutes' }, { n: volText(wk.volume), l: 'lifted' }]} />
       </div>
       ${wk.streak > 0 && html`<p class="muted center">${plural(wk.streak, 'week')} in a row with a workout</p>`}
       ${s.fitness.routines.length > 0 && html`<${Group} header="Coming up"
-        footer=${next.length ? (planned ? 'From the days you planned.' : 'Suggested from how often you usually train. Plan your own days to fix them.') : planned ? 'Nothing else planned this week.' : 'You’ve done your usual for this week.'}>
+        footer=${gone.length ? `Missed ${gone.length === 1 ? `${S.fmtDate(S.parseDay(gone[0].k), { weekday: 'long' })}’s ${gone[0].r.name}` : `${gone.length} planned workouts`} this week? No stress. Pick it up when you can, or move it in your plan.`
+          : next.length ? (planned ? 'From the days you planned.' : 'Suggested from how often you usually train. Plan your own days to fix them.') : planned ? 'Nothing else planned this week.' : 'You’ve done your usual for this week.'}>
         ${next.map((u) => html`<div class="row fx-up" key=${u.k + u.r.id}>
           <span class=${`row-ic ${u.planned ? 'tinted' : 'fx-up-sug'}`} style="--c:#30D158">${Icon.calendar()}</span>
           <span class="row-main"><span class="row-title">${u.r.name}</span><span class="row-sub">${dayName(u.k)}${u.planned ? '' : ' · suggested'}</span></span>

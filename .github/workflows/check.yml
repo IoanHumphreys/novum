@@ -23,6 +23,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: node site.mjs # what Cloudflare Pages publishes
+      - run: npm run test:logic # date rules for Nudges and planned workouts
       - run: npm run smoke
         env:
           CHROME: /usr/bin/google-chrome

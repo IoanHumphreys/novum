@@ -1,67 +1,72 @@
 // Renuvia service worker: keeps a complete copy of one release of the app for instant, offline starts.
 // Bump VERSION when you deploy changes: phones then download the whole new release and drop the old one.
-const VERSION = 'renuvia-v162';
+const VERSION = 'renuvia-v163';
 // Cartoon avatars from DiceBear are kept here (separately, so updates don't wipe them) for instant, offline loading
 const AVATARS = 'novum-avatars-2'; // renamed so any broken copies kept by the old version are dropped
+// Nudge ticks from a notification's Done button, waiting for the app to apply them (js/fitness/pending.js reads them)
+const PENDING = 'renuvia-pending';
+const PENDING_TICKS = 'pending/nudge-ticks.json';
 // Images from other sites that are cached: host → [cache, how many to keep]
 const KEEP = { 'api.dicebear.com': [AVATARS, 300] };
 const ASSETS = [
   // Written by build.mjs: edit the icons here, the rest is replaced on every build
   './',
   'manifest.json',
-  'dist/styles-S2GN4UZ3.css',
+  'dist/styles-MVYG3XE2.css',
   'dist/boot-CEYGHKDQ.js',
-  'dist/app-4BR65T5U.js',
+  'dist/app-CAHQ3SV2.js',
   'dist/c-2FGPMY5N.js',
   'dist/c-2JMLXMML.js',
+  'dist/c-2QBCT6FO.js',
+  'dist/c-3QK4XKBI.js',
   'dist/c-3UWUHHKP.js',
   'dist/c-4CMCZXVC.js',
   'dist/c-4PYJCBFF.js',
-  'dist/c-5SUOOEWE.js',
-  'dist/c-6KDVQOR2.js',
-  'dist/c-6S52SN7E.js',
-  'dist/c-6TBW77JR.js',
+  'dist/c-4UVXPD7J.js',
+  'dist/c-56DOEQCA.js',
+  'dist/c-5S3JO4TU.js',
   'dist/c-6YYA5FGP.js',
-  'dist/c-76L6M2UM.js',
-  'dist/c-7F3SUTAP.js',
+  'dist/c-7ASVDPQ3.js',
+  'dist/c-7MCM5JFN.js',
   'dist/c-7P4VDK5C.js',
-  'dist/c-7RAUESJ7.js',
   'dist/c-7X5U3L5F.js',
   'dist/c-AGXPBGJC.js',
   'dist/c-APVFCEDS.js',
-  'dist/c-BEE6D2RY.js',
-  'dist/c-BLPNM43T.js',
   'dist/c-DFK4MEQ7.js',
   'dist/c-DZESTQMU.js',
   'dist/c-EIEP73QQ.js',
   'dist/c-FANAICLH.js',
   'dist/c-G54A5S4X.js',
-  'dist/c-H32W3TUD.js',
+  'dist/c-GI5U6TEN.js',
+  'dist/c-HIIRD6Y6.js',
   'dist/c-HZ3B3Z3R.js',
+  'dist/c-IQF4Y5EW.js',
   'dist/c-JFW7XU6C.js',
   'dist/c-JIQRZN72.js',
   'dist/c-JVMVMDYF.js',
   'dist/c-K5UP67BU.js',
   'dist/c-KDZGUY6L.js',
+  'dist/c-KMOPLAL3.js',
   'dist/c-KV5WZGGY.js',
   'dist/c-KWZD4ONF.js',
   'dist/c-L6VS5MRM.js',
+  'dist/c-LGI7TMGL.js',
   'dist/c-LPTEI5GW.js',
   'dist/c-LWV4OOZY.js',
   'dist/c-MHASJZ5J.js',
+  'dist/c-MXECTV3X.js',
   'dist/c-O7SF7FEZ.js',
-  'dist/c-OAUUTJDP.js',
+  'dist/c-OJE4SZQD.js',
   'dist/c-P4AR6HV7.js',
-  'dist/c-PMGG5JZ3.js',
+  'dist/c-QZEZK6U5.js',
   'dist/c-RXYKEATC.js',
   'dist/c-SANQD2RH.js',
-  'dist/c-TQVEPKJZ.js',
-  'dist/c-UXHCEMAH.js',
+  'dist/c-SD6UMX4Z.js',
+  'dist/c-U6SSTD7H.js',
+  'dist/c-VNXPTAI4.js',
   'dist/c-WBDHL7RU.js',
-  'dist/c-X5FFL5MC.js',
   'dist/c-XKTJBEUW.js',
-  'dist/c-XR2Q7EQI.js',
-  'dist/c-YQEFSK44.js',
+  'dist/c-YII7KIHD.js',
   'icons/icon-192-v5.png',
   'icons/owner-v1.png',
   'icons/icon-512-v5.png',
@@ -109,23 +114,26 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== AVATARS).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== AVATARS && k !== PENDING).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
 // The page asks which release this offline copy is (shown at the bottom of Profile)
 self.addEventListener('message', (e) => { if (e.data === 'version' && e.source) e.source.postMessage({ swVersion: VERSION }); });
-// Push: the server sends { title, body, url, tag }
+// Push: the server sends { title, body, url, tag }, plus nudge (an id) for a Nudge reminder
 self.addEventListener('push', (e) => {
   let data = {};
   try { data = e.data ? e.data.json() : {}; } catch { data = { body: e.data && e.data.text() }; }
+  const nudge = typeof data.nudge === 'string' ? data.nudge : '';
   const show = self.registration.showNotification(data.title || 'Renuvia', {
     body: data.body || '',
     tag: data.tag,
     icon: 'icons/icon-192-v5.png',
     badge: 'icons/icon-192-v5.png',
-    data: { url: data.url || './' },
+    data: { url: data.url || './', nudge },
+    // A Done button to tick it off without opening Renuvia (Android; iPhones don't show buttons on web notifications)
+    ...(nudge ? { actions: [{ action: 'tick', title: 'Done' }] } : {}),
   });
   // The number on the Renuvia icon: unseen activity (+1 for a check-in reminder), worked out by the server
   const badge = data.badge && self.navigator.setAppBadge ? self.navigator.setAppBadge(data.badge).catch(() => {}) : null;
@@ -135,6 +143,18 @@ self.addEventListener('push', (e) => {
 // Tap a notification: focus the open app (or open it) on the right tab
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
+  // Done on a Nudge: note the tick (with the day it was tapped) for the app, and pass it to an open app straight away
+  if (e.action === 'tick' && e.notification.data?.nudge) {
+    e.waitUntil((async () => {
+      const d = new Date();
+      const tick = { id: e.notification.data.nudge, day: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` };
+      const cache = await caches.open(PENDING);
+      const old = await cache.match(PENDING_TICKS).then((r) => (r ? r.json() : [])).catch(() => []);
+      await cache.put(PENDING_TICKS, new Response(JSON.stringify([...old, tick].slice(-50)), { headers: { 'Content-Type': 'application/json' } }));
+      for (const w of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) w.postMessage({ nudgeTicks: true });
+    })());
+    return;
+  }
   const url = new URL(e.notification.data?.url || './', self.registration.scope).href;
   e.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

@@ -1,2 +1,0 @@
-/*r1*/
-import{a as f,b as g,c as h,d as i,e as j,f as k,g as l,h as m,i as n}from"./c-P5IUHI2C.js";import"./c-EBPPYSTK.js";import"./c-JX42MFLJ.js";import"./c-XEAJFTQY.js";import"./c-ONRTLI3P.js";import{a,b,c,d,e}from"./c-JRODXIQ3.js";import"./c-OORZJR3Q.js";import"./c-IJ7JMKLI.js";import"./c-6LSRVEOW.js";import"./c-E6Q6NT6R.js";import"./c-JXZVPJEH.js";import"./c-SANQD2RH.js";export{b as BGS,n as Bot,c as BotAvatar,a as LOOKS,k as ROLES,j as Rich,e as bgStyle,g as chatTitle,f as contextFor,h as freshIfIdle,l as openPersonality,d as renuOpen,m as shortcutFor,i as windowFor};

@@ -6,7 +6,7 @@ export function openPrivacy() {
   openSheet((close) => html`<${Privacy} close=${close} />`, { tall: true });
 }
 
-const UPDATED = '27 November 2026';
+const UPDATED = '3 December 2026';
 
 function Privacy({ close }) {
   return html`
@@ -19,7 +19,7 @@ function Privacy({ close }) {
         <li><b>Your account:</b> name, username, email, date of birth and a scrambled (hashed) version of your password. Your actual password is never stored.</li>
         <li><b>What you track:</b> what you’re quitting and when, money it cost, check-ins (mood, cravings, sleep, notes), goals, reasons, slips, weight and workouts.</li>
         <li><b>Your profile:</b> cartoon avatar, bio and any stories you choose to share.</li>
-        <li><b>Notifications:</b> if you turn them on, your phone’s notification address and reminder times, plus the dates (not the names or plans) of tough days you plan for and when your letters to future you unlock (never what’s in them), so Renuvia can remind you. For the Sunday recap, it also gets your mood and average craving score for the last 2 weeks, and the times (only the times) you beat a craving in SOS.</li>
+        <li><b>Notifications:</b> if you turn them on, your phone’s notification address and reminder times, plus the dates (not the names or plans) of tough days you plan for and when your letters to future you unlock (never what’s in them), so Renuvia can remind you. For the Sunday recap, it also gets your mood and average craving score for the last 2 weeks, and the times (only the times) you beat a craving in SOS. For Nudges, it gets each nudge’s name, times and days and how many you’ve ticked today and yesterday; for planned workouts, the names of routines you’ve planned, their days and the date you last trained.</li>
         <li><b>Craving SOS:</b> when you open it or beat a craving, Renuvia adds one to an anonymous count (just the time, nothing about you) so it can say how many people rode one out today.</li>
         <li><b>Logins:</b> which devices are logged in and when they were last used.</li>
       </ul>
@@ -38,7 +38,7 @@ function Privacy({ close }) {
 
       <h3>Where it’s kept, and who helps</h3>
       <ul>
-        <li><b>Cloudflare</b> runs the server and database, and checks sign-ups for bots (Turnstile).</li>
+        <li><b>Cloudflare</b> runs the server and database, and checks sign-ups for bots (Turnstile). When you log in, it also checks whether your email and password appear together in a known data breach on another site, without keeping them. If they do, Renuvia suggests changing your password and emails you about it.</li>
         <li><b>Brevo</b> sends the emails with your codes. It sees your email address and name.</li>
         <li><b>GitHub</b> hosts the app’s code (no personal data).</li>
         <li><b>DiceBear</b> draws the cartoon avatars. It only gets a random code, never your name.</li>
@@ -61,7 +61,7 @@ function Privacy({ close }) {
         <li><b>See or download everything:</b> Profile → Your data → Export a copy.</li>
         <li><b>Change who sees you:</b> Profile → Edit profile.</li>
         <li><b>Delete everything:</b> Profile → Account → Delete account. It’s removed from the server straight away, including buddies, follows and reports about you. Copies in the weekly backups are gone within 5 weeks.</li>
-        <li><b>Questions, or to ask what’s held about you:</b> email <a href="mailto:hello@renuvia.app">hello@renuvia.app</a>.</li>
+        <li><b>Questions, or to ask what’s held about you:</b> email <a href="mailto:hello@renuvia.app">hello@renuvia.app</a>. To report a security problem: <a href="mailto:security@renuvia.app">security@renuvia.app</a>.</li>
       </ul>
       <p class="muted tiny">If you’re unhappy with how your data is handled you can complain to the Information Commissioner’s Office (ico.org.uk).</p>
     </div>`;

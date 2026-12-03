@@ -26,26 +26,9 @@ export const TEMPLATES = [
 ];
 const ICONS = ['cup-soda', 'pill', 'droplet', 'utensils', 'apple', 'salad', 'coffee', 'zap', 'dumbbell', 'wind', 'bed', 'sun', 'moon', 'heart-pulse', 'sparkles'];
 
-/* ---------- the rules (shared with Home, Renu and push.js) ---------- */
-const weekday = (d = new Date()) => (d.getDay() + 6) % 7;
-const nowMin = (d = new Date()) => d.getHours() * 60 + d.getMinutes();
-const toMin = (hm) => { const [h, m] = String(hm).split(':').map(Number); return (h || 0) * 60 + (m || 0); };
-export const fmtTime = (hm) => { const [h, m] = String(hm).split(':').map(Number); const ap = h < 12 ? 'am' : 'pm'; const h12 = h % 12 || 12; return m ? `${h12}:${String(m).padStart(2, '0')}${ap}` : `${h12}${ap}`; };
-export const isToday = (n, d = new Date()) => !n.days?.length || n.days.includes(weekday(d));
-export const goalOf = (n) => Math.max(1, n.times?.length || 0);
-export const doneOf = (n, d = new Date()) => Math.min(goalOf(n), n.log?.[S.dayKey(d)] || 0);
-// Ticks owed so far today: one for each time that has passed (a nudge with no time counts from the morning)
-export function dueOf(n, d = new Date()) {
-  if (!isToday(n, d)) return 0;
-  const passed = n.times?.length ? n.times.filter((t) => toMin(t) <= nowMin(d)).length : 1;
-  return Math.max(0, passed - doneOf(n, d));
-}
-// The number on the Nudges button
-export const dueCount = (s, d = new Date()) => (s.fitness?.nudges || []).reduce((a, n) => a + dueOf(n, d), 0);
-const nextTime = (n, d = new Date()) => (n.times || []).slice().sort().find((t) => toMin(t) > nowMin(d));
-const daysText = (n) => (!n.days?.length || n.days.length === 7 ? 'Every day'
-  : [0, 1, 2, 3, 4].every((i) => n.days.includes(i)) && n.days.length === 5 ? 'Weekdays'
-    : n.days.length === 2 && n.days.includes(5) && n.days.includes(6) ? 'Weekends' : n.days.slice().sort().map((i) => DAYS[i]).join(', '));
+/* ---------- the rules live in plan.js (tested in test/plan.test.mjs) ---------- */
+import { toMin, fmtTime, isToday, goalOf, doneOf, dueOf, dueCount, nextTime, daysText } from './plan.js';
+export { fmtTime, isToday, goalOf, doneOf, dueOf, dueCount };
 const cleanTimes = (ts) => [...new Set((ts || []).filter((t) => /^\d{2}:\d{2}$/.test(t)))].sort().slice(0, MAX_TIMES);
 
 /* ---------- changing them ---------- */

@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node build.mjs",
     "check": "node build.mjs --check",
-    "smoke": "node --experimental-websocket test/smoke.mjs"
+    "smoke": "node --experimental-websocket test/smoke.mjs",
+    "test:logic": "node test/plan.test.mjs"
   },
   "devDependencies": {
     "esbuild": "0.24.2"

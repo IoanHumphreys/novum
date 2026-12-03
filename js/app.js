@@ -10,7 +10,8 @@ import { checkMilestones, celebrate, CelebrationHost } from './celebrate.js';
 import { startShareSync, stopShareSync, resetBuddies } from './social.js';
 import { startProfileSync, stopProfileSync } from './profile.js';
 import { Home } from './tabs/home.js';
-import { CheckIn } from './tabs/checkin.js';
+// Check-in loads the first time its tab is opened, like Fitness, Renu and Profile
+const CheckIn = lazy(() => import('./tabs/checkin.js'), 'CheckIn', () => html`<div class="page"><div class="lt"><h1 class="large-title">Check-in</h1></div></div>`);
 const openProgress = lazyOpen(() => import('./tabs/progress.js'), 'openProgress');
 // Profile and Renu load the first time they're opened (lighter start-up); Renu's face for the tab bar is in renu-core
 import { BotAvatar } from './renu-core.js';
@@ -22,6 +23,7 @@ const openLetters = lazyOpen(() => import('./letters.js'), 'openLetters');
 const openRecap = lazyOpen(() => import('./recap.js'), 'openRecap');
 const openNudges = lazyOpen(() => import('./fitness/nudges.js'), 'openNudges');
 const openBreachWarning = lazyOpen(() => import('./tabs/me.js'), 'openBreachWarning');
+import { watchPendingTicks } from './fitness/pending.js';
 import { WrappedHost } from './wrapped-card.js';
 import { Tour } from './tour.js';
 import { checkNewBadges } from './badges.js';
@@ -109,6 +111,8 @@ function App({ s }) {
     if (startNudges) { history.replaceState(null, '', '#fitness'); setTimeout(openNudges, 400); }
     // Just logged in with a password found in a data breach elsewhere: suggest changing it
     if (A.takeBreachNote()) setTimeout(openBreachWarning, 900);
+    // Nudges ticked with Done on a notification while the app was closed
+    watchPendingTicks();
   }, []);
   const scrolls = useRef({});
   const go = (t, { quiet } = {}) => {

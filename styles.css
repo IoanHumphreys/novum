@@ -40,7 +40,9 @@ body {
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 input, textarea, select, [contenteditable] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 html.sheet-open body { overflow: hidden; }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+/* Buttons centre their text by default (small ones like −15s and day letters were drawn off-centre).
+   Buttons laid out as list rows or cards keep their text on the left: see the rule after this one. */
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: center; }
 button:disabled { cursor: default; }
 input, textarea, select { font: inherit; color: inherit; }
 img { max-width: 100%; }
@@ -1805,6 +1807,7 @@ input:autofill { background: transparent; }
 /* A planned (or suggested) workout day still to come: dashed ring */
 .fx-days span.plan i { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(48, 209, 88, .6); }
 .fx-days span.plan.today i { box-shadow: inset 0 0 0 1.5px rgba(48, 209, 88, .6), 0 0 0 2px var(--accent); }
+.fx-days span.missed i { background: transparent; border: 1.5px dashed rgba(255, 255, 255, .22); }
 .fx-up-sug { background: transparent; box-shadow: inset 0 0 0 1px rgba(48, 209, 88, .45); color: var(--green); }
 .fx-up-plan, .nudge-add-t { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-weight: 500; }
 .fx-up-plan .ic, .nudge-add-t .ic { width: 16px; height: 16px; }
@@ -1836,6 +1839,8 @@ input:autofill { background: transparent; }
 .nudge-ring circle { fill: none; stroke: rgba(255, 255, 255, .16); stroke-width: 3; stroke-linecap: round; transition: stroke .2s; }
 .nudge-ring circle.on { stroke: var(--green); }
 .nudge-ring text { font-size: 10.5px; font-weight: 700; fill: var(--text-2); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.home-nudges-h { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 2px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.nudge-frac { font-size: 12.5px; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .nudge-renu { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding: 14px 16px; margin: 16px 0; border-radius: 16px; text-align: left; color: var(--text); }
 .nudge-renu-s { font-size: 14px; color: var(--text-2); line-height: 1.35; }
 .nudge-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding: 12px; }

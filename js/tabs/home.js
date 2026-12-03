@@ -26,6 +26,9 @@ import { TipCard, FutureYou, reclaimed, hm, openTimeSheet } from '../future.js';
 import { LetterCard, isUnlocked } from '../letters.js';
 import { EventsCard, openPlans } from '../plans.js';
 import { openShareSheet, cardFor } from '../celebrate.js';
+import { nextUp, whenText, isToday as nudgeToday, goalOf, doneOf } from '../fitness/plan.js';
+const openNudges = lazyOpen(() => import('../fitness/nudges.js'), 'openNudges');
+const tickNudge = lazyOpen(() => import('../fitness/nudges.js'), 'tick');
 
 /* ============ SHARE A STREAK ============ */
 function shareQuits(qs) {
@@ -58,13 +61,16 @@ function openShareChooser(qs) {
 function WorkoutCard({ s, go }) {
   const f = s.fitness || {};
   const a = f.active;
-  const last = (r) => Math.max(0, ...(f.workouts || []).filter((w) => w.rid === r.id).map((w) => w.start));
-  const next = [...(f.routines || [])].sort((x, y) => last(x) - last(y))[0];
+  // The next workout: your planned days if you've planned any, otherwise the routine done longest ago
+  const nu = nextUp(s);
+  const next = nu?.r;
+  const when = nu && !nu.today ? whenText(nu.k, Date.now(), true) : 'Up next';
   const doneToday = (f.workouts || []).some((w) => S.dayKey(new Date(w.start)) === S.dayKey());
   const [title, sub, btn, onClick] = a ? [a.name, 'Workout in progress', 'Resume', openLogger]
-    : doneToday ? ['Trained today', next ? `Next up: ${next.name}` : 'Nice work', 'Open', () => go('fitness')]
-      : next ? [next.name, `Up next · ${next.ex.length} exercise${next.ex.length === 1 ? '' : 's'}`, 'Start', () => startWorkout(next)]
-        : ['Start training', 'Pick a starter plan or log a workout', 'Go', () => go('fitness')];
+    : doneToday ? ['Trained today', next ? `Next: ${next.name}${nu.today ? '' : ` · ${when}`}` : 'Nice work', 'Open', () => go('fitness')]
+      : next && nu.today ? [next.name, `Up next · ${next.ex.length} exercise${next.ex.length === 1 ? '' : 's'}`, 'Start', () => startWorkout(next)]
+        : next ? [next.name, `Rest day today · ${when}`, 'Open', () => go('fitness')]
+          : ['Start training', 'Pick a starter plan or log a workout', 'Go', () => go('fitness')];
   return html`<button class="card fx-home tap ${a ? 'live' : ''}" onClick=${onClick}>
     <span class="row-ic tinted fx-home-ic" style="--c:#30D158">${doneToday && !a ? Icon.check() : Icon.dumbbell()}</span>
     <span class="row-main"><span class="row-title">${title}</span><span class="row-sub">${sub}</span></span>
@@ -171,7 +177,7 @@ export function Home({ s, go }) {
     <${InstallBanner} />
     <${DataFullNote} from=${0.999} />
 
-    ${!hasQuits && html`<section class="group first"><h2 class="group-h">Training</h2><${WorkoutCard} s=${s} go=${go} /></section>`}
+    ${!hasQuits && html`<section class="group first"><h2 class="group-h">Training</h2><${WorkoutCard} s=${s} go=${go} /><${NudgesToday} s=${s} /></section>`}
 
     <section class="group ${hasQuits ? 'first' : ''}">
       ${started.length ? html`<div class="group-h-row"><h2 class="group-h">Your streaks</h2>
@@ -201,7 +207,7 @@ export function Home({ s, go }) {
           <span class="cc-main"><b>How are you today?</b><span>Mood, cravings and sleep in 20 seconds</span></span>`}
         <span class="row-chev">${Icon.chevron()}</span>
       </button>
-      ${hasQuits && html`<div class="mt8"><${WorkoutCard} s=${s} go=${go} /></div>`}
+      ${hasQuits && html`<div class="mt8"><${WorkoutCard} s=${s} go=${go} /><${NudgesToday} s=${s} /></div>`}
       ${habits.map((g) => html`<div class="mt8" key=${g.id}><${HabitTickRow} g=${g} /></div>`)}
     </section>
 
@@ -460,6 +466,28 @@ export function Wishlist({ close }) {
 
 // Finish setting up (v157): Day Zero now only asks what's needed to start counting; the rest is offered here until
 // it's done or the card is closed. Each item opens the screen that sets it.
+
+// Today's nudges under the workout card, ticked from here. Shown only when there are some today; See All opens Nudges.
+function NudgesToday({ s }) {
+  const today = (s.fitness.nudges || []).filter((n) => nudgeToday(n));
+  if (!today.length) return null;
+  const left = today.reduce((a, n) => a + goalOf(n) - doneOf(n), 0);
+  return html`<div class="card list mt8 home-nudges">
+    <div class="home-nudges-h"><span>${left ? `Nudges · ${left} left today` : 'Nudges · all done today'}</span><button class="link sm" onClick=${() => { haptic(); openNudges(); }}>See All</button></div>
+    ${today.slice(0, 3).map((n) => {
+      const goal = goalOf(n), done = doneOf(n), full = done >= goal;
+      return html`<div class=${`row nudge-row ${full ? 'full' : ''}`} key=${n.id}>
+        <button class="nudge-main" onClick=${() => { haptic(); openNudges(); }}>
+          <span class="row-ic tinted" style="--c:#5AC8FA">${lineIcon(n.icon)}</span>
+          <span class="row-main"><span class="row-title">${n.name}</span><span class="row-sub">${full ? 'Done for today' : goal > 1 ? `${done} of ${goal}` : 'To do'}</span></span>
+        </button>
+        <button class=${`nudge-tick ${full ? 'on' : ''}`} aria-label=${full ? `${n.name} done. Tap to undo one` : `Tick off ${n.name}`} onClick=${() => tickNudge(n.id, full ? -1 : 1)}>
+          ${full || goal === 1 ? Icon.check() : html`<span class="nudge-frac">${done}/${goal}</span>`}
+        </button>
+      </div>`;
+    })}
+  </div>`;
+}
 const openBodyEditor = lazyOpen(() => import('./me.js'), 'openBodyEditor');
 const openProgrammes = lazyOpen(() => import('../fitness/routines.js'), 'openProgrammes');
 function FinishSetup({ s }) {
@@ -468,6 +496,7 @@ function FinishSetup({ s }) {
     !s.reasons.length && { k: 'why', t: 'Add your reasons', d: 'Renuvia shows them when cravings hit', ic: 'heart', go: openReasons },
     !s.profile.heightCm && { k: 'body', t: 'Add your height and weight', d: 'For BMI and tracking changes', ic: 'ui:scale', go: openBodyEditor },
     !s.fitness.routines.length && !s.fitness.workouts.length && { k: 'train', t: 'Pick a starter training plan', d: 'It’ll be waiting in Fitness', ic: 'dumbbell', go: openProgrammes },
+    !(s.fitness.nudges || []).length && { k: 'nudge', t: 'Add a nudge', d: 'Like a protein shake twice a day', ic: 'ui:bell', go: openNudges },
   ].filter(Boolean);
   if (!items.length) return null;
   const close = () => { haptic(); S.update((d) => { d.setupCardDone = true; }); };

@@ -34,36 +34,15 @@ export function weekData(s, now = Date.now()) {
   return { list, days, streak, ...t };
 }
 
-// days: from weekData; plan: optional upcoming() list, whose days get a dashed ring
-export const WeekStrip = ({ days, plan = [] }) => html`<div class="fx-days">${days.map((d, i) => html`<span key=${d.k} class="${d.on ? 'on' : ''} ${d.today ? 'today' : ''} ${!d.on && plan.some((p) => p.k === d.k) ? 'plan' : ''}"><i>${d.on ? Icon.check() : ''}</i><small>${'MTWTFSS'[i]}</small></span>`)}</div>`;
+// days: from weekData; plan: optional upcoming() list, whose days get a green ring; missed: planned days already
+// gone with no workout (plan.js missed()), a faint dashed ring
+export const WeekStrip = ({ days, plan = [], missed = [] }) => html`<div class="fx-days">${days.map((d, i) => {
+  const cls = d.on ? 'on' : plan.some((p) => p.k === d.k) ? 'plan' : missed.some((m) => m.k === d.k) ? 'missed' : '';
+  return html`<span key=${d.k} class="${cls} ${d.today ? 'today' : ''}"><i>${d.on ? Icon.check() : ''}</i><small>${'MTWTFSS'[i]}</small></span>`;
+})}</div>`;
 
-// Workouts still to come this week (today to Sunday): [{ k: 'YYYY-MM-DD', i: weekday 0-6, r: routine, planned }]
-// Routines with planned days (r.days, Monday first) set the plan. With none planned, it suggests the rest of
-// the week from your usual number of workouts (last 4 weeks, 3 if there's no history), routines in rotation.
-export function upcoming(s, now = Date.now()) {
-  const rs = s.fitness?.routines || [];
-  if (!rs.length) return [];
-  const ws0 = S.weekStart(new Date(now));
-  const ws = ws0.getTime();
-  const todayI = (new Date(now).getDay() + 6) % 7;
-  const done = new Set(weekWorkouts(s, ws).map((w) => S.dayKey(new Date(w.start))));
-  const keyOf = (i) => S.dayKey(S.addDays(ws0, i));
-  const open = [];
-  for (let i = todayI; i < 7; i++) if (!done.has(keyOf(i))) open.push(i);
-  if (rs.some((r) => r.days?.length)) {
-    return open.flatMap((i) => rs.filter((r) => r.days?.includes(i)).map((r) => ({ k: keyOf(i), i, r, planned: true })));
-  }
-  const weeks = [1, 2, 3, 4].map((n) => weekWorkouts(s, ws - n * 7 * DAY).length);
-  const usual = weeks.some(Boolean) ? Math.max(1, Math.min(6, Math.round(weeks.reduce((a, b) => a + b, 0) / 4))) : 3;
-  const left = Math.min(open.length, usual - weekWorkouts(s, ws).length);
-  if (left <= 0) return [];
-  // Spread the sessions out over the days left (today first), with rest days between when there's room
-  const step = open.length / left;
-  const pick = Array.from({ length: left }, (_, j) => open[Math.floor(j * step)]);
-  const last = (r) => Math.max(0, ...history(s).filter((w) => w.rid === r.id).map((w) => w.start));
-  const order = [...rs].sort((a, b) => last(a) - last(b));
-  return pick.map((i, j) => ({ k: keyOf(i), i, r: order[j % order.length], planned: false }));
-}
+// Workouts still to come this week: the rules are in plan.js (tested there)
+export { upcoming } from './plan.js';
 
 // A row of numbers: [{ n, l }]
 export const StatRow = ({ items }) => html`<div class="fx-wstats" style=${`--n:${items.length}`}>${items.map((x) => html`<div key=${x.l}><b>${x.n}</b><span>${x.l}</span></div>`)}</div>`;

@@ -1,11 +1,12 @@
 // Things you are quitting: add, edit, health timeline and the kind "I slipped" reset.
 import { useState, useEffect } from '../vendor/preact-htm.js';
 import * as S from './store.js';
-import { html, haptic, Icon, Ring, useNow, openSheet, closeAllSheets, SheetBar, Segmented, Group, Field, toast } from './ui.js';
+import { html, haptic, Icon, Ring, useNow, openSheet, closeAllSheets, SheetBar, Segmented, Group, Field, toast, lazyOpen } from './ui.js';
 import { HEALTH_NOTE, healthFor, ADDICTIONS, addictionByKind, TRIGGERS, minutesFor, MINUTES_RANGE } from './content.js';
 import { openShareSheet, cardFor } from './celebrate.js';
 import { DAY, fmtLeft, confirmSheet, milestoneInfo, CostField, QuitIcon } from './shared.js';
-import { openSos } from './sos.js';
+// SOS loads when it's opened (keeps it out of start-up)
+const openSos = lazyOpen(() => import('./sos.js'), 'openSos');
 import { lineIcon } from './goal-icons.js';
 
 // A name someone types for their own quit starts with a capital: "mushrooms" → "Mushrooms"

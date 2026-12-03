@@ -3,10 +3,11 @@
 import { useState, useEffect } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
 import { GoalIcon } from '../goal-icons.js';
-import { html, haptic, Icon, Page, openSheet, SheetBar } from '../ui.js';
+import { html, haptic, Icon, Page, openSheet, SheetBar, lazyOpen } from '../ui.js';
 import { MOODS, MOOD_COLORS } from '../content.js';
 import { pad2, typeText, toggleTick, NoteBox, SLEEP, SLEEP_COLORS, MoodFace } from '../shared.js';
-import { openSos } from '../sos.js';
+// SOS loads when it's opened (keeps it out of start-up)
+const openSos = lazyOpen(() => import('../sos.js'), 'openSos');
 
 const cravingWord = (v) => (v == null ? 'Not logged' : v === 0 ? 'None' : v <= 3 ? 'Mild' : v <= 6 ? 'Noticeable' : v <= 8 ? 'Strong' : 'Intense');
 // Craving colour: green when calm, through amber, to red when intense
