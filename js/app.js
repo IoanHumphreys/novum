@@ -27,6 +27,7 @@ import { watchPendingTicks } from './fitness/pending.js';
 // Paid plans: the locked screen loads only when it's needed
 const Locked = lazy(() => import('./billing.js'), 'Locked', () => html`<div class="boot">RENUVIA</div>`);
 const openPricing = lazyOpen(() => import('./billing.js'), 'openPricing');
+const offerPlansOnce = lazyOpen(() => import('./billing.js'), 'offerPlansOnce');
 async function afterPayment() {
   history.replaceState(null, '', '#home');
   toast('Payment received. Setting up your plan…');
@@ -136,6 +137,8 @@ function App({ s }) {
     scrolls.current[tab] = window.scrollY;
     if (!quiet) haptic();
     history.replaceState(null, '', '#' + t);
+    // Opening Renu without a plan: the plans, once a day, over Renu (close to carry on)
+    if (t === 'bot') setTimeout(offerPlansOnce, 350);
     // Smooth switch: the old tab fades out and the new one slides in from the side you tapped (iOS 18+ and
     // recent Chrome; others switch instantly, as before). Skipped when Reduce Motion is on.
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { setTab(t); return; }

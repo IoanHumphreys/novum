@@ -95,6 +95,16 @@ function DaysRing({ left, total = 7, soon }) {
 const daysWord = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
 
 /* ---------- choosing a plan ---------- */
+// Opening Renu without a plan shows the plans once a day (closing it carries on to Renu). Paying members never see it.
+export async function offerPlansOnce() {
+  if (!billingOn()) return;
+  const b = cache || await loadBilling();
+  if (!b?.on || b.state === 'active') return;
+  const today = new Date().toLocaleDateString('en-GB', { timeZone: 'Europe/London' });
+  if (localStorage.getItem('renuOffer') === today) return;
+  localStorage.setItem('renuOffer', today);
+  openPricing();
+}
 export function openPricing() { haptic(); openSheet((close) => html`<${Plans} close=${close} />`, { tall: true }); }
 function Plans({ close }) {
   const b = useBilling();
