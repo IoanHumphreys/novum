@@ -402,6 +402,19 @@ export function ChangeEmail({ close }) {
 
 export function openPassword() { openSheet((close) => html`<${PasswordSheet} close=${close} />`); }
 
+// Shown after logging in with an email and password that appear in a data breach on another site
+// (the server learns this from Cloudflare's leaked credentials check). Shown on every such log-in until it's changed.
+export function openBreachWarning() {
+  openSheet((close) => html`<div class="sheet-body breach">
+    <span class="breach-ic">${Icon.shield()}</span>
+    <h2>Your password was in a data breach</h2>
+    <p class="muted">The email and password you just logged in with appear in a known data breach on another website. Renuvia wasn’t breached, but anyone with that list could try them here.</p>
+    <p class="muted">Change your Renuvia password to one you don’t use anywhere else. If you use this one on other sites, change it there too.</p>
+    <button class="btn btn-primary block big" onClick=${() => { close(); setTimeout(openPassword, 350); }}>Change Password</button>
+    <button class="btn btn-plain block" onClick=${close}>Later</button>
+  </div>`);
+}
+
 export function PasswordSheet({ close }) {
   const [cur, setCur] = useState('');
   const [next, setNext] = useState('');

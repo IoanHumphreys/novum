@@ -1809,6 +1809,14 @@ input:autofill { background: transparent; }
 .fx-up-plan, .nudge-add-t { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-weight: 500; }
 .fx-up-plan .ic, .nudge-add-t .ic { width: 16px; height: 16px; }
 
+/* ---------- breached password warning ---------- */
+.breach { text-align: center; padding-top: 28px; }
+.breach-ic { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--fill); color: var(--text); margin-bottom: 14px; }
+.breach-ic .ic { width: 28px; height: 28px; }
+.breach h2 { font-size: 22px; font-weight: 700; margin: 0 0 10px; }
+.breach p { margin: 0 0 12px; line-height: 1.45; }
+.breach .btn-primary { margin-top: 14px; }
+
 /* ---------- Nudges (Fitness) ---------- */
 .fx-title-btns { display: flex; align-items: center; gap: 8px; }
 .nudge-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 10px; border-radius: 18px; font-size: 14.5px; font-weight: 600; color: var(--text); white-space: nowrap; }

@@ -21,6 +21,7 @@ const openLetters = lazyOpen(() => import('./letters.js'), 'openLetters');
 // The Sunday recap notification opens "Your week" (#recap); its code loads only then
 const openRecap = lazyOpen(() => import('./recap.js'), 'openRecap');
 const openNudges = lazyOpen(() => import('./fitness/nudges.js'), 'openNudges');
+const openBreachWarning = lazyOpen(() => import('./tabs/me.js'), 'openBreachWarning');
 import { WrappedHost } from './wrapped-card.js';
 import { Tour } from './tour.js';
 import { checkNewBadges } from './badges.js';
@@ -106,6 +107,8 @@ function App({ s }) {
     if (startProgress) { history.replaceState(null, '', '#profile'); setTimeout(openProgress, 400); }
     if (initial === 'recap') { history.replaceState(null, '', '#home'); setTimeout(openRecap, 400); }
     if (startNudges) { history.replaceState(null, '', '#fitness'); setTimeout(openNudges, 400); }
+    // Just logged in with a password found in a data breach elsewhere: suggest changing it
+    if (A.takeBreachNote()) setTimeout(openBreachWarning, 900);
   }, []);
   const scrolls = useRef({});
   const go = (t, { quiet } = {}) => {

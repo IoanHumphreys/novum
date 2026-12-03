@@ -116,13 +116,19 @@ export async function login(loginId, password, turnstile = '') {
   // turnstile: the bot check token, which the server asks for after a few attempts
   const r = await call('POST', '/auth/login', { login: loginId, password, device: deviceLabel(), trust: trustTokens(), ...(turnstile ? { turnstile } : {}) });
   if (r.codeRequired) return r;
+  noteBreach(r);
   setSession({ token: r.token, user: r.user });
   return r;
 }
+// The server says this email and password appear in a data breach elsewhere (Cloudflare's check): the app shows a
+// warning with Change Password once it has opened (app.js). Kept for this visit only.
+function noteBreach(r) { try { if (r.breached) sessionStorage.setItem('renuBreach', '1'); } catch { /* blocked */ } }
+export function takeBreachNote() { try { const v = sessionStorage.getItem('renuBreach'); sessionStorage.removeItem('renuBreach'); return !!v; } catch { return false; } }
 // Step 2: the 6-digit code from the email
 export async function loginCode(ticket, code, remember = false) {
   const r = await call('POST', '/auth/login-code', { ticket, code, remember, device: deviceLabel() });
   if (r.deviceToken) setTrust(r.user.id, r.deviceToken);
+  noteBreach(r);
   setSession({ token: r.token, user: r.user });
   return r.user;
 }
