@@ -183,6 +183,9 @@ function App({ s }) {
       if (h === 'pricing') { setTab('home'); history.replaceState(null, '', '#home'); openPricing(); return; }
       if (h === 'subscription') { setTab('profile'); history.replaceState(null, '', '#profile'); openSubscription(); return; }
       if (h === 'billing=cancelled') { history.replaceState(null, '', '#home'); return; }
+      // Paid inside the app (the in-app payment form finished): the same checks as coming back from Stripe's page
+      if (h === 'billing=done') { setTab('home'); afterPayment(); return; }
+      if (h === 'billing=topup') { history.replaceState(null, '', '#bot'); setTab('bot'); afterTopup(); return; }
       if (TABS.some((t) => t.id === h)) setTab(h);
     };
     window.addEventListener('hashchange', on);

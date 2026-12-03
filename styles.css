@@ -3475,3 +3475,6 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .bot-redo { margin-top: 8px; }
 .bot-redo-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #b9c4ff; padding: 7px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); }
 .bot-redo-btn .ic { width: 14px; height: 14px; }
+/* Paying inside the app: Stripe's form in its own frame, on a light card so its colours (set in Stripe's branding) read */
+.bill-pay-form { min-height: 420px; border-radius: 18px; overflow: hidden; }
+.bill-pay-wait { margin: 40px 0; }

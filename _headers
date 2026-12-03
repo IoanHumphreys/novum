@@ -1,12 +1,14 @@
 # Security headers for Cloudflare Pages.
 # The Content-Security-Policy matches the one in index.html, plus frame-ancestors, which only works as a real header.
+# Stripe (js.stripe.com and its frames) is allowed for paying inside the app (Stripe's list: docs.stripe.com/security/guide),
+# and payment= lets Stripe's frame offer Apple Pay and Google Pay.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data: blob: https://api.dicebear.com; connect-src 'self' https://api.renuvia.app https://api.dicebear.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; font-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://js.stripe.com https://*.js.stripe.com; style-src 'self'; img-src 'self' data: blob: https://api.dicebear.com https://*.stripe.com; connect-src 'self' https://api.renuvia.app https://api.dicebear.com https://api.stripe.com https://checkout.stripe.com; frame-src https://challenges.cloudflare.com https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://checkout.stripe.com; worker-src 'self'; manifest-src 'self'; font-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Permissions-Policy: microphone=(), camera=(), geolocation=(), payment=(), usb=()
+  Permissions-Policy: microphone=(), camera=(), geolocation=(), payment=(self "https://js.stripe.com" "https://checkout.stripe.com"), usb=()
 
 # App code and styles: browsers must check for a newer copy every time (a quick "not modified" when
 # nothing changed). Keeping them for hours mixed old and new files after an update.

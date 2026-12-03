@@ -4,7 +4,7 @@
 // Payment and cancelling happen on Stripe's own pages (Checkout, the customer portal). When a trial ends without a
 // plan the app locks, except SOS, crisis numbers, downloading your data and deleting your account, which never lock.
 // Nothing here shows until the server has paid plans on (the account's `access` is then 'trial' | 'active' | 'ended').
-import { useState, useEffect } from '../vendor/preact-htm.js';
+import { useState, useEffect, useRef } from '../vendor/preact-htm.js';
 import * as A from './api.js';
 import { html, haptic, Icon, openSheet, SheetBar, Group, Row, Segmented, toast } from './ui.js';
 import * as S from './store.js';
@@ -116,7 +116,7 @@ function Plans({ close }) {
   const [busy, setBusy] = useState(false);
   const go = async () => {
     setBusy(true);
-    try { const r = await A.call('POST', '/billing/checkout', { plan, interval }); location.href = r.url; }
+    try { await startCheckout('/billing/checkout', { plan, interval }, 'billing=done'); setBusy(false); }
     catch (e) { setBusy(false); if (e.data?.manage) { close(); openManage(); } else toast(e.message || 'Couldn’t open payment. Try again.'); }
   };
   const ended = b?.state === 'ended';
@@ -162,11 +162,63 @@ export async function openManage(flow) {
   try { const r = await A.call('POST', '/billing/portal', typeof flow === 'string' ? { flow } : {}); location.href = r.url; }
   catch (e) { toast(e.message || 'Couldn’t open your subscription. Try again.'); }
 }
-// A Renu top-up: 100 more messages for £1.99, paid once on Stripe's page (paid plans only)
+/* ---------- paying inside the app (Stripe's Embedded Checkout) ---------- */
+// The server gives either a page to go to (Stripe's own) or what the sheet needs to show Stripe's form here. Stripe.js
+// must come from Stripe itself (never bundled or copied), so it's loaded only when someone pays. Card details go
+// straight from Stripe's frame to Stripe: Renuvia never sees them.
+let stripeJs = null;
+function loadStripeJs() {
+  stripeJs ||= new Promise((ok, no) => {
+    if (window.Stripe) { ok(window.Stripe); return; }
+    const el = document.createElement('script');
+    el.src = 'https://js.stripe.com/v3/';
+    el.onload = () => (window.Stripe ? ok(window.Stripe) : no(new Error('load')));
+    el.onerror = () => no(new Error('load'));
+    document.head.appendChild(el);
+  }).catch((e) => { stripeJs = null; throw e; });
+  return stripeJs;
+}
+// done: where the app goes once paid ('billing=done' for a plan, 'billing=topup' for messages)
+async function startCheckout(path, body, done) {
+  const r = await A.call('POST', path, { ...body, embedded: true });
+  if (r.url) { location.href = r.url; return; }
+  openSheet((close) => html`<${PayForm} r=${r} close=${close} done=${done} />`, { tall: true });
+}
+function PayForm({ r, close, done }) {
+  const box = useRef(null);
+  const [err, setErr] = useState('');
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let co = null, gone = false;
+    (async () => {
+      try {
+        const Stripe = await loadStripeJs();
+        if (gone) return;
+        const stripe = Stripe(r.publishableKey);
+        co = await stripe.initEmbeddedCheckout({ fetchClientSecret: async () => r.clientSecret,
+          onComplete: () => { haptic(20); close(); setTimeout(() => { location.hash = done; }, 350); } });
+        if (gone) { co.destroy(); return; }
+        co.mount(box.current);
+        setReady(true);
+      } catch { if (!gone) setErr('Couldn’t load the payment form. Check your connection and try again.'); }
+    })();
+    return () => { gone = true; try { co?.destroy(); } catch { /* already gone */ } };
+  }, []);
+  return html`
+    <${SheetBar} title="Payment" right=${html`<button class="link b" onClick=${close}>Close</button>`} />
+    <div class="sheet-body bill-pay">
+      ${err && html`<p class="auth-err center">${err}</p>`}
+      ${!ready && !err && html`<p class="muted center bill-pay-wait">Loading secure payment…</p>`}
+      <div class="bill-pay-form" ref=${box}></div>
+      <p class="tiny muted center bill-secure">${Icon.lock()} Secure payment by Stripe. Renuvia never sees your card.</p>
+    </div>`;
+}
+
+// A Renu top-up: 100 more messages for £1.99, paid once (paid plans only)
 export const TOPUP_PRICE = '£1.99';
 export async function buyTopup() {
   haptic();
-  try { const r = await A.call('POST', '/billing/topup', {}); location.href = r.url; }
+  try { await startCheckout('/billing/topup', {}, 'billing=topup'); }
   catch (e) { if (e.data?.plans) openPricing(); else toast(e.message || 'Couldn’t open payment. Try again.'); }
 }
 

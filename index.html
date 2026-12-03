@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <!-- Security: the only places this page may load code, images or data from.
        If the server address in js/config.js ever changes, update connect-src too. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data: blob: https://api.dicebear.com; connect-src 'self' https://api.renuvia.app https://api.dicebear.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; font-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://js.stripe.com https://*.js.stripe.com; style-src 'self'; img-src 'self' data: blob: https://api.dicebear.com https://*.stripe.com; connect-src 'self' https://api.renuvia.app https://api.dicebear.com https://api.stripe.com https://checkout.stripe.com; frame-src https://challenges.cloudflare.com https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://checkout.stripe.com; worker-src 'self'; manifest-src 'self'; font-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Renuvia</title>
@@ -22,15 +22,15 @@
 
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v5.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="dist/styles-YVYLR4I5.css">
-  <link rel="modulepreload" href="dist/app-YBJE44MD.js">
-  <link rel="modulepreload" href="dist/c-5UWRCNIN.js">
+  <link rel="stylesheet" href="dist/styles-ZHBKS2VP.css">
+  <link rel="modulepreload" href="dist/app-BFK353RS.js">
+  <link rel="modulepreload" href="dist/c-NKOMKAFK.js">
   <link rel="modulepreload" href="dist/c-55HQS7HX.js">
   <link rel="modulepreload" href="dist/c-YII7KIHD.js">
   <link rel="modulepreload" href="dist/c-7P4VDK5C.js">
   <link rel="modulepreload" href="dist/c-APVFCEDS.js">
   <link rel="modulepreload" href="dist/c-AGXPBGJC.js">
-  <link rel="modulepreload" href="dist/c-NIQQEB3N.js">
+  <link rel="modulepreload" href="dist/c-6NHA73JQ.js">
   <link rel="modulepreload" href="dist/c-7X5U3L5F.js">
   <link rel="modulepreload" href="dist/c-G54A5S4X.js">
   <link rel="modulepreload" href="dist/c-IECVPX5X.js">
@@ -45,6 +45,6 @@
 <body>
   <div id="app"><div class="boot">RENUVIA</div></div>
   <script src="dist/boot-CEYGHKDQ.js"></script>
-  <script type="module" src="dist/app-YBJE44MD.js"></script>
+  <script type="module" src="dist/app-BFK353RS.js"></script>
 </body>
 </html>

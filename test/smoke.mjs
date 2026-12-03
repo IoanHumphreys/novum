@@ -73,6 +73,8 @@ const api = {
     refunds: { list: [{ amount: 584, source: 'self', kind: 'plan', plan: 'base_month', at: now - DAY, username: 'smoke' }], pence30: 584, n30: 1 },
     reasons: { counts: [{ reason: 'too_expensive', n: 2 }, { reason: 'none', n: 1 }], comments: [{ reason: 'unused', comment: 'Busy month', at: now - DAY, username: 'smoke' }] } },
   '/admin/launch-check': { live: false, at: now, checks: [{ group: 'Stripe', title: 'Secret key', state: 'warn', detail: 'Sandbox key.' }, { group: 'Stripe', title: 'Renuvia monthly', state: 'ok', detail: '£6.49, sandbox.' }, { group: 'Switch on', title: 'Start day', state: 'bad', detail: 'BILLING_START isn’t set.' }] },
+  // Paying inside the app: a made-up session (Stripe's form then says it can't load it, which is fine here)
+  '/billing/checkout': { clientSecret: 'cs_test_smoke_secret_smoke', publishableKey: 'pk_test_smoke' },
   '/admin/announce-plans': { people: 12, startsOn: null, sentAt: null, email: { subject: 'Paid plans are coming', text: 'Hello, paid plans start soon.' } },
 };
 const mockFetch = `(() => {
@@ -132,6 +134,8 @@ const run = async () => {
   ws.onmessage = (m) => {
     const d = JSON.parse(m.data);
     if (d.id && pend.has(d.id)) { pend.get(d.id)(d.result); pend.delete(d.id); }
+    // (Stripe turning down the made-up payment session is expected: it shows the form can load)
+    if (d.method === 'Runtime.exceptionThrown' && /fetchClientSecret failed/.test(JSON.stringify(d.params.exceptionDetails))) return;
     if (d.method === 'Runtime.exceptionThrown') problems.push('page error: ' + String(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).split('\n')[0]);
     if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') {
       const msg = d.params.args.map((a) => a.value || a.description || '').join(' ');
@@ -164,7 +168,10 @@ const run = async () => {
   // Paid plans (with the pretend server): the trial card, the plans, Subscription on a trial and on a paid plan
   const closeTop = async () => { await ev(`(() => { const b = [...document.querySelectorAll('.sheet-bar button')].filter((e) => e.textContent.includes('Done')).pop(); if (b) b.click(); })()`); await sleep(600); };
   await step('Trial card', () => ev(`location.hash = '#home'`), '.bill-trial');
-  await step('Plans', () => click('.bill-trial-main'), '.bill-plans'); await closeSheets();
+  await step('Plans', () => click('.bill-trial-main'), '.bill-plans');
+  await step('Payment sheet', () => click('.bill-cta'), '.bill-pay');
+  await step('Stripe.js loads (security policy allows it)', async () => { for (let i = 0; i < 20; i++) { if (await ev('typeof window.Stripe === "function"')) return true; await sleep(500); } return false; });
+  await closeSheets();
   await step('Subscription (trial)', async () => { await ev(`location.hash = '#profile'`); await sleep(700); return click('.row', 'Subscription'); }, '.bill-sub-sheet'); await closeSheets();
   await ev('window.__plan = "active"');
   await step('Subscription (paid)', () => click('.row', 'Subscription'), '.bill-topup'); 
