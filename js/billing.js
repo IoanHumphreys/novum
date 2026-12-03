@@ -1,6 +1,6 @@
 // Paid plans in the app (launch plan, Dec 2026). The server decides everything (billing.js there); this shows it.
 //   7-day free trial, no card: everything, Renu 25 messages. Countdown on Home, a nudge from day 5.
-//   Renuvia £6.49/month or £49.99/year: Renu 150 messages a billing period. Plus £9.99/£89.99: 500.
+//   Renuvia £6.49/month or £54.99/year: Renu 150 messages a billing period. Plus £9.99/£89.99: 500.
 // Payment and cancelling happen on Stripe's own pages (Checkout, the customer portal). When a trial ends without a
 // plan the app locks, except SOS, crisis numbers, downloading your data and deleting your account, which never lock.
 // Nothing here shows until the server has paid plans on (the account's `access` is then 'trial' | 'active' | 'ended').
@@ -11,8 +11,8 @@ import * as S from './store.js';
 import { BotAvatar } from './renu-core.js';
 import { lineIcon } from './goal-icons.js';
 
-// save / saved: yearly against 12 months (base £49.99 vs £77.88, Plus £89.99 vs £119.88)
-export const PRICES = { base: { month: '£6.49', year: '£49.99', perMonth: '£4.17', save: '35%', saved: '£27.89' }, plus: { month: '£9.99', year: '£89.99', perMonth: '£7.50', save: '25%', saved: '£29.89' } };
+// save / saved: yearly against 12 months (base £54.99 vs £77.88, Plus £89.99 vs £119.88)
+export const PRICES = { base: { month: '£6.49', year: '£54.99', perMonth: '£4.58', save: '29%', saved: '£22.89' }, plus: { month: '£9.99', year: '£89.99', perMonth: '£7.50', save: '25%', saved: '£29.89' } };
 const PLAN_INFO = {
   base: { name: 'Renuvia', renu: 150 },
   plus: { name: 'Renuvia Plus', renu: 500 },
