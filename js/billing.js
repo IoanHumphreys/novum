@@ -98,19 +98,6 @@ function DaysRing({ left, total = 7, soon }) {
 const daysWord = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
 
 /* ---------- choosing a plan ---------- */
-// On the plans sheet, during or after the trial: what they did with it, as numbers (only the ones they did). Seeing
-// their own week is the strongest reason to keep going; nothing shows if they haven't done anything yet.
-function TrialStats({ b, ended }) {
-  const n = trialCounts(b);
-  if (!n) return null;
-  const items = [[n.checkins, 'check-in', 'check-ins'], [n.cravings, 'craving beaten', 'cravings beaten'], [n.workouts, 'workout', 'workouts'], [n.renu, 'chat with Renu', 'chats with Renu']].filter(([v]) => v > 0);
-  if (!items.length) return null;
-  return html`<div class="card glass bill-stats">
-    <span class="bill-stats-h">${ended ? 'In your free week' : 'Your trial so far'}</span>
-    <div class=${`bill-stats-row n${items.length}`}>${items.map(([v, one, many]) => html`<span key=${one}><b>${v}</b><small>${v === 1 ? one : many}</small></span>`)}</div>
-    <span class="bill-stats-f">${ended ? 'It’s all still here. A plan picks it straight back up.' : 'Keep it going: nothing resets when you choose a plan.'}</span>
-  </div>`;
-}
 // Opening Renu without a plan shows the plans once a day (closing it carries on to Renu). Paying members never see it.
 export async function offerPlansOnce() {
   if (!billingOn()) return;
@@ -139,7 +126,6 @@ function Plans({ close }) {
     <${SheetBar} title="" right=${html`<button class="link b" onClick=${close}>Close</button>`} />
     <div class="sheet-body bill-plans">
       <${RenuHero} title=${ended ? 'Pick up where you left off' : 'Keep going with Renu'} sub=${sub} />
-      <${TrialStats} b=${b} ended=${ended} />
       <${Segmented} value=${interval} onChange=${(v) => { haptic(6); setInterval(v); }} options=${[{ value: 'month', label: 'Monthly' }, { value: 'year', label: 'Yearly' }]} />
       ${['base', 'plus'].map((p) => {
         const on = plan === p;

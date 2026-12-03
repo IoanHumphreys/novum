@@ -798,8 +798,8 @@ export function Bot({ s }) {
       ${status && html`<div class="bot-status ${st.thinking ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status"><i class="island-dot" aria-hidden="true"></i>${status}</div>`}
     </div>
     ${canPick && html`<div class="bot-pages" role="tablist" aria-label=${`${b.name} pages`}>
-      ${[['chat', 'Chat'], ['history', 'History']].map(([id, l]) => html`<button key=${id} role="tab" aria-selected=${page === id} class=${page === id ? 'on' : ''} onClick=${() => show(id)}>${l}</button>`)}
       ${billingOn() && html`<button class="bot-plan-btn" onClick=${openSubscription}>Plan</button>`}
+      ${[['history', 'History'], ['chat', 'Chat']].map(([id, l]) => html`<button key=${id} role="tab" aria-selected=${page === id} class=${page === id ? 'on' : ''} onClick=${() => show(id)}>${l}</button>`)}
     </div>`}
   </header>`;
 
