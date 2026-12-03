@@ -177,7 +177,7 @@ export function windowFor(chat, summary, id) {
   const roll = list.length >= ROLL_AT ? list[list.length - KEEP_AFTER] : null;
   return { list, roll, rollUpto: roll ? list[list.length - KEEP_AFTER - 1].id : null };
 }
-async function askAgain(id, onState, again = false) {
+async function askAgain(id, onState, again = false, hint = '') {
   const s = S.getState();
   const { list, roll, rollUpto } = windowFor(s.bot.chat, s.bot.summary, id);
   const autos = (s.bot.memory || []).filter((m) => m.auto);
@@ -185,12 +185,16 @@ async function askAgain(id, onState, again = false) {
   // The reply arrives as it's written: show it growing (st.live), then save the finished one
   let live = '';
   const ctrl = new AbortController();
-  current = { id, ctrl };
+  // A redo is a new request (the server hands back a saved reply for a request id it has seen)
+  const req = hint ? `${id}-r${S.uid().replace(/[^w]/g, '').slice(0, 8)}` : id;
+  current = { id: req, ctrl };
   try {
     let r = null;
     let failed = null;
     let dropped = false;
-    await A.stream('/bot/stream', { reqId: id, messages: list.map((m) => ({ role: m.role, text: m.text })), context: s.bot.useData ? contextFor(s, Date.now(), await fitData().catch(() => null)) : '', botName: s.bot.name, library: await libraryText(),
+    await A.stream('/bot/stream', { reqId: req, messages: list.map((m) => ({ role: m.role, text: hint && m.id === id ? `${m.text}
+
+${hint}` : m.text })), context: s.bot.useData ? contextFor(s, Date.now(), await fitData().catch(() => null)) : '', botName: s.bot.name, library: await libraryText(),
       role: s.bot.role || '', touches: s.bot.touches || [], focus: s.bot.focus || [], memory: (s.bot.memory || []).map((m) => m.text), learn: s.bot.learn !== false,
       summary: s.bot.summary?.text || '', ...(roll ? { rollBefore: roll.text.slice(0, 80) } : {}), ...(tidy ? { tidy: autos.map((m) => m.text) } : {}) }, (l) => {
       if (l.t === 'd') { live += l.x; onState({ live }); }
@@ -202,7 +206,7 @@ async function askAgain(id, onState, again = false) {
       // The connection dropped part way: ask once more. The server finished the reply anyway and hands it over free.
       onState({ live: '' });
       await new Promise((ok) => setTimeout(ok, 1500));
-      return await askAgain(id, onState, true);
+      return await askAgain(id, onState, true, hint);
     }
     if (!r) throw failed || new Error(`${s.bot.name} couldn’t answer that. Try again.`);
     S.update((d) => {
@@ -220,7 +224,7 @@ async function askAgain(id, onState, again = false) {
         while (mem.length > 12) { const i = mem.findIndex((x) => x.auto && !learned.includes(x)); mem.splice(i >= 0 ? i : 0, 1); }
         d.bot.memory = mem;
       }
-      d.bot.chat.push({ id: S.uid(), rid: id, role: 'bot', text: r.reply, t: Date.now(), ...(r.help && r.help !== 'none' ? { help: r.help } : {}),
+      d.bot.chat.push({ id: S.uid(), rid: req, ...(req !== id ? { of: id } : {}), role: 'bot', text: r.reply, t: Date.now(), ...(r.help && r.help !== 'none' ? { help: r.help } : {}),
         ...(r.suggestions?.length ? { sug: r.suggestions } : {}), ...(r.actions?.length ? { acts: r.actions } : {}),
         ...(learned.length ? { learned: learned.map((x) => ({ id: x.id, text: x.text })) } : {}) });
       d.bot.chat = d.bot.chat.slice(-KEEP);
@@ -236,7 +240,7 @@ async function askAgain(id, onState, again = false) {
       S.update((d) => {
         const mine = d.bot.chat.find((m) => m.id === id);
         if (mine) delete mine.failed;
-        if (live.trim()) d.bot.chat.push({ id: S.uid(), rid: id, role: 'bot', text: live.trim(), t: Date.now(), stopped: true });
+        if (live.trim()) d.bot.chat.push({ id: S.uid(), rid: req, ...(req !== id ? { of: id } : {}), role: 'bot', text: live.trim(), t: Date.now(), stopped: true });
         d.bot.chat = d.bot.chat.slice(-KEEP);
       });
       onState({ thinking: false, live: '', error: '' });
@@ -248,8 +252,25 @@ async function askAgain(id, onState, again = false) {
     const upsell = !!(e.data?.paywall || (e.data?.allowance && (e.data.plan === 'trial' || e.data.plan === 'base')));
     // On a paid plan with the messages used: 100 more for £1.99 straight away (no plan change needed)
     onState({ thinking: false, live: '', error: e.message, upsell, topup: !!e.data?.topup });
-  } finally { busy = false; if (current?.id === id) current = null; }
+  } finally { busy = false; if (current?.id === req) current = null; }
 }
+// After a thumbs down with a reason: one more go at that reply, written differently. The old reply comes out of the
+// chat and the new one takes its place. It counts as a message, like any reply.
+const REDO = {
+  long: ['Make It Shorter', '(Your last answer to this was too long for them. Answer again in one or two short sentences.)'],
+  unhelpful: ['Try Another Way', '(They didn’t find your last answer to this helpful. Answer again with a different, more practical approach: one concrete thing to do.)'],
+  wrong: ['Try Again', '(They said your last answer to this was wrong. Answer again carefully; if you aren’t sure, say so plainly and point them to the right place.)'],
+  style: ['Say It Differently', '(Your last answer to this wasn’t their style. Answer again more simply and plainly, like a friend would.)'],
+};
+export function redoReply(m, onState) {
+  const r = REDO[m.why];
+  if (!r || busy || !m.rid) return;
+  haptic(8);
+  S.update((d) => { d.bot.chat = d.bot.chat.filter((x) => x.id !== m.id); });
+  busy = true; onState({ thinking: true, error: '' });
+  askAgain(m.of || m.rid, onState, false, r[1]);
+}
+
 // Stop: tell the server to stop writing (it stops paying for the rest), then let go of the reply
 let current = null;
 function stopReply() {
@@ -404,7 +425,7 @@ export function Rich({ text }) {
       : html`<ol class="rt-ol">${b.items.map((x, i) => html`<li><span class="rt-n">${i + 1}</span><span>${inline(x)}</span></li>`)}</ol>`));
 }
 
-function Message({ s, m, onRetry, look, last, editable, onEdit }) {
+function Message({ s, m, onRetry, onRedo, look, last, editable, onEdit }) {
   const [picking, setPicking] = useState(false);
   // Tapping anywhere outside the open reaction picker closes it
   const acts = useRef(null);
@@ -445,6 +466,7 @@ function Message({ s, m, onRetry, look, last, editable, onEdit }) {
       </div>
       ${m.vote === -1 && !m.why && html`<div class="bot-why" role="group" aria-label="What was wrong?">
         <span>What was wrong?</span>${WHY.map(([k, l]) => html`<button key=${k} onClick=${() => vote(m, -1, k)}>${l}</button>`)}</div>`}
+      ${m.vote === -1 && m.why && last && REDO[m.why] && html`<div class="bot-redo"><button class="bot-redo-btn" onClick=${() => onRedo(m)}>${Icon.refresh()} ${REDO[m.why][0]}</button></div>`}
     </div>
   </div>`;
 }
@@ -829,7 +851,7 @@ export function Bot({ s }) {
     const lastMineId = [...b.chat].reverse().find((m) => m.role === 'me')?.id;
     body = html`<div class="bot-chat">
       ${!count && html`<${Welcome} s=${s} name=${b.name} onAsk=${ask} />`}
-      ${b.chat.map((m) => html`<${Message} key=${m.id} s=${s} m=${m} look=${b.look} onRetry=${retry} last=${m.id === lastId && !st.thinking}
+      ${b.chat.map((m) => html`<${Message} key=${m.id} s=${s} m=${m} look=${b.look} onRetry=${retry} onRedo=${(x) => redoReply(x, onState)} last=${m.id === lastId && !st.thinking}
         editable=${m.id === lastMineId && !st.thinking} onEdit=${edit} />`)}
       ${st.thinking && html`<div class="bot-msg bot"><${BotAvatar} look=${b.look} size=${30} thinking /><div class="bot-col">${st.live
         ? html`<div class="bot-text live" aria-live="polite"><${Rich} text=${st.live} /></div>`

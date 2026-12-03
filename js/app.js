@@ -243,6 +243,27 @@ function UpdateBanner() {
   </div>`;
 }
 
+// No signal: a calm card above the tab bar saying what still works (everything they log saves on this phone and syncs
+// later; SOS works). × hides it until the next time the signal drops. Not on Renu's tab, which says "Offline" itself.
+function OfflineBar() {
+  const [off, setOff] = useState(!navigator.onLine);
+  const [hidden, setHidden] = useState(false);
+  const [onBot, setOnBot] = useState(location.hash.startsWith('#bot'));
+  useEffect(() => {
+    const down = () => { setOff(true); setHidden(false); };
+    const up = () => setOff(false);
+    const hash = () => setOnBot(location.hash.startsWith('#bot'));
+    window.addEventListener('offline', down); window.addEventListener('online', up); window.addEventListener('hashchange', hash);
+    return () => { window.removeEventListener('offline', down); window.removeEventListener('online', up); window.removeEventListener('hashchange', hash); };
+  }, []);
+  if (!off || hidden || onBot || window.__novumUpdate) return null;
+  return html`<div class="update-bar offline-bar" role="status">
+    <span class="ob-ic">${Icon.wifiOff()}</span>
+    <span class="ub-t"><b>You’re offline</b><small>Everything you log saves on this phone. SOS still works.</small></span>
+    <button class="ub-x" aria-label="Hide" onClick=${() => setHidden(true)}>${Icon.plus()}</button>
+  </div>`;
+}
+
 // Decides what to show: auth → loading → Day Zero → the app
 function Root() {
   const [session, setSess] = useState(A.getSession());
@@ -300,7 +321,7 @@ function Root() {
   // Paid plans: a trial or plan that has ended locks the app (SOS, crisis numbers, data and deleting stay open)
   else if (session.user?.access === 'ended') body = html`<${Locked} user=${session.user} />`;
   else body = html`<${App} s=${s} />`;
-  return html`${body}<${CelebrationHost} /><${WrappedHost} /><${SheetHost} /><${UpdateBanner} />`;
+  return html`${body}<${CelebrationHost} /><${WrappedHost} /><${SheetHost} /><${UpdateBanner} /><${OfflineBar} />`;
 }
 
 render(html`<${Root} />`, document.getElementById('app'));

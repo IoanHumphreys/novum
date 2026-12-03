@@ -80,6 +80,7 @@ const mockFetch = `(() => {
   const API = ${JSON.stringify(api)}, BILL = ${JSON.stringify(billing)};
   window.fetch = (u, o) => {
     const url = String(u && u.url || u);
+    if (!navigator.onLine && url.includes('api.renuvia.app')) return Promise.reject(new TypeError('Failed to fetch'));
     let path = ''; try { path = new URL(url, location.href).pathname; } catch {}
     const body = path === '/billing/status' ? BILL[window.__plan || 'trial'] : API[path];
     if (url.includes('api.renuvia.app') && body) return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }));
@@ -178,9 +179,31 @@ const run = async () => {
   }
   await step('Admin: Health', () => click('.admin-status'), '.ah-status'); await closeTop();
   await step('Admin: start test again', () => click('.admin .row', 'Start my billing test again'), '.confirm-text'); await closeSheets();
+
+  // No signal: the app must still start (from its offline copy), SOS and logging a craving must work, check-ins must
+  // open, Profile must say changes save later, and Renu must say plainly it needs a connection.
+  const swReady = await ev(`Promise.race([navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller || 'installed'), new Promise((r) => setTimeout(() => r(false), 8000))])`);
+  if (!swReady) problems.push('offline: the offline copy (service worker) never got ready');
+  await send('Network.enable');
+  await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await step('Offline: app starts', async () => { await send('Page.navigate', { url: `http://localhost:${PORT}/#home` }); await sleep(4000); return true; }, '.checkin-card');
+  const before = await ev(`JSON.parse(localStorage.getItem('novum.v1:smoke1') || '{}').cravings?.length || 0`);
+  await step('Offline: SOS', () => ev(`location.hash = '#sos'`), '.sos-timer');
+  await step('Offline: craving logged', async () => { await click('.sheet button', 'I Beat It'); await sleep(700); await click('.sheet-bar button', 'Save'); await sleep(900);
+    return (await ev(`JSON.parse(localStorage.getItem('novum.v1:smoke1') || '{}').cravings?.length || 0`)) === before + 1; });
+  await closeSheets();
+  await step('Offline: check-in', () => ev(`location.hash = '#checkin'`), '.ci-wd');
+  await step('Offline: the offline card shows', async () => { await ev(`location.hash = '#profile'`); await sleep(900); return true; }, '.offline-bar');
+  await step('Offline: Renu says it needs a connection', async () => {
+    await ev(`location.hash = '#bot'`); await sleep(900);
+    await ev(`(() => { const t = document.querySelector('.bot-compose textarea'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(t, 'Hello'); t.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await sleep(300); await click('.bot-send'); await sleep(2500);
+    return ev(`/offline|connection|signal/i.test(document.querySelector('.bot-chat')?.textContent + (document.querySelector('.bot-status')?.textContent || ''))`);
+  });
+  await send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
 };
 
-const timer = setTimeout(() => { problems.push('timed out'); finish(); }, 120000);
+const timer = setTimeout(() => { problems.push('timed out'); finish(); }, 180000);
 function finish() {
   clearTimeout(timer);
   try { ws?.close(); } catch { /* closed */ }

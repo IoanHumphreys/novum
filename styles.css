@@ -591,6 +591,10 @@ input[type='range']::-moz-range-thumb { width: 28px; height: 28px; border: 0; bo
 .ub-x { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--text-3); background: var(--fill); }
 .ub-x .ic { width: 14px; height: 14px; transform: rotate(45deg); stroke-width: 2.6; }
 @media (prefers-reduced-motion: reduce) { .update-bar { animation: none; } }
+/* No signal: the same card, a plain icon instead of the app's */
+.offline-bar .ub-t small { white-space: normal; }
+.ob-ic { width: 40px; height: 40px; border-radius: 11px; flex: none; display: grid; place-items: center; background: var(--fill); color: var(--text-2); }
+.ob-ic .ic { width: 20px; height: 20px; }
 
 /* ---------- step-by-step setup ---------- */
 .wiz { display: flex; flex-direction: column; flex: 1; }
@@ -3467,3 +3471,7 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .bill-foot::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; background: linear-gradient(to bottom, rgba(12, 16, 25, 0), #0c1019); pointer-events: none; }
 .bill-foot .bill-cta { margin-top: 0; }
 .bill-foot .bill-secure { margin-top: 8px; }
+/* Renu: after a thumbs down with a reason, one tap for another go at that reply */
+.bot-redo { margin-top: 8px; }
+.bot-redo-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #b9c4ff; padding: 7px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); }
+.bot-redo-btn .ic { width: 14px; height: 14px; }
