@@ -14,7 +14,7 @@ const ASSETS = [
   'manifest.json',
   'dist/styles-CXOHB572.css',
   'dist/boot-CEYGHKDQ.js',
-  'dist/app-RWMEMYOH.js',
+  'dist/app-KZPNKNVY.js',
   'dist/c-2FGPMY5N.js',
   'dist/c-2JMLXMML.js',
   'dist/c-2QBCT6FO.js',

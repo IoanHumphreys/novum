@@ -258,6 +258,19 @@ function Root() {
 
   // Back from Stripe's payment page (#billing=done): Stripe tells the server a moment later, so check a few times
   useEffect(() => { if (uid && location.hash === '#billing=done') afterPayment(); }, [uid]);
+  // renuvia.app/#terms and /#privacy open those notices, signed in or not (Stripe's pages link to them)
+  useEffect(() => {
+    const open = () => {
+      const h = location.hash.slice(1);
+      if (h !== 'terms' && h !== 'privacy') return;
+      history.replaceState(null, '', location.pathname + location.search);
+      if (h === 'terms') import('./terms.js').then((m) => m.openTerms());
+      else import('./privacy.js').then((m) => m.openPrivacy());
+    };
+    open();
+    window.addEventListener('hashchange', open);
+    return () => window.removeEventListener('hashchange', open);
+  }, []);
 
   let body;
   if (!session) body = html`<${AuthScreen} />`;
