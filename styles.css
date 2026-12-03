@@ -3467,3 +3467,12 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .bill-foot::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; background: linear-gradient(to bottom, rgba(12, 16, 25, 0), #0c1019); pointer-events: none; }
 .bill-foot .bill-cta { margin-top: 0; }
 .bill-foot .bill-secure { margin-top: 8px; }
+/* Plans: what they did in their trial, as a row of numbers */
+.bill-stats { padding: 14px 16px; margin: 0 0 14px; border-radius: 18px; }
+.bill-stats-h { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); margin-bottom: 10px; }
+.bill-stats-row { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 8px; }
+.bill-stats-row.n1 { --n: 1; } .bill-stats-row.n2 { --n: 2; } .bill-stats-row.n3 { --n: 3; }
+.bill-stats-row span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bill-stats-row b { font-size: 26px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; background: linear-gradient(100deg, #5AC8FA, #A26BFF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bill-stats-row small { font-size: 12.5px; color: var(--text-2); line-height: 1.25; }
+.bill-stats-f { display: block; font-size: 13px; color: var(--text-2); margin-top: 10px; padding-top: 10px; border-top: .5px solid rgba(255, 255, 255, .1); }

@@ -82,11 +82,23 @@ const main = appFiles.find((p) => app.metafile.outputs[p]?.entryPoint === 'js/ap
 const bootFile = outs(boot)[0];
 const cssFile = outs(css)[0];
 
+// Every file the app needs before its first screen: the main script and everything it imports, all the way down
+const startupJs = [main];
+for (let i = 0; i < startupJs.length; i++) {
+  for (const imp of app.metafile.outputs[startupJs[i]]?.imports || []) {
+    const p = imp.path.replace(/\\/g, '/');
+    if (imp.kind === 'import-statement' && !startupJs.includes(p)) startupJs.push(p);
+  }
+}
+
 // index.html: point at the new files
 let index = fs.readFileSync('index.html', 'utf8');
 const swap = (re, to, what) => { if (!re.test(index)) throw new Error(`index.html: couldn't find the ${what} tag`); index = index.replace(re, to); };
 swap(/<link rel="stylesheet" href="[^"]*">/, `<link rel="stylesheet" href="${cssFile}">`, 'stylesheet');
-swap(/<link rel="modulepreload" href="[^"]*">/, `<link rel="modulepreload" href="${main}">`, 'modulepreload');
+// One modulepreload per start-up file, so the phone asks for them all at once instead of finding each import only
+// after the file above it has arrived (a round trip per layer on a mobile connection). Cloudflare also sends these
+// early, as Link headers.
+swap(/<link rel="modulepreload" href="[^"]*">(?:\s*<link rel="modulepreload" href="[^"]*">)*/, startupJs.map((f) => `<link rel="modulepreload" href="${f}">`).join('\n  '), 'modulepreload');
 swap(/<script src="[^"]*boot[^"]*"><\/script>/, `<script src="${bootFile}"></script>`, 'boot script');
 swap(/<script type="module" src="[^"]*"><\/script>/, `<script type="module" src="${main}"></script>`, 'app script');
 fs.writeFileSync('index.html', index);
@@ -104,8 +116,8 @@ fs.writeFileSync('sw.js', sw);
 // Sizes
 const size = (f) => fs.statSync(f).size;
 const all = [cssFile, bootFile, ...appFiles.filter((f) => f.endsWith('.js'))];
-const startup = [cssFile, bootFile, main, ...(app.metafile.outputs[main].imports || []).filter((i) => i.kind === 'import-statement').map((i) => i.path.replace(/\\/g, '/'))];
-console.log(`Built ${all.length} files, ${kb(all.reduce((a, f) => a + size(f), 0))} in all. Loaded at start: ${kb([...new Set(startup)].reduce((a, f) => a + size(f), 0))} (main ${kb(size(main))}).`);
+const startup = [cssFile, bootFile, ...startupJs];
+console.log(`Built ${all.length} files, ${kb(all.reduce((a, f) => a + size(f), 0))} in all. Loaded at start: ${kb([...new Set(startup)].reduce((a, f) => a + size(f), 0))} (main ${kb(size(main))}, ${startupJs.length} scripts asked for together).`);
 
 if (check) {
   const changed = execSync(`git status --porcelain -- ${OUT} index.html sw.js`, { encoding: 'utf8' }).trim();
