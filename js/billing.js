@@ -47,6 +47,8 @@ export function meterText(b) {
   const r = b.renu;
   if (b.state === 'trial') return `${r.used} of ${r.allowance} trial messages`;
   if (r.left === 0 && r.freesAt) return `All ${r.allowance} used · more from ${day(r.freesAt)}`;
+  // (first 14 days: half the allowance, the full one opens after)
+  if (r.fullFrom) return `${r.used} of ${r.allowance} · ${r.fullAllowance + (r.extra || 0)} from ${day(r.fullFrom)}`;
   return `${r.used} of ${r.allowance} ${b.interval === 'year' ? 'in the last 30 days' : 'this month'}${r.extra ? ` (${r.extra} from top-ups)` : ''}`;
 }
 export function Meter({ b }) {
@@ -143,10 +145,13 @@ function Plans({ close }) {
         <span class="bill-incl-h">Both plans include</span>
         <div class="bill-incl-grid">${INCLUDED.map(([ic, t]) => html`<span key=${t}>${lineIcon(ic)}${t}</span>`)}</div>
       </div>
-      <button class="btn bill-cta block big" disabled=${busy} onClick=${go}>${busy ? 'Opening Payment…' : `Continue · ${PRICES[plan][interval]} a ${interval === 'year' ? 'year' : 'month'}`}</button>
-      <p class="tiny muted center bill-secure">${Icon.lock()} Secure payment by Stripe</p>
-      <p class="tiny muted center bill-fine">Your plan starts straight away and renews automatically. Cancel any time in Profile → Subscription and keep it until the end of the period you’ve paid for. Prices include VAT where it applies.</p>
+      <p class="tiny muted center bill-fine">Your plan starts straight away and renews automatically. For the first 14 days, while you can cancel for a refund, Renu’s messages are half your plan’s; the full amount opens on day 15. Cancel any time in Profile → Subscription and keep it until the end of the period you’ve paid for. Prices include VAT where it applies.</p>
       <p class="tiny muted center"><button class="link sm" onClick=${() => import('./terms.js').then((m) => m.openTerms())}>Terms of Sale</button></p>
+    </div>
+    <div class="bill-foot">
+      <button class="btn bill-cta bill-cta-2 block big" disabled=${busy} onClick=${go}>${busy ? html`<b>Opening Payment…</b>` : html`<b>Start ${PLAN_INFO[plan].name}${Icon.chevron()}</b>
+        <small>${PRICES[plan][interval]} a ${interval === 'year' ? 'year' : 'month'} · cancel any time</small>`}</button>
+      <p class="tiny muted center bill-secure">${Icon.lock()} Secure payment by Stripe</p>
     </div>`;
 }
 
@@ -191,7 +196,7 @@ function Subscription({ close }) {
         <button class="btn btn-tinted sm" onClick=${() => openManage('card')}>Update Card</button></div>`}
       ${b.yearlyOffer && html`<${YearlyOffer} b=${b} />`}
       ${b.renu?.allowance > 0 && html`<div class="card glass pad bill-meter-card"><${Meter} b=${b} />
-        <p class="tiny muted">${b.state === 'trial' ? 'Your trial includes 25 messages with Renu.' : `${b.interval === 'year' ? `Up to ${b.renu.allowance} in any 30 days on yearly` : 'A fresh allowance each time your plan renews'}. Up to ${b.renu.dailyMax || 40} a day; builds and letters count as one each.`}</p></div>`}
+        <p class="tiny muted">${b.state === 'trial' ? 'Your trial includes 25 messages with Renu.' : b.renu.fullFrom ? `Half your plan’s messages for the first 14 days, while you can still cancel for a refund. Your full ${b.renu.fullAllowance} opens on ${day(b.renu.fullFrom)}.` : `${b.interval === 'year' ? `Up to ${b.renu.allowance} in any 30 days on yearly` : 'A fresh allowance each time your plan renews'}. Up to ${b.renu.dailyMax || 40} a day; builds and letters count as one each.`}</p></div>`}
       ${b.topup && html`<button class="card glass bill-topup tap" onClick=${buyTopup}>
         <span class="bill-topup-ic">${lineIcon('sparkles')}</span>
         <span class="row-main"><span class="row-title">100 more Renu messages</span><span class="row-sub">On top of your plan, for 30 days. Paid once, nothing renews.</span></span>
@@ -210,17 +215,20 @@ function Subscription({ close }) {
 /* ---------- cancelling within 14 days for a refund (Terms of Sale: "Your right to cancel") ---------- */
 const gbp = (p) => `£${(p / 100).toFixed(2)}`;
 const pct = (x) => `${Math.round(x * 100)}%`;
+// Why they're leaving (optional, one tap): goes to Stripe with the cancellation, and to Admin → Money
+const REASONS = [['too_expensive', 'Too expensive'], ['unused', 'I didn’t use it enough'], ['low_quality', 'Renu wasn’t helpful enough'], ['missing_features', 'Missing something I need'], ['switched_service', 'Using something else'], ['other', 'Something else']];
 export function openRefund() { haptic(); openSheet((close) => html`<${Refund} close=${close} />`, { tall: true }); }
 function Refund({ close }) {
   const [q, setQ] = useState(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [reason, setReason] = useState(null);
   const load = async () => { setErr(''); try { setQ(await A.call('GET', '/billing/refund-quote')); } catch (e) { setErr(e.message || 'Couldn’t work out your refund. Try again.'); } };
   useEffect(() => { load(); }, []);
   const go = async () => {
     setBusy(true);
     try {
-      const r = await A.call('POST', '/billing/refund', { confirm: true, amount: q.refund });
+      const r = await A.call('POST', '/billing/refund', { confirm: true, amount: q.refund, ...(reason ? { reason } : {}) });
       haptic(20);
       close();
       toast(r.refunded ? `Refunded ${gbp(r.refunded)}. It reaches your card in 5 to 10 days.` : 'Your plan has been cancelled.', { ms: 7000 });
@@ -245,6 +253,9 @@ function Refund({ close }) {
       <${Group} footer=${`We keep ${gbp(q.keep)}: the larger share of the time you’ve had or the Renu messages you’ve used (${pct(larger)}), as the Terms of Sale say.`}>
         <${Row} title="Time you’ve had" detail=${pct(q.timeShare)} sub=${`${q.daysUsed} of ${q.periodDays} days`} />
         <${Row} title="Renu messages used" detail=${pct(q.renuShare)} sub=${`${q.used} of ${q.allowance}`} />
+      <//>
+      <${Group} header="Why are you leaving? (optional)">
+        ${REASONS.map(([k, label]) => html`<${Row} key=${k} title=${label} className="bill-reason" detail=${reason === k ? Icon.check() : ''} onClick=${() => { haptic(6); setReason(reason === k ? null : k); }} />`)}
       <//>
       <p class="tiny muted center">Your plan ends straight away and Renu’s messages stop. Everything you’ve tracked stays in your account. You can do this once; after that, refunds are by email.</p>
       <button class="btn btn-danger block" disabled=${busy} onClick=${go}>${busy ? 'Refunding…' : q.refund ? `Cancel and Refund ${gbp(q.refund)}` : 'Cancel Plan Now'}</button>

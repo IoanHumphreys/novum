@@ -68,7 +68,12 @@ const api = {
     versions: [{ version: 'renuvia-v172', n: 1, people: 1, startup: 0, last: now - 3600e3, top: 'Test error' }], reports: [], backups: [{ id: 'b1', at: now - 2 * DAY, bytes: 50000, rows: 900 }],
     mail: [{ at: now - 3600e3, event: 'delivered', to: 's***@example.com', subject: 'Your code' }], tester: true },
   '/admin/money': { paying: 2, mrr: 1015, plans: { base_month: 1, base_year: 1 }, pastDue: 0, ending: 0, left30: 0, churn: 0,
-    trials: { running: 3, ended: 4, converted: 2, rate: 0.5 }, renu: { perPayer: 0.8, perMessage: 0.012, total: 1.2, messages: 100 }, topups: { n: 1, pence: 199 }, billingOn: false, testers: ['smoke'] },
+    trials: { running: 3, ended: 4, converted: 2, rate: 0.5 }, renu: { perPayer: 0.8, perMessage: 0.012, total: 1.2, messages: 100 }, topups: { n: 1, pence: 199 }, billingOn: false, testers: ['smoke'],
+    byPlan: { base_month: { members: 1, cost: 0.9, messages: 70, max: 0.9, cap: 3, allowance: 150, avg: 0.9, avgMessages: 70 } },
+    refunds: { list: [{ amount: 584, source: 'self', kind: 'plan', plan: 'base_month', at: now - DAY, username: 'smoke' }], pence30: 584, n30: 1 },
+    reasons: { counts: [{ reason: 'too_expensive', n: 2 }, { reason: 'none', n: 1 }], comments: [{ reason: 'unused', comment: 'Busy month', at: now - DAY, username: 'smoke' }] } },
+  '/admin/launch-check': { live: false, at: now, checks: [{ group: 'Stripe', title: 'Secret key', state: 'warn', detail: 'Sandbox key.' }, { group: 'Stripe', title: 'Renuvia monthly', state: 'ok', detail: '£6.49, sandbox.' }, { group: 'Switch on', title: 'Start day', state: 'bad', detail: 'BILLING_START isn’t set.' }] },
+  '/admin/announce-plans': { people: 12, startsOn: null, sentAt: null, email: { subject: 'Paid plans are coming', text: 'Hello, paid plans start soon.' } },
 };
 const mockFetch = `(() => {
   const real = window.fetch;
@@ -168,7 +173,7 @@ const run = async () => {
   await ev(`location.hash = '#profile'`); await sleep(700);
   // Admin: the summary, then each part on its own screen
   await step('Admin', () => click('.row', 'Admin'), '.admin-status');
-  for (const [row, sel] of [['Money', '.admin-hero'], ['Renu', '.ru-bars'], ['Accounts', '.sheet .row'], ['Reports', '.sheet'], ['Errors', '.sheet .row'], ['Emails', '.sheet .row'], ['Backups', '.sheet .row'], ['Refund calculator', '.refund-form']]) {
+  for (const [row, sel] of [['Money', '.admin-hero'], ['Renu', '.ru-bars'], ['Accounts', '.sheet .row'], ['Reports', '.sheet'], ['Errors', '.sheet .row'], ['Emails', '.sheet .row'], ['Backups', '.sheet .row'], ['Refund calculator', '.refund-form'], ['Launch check', '.sheet .admin-status'], ['Announce paid plans', '.admin-email-text']]) {
     await step(`Admin: ${row}`, () => click('.admin .row', row), sel); await closeTop();
   }
   await step('Admin: Health', () => click('.admin-status'), '.ah-status'); await closeTop();

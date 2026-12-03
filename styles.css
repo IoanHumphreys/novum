@@ -1878,11 +1878,20 @@ input:autofill { background: transparent; }
 .bill-feat.ai > svg, .bill-feat.ai .ic { color: #b9c4ff; }
 .bill-feat b { font-weight: 650; }
 
-/* The main action: blue to violet, with a soft glow */
-/* The main action: light with dark text, like Start Workout on Fitness, showing what you'll pay */
-.bill-cta { background: rgba(255, 255, 255, .92); color: #0b0f17; font-weight: 650; margin-top: 6px; }
-.bill-cta:active { background: #fff; }
-.bill-cta:disabled { opacity: .6; }
+/* The main action: Renu's blue to violet (the plan tick and the trial ring), white text, and a slow sheen that passes
+   across every few seconds. No glow. Two lines on the plans sheet: what you're starting, then what you'll pay. */
+.bill-cta { position: relative; overflow: hidden; isolation: isolate; background: linear-gradient(100deg, #3f8cff 0%, #6f6bff 52%, #a26bff 100%); color: #fff; font-weight: 650; margin-top: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 .5px rgba(255, 255, 255, .18); transition: transform .2s var(--spring), filter .2s; }
+.bill-cta::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .26) 50%, transparent 65%); transform: translateX(-120%); animation: billSheen 4.5s ease-in-out 1s infinite; }
+@keyframes billSheen { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+.bill-cta:active { transform: scale(.98); filter: brightness(1.08); }
+.bill-cta:disabled { opacity: .7; }
+.bill-cta:disabled::after { animation: none; }
+.bill-cta-2 { display: flex; flex-direction: column; align-items: center; gap: 1px; padding-top: 11px; padding-bottom: 11px; }
+.bill-cta-2 b { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+.bill-cta-2 b .ic { width: 15px; height: 15px; stroke-width: 2.6; }
+.bill-cta-2 small { font-size: 13px; font-weight: 500; opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .bill-cta::after { animation: none; } }
 .bill-glass-btn { background: rgba(255, 255, 255, .08); color: var(--text); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .16); }
 .bill-fine { margin-top: 12px; }
 
@@ -3450,3 +3459,11 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .bill-refund-sum { display: flex; flex-direction: column; border-radius: 18px; margin-bottom: 4px; }
 .bill-refund-sum b { font-size: 36px; font-weight: 800; letter-spacing: -0.02em; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
 .bill-refund .btn-danger { margin-top: 14px; }
+
+/* Admin → Announce paid plans: the email's text as it will read */
+.admin-email-text { white-space: pre-wrap; margin-top: 6px; line-height: 1.4; }
+/* Plans: the buy button stays in view at the bottom of the sheet, over a fade, so nobody has to scroll to find it */
+.bill-foot { flex: none; position: relative; padding: 10px 16px calc(var(--sab) + 12px); background: #0c1019; }
+.bill-foot::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; background: linear-gradient(to bottom, rgba(12, 16, 25, 0), #0c1019); pointer-events: none; }
+.bill-foot .bill-cta { margin-top: 0; }
+.bill-foot .bill-secure { margin-top: 8px; }

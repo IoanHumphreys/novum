@@ -86,6 +86,8 @@ function Admin({ close }) {
         <//>
 
         <${Group} header="Tools">
+          <${Row} icon=${Icon.checks()} tint=${GREY} title="Launch check" sub="Everything paid plans need, checked live" chevron onClick=${() => openPage('Launch check', () => html`<${LaunchCheck} />`)} />
+          <${Row} icon=${Icon.mail()} tint=${GREY} title="Announce paid plans" sub="One email to everyone, once" chevron onClick=${() => openPage('Announce paid plans', (close) => html`<${Announce} close=${close} />`)} />
           <${Row} icon=${Icon.undo()} tint=${GREY} title="Refund calculator" chevron onClick=${() => openPage('Refund calculator', () => html`<${RefundCalc} />`)} />
           ${d.tester && html`<${Row} icon=${Icon.refresh()} tint=${GREY} title="Start my billing test again" sub="Cancels your test plan and starts a fresh trial" chevron onClick=${resetTest} />`}
         <//>`}
@@ -130,7 +132,102 @@ function Money({ m }) {
     <${Group} header="Plans" footer=${m.billingOn ? '' : `Paid plans are only on for billing testers (${m.testers.map((x) => `@${x}`).join(', ') || 'none'}) until BILLING_ON is set.`}>
       ${Object.keys(PLAN_NAME).map((k) => html`<${Row} key=${k} title=${PLAN_NAME[k]} detail=${m.plans[k] || 0} />`)}
       ${m.pastDue > 0 && html`<${Row} title="Card problems" sub="Stripe is retrying their payment" detail=${m.pastDue} />`}
-    <//>`;
+    <//>
+    <${PlanCosts} by=${m.byPlan || {}} />
+    <${Refunds} r=${m.refunds} />
+    <${Reasons} r=${m.reasons} />`;
+}
+
+// Each plan's real Renu cost per paying member over 30 days, against its hidden limit (the most one member can cost)
+function PlanCosts({ by }) {
+  const keys = Object.keys(PLAN_NAME).filter((k) => by[k]);
+  return html`<${Group} header="Renu cost per member (30 days)" footer="What Renu actually cost for each plan’s members, against the hidden limit per member. If the average creeps towards the limit, the pricing needs a look.">
+    ${keys.length ? keys.map((k) => { const b = by[k]; return html`<${Row} key=${k} title=${PLAN_NAME[k]}
+      sub=${`${b.members} ${b.members === 1 ? 'member' : 'members'} · about ${Math.round(b.avgMessages)} of ${b.allowance} messages each · highest ${usd(b.max)}`}
+      detail=${`${usd(b.avg)} of $${b.cap}`} />`; }) : html`<${Row} sub="No paying members yet." />`}
+  <//>`;
+}
+const SOURCE = { self: 'In the app', admin: 'From Admin', stripe: 'In Stripe' };
+function Refunds({ r }) {
+  const list = r?.list || [];
+  return html`<${Group} header="Refunds (90 days)" footer=${list.length ? `${r.n30} in the last 30 days, ${money(r.pence30)} in all.` : ''}>
+    ${list.length ? list.map((x, i) => html`<${Row} key=${i} title=${`@${x.username || '(deleted)'}`}
+      sub=${`${SOURCE[x.source] || x.source} · ${x.kind === 'topup' ? 'Top-up' : PLAN_NAME[x.plan] || 'Plan'} · ${when(x.at)}`} detail=${money(x.amount)} />`)
+      : html`<${Row} sub="No refunds." />`}
+  <//>`;
+}
+const REASON = { too_expensive: 'Too expensive', unused: 'Didn’t use it enough', low_quality: 'Renu not helpful enough', missing_features: 'Missing something', switched_service: 'Using something else', other: 'Something else', payment_failed: 'Card kept failing', none: 'Didn’t say' };
+function Reasons({ r }) {
+  const counts = r?.counts || [];
+  const total = counts.reduce((a, x) => a + x.n, 0);
+  return html`<${Group} header="Why people cancel (90 days)" footer="From Stripe’s cancel page and the app’s Cancel and Get a Refund. Each plan counts once.">
+    ${counts.length ? counts.map((x) => html`<${Row} key=${x.reason} title=${REASON[x.reason] || x.reason} detail=${`${x.n} · ${pct(x.n / total)}`} />`)
+      : html`<${Row} sub="Nobody has cancelled." />`}
+    ${(r?.comments || []).map((c, i) => html`<${Row} key=${`c${i}`} title=${`“${c.comment}”`} sub=${`@${c.username || '(deleted)'} · ${REASON[c.reason] || c.reason} · ${when(c.at)}`} />`)}
+  <//>`;
+}
+
+/* ---------- launch check: everything paid plans need, read live from the server and Stripe ---------- */
+const STATE = { ok: ['#34C759', 'check'], warn: ['#FF9F0A', 'alert'], bad: ['#FF453A', 'alert'] };
+function LaunchCheck() {
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState('');
+  const load = async () => {
+    setErr(''); setD(null);
+    try {
+      const r = await A.call('GET', '/admin/launch-check');
+      // The seller's name and address live in the app (Terms of Sale), so the app checks that one
+      const { SELLER } = await import('./terms.js');
+      const ok = !!(SELLER.name && SELLER.address);
+      setD({ ...r, checks: [...r.checks, { group: 'Terms of Sale', title: 'Seller details', state: ok ? 'ok' : 'bad', detail: ok ? `${SELLER.name}, ${SELLER.address}.` : 'Fill in SELLER in js/terms.js (trading name and a postal address), and have the terms checked.' }] });
+    } catch (e) { setErr(e.message); }
+  };
+  useEffect(() => { load(); }, []);
+  if (err) return html`<p class="auth-err center">${err}</p>`;
+  if (!d) return html`<${Skeleton} rows=${6} />`;
+  const bad = d.checks.filter((c) => c.state === 'bad').length;
+  const warn = d.checks.filter((c) => c.state === 'warn').length;
+  const groups = [...new Set(d.checks.map((c) => c.group))];
+  return html`
+    <div class=${`card admin-status ${bad ? 'warn' : 'ok'}`}><span class="admin-dot"></span>
+      <span class="row-main"><span class="row-title">${bad ? `${bad} to fix` : warn ? 'Ready to test' : 'Ready to launch'}</span>
+        <span class="row-sub">${bad ? 'Red ones would break paying or the terms.' : warn ? `${warn} to change on launch day (amber): fine while testing.` : 'Everything checks out.'}</span></span></div>
+    ${groups.map((g) => html`<${Group} key=${g} header=${g}>
+      ${d.checks.filter((c) => c.group === g).map((c) => html`<${Row} key=${c.title} icon=${Icon[STATE[c.state][1]]()} tint=${STATE[c.state][0]} title=${c.title} sub=${c.detail} />`)}
+    <//>`)}
+    <div class="center"><button class="link" onClick=${load}>Check Again</button></div>
+    <p class="tiny muted center">Read-only: it changes nothing. Steps for each line are in LAUNCH.md (renuvia-server).</p>`;
+}
+
+/* ---------- announcing paid plans: one email to everyone, a week or two before BILLING_START ---------- */
+function Announce({ close }) {
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { A.call('GET', '/admin/announce-plans').then(setD, (e) => setErr(e.message)); }, []);
+  if (err) return html`<p class="auth-err center">${err}</p>`;
+  if (!d) return html`<${Skeleton} rows=${4} />`;
+  const send = () => confirmSheet({
+    title: 'Send to everyone?',
+    text: `This emails all ${d.people} people with an email address, once. It can’t be sent again or taken back.`,
+    confirm: `Send to ${d.people}`,
+    onConfirm: async () => {
+      setBusy(true);
+      try { const r = await A.call('POST', '/admin/announce-plans', { send: true }); toast(`Sent to ${r.emailed} of ${r.people}`); close(); }
+      catch (e) { toast(e.message); setBusy(false); }
+    },
+  });
+  return html`
+    <${Group} header="Who and when">
+      <${Row} title="Goes to" detail=${`${d.people} ${d.people === 1 ? 'person' : 'people'}`} />
+      <${Row} title="Paid plans start" detail=${d.startsOn || 'Not set'} sub=${d.startsOn ? '' : 'Set BILLING_START in wrangler.toml and deploy first: the email says the date.'} />
+      ${d.sentAt && html`<${Row} title="Already sent" detail=${when(d.sentAt)} />`}
+    <//>
+    <${Group} header="The email">
+      <div class="row"><span class="row-main"><span class="row-title">${d.email.subject}</span><span class="row-sub admin-email-text">${d.email.text}</span></span></div>
+    <//>
+    <button class="btn btn-tinted block" disabled=${busy || !d.startsOn || !!d.sentAt} onClick=${send}>${d.sentAt ? 'Already Sent' : busy ? 'Sending…' : `Send to ${d.people} People`}</button>
+    <p class="tiny muted center">Send it a week or two before paid plans start. Email only, no notification.</p>`;
 }
 
 function People({ users }) {
