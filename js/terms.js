@@ -19,7 +19,7 @@ function Terms({ close }) {
       <h3>Plans and prices</h3>
       <ul>
         <li><b>Free trial:</b> 7 days of everything, including 25 messages with Renu. No card needed, and nothing is charged when it ends.</li>
-        <li><b>Renuvia:</b> £5.99 a month or £49.99 a year. Everything in the app, and up to 200 messages with Renu a month.</li>
+        <li><b>Renuvia:</b> £6.49 a month or £49.99 a year. Everything in the app, and up to 150 messages with Renu a month.</li>
         <li><b>Renuvia Plus:</b> £9.99 a month or £89.99 a year. Everything, and up to 500 messages with Renu a month.</li>
         <li>Each payment gives you a fresh set of Renu messages when your monthly plan renews. On yearly plans you can use up to your plan’s messages in any 30 days. Unused messages don’t carry over. If you’ve had a cooling-off refund in the last 30 days, a new payment doesn’t give a fresh set: the messages you used before the refund still count until they’re 30 days old.</li>
         <li><b>Top-ups:</b> on a paid plan you can buy 100 more messages with Renu for £1.99, paid once. They’re added straight away, on top of your plan’s, and last 30 days from when you buy them. Nothing renews.</li>
@@ -41,7 +41,7 @@ function Terms({ close }) {
         <li><b>the time you’ve had:</b> the share of your billing period that has passed, or</li>
         <li><b>the Renu messages you’ve used:</b> the share of your plan’s messages used since you paid (Renu is the part of Renuvia that costs us money each time you use it).</li>
       </ul>
-      <p>For example, on Renuvia monthly (£5.99), cancelling after 3 days with 10 messages used gets £5.39 back; using all 200 messages in those 3 days gets nothing back. To cancel and ask for your refund, email <a href="mailto:hello@renuvia.app">hello@renuvia.app</a>. The 14 days apply when you first subscribe, not to renewals. A top-up starts as soon as you pay, at your request: you can cancel it within 14 days for a full refund only if you haven’t used any of its messages yet. After 14 days, cancelling stops future payments but doesn’t refund the current period, unless the law says otherwise.</p>
+      <p>For example, on Renuvia monthly (£6.49), cancelling after 3 days with 10 messages used gets £5.84 back; using all 150 messages in those 3 days gets nothing back. To cancel and ask for your refund, email <a href="mailto:hello@renuvia.app">hello@renuvia.app</a>. The 14 days apply when you first subscribe, not to renewals. A top-up starts as soon as you pay, at your request: you can cancel it within 14 days for a full refund only if you haven’t used any of its messages yet. After 14 days, cancelling stops future payments but doesn’t refund the current period, unless the law says otherwise.</p>
 
       <h3>Price changes</h3>
       <p>If prices change, we’ll tell you at least 30 days before, and the new price only applies from your next renewal. You can cancel before then.</p>

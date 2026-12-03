@@ -1,16 +1,17 @@
 /*r1*/
-import{Ga as s,Ja as t,f as e}from"./c-JFW7XU6C.js";import"./c-SANQD2RH.js";var n={name:"",address:""},o="3 December 2026 (draft)";function r(){s(a=>e`<${l} close=${a} />`,{tall:!0})}function l({close:a}){return e`
-    <${t} title="Terms of Sale" right=${e`<button class="link b" onClick=${a}>Done</button>`} />
+import{Ga as s,Ja as o,f as e}from"./c-JFW7XU6C.js";import"./c-SANQD2RH.js";var n={name:"",address:""},t="3 December 2026 (draft)";function r(){s(a=>e`<${l} close=${a} />`,{tall:!0})}function l({close:a}){return e`
+    <${o} title="Terms of Sale" right=${e`<button class="link b" onClick=${a}>Done</button>`} />
     <div class="sheet-body privacy">
-      <p class="pv-lead">These terms cover paying for Renuvia. Last updated ${o}.</p>
+      <p class="pv-lead">These terms cover paying for Renuvia. Last updated ${t}.</p>
       <p>${n.name?`Renuvia is sold by ${n.name}, ${n.address}.`:"The seller’s name and address will be shown here before paid plans start."} Questions: <a href="mailto:hello@renuvia.app">hello@renuvia.app</a>.</p>
 
       <h3>Plans and prices</h3>
       <ul>
         <li><b>Free trial:</b> 7 days of everything, including 25 messages with Renu. No card needed, and nothing is charged when it ends.</li>
-        <li><b>Renuvia:</b> £5.99 a month or £49.99 a year. Everything in the app, and up to 200 messages with Renu a month.</li>
+        <li><b>Renuvia:</b> £6.49 a month or £49.99 a year. Everything in the app, and up to 150 messages with Renu a month.</li>
         <li><b>Renuvia Plus:</b> £9.99 a month or £89.99 a year. Everything, and up to 500 messages with Renu a month.</li>
         <li>Each payment gives you a fresh set of Renu messages when your monthly plan renews. On yearly plans you can use up to your plan’s messages in any 30 days. Unused messages don’t carry over. If you’ve had a cooling-off refund in the last 30 days, a new payment doesn’t give a fresh set: the messages you used before the refund still count until they’re 30 days old.</li>
+        <li><b>Top-ups:</b> on a paid plan you can buy 100 more messages with Renu for £1.99, paid once. They’re added straight away, on top of your plan’s, and last 30 days from when you buy them. Nothing renews.</li>
         <li>Renu allows up to 40 messages a day on any plan. A workout built or a letter written with Renu counts as one message. The app shows how many you’ve used and warns you before you run out.</li>
         <li>Prices include VAT where it applies. Payment is taken by Stripe; Renuvia never sees your card details.</li>
       </ul>
@@ -18,7 +19,7 @@ import{Ga as s,Ja as t,f as e}from"./c-JFW7XU6C.js";import"./c-SANQD2RH.js";var 
       <h3>Renewing and cancelling</h3>
       <ul>
         <li>Your plan starts as soon as you pay and renews automatically each month or year until you cancel. We’ll email you before a yearly plan renews.</li>
-        <li>Cancel any time in Profile → Subscription → Manage Subscription. You keep your plan until the end of the period you’ve paid for, and it won’t renew after that.</li>
+        <li>Cancel any time in Profile → Subscription → Cancel Plan. You keep your plan until the end of the period you’ve paid for, and it won’t renew after that.</li>
         <li>If a payment fails, Stripe will try again for a few days and you keep access meanwhile. If it still fails, your plan ends.</li>
         <li>When a plan or trial ends, your data stays in your account. SOS, crisis numbers, downloading your data and deleting your account always work, paid or not.</li>
       </ul>
@@ -29,7 +30,7 @@ import{Ga as s,Ja as t,f as e}from"./c-JFW7XU6C.js";import"./c-SANQD2RH.js";var 
         <li><b>the time you’ve had:</b> the share of your billing period that has passed, or</li>
         <li><b>the Renu messages you’ve used:</b> the share of your plan’s messages used since you paid (Renu is the part of Renuvia that costs us money each time you use it).</li>
       </ul>
-      <p>For example, on Renuvia monthly (£5.99), cancelling after 3 days with 10 messages used gets £5.39 back; using all 200 messages in those 3 days gets nothing back. To cancel and ask for your refund, email <a href="mailto:hello@renuvia.app">hello@renuvia.app</a>. The 14 days apply when you first subscribe, not to renewals. After 14 days, cancelling stops future payments but doesn’t refund the current period, unless the law says otherwise.</p>
+      <p>For example, on Renuvia monthly (£6.49), cancelling after 3 days with 10 messages used gets £5.84 back; using all 150 messages in those 3 days gets nothing back. To cancel and ask for your refund, email <a href="mailto:hello@renuvia.app">hello@renuvia.app</a>. The 14 days apply when you first subscribe, not to renewals. A top-up starts as soon as you pay, at your request: you can cancel it within 14 days for a full refund only if you haven’t used any of its messages yet. After 14 days, cancelling stops future payments but doesn’t refund the current period, unless the law says otherwise.</p>
 
       <h3>Price changes</h3>
       <p>If prices change, we’ll tell you at least 30 days before, and the new price only applies from your next renewal. You can cancel before then.</p>
