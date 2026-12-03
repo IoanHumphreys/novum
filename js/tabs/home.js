@@ -27,6 +27,7 @@ import { LetterCard, isUnlocked } from '../letters.js';
 import { EventsCard, openPlans } from '../plans.js';
 import { openShareSheet, cardFor } from '../celebrate.js';
 import { nextUp, whenText, isToday as nudgeToday, goalOf, doneOf } from '../fitness/plan.js';
+import { TrialCard } from '../billing.js';
 const openNudges = lazyOpen(() => import('../fitness/nudges.js'), 'openNudges');
 const tickNudge = lazyOpen(() => import('../fitness/nudges.js'), 'tick');
 
@@ -175,6 +176,7 @@ export function Home({ s, go }) {
       sub=${SLOGAN} titleRight=${html`<${ActivityBell} />`} onRefresh=${refresh}>
     <p class="greet"><button class="greet-av" aria-label="Your profile" onClick=${() => go('profile')}><${Avatar} a=${s.social?.avatar} name=${firstName()} size=${36} /></button><span>${greet}${firstName() ? `, ${firstName()}` : ''}.</span></p>
     <${InstallBanner} />
+    <${TrialCard} />
     <${DataFullNote} from=${0.999} />
 
     ${!hasQuits && html`<section class="group first"><h2 class="group-h">Training</h2><${WorkoutCard} s=${s} go=${go} /><${NudgesToday} s=${s} /></section>`}

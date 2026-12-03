@@ -24,6 +24,19 @@ const openRecap = lazyOpen(() => import('./recap.js'), 'openRecap');
 const openNudges = lazyOpen(() => import('./fitness/nudges.js'), 'openNudges');
 const openBreachWarning = lazyOpen(() => import('./tabs/me.js'), 'openBreachWarning');
 import { watchPendingTicks } from './fitness/pending.js';
+// Paid plans: the locked screen loads only when it's needed
+const Locked = lazy(() => import('./billing.js'), 'Locked', () => html`<div class="boot">RENUVIA</div>`);
+const openPricing = lazyOpen(() => import('./billing.js'), 'openPricing');
+async function afterPayment() {
+  history.replaceState(null, '', '#home');
+  toast('Payment received. Setting up your plan…');
+  for (let i = 0; i < 8; i++) {
+    const u = await A.refreshMe().catch(() => null);
+    if (u && u.access === 'active') { const m = await import('./billing.js'); m.loadBilling(); toast('You’re all set. Thank you for supporting Renuvia.'); return; }
+    await new Promise((r) => setTimeout(r, 2500));
+  }
+  toast('Your payment went through, but your plan is taking a moment. Pull down on Home to refresh.', { ms: 8000 });
+}
 import { WrappedHost } from './wrapped-card.js';
 import { Tour } from './tour.js';
 import { checkNewBadges } from './badges.js';
@@ -109,6 +122,9 @@ function App({ s }) {
     if (startProgress) { history.replaceState(null, '', '#profile'); setTimeout(openProgress, 400); }
     if (initial === 'recap') { history.replaceState(null, '', '#home'); setTimeout(openRecap, 400); }
     if (startNudges) { history.replaceState(null, '', '#fitness'); setTimeout(openNudges, 400); }
+    // #pricing (the trial-ending email) opens the plan picker; #billing=cancelled (back from Stripe without paying) just tidies up
+    if (initial === 'pricing') { history.replaceState(null, '', '#home'); setTimeout(openPricing, 400); }
+    if (initial === 'billing=cancelled') history.replaceState(null, '', '#home');
     // Just logged in with a password found in a data breach elsewhere: suggest changing it
     if (A.takeBreachNote()) setTimeout(openBreachWarning, 900);
     // Nudges ticked with Done on a notification while the app was closed
@@ -144,6 +160,8 @@ function App({ s }) {
       if (h === 'progress') { setTab('profile'); history.replaceState(null, '', '#profile'); openProgress(); return; }
       if (h === 'goals') { setTab('fitness'); history.replaceState(null, '', '#fitness'); return; }
       if (h === 'nudges') { setTab('fitness'); history.replaceState(null, '', '#fitness'); openNudges(); return; }
+      if (h === 'pricing') { setTab('home'); history.replaceState(null, '', '#home'); openPricing(); return; }
+      if (h === 'billing=cancelled') { history.replaceState(null, '', '#home'); return; }
       if (TABS.some((t) => t.id === h)) setTab(h);
     };
     window.addEventListener('hashchange', on);
@@ -238,10 +256,15 @@ function Root() {
     }).catch(() => { /* offline or expired: handled by api.js */ });
   }, [uid]);
 
+  // Back from Stripe's payment page (#billing=done): Stripe tells the server a moment later, so check a few times
+  useEffect(() => { if (uid && location.hash === '#billing=done') afterPayment(); }, [uid]);
+
   let body;
   if (!session) body = html`<${AuthScreen} />`;
   else if (!ready) body = html`<div class="boot">RENUVIA</div>`;
   else if (!s.setupDone) body = html`<${DayZero} user=${session.user} />`;
+  // Paid plans: a trial or plan that has ended locks the app (SOS, crisis numbers, data and deleting stay open)
+  else if (session.user?.access === 'ended') body = html`<${Locked} user=${session.user} />`;
   else body = html`<${App} s=${s} />`;
   return html`${body}<${CelebrationHost} /><${WrappedHost} /><${SheetHost} /><${UpdateBanner} />`;
 }

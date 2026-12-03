@@ -1812,6 +1812,35 @@ input:autofill { background: transparent; }
 .fx-up-plan, .nudge-add-t { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-weight: 500; }
 .fx-up-plan .ic, .nudge-add-t .ic { width: 16px; height: 16px; }
 
+/* ---------- paid plans (billing.js) ---------- */
+.bill-plans .seg { margin: 4px 0 14px; }
+.bill-plan { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; padding: 16px; margin-bottom: 10px; border-radius: 16px; text-align: left; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.bill-plan.on { box-shadow: inset 0 0 0 2px var(--accent); background: rgba(59, 155, 255, .08); }
+.bill-plan-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.bill-plan-top b { font-size: 18px; }
+.bill-price { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bill-price small { font-size: 13px; font-weight: 500; color: var(--text-2); }
+.bill-sub { font-size: 13px; color: var(--text-2); text-align: right; margin-top: -4px; }
+.bill-blurb { font-size: 14.5px; color: var(--text-2); }
+.bill-feat { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; }
+.bill-feat .ic { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--green); stroke-width: 2.6; }
+.bill-meter-h { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--text-2); margin-bottom: 8px; }
+.bill-meter-h span:first-child { color: var(--text); font-weight: 600; }
+.bill-meter-bar { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; }
+.bill-meter-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.bill-meter.warn .bill-meter-bar i { background: #ff9f0a; }
+.bill-meter.hi .bill-meter-bar i { background: #ff453a; }
+.bill-trial { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; margin-bottom: 12px; text-align: left; }
+.bill-trial.soon { box-shadow: inset 0 0 0 1px rgba(255, 159, 10, .55); }
+.bill-alert { color: #ffb340; margin-bottom: 12px; }
+.bill-locked { padding: calc(40px + var(--sat, 0px)) 16px calc(24px + var(--sab, 0px)); max-width: 560px; margin: 0 auto; }
+.bill-locked-top { text-align: center; padding: 0 8px 18px; }
+.bill-locked-top img { border-radius: 16px; margin-bottom: 14px; }
+.bill-locked-top h1 { font-size: 26px; margin: 0 0 8px; }
+.bill-locked-top .btn { margin: 18px 0 8px; }
+.bot-upsell { display: block; margin: 4px auto 10px; }
+.bot-note.warn { color: #ffb340; }
+
 /* ---------- admin: Renu's spend today ---------- */
 .ru-today { margin-bottom: 10px; }
 .ru-today-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--text-2); margin-bottom: 8px; }

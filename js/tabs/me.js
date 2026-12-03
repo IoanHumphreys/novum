@@ -29,6 +29,7 @@ import { openWishlist, savedNow } from './home.js';
 import { openAddQuit, openQuitEditor, openTimeline } from '../quits.js';
 import { openReasons } from '../sos.js';
 import { clearDayOne } from '../dayone.js';
+import { SubscriptionRow } from '../billing.js';
 
 /* ============ PROFILE ============ */
 // One colour per section for the soft row icons (your quits use their own colours)
@@ -145,6 +146,7 @@ export function Profile({ s }) {
 
 
     <${Group} header="Settings">
+      <${SubscriptionRow} />
       <${Row} icon=${Icon.bell()} tint=${TINT.settings} title="Notifications" detail=${!pushConfigured() ? 'Not set up' : dev.enabled ? 'On' : 'Off'} chevron onClick=${openNotifications} />
       <${Row} icon=${Icon.shield()} tint=${TINT.settings} title="Your data & privacy" chevron onClick=${openData} />
       <${Row} icon=${Icon.compass()} tint=${TINT.settings} title="Show the tour again" chevron onClick=${replayTour} />

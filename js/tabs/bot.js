@@ -11,6 +11,7 @@ import { openSos } from '../sos.js';
 import { openEvent } from '../plans.js';
 import { GoalIcon } from '../goal-icons.js';
 import { LOOKS, BGS, lookOf, bgOf, BotAvatar, renuOpen, bgStyle } from '../renu-core.js';
+import { billingOn, checkRenuWarnings, useBilling, meterText, openPricing } from '../billing.js';
 export { LOOKS, BGS, BotAvatar, renuOpen, bgStyle };
 // Craving mode loads the first time it's opened
 const openCravingMode = () => import('./craving.js').then((m) => m.openCravingMode()).catch(() => toast('Couldn’t open craving mode. Check your connection.'));
@@ -226,7 +227,9 @@ async function askAgain(id, onState, again = false) {
     });
     if (r.reaction) haptic(10);
     noteLeft(r.left);
-    onState({ thinking: false, live: '', error: '', left: r.left });
+    onState({ thinking: false, live: '', error: '', upsell: false, left: r.left });
+    // Paid plans: refresh the meter, and a heads-up at 80% and 95% of the month's messages
+    if (billingOn()) checkRenuWarnings();
   } catch (e) {
     // Stopped: keep what Renu had written so far, marked as stopped
     if (e.stopped) {
@@ -241,7 +244,9 @@ async function askAgain(id, onState, again = false) {
     }
     if (e.data?.tooYoung) S.update((d) => { d.bot.blocked = true; });
     S.update((d) => { const mine = d.bot.chat.find((m) => m.id === id); if (mine) mine.failed = true; });
-    onState({ thinking: false, live: '', error: e.message });
+    // Trial over, or this month's messages used: say so, with a way to choose a plan (not a dead end)
+    const upsell = !!(e.data?.paywall || (e.data?.allowance && (e.data.plan === 'trial' || e.data.plan === 'base')));
+    onState({ thinking: false, live: '', error: e.message, upsell });
   } finally { busy = false; if (current?.id === id) current = null; }
 }
 // Stop: tell the server to stop writing (it stops paying for the rest), then let go of the reply
@@ -711,6 +716,7 @@ function History({ s, onBack }) {
 
 export function Bot({ s }) {
   const b = s.bot;
+  const bill = useBilling(); // paid plans: the Renu meter (null before they start)
   const [st, setSt] = useState(() => ({ thinking: busy, error: '', left: leftToday() }));
   // "Set it up with Renu" (Nudges) opens the chat with the start of a message ready to finish
   const [text, setText] = useState(() => { try { const d = sessionStorage.getItem('renuDraft') || ''; sessionStorage.removeItem('renuDraft'); return d; } catch { return ''; } });
@@ -827,7 +833,10 @@ export function Bot({ s }) {
         ? html`<div class="bot-text live" aria-live="polite"><${Rich} text=${st.live} /></div>`
         : html`<div class="bot-typing" aria-label="Typing"><i></i><i></i><i></i></div>`}</div></div>`}
       ${st.error && html`<p class="bot-err">${st.error}</p>`}
-      ${st.left != null && st.left <= 5 && html`<p class="bot-note">${st.left ? `${st.left} ${st.left === 1 ? 'message' : 'messages'} left today` : 'That’s today’s messages used. Renu’s back tomorrow.'}</p>`}
+      ${st.error && st.upsell && html`<button class="btn btn-tinted bot-upsell" onClick=${openPricing}>${bill?.state === 'active' ? 'See Renuvia Plus' : 'See Plans'}</button>`}
+      ${billingOn()
+        ? bill?.renu?.allowance > 0 && html`<p class=${`bot-note ${bill.renu.used / bill.renu.allowance >= 0.8 ? 'warn' : ''}`}>${meterText(bill)}</p>`
+        : st.left != null && st.left <= 5 && html`<p class="bot-note">${st.left ? `${st.left} ${st.left === 1 ? 'message' : 'messages'} left today` : 'That’s today’s messages used. Renu’s back tomorrow.'}</p>`}
       <div ref=${end} class="bot-end ${sugs.length ? 'with-sugs' : ''}"></div>
     </div>`;
   }
