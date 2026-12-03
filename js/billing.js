@@ -199,9 +199,55 @@ function Subscription({ close }) {
       ${b.state === 'active'
         ? html`<button class="btn block bill-glass-btn" onClick=${() => openManage()}>Manage Subscription</button>
             <p class="tiny muted center">Change your card or plan and see receipts.</p>
-            ${!b.cancelAtPeriodEnd && html`<div class="bill-cancel"><button class="link sm" onClick=${() => openManage('cancel')}>Cancel Plan</button></div>
+            ${b.refundable && html`<div class="bill-cancel"><button class="link sm" onClick=${openRefund}>Cancel and Get a Refund</button></div>
+              <p class="tiny muted center">Within 14 days of subscribing you can cancel for a refund, less what you’ve used.</p>`}
+            ${!b.cancelAtPeriodEnd && !b.refundable && html`<div class="bill-cancel"><button class="link sm" onClick=${() => openManage('cancel')}>Cancel Plan</button></div>
               <p class="tiny muted center">You keep your plan until ${b.until ? day(b.until) : 'the end of the period'}.</p>`}`
         : html`<button class="btn bill-cta block big" onClick=${() => { close(); setTimeout(openPricing, 350); }}>Choose a Plan</button>`}
+    </div>`;
+}
+
+/* ---------- cancelling within 14 days for a refund (Terms of Sale: "Your right to cancel") ---------- */
+const gbp = (p) => `£${(p / 100).toFixed(2)}`;
+const pct = (x) => `${Math.round(x * 100)}%`;
+export function openRefund() { haptic(); openSheet((close) => html`<${Refund} close=${close} />`, { tall: true }); }
+function Refund({ close }) {
+  const [q, setQ] = useState(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const load = async () => { setErr(''); try { setQ(await A.call('GET', '/billing/refund-quote')); } catch (e) { setErr(e.message || 'Couldn’t work out your refund. Try again.'); } };
+  useEffect(() => { load(); }, []);
+  const go = async () => {
+    setBusy(true);
+    try {
+      const r = await A.call('POST', '/billing/refund', { confirm: true, amount: q.refund });
+      haptic(20);
+      close();
+      toast(r.refunded ? `Refunded ${gbp(r.refunded)}. It reaches your card in 5 to 10 days.` : 'Your plan has been cancelled.', { ms: 7000 });
+      await A.refreshMe().catch(() => null);
+      loadBilling();
+    } catch (e) { setBusy(false); if (e.data?.quote) { setQ(e.data.quote); toast(e.message); } else setErr(e.message); }
+  };
+  const bar = html`<${SheetBar} title="Cancel and refund" right=${html`<button class="link b" onClick=${close}>Close</button>`} />`;
+  if (err) return html`${bar}<div class="sheet-body"><p class="auth-err center">${err}</p></div>`;
+  if (!q) return html`${bar}<div class="sheet-body"><p class="muted center">Working it out…</p></div>`;
+  if (!q.coolingOff) return html`${bar}<div class="sheet-body"><p class="center">The 14 days to cancel for a refund have passed. You can still cancel, which stops your plan renewing.</p>
+    <button class="btn block bill-glass-btn" onClick=${() => { close(); openManage('cancel'); }}>Cancel Plan</button></div>`;
+  const larger = Math.max(q.timeShare, q.renuShare);
+  return html`
+    ${bar}
+    <div class="sheet-body bill-refund">
+      <div class="card glass pad bill-refund-sum">
+        <span class="tile-k">You’d get back</span>
+        <b>${gbp(q.refund)}</b>
+        <span class="tile-u">of the ${gbp(q.paid)} you paid</span>
+      </div>
+      <${Group} footer=${`We keep ${gbp(q.keep)}: the larger share of the time you’ve had or the Renu messages you’ve used (${pct(larger)}), as the Terms of Sale say.`}>
+        <${Row} title="Time you’ve had" detail=${pct(q.timeShare)} sub=${`${q.daysUsed} of ${q.periodDays} days`} />
+        <${Row} title="Renu messages used" detail=${pct(q.renuShare)} sub=${`${q.used} of ${q.allowance}`} />
+      <//>
+      <p class="tiny muted center">Your plan ends straight away and Renu’s messages stop. Everything you’ve tracked stays in your account. You can do this once; after that, refunds are by email.</p>
+      <button class="btn btn-danger block" disabled=${busy} onClick=${go}>${busy ? 'Refunding…' : q.refund ? `Cancel and Refund ${gbp(q.refund)}` : 'Cancel Plan Now'}</button>
     </div>`;
 }
 

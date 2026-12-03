@@ -28,6 +28,7 @@ import { watchPendingTicks } from './fitness/pending.js';
 const Locked = lazy(() => import('./billing.js'), 'Locked', () => html`<div class="boot">RENUVIA</div>`);
 const openPricing = lazyOpen(() => import('./billing.js'), 'openPricing');
 const offerPlansOnce = lazyOpen(() => import('./billing.js'), 'offerPlansOnce');
+const openSubscription = lazyOpen(() => import('./billing.js'), 'openSubscription');
 async function afterPayment() {
   history.replaceState(null, '', '#home');
   toast('Payment received. Setting up your plan…');
@@ -137,6 +138,8 @@ function App({ s }) {
     if (startNudges) { history.replaceState(null, '', '#fitness'); setTimeout(openNudges, 400); }
     // #pricing (the trial-ending email) opens the plan picker; #billing=cancelled (back from Stripe without paying) just tidies up
     if (initial === 'pricing') { history.replaceState(null, '', '#home'); setTimeout(openPricing, 400); }
+    // #subscription (the yearly renewal email) opens Subscription over Profile
+    if (initial === 'subscription') { history.replaceState(null, '', '#profile'); setTab('profile'); setTimeout(openSubscription, 400); }
     if (initial === 'billing=cancelled') history.replaceState(null, '', '#home');
     // Back from paying for a top-up: Stripe tells the server a moment later, so check a few times
     if (initial === 'billing=topup') { history.replaceState(null, '', '#bot'); setTab('bot'); afterTopup(); }
@@ -178,6 +181,7 @@ function App({ s }) {
       if (h === 'goals') { setTab('fitness'); history.replaceState(null, '', '#fitness'); return; }
       if (h === 'nudges') { setTab('fitness'); history.replaceState(null, '', '#fitness'); openNudges(); return; }
       if (h === 'pricing') { setTab('home'); history.replaceState(null, '', '#home'); openPricing(); return; }
+      if (h === 'subscription') { setTab('profile'); history.replaceState(null, '', '#profile'); openSubscription(); return; }
       if (h === 'billing=cancelled') { history.replaceState(null, '', '#home'); return; }
       if (TABS.some((t) => t.id === h)) setTab(h);
     };

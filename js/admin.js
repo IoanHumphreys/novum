@@ -186,7 +186,19 @@ function RefundCalc() {
     try { setQ(await A.call('GET', `/admin/refund-quote?u=${encodeURIComponent(who.trim())}`)); } catch (err) { setQ({ error: err.message }); }
     setBusy(false);
   };
-  return html`<${Group} header="Refund calculator" footer="For someone who cancels within 14 days of first subscribing. Refund the amount shown in Stripe: Payments, find their payment, Refund. Renewals have no 14-day right.">
+  // Makes the refund in Stripe (to the card they paid with) and ends the plan straight away
+  const refund = (quote) => confirmSheet({
+    title: 'Refund and end plan?',
+    text: `@${quote.username} gets ${gbp(quote.refund)} back on the card they paid with, and their plan ends now. This can’t be undone.`,
+    confirm: quote.refund ? `Refund ${gbp(quote.refund)}` : 'End Plan',
+    onConfirm: async () => {
+      setBusy(true);
+      try { const r = await A.call('POST', '/admin/refund', { u: quote.username, amount: quote.refund, confirm: true }); toast(`Refunded ${gbp(r.refunded)} to @${r.username}`); setQ(null); setWho(''); }
+      catch (e) { toast(e.message); if (e.data?.quote) setQ({ ...e.data.quote, username: quote.username }); }
+      setBusy(false);
+    },
+  });
+  return html`<${Group} header="Refund calculator" footer="For someone who cancels within 14 days of first subscribing. Refund sends the amount back to their card through Stripe and ends their plan. Renewals have no 14-day right. Members can also do this themselves once, in Subscription.">
     <form class="row refund-form" onSubmit=${go}>
       <input class="refund-in" placeholder="Username or email" autocapitalize="none" autocorrect="off" spellcheck="false" value=${who} onInput=${(e) => setWho(e.target.value)} aria-label="Username or email" />
       <button class="btn btn-tinted sm" type="submit" disabled=${busy || !who.trim()}>${busy ? 'Working…' : 'Work It Out'}</button>
@@ -200,7 +212,8 @@ function RefundCalc() {
       <${Row} title="Renu used" detail=${pc(q.renuShare)} sub=${`${q.used} of ${q.allowance} messages since paying`} />
       <div class="row refund-total ${q.coolingOff ? '' : 'muted'}"><span class="row-main"><span class="row-title">${q.coolingOff ? 'Refund' : 'No refund owed'}</span>
         <span class="row-sub">${q.coolingOff ? `Keeps ${gbp(q.keep)} for the larger share (${pc(Math.max(q.timeShare, q.renuShare))})` : 'Outside the 14 days: cancelling stops renewals only'}</span></span>
-        <b>${q.coolingOff ? gbp(q.refund) : '–'}</b></div>`}
+        <b>${q.coolingOff ? gbp(q.refund) : '–'}</b></div>
+      ${q.coolingOff && q.status !== 'canceled' && html`<div class="row"><button class="btn btn-danger block" disabled=${busy} onClick=${() => refund(q)}>${q.refund ? `Refund ${gbp(q.refund)} and End Their Plan` : 'End Their Plan Now'}</button></div>`}`}
   <//>`;
 }
 

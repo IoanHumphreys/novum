@@ -11,7 +11,7 @@ import { openSos } from '../sos.js';
 import { openEvent } from '../plans.js';
 import { GoalIcon } from '../goal-icons.js';
 import { LOOKS, BGS, lookOf, bgOf, BotAvatar, renuOpen, bgStyle } from '../renu-core.js';
-import { billingOn, checkRenuWarnings, useBilling, meterText, openPricing, buyTopup, TOPUP_PRICE } from '../billing.js';
+import { billingOn, checkRenuWarnings, useBilling, meterText, openPricing, openSubscription, buyTopup, TOPUP_PRICE } from '../billing.js';
 export { LOOKS, BGS, BotAvatar, renuOpen, bgStyle };
 // Craving mode loads the first time it's opened
 const openCravingMode = () => import('./craving.js').then((m) => m.openCravingMode()).catch(() => toast('Couldn’t open craving mode. Check your connection.'));
@@ -799,6 +799,7 @@ export function Bot({ s }) {
     </div>
     ${canPick && html`<div class="bot-pages" role="tablist" aria-label=${`${b.name} pages`}>
       ${[['chat', 'Chat'], ['history', 'History']].map(([id, l]) => html`<button key=${id} role="tab" aria-selected=${page === id} class=${page === id ? 'on' : ''} onClick=${() => show(id)}>${l}</button>`)}
+      ${billingOn() && html`<button class="bot-plan-btn" onClick=${openSubscription}>Plan</button>`}
     </div>`}
   </header>`;
 
@@ -839,7 +840,7 @@ export function Bot({ s }) {
         ${st.upsell && html`<button class=${`btn ${st.topup ? 'bill-glass-btn' : 'btn-tinted'} bot-upsell`} onClick=${openPricing}>${bill?.state === 'active' ? 'See Renuvia Plus' : 'See Plans'}</button>`}
       </div>`}
       ${billingOn()
-        ? bill?.renu?.allowance > 0 && html`<p class=${`bot-note ${bill.renu.used / bill.renu.allowance >= 0.8 ? 'warn' : ''}`}>${meterText(bill)}</p>`
+        ? bill?.renu?.allowance > 0 && html`<button class=${`bot-note bot-note-btn ${bill.renu.used / bill.renu.allowance >= 0.8 ? 'warn' : ''}`} onClick=${openSubscription}>${meterText(bill)}</button>`
         : st.left != null && st.left <= 5 && html`<p class="bot-note">${st.left ? `${st.left} ${st.left === 1 ? 'message' : 'messages'} left today` : 'That’s today’s messages used. Renu’s back tomorrow.'}</p>`}
       <div ref=${end} class="bot-end ${sugs.length ? 'with-sugs' : ''}"></div>
     </div>`;

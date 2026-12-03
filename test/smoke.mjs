@@ -53,7 +53,7 @@ const session = { token: 'smoke', user: { id: 'smoke1', username: 'smoke', first
 // window.__plan switches /billing/status from a trial to a paid plan part-way through
 const billing = {
   trial: { on: true, state: 'trial', plan: 'trial', planName: 'Free trial', until: now + 3 * DAY, renu: { used: 6, allowance: 25, left: 19, extra: 0, dailyMax: 40, today: 2 } },
-  active: { on: true, state: 'active', plan: 'base', planName: 'Renuvia', interval: 'month', until: now + 20 * DAY, cancelAtPeriodEnd: false, pastDue: false, yearlyOffer: true,
+  active: { on: true, state: 'active', plan: 'base', planName: 'Renuvia', interval: 'month', until: now + 20 * DAY, cancelAtPeriodEnd: false, pastDue: false, yearlyOffer: true, refundable: true,
     topup: { messages: 100, price: 199 }, renu: { used: 120, allowance: 300, extra: 100, left: 180, window: 30, dailyMax: 40, today: 4 } },
 };
 const health = { active: { day: 3, week: 7, month: 9 }, issues: [], push: { days: [0, 1, 2, 3, 4, 5, 6].map((i) => ({ day: key(now - i * DAY), ok: 4, failed: 0, gone: 0 })), ok: 28, failed: 0, gone: 0, rate: 1, tracked: true },
@@ -62,6 +62,7 @@ const renu = { tracked: true, today: { spent: 0.42, cap: 10, limit: 40 }, perRep
   total: { cost: 1.2, replies: 100, input: 1000, cached: 500000, written: 200000, output: 40000, reused: 0 },
   days: [0, 1, 2, 3, 4, 5, 6].map((i) => ({ day: key(now - i * DAY), replies: 10, cost: 0.1 })), votes: { up: 5, down: 1, reasons: { unhelpful: 1, wrong: 0, long: 0, style: 0 } } };
 const api = {
+  '/billing/refund-quote': { coolingOff: true, refund: 584, keep: 65, paid: 649, daysUsed: 3, periodDays: 30, used: 10, allowance: 150, timeShare: 0.1, renuShare: 0.067, plan: 'Renuvia', interval: 'month' },
   '/admin/overview': { health, renu, users: [{ id: 'smoke1', username: 'smoke', name: 'Sam Smoke', email: 's@example.com', createdAt: now - 40 * DAY, lastSeen: now, sessions: 1, buddies: 2, devices: 1 }],
     maxUsers: 50, emailCodes: true, turnstile: true, errorsToday: 1, errors: [{ at: now - 3600e3, side: 'app', place: 'home', message: 'Test error' }],
     versions: [{ version: 'renuvia-v172', n: 1, people: 1, startup: 0, last: now - 3600e3, top: 'Test error' }], reports: [], backups: [{ id: 'b1', at: now - 2 * DAY, bytes: 50000, rows: 900 }],
@@ -161,7 +162,10 @@ const run = async () => {
   await step('Subscription (trial)', async () => { await ev(`location.hash = '#profile'`); await sleep(700); return click('.row', 'Subscription'); }, '.bill-sub-sheet'); await closeSheets();
   await ev('window.__plan = "active"');
   await step('Subscription (paid)', () => click('.row', 'Subscription'), '.bill-topup'); 
-  await step('Yearly offer', async () => true, '.bill-yearly'); await closeSheets();
+  await step('Yearly offer', async () => true, '.bill-yearly');
+  await step('Cancel and refund', () => click('.sheet button', 'Cancel and Get a Refund'), '.bill-refund-sum'); await closeSheets();
+  await step('Renu: Plan button', async () => { await ev(`location.hash = '#bot'`); await sleep(700); return click('.bot-plan-btn'); }, '.bill-sub-sheet'); await closeSheets();
+  await ev(`location.hash = '#profile'`); await sleep(700);
   // Admin: the summary, then each part on its own screen
   await step('Admin', () => click('.row', 'Admin'), '.admin-status');
   for (const [row, sel] of [['Money', '.admin-hero'], ['Renu', '.ru-bars'], ['Accounts', '.sheet .row'], ['Reports', '.sheet'], ['Errors', '.sheet .row'], ['Emails', '.sheet .row'], ['Backups', '.sheet .row'], ['Refund calculator', '.refund-form']]) {

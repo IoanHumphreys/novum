@@ -29,7 +29,7 @@ function Terms({ close }) {
 
       <h3>Renewing and cancelling</h3>
       <ul>
-        <li>Your plan starts as soon as you pay and renews automatically each month or year until you cancel. We’ll email you before a yearly plan renews.</li>
+        <li>Your plan starts as soon as you pay and renews automatically each month or year until you cancel. We’ll email you about a week before a yearly plan renews, with the amount.</li>
         <li>Cancel any time in Profile → Subscription → Cancel Plan. You keep your plan until the end of the period you’ve paid for, and it won’t renew after that.</li>
         <li>If a payment fails, Stripe will try again for a few days and you keep access meanwhile. If it still fails, your plan ends.</li>
         <li>When a plan or trial ends, your data stays in your account. SOS, crisis numbers, downloading your data and deleting your account always work, paid or not.</li>
@@ -41,7 +41,7 @@ function Terms({ close }) {
         <li><b>the time you’ve had:</b> the share of your billing period that has passed, or</li>
         <li><b>the Renu messages you’ve used:</b> the share of your plan’s messages used since you paid (Renu is the part of Renuvia that costs us money each time you use it).</li>
       </ul>
-      <p>For example, on Renuvia monthly (£6.49), cancelling after 3 days with 10 messages used gets £5.84 back; using all 150 messages in those 3 days gets nothing back. To cancel and ask for your refund, email <a href="mailto:hello@renuvia.app">hello@renuvia.app</a>. The 14 days apply when you first subscribe, not to renewals. A top-up starts as soon as you pay, at your request: you can cancel it within 14 days for a full refund only if you haven’t used any of its messages yet. After 14 days, cancelling stops future payments but doesn’t refund the current period, unless the law says otherwise.</p>
+      <p>For example, on Renuvia monthly (£6.49), cancelling after 3 days with 10 messages used gets £5.84 back; using all 150 messages in those 3 days gets nothing back. To cancel and get your refund, tap Cancel and Get a Refund in Profile → Subscription: it shows the amount first, and the refund goes back to your card (it can take 5 to 10 days to arrive). You can do this in the app once; after that, or if anything goes wrong, email <a href="mailto:hello@renuvia.app">hello@renuvia.app</a>. The 14 days apply when you first subscribe, not to renewals. A top-up starts as soon as you pay, at your request: you can cancel it within 14 days for a full refund only if you haven’t used any of its messages yet. After 14 days, cancelling stops future payments but doesn’t refund the current period, unless the law says otherwise.</p>
 
       <h3>Price changes</h3>
       <p>If prices change, we’ll tell you at least 30 days before, and the new price only applies from your next renewal. You can cancel before then.</p>

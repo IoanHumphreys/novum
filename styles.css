@@ -2388,6 +2388,7 @@ input:autofill { background: transparent; }
 /* Messages: yours in blue bubbles, Bot's as clean text beside its avatar */
 .bot-chat { padding-top: 2px; }
 .bot-note { text-align: center; font-size: 12px; color: var(--text-3); margin: 4px 0 16px; }
+.bot-note-btn { display: block; margin-left: auto; margin-right: auto; padding: 4px 10px; }
 .bot-err { text-align: center; font-size: 14px; color: var(--red); margin: 8px 0; }
 .bot-msg { display: flex; gap: 10px; margin: 14px 0; animation: botIn 0.35s var(--spring) both; }
 @keyframes botIn { from { opacity: 0; transform: translateY(8px); } }
@@ -2827,6 +2828,7 @@ html.kb-open .bot-compose { padding-bottom: 8px; }
 .bot-pages { position: relative; z-index: 1; display: inline-flex; gap: 2px; margin-top: 10px; padding: 3px; border-radius: 12px; background: rgba(38, 42, 52, 0.82); border: 0.5px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .bot-pages button { min-height: 32px; padding: 0 16px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--text-2); transition: background .2s, color .2s; }
 .bot-pages button.on { background: rgba(255, 255, 255, 0.12); color: var(--text); }
+.bot-pages .bot-plan-btn { color: #b9c4ff; }
 .bot-personality { padding-bottom: 24px; animation: botIn 0.35s var(--spring) both; }
 
 /* ============ Ambient touches: glow tied to a moment, never a permanent wash ============ */
@@ -3443,3 +3445,8 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .refund-total { align-items: center; }
 .refund-total b { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: #8ee6a8; }
 .refund-total.muted b { color: var(--text-3); }
+
+/* Cancel and refund: the amount first, then how it was worked out */
+.bill-refund-sum { display: flex; flex-direction: column; border-radius: 18px; margin-bottom: 4px; }
+.bill-refund-sum b { font-size: 36px; font-weight: 800; letter-spacing: -0.02em; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+.bill-refund .btn-danger { margin-top: 14px; }
