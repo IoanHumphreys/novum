@@ -3409,3 +3409,10 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .ch-len span { font-size: 13px; color: var(--text-2); }
 .ch-len small { font-size: 12px; color: var(--text-3); }
 .ch-len:active { background: rgba(255, 255, 255, 0.08); }
+
+/* ---------- admin: refund calculator ---------- */
+.refund-form { gap: 10px; }
+.refund-in { flex: 1; min-width: 0; border: 0; outline: 0; background: var(--fill); color: var(--text); border-radius: 10px; padding: 9px 12px; font-size: 15px; }
+.refund-total { align-items: center; }
+.refund-total b { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: #8ee6a8; }
+.refund-total.muted b { color: var(--text-3); }

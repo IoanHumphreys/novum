@@ -13,10 +13,9 @@ import { lineIcon } from './goal-icons.js';
 
 // save / saved: yearly against 12 months (base £49.99 vs £71.88, Plus £89.99 vs £119.88)
 export const PRICES = { base: { month: '£5.99', year: '£49.99', perMonth: '£4.17', save: '30%', saved: '£21.89' }, plus: { month: '£9.99', year: '£89.99', perMonth: '£7.50', save: '25%', saved: '£29.89' } };
-// perDay: the allowance in everyday terms (a month's messages over 30 days, rounded down)
 const PLAN_INFO = {
-  base: { name: 'Renuvia', renu: 200, perDay: 6 },
-  plus: { name: 'Renuvia Plus', renu: 500, perDay: 16 },
+  base: { name: 'Renuvia', renu: 200 },
+  plus: { name: 'Renuvia Plus', renu: 500 },
 };
 // What every plan includes, listed once under the cards
 const INCLUDED = [
@@ -42,11 +41,12 @@ export function useBilling() {
 const day = (ms) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 export const daysLeft = (ms) => Math.max(0, Math.ceil((ms - Date.now()) / 864e5));
 
-// "142 of 200 this month · resets 1 Jan" (or the trial's 25)
+// "142 of 200 in the last 30 days" (or the trial's 25). Paid allowances count the last 30 days, whatever the billing dates.
 export function meterText(b) {
   if (!b?.renu) return '';
   const r = b.renu;
-  return b.state === 'trial' ? `${r.used} of ${r.allowance} trial messages` : `${r.used} of ${r.allowance} this month${r.resetsAt ? ` · resets ${day(r.resetsAt)}` : ''}`;
+  if (b.state === 'trial') return `${r.used} of ${r.allowance} trial messages`;
+  return r.left === 0 && r.freesAt ? `All ${r.allowance} used · more from ${day(r.freesAt)}` : `${r.used} of ${r.allowance} in the last 30 days`;
 }
 export function Meter({ b }) {
   if (!b?.renu?.allowance) return null;
@@ -63,12 +63,13 @@ export async function checkRenuWarnings() {
   if (!b?.renu?.allowance) return;
   const pct = b.renu.used / b.renu.allowance;
   const level = pct >= 0.95 ? 95 : pct >= 0.8 ? 80 : 0;
-  const key = `renuvia.renuWarn:${b.state}:${b.renu.resetsAt || b.until || ''}`;
+  // (each warning at most once a calendar month: the allowance rolls, so there's no period to key it to)
+  const key = `renuvia.renuWarn:${b.state}:${new Date().toISOString().slice(0, 7)}`;
   let shown = 0;
   try { shown = Number(localStorage.getItem(key) || 0); } catch { /* blocked */ }
   if (!level || shown >= level) return;
   try { localStorage.setItem(key, String(level)); } catch { /* blocked */ }
-  toast(b.state === 'trial' ? `${b.renu.left} trial messages left with Renu` : `${b.renu.left} Renu messages left this month${b.renu.resetsAt ? ` (resets ${day(b.renu.resetsAt)})` : ''}`, { ms: 6000 });
+  toast(b.state === 'trial' ? `${b.renu.left} trial messages left with Renu` : `${b.renu.left} Renu messages left in your 30 days`, { ms: 6000 });
 }
 
 /* ---------- the Renu-led look shared by these screens ---------- */
@@ -124,7 +125,7 @@ function Plans({ close }) {
           <span class="bill-amount"><b>${yearly ? PRICES[p].perMonth : PRICES[p].month}</b><small>/month</small></span>
           <span class="bill-sub">${yearly ? `${PRICES[p].year} billed once a year` : 'Billed monthly · cancel any time'}</span>
           ${yearly ? html`<span class="bill-save">You save ${PRICES[p].saved} a year</span>` : html`<span class="bill-save soft">Save ${PRICES[p].saved} a year with yearly</span>`}
-          <span class="bill-renu">${lineIcon('sparkles')}<span><b>${PLAN_INFO[p].renu} Renu messages</b> a month<small>about ${PLAN_INFO[p].perDay} a day</small></span></span>
+          <span class="bill-renu">${lineIcon('sparkles')}<span><b>${PLAN_INFO[p].renu} Renu messages</b> a month</span></span>
         </button>`;
       })}
       <div class="bill-incl">
@@ -169,7 +170,7 @@ function Subscription({ close }) {
       <${RenuHero} title=${title} sub=${sub} compact size=${56} />
       ${b.pastDue && html`<div class="card pad bill-alert">Your last payment didn’t go through. Update your card in Manage Subscription to keep your plan.</div>`}
       ${b.renu?.allowance > 0 && html`<div class="card glass pad bill-meter-card"><${Meter} b=${b} />
-        <p class="tiny muted">${b.state === 'trial' ? 'Your trial includes 25 messages with Renu.' : `Up to ${b.renu.dailyMax || 40} a day. Builds and letters with Renu count as one each.`}</p></div>`}
+        <p class="tiny muted">${b.state === 'trial' ? 'Your trial includes 25 messages with Renu.' : `Counts your messages over the last 30 days, so it never runs out all at once. Up to ${b.renu.dailyMax || 40} a day; builds and letters count as one each.`}</p></div>`}
       ${b.state === 'active'
         ? html`<button class="btn block bill-glass-btn" onClick=${openManage}>Manage Subscription</button>
             <p class="tiny muted center">Change your card or plan, see receipts, or cancel. Cancelling keeps your plan until ${b.until ? day(b.until) : 'the end of the period'}.</p>`

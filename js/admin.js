@@ -70,6 +70,8 @@ function Admin({ close }) {
 
         ${d.renu && html`<${RenuUsage} r=${d.renu} />`}
 
+        <${RefundCalc} />
+
         <${Backups} list=${d.backups || []} />
 
         ${d.errors?.length > 0 && html`<${Group} header="Errors (last 14 days)" footer="“App” errors happened on someone’s phone; “server” errors on Renuvia’s server. Send me the message if one keeps happening.">
@@ -85,6 +87,40 @@ function Admin({ close }) {
           </div>`) : html`<div class="row"><span class="row-main"><span class="row-sub">No emails in the last week.</span></span></div>`}
         <//>`}
     </div>`;
+}
+
+/* ---------- cooling-off refunds: what to give back, worked out from Stripe and Renu's log ---------- */
+// Terms of Sale: cancel within 14 days of first subscribing and get back what was paid, minus whichever is more of the
+// share of the period used or the share of Renu messages used. This only works out the amount: refund it in Stripe.
+const gbp = (p) => `£${(p / 100).toFixed(2)}`;
+const pc = (x) => `${Math.round(x * 100)}%`;
+function RefundCalc() {
+  const [who, setWho] = useState('');
+  const [q, setQ] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const go = async (e) => {
+    e?.preventDefault();
+    if (!who.trim() || busy) return;
+    setBusy(true); setQ(null);
+    try { setQ(await A.call('GET', `/admin/refund-quote?u=${encodeURIComponent(who.trim())}`)); } catch (err) { setQ({ error: err.message }); }
+    setBusy(false);
+  };
+  return html`<${Group} header="Refund calculator" footer="For someone who cancels within 14 days of first subscribing. Refund the amount shown in Stripe: Payments, find their payment, Refund. Renewals have no 14-day right.">
+    <form class="row refund-form" onSubmit=${go}>
+      <input class="refund-in" placeholder="Username or email" autocapitalize="none" autocorrect="off" spellcheck="false" value=${who} onInput=${(e) => setWho(e.target.value)} aria-label="Username or email" />
+      <button class="btn btn-tinted sm" type="submit" disabled=${busy || !who.trim()}>${busy ? 'Working…' : 'Work It Out'}</button>
+    </form>
+    ${q?.error && html`<div class="row"><span class="row-main"><span class="row-sub err">${q.error}</span></span></div>`}
+    ${q?.none && html`<div class="row"><span class="row-main"><span class="row-sub">${q.reason}</span></span></div>`}
+    ${q && !q.error && !q.none && html`
+      <${Row} title=${`@${q.username} · ${q.plan}, ${q.interval === 'year' ? 'yearly' : 'monthly'}`} sub=${`Paid ${gbp(q.paid)} on ${when(q.paidAt)} · invoice ${q.invoice}`} />
+      <${Row} title="Within the 14 days?" detail=${q.coolingOff ? 'Yes' : 'No'} sub=${`Subscribed ${when(q.started)}`} />
+      <${Row} title="Time used" detail=${pc(q.timeShare)} sub=${`${q.daysUsed} of ${q.periodDays} days`} />
+      <${Row} title="Renu used" detail=${pc(q.renuShare)} sub=${`${q.used} of ${q.allowance} messages since paying`} />
+      <div class="row refund-total ${q.coolingOff ? '' : 'muted'}"><span class="row-main"><span class="row-title">${q.coolingOff ? 'Refund' : 'No refund owed'}</span>
+        <span class="row-sub">${q.coolingOff ? `Keeps ${gbp(q.keep)} for the larger share (${pc(Math.max(q.timeShare, q.renuShare))})` : 'Outside the 14 days: cancelling stops renewals only'}</span></span>
+        <b>${q.coolingOff ? gbp(q.refund) : '–'}</b></div>`}
+  <//>`;
 }
 
 /* ---------- Renu: what the AI coach costs, and what people think of it ---------- */
