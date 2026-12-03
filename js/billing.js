@@ -7,6 +7,9 @@
 import { useState, useEffect } from '../vendor/preact-htm.js';
 import * as A from './api.js';
 import { html, haptic, Icon, openSheet, SheetBar, Group, Row, Segmented, toast } from './ui.js';
+import * as S from './store.js';
+import { BotAvatar } from './renu-core.js';
+import { lineIcon } from './goal-icons.js';
 
 // save: yearly against 12 months (base £49.99 vs £71.88, Plus £89.99 vs £119.88)
 export const PRICES = { base: { month: '£5.99', year: '£49.99', perMonth: '£4.17', save: '30%' }, plus: { month: '£9.99', year: '£89.99', perMonth: '£7.50', save: '25%' } };
@@ -62,6 +65,28 @@ export async function checkRenuWarnings() {
   toast(b.state === 'trial' ? `${b.renu.left} trial messages left with Renu` : `${b.renu.left} Renu messages left this month${b.renu.resetsAt ? ` (resets ${day(b.renu.resetsAt)})` : ''}`, { ms: 6000 });
 }
 
+/* ---------- the Renu-led look shared by these screens ---------- */
+// Renu's living face over a soft drifting aurora, with a title and a line under it
+function RenuHero({ title, sub, size = 72, compact = false }) {
+  return html`<div class=${`bill-hero ${compact ? 'compact' : ''}`}>
+    <span class="bill-hero-aurora" aria-hidden="true"></span>
+    <span class="bill-hero-face"><${BotAvatar} look=${S.getState().bot?.look} size=${size} alive /></span>
+    ${title && html`<h2 class="bill-hero-t">${title}</h2>`}
+    ${sub && html`<p class="bill-hero-s">${sub}</p>`}
+  </div>`;
+}
+// Days left in the trial, as a ring (blue to violet; amber in the last two days)
+function DaysRing({ left, total = 7, soon }) {
+  const r = 19, c = 2 * Math.PI * r, f = Math.max(0.02, Math.min(1, left / total));
+  return html`<svg class=${`bill-ring ${soon ? 'soon' : ''}`} viewBox="0 0 44 44" aria-hidden="true">
+    <defs><linearGradient id="billRingG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5AC8FA" /><stop offset="1" stop-color="#A26BFF" /></linearGradient></defs>
+    <circle cx="22" cy="22" r=${r} class="bg" />
+    <circle cx="22" cy="22" r=${r} class="fg" stroke-dasharray=${`${(c * f).toFixed(1)} ${c.toFixed(1)}`} transform="rotate(-90 22 22)" />
+    <text x="22" y="27">${left}</text>
+  </svg>`;
+}
+const daysWord = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
+
 /* ---------- choosing a plan ---------- */
 export function openPricing() { haptic(); openSheet((close) => html`<${Plans} close=${close} />`, { tall: true }); }
 function Plans({ close }) {
@@ -74,21 +99,30 @@ function Plans({ close }) {
     try { const r = await A.call('POST', '/billing/checkout', { plan, interval }); location.href = r.url; }
     catch (e) { setBusy(false); if (e.data?.manage) { close(); openManage(); } else toast(e.message || 'Couldn’t open payment. Try again.'); }
   };
+  const ended = b?.state === 'ended';
+  const sub = b?.state === 'trial' ? `${daysWord(daysLeft(b.until))} left in your free trial. Choose now or later: you won’t lose anything either way.`
+    : ended ? 'Everything you’ve tracked is safe and waiting for you.' : 'Everything in Renuvia, with Renu by your side.';
   return html`
-    <${SheetBar} title="Choose a plan" right=${html`<button class="link b" onClick=${close}>Close</button>`} />
+    <${SheetBar} title="" right=${html`<button class="link b" onClick=${close}>Close</button>`} />
     <div class="sheet-body bill-plans">
-      ${b?.state === 'trial' && html`<p class="muted center sheet-intro">Your free trial has ${daysLeft(b.until)} ${daysLeft(b.until) === 1 ? 'day' : 'days'} left. Pick a plan now or when it ends: you won’t lose anything either way.</p>`}
-      ${b?.state === 'ended' && html`<p class="muted center sheet-intro">Your free trial has ended. Everything you’ve tracked is still here, waiting for you.</p>`}
+      <${RenuHero} title=${ended ? 'Pick up where you left off' : 'Keep going with Renu'} sub=${sub} />
       <${Segmented} value=${interval} onChange=${(v) => { haptic(6); setInterval(v); }} options=${[{ value: 'month', label: 'Monthly' }, { value: 'year', label: 'Yearly' }]} />
-      ${['base', 'plus'].map((p) => html`<button key=${p} class=${`card bill-plan ${plan === p ? 'on' : ''}`} aria-pressed=${plan === p} onClick=${() => { haptic(6); setPlan(p); }}>
-        <span class="bill-plan-top"><b>${PLAN_INFO[p].name}</b><span class="bill-price">${PRICES[p][interval]}<small>/${interval === 'year' ? 'year' : 'month'}</small></span></span>
-        ${interval === 'year' && html`<span class="bill-sub">${PRICES[p].perMonth} a month, billed yearly · save ${PRICES[p].save}</span>`}
-        <span class="bill-blurb">${PLAN_INFO[p].blurb}</span>
-        <span class="bill-feat">${Icon.check()} Every feature: tracking, check-ins, SOS, Fitness, Nudges, buddies</span>
-        <span class="bill-feat">${Icon.check()} Renu: ${PLAN_INFO[p].renu} messages a month (up to 40 a day)</span>
-      </button>`)}
-      <button class="btn btn-primary block big" disabled=${busy} onClick=${go}>${busy ? 'Opening Payment…' : 'Continue to Payment'}</button>
-      <p class="tiny muted center">Payment is handled by Stripe. Your plan starts straight away and renews automatically; cancel any time in Profile → Subscription, and you keep it until the end of the period you’ve paid for. Prices include VAT where it applies.</p>
+      ${['base', 'plus'].map((p) => {
+        const on = plan === p;
+        return html`<button key=${p} class=${`card bill-plan ${on ? 'ai-card on' : 'glass'}`} aria-pressed=${on} onClick=${() => { haptic(6); setPlan(p); }}>
+          <span class="bill-plan-top">
+            <span class="bill-pick" aria-hidden="true">${on && Icon.check()}</span>
+            <b>${PLAN_INFO[p].name}</b>
+            <span class="bill-price">${PRICES[p][interval]}<small>/${interval === 'year' ? 'year' : 'month'}</small></span>
+          </span>
+          <span class="bill-sub">${interval === 'year' ? `${PRICES[p].perMonth} a month, billed yearly · save ${PRICES[p].save}` : 'Billed monthly · cancel any time'}</span>
+          <span class="bill-feat ai">${lineIcon('sparkles')} <span><b>${PLAN_INFO[p].renu} messages</b> a month with Renu</span></span>
+          <span class="bill-feat">${Icon.check()} <span>Every feature: tracking, check-ins, SOS, Fitness, Nudges, buddies</span></span>
+          ${p === 'plus' && html`<span class="bill-feat">${Icon.check()} <span>For people who talk to Renu most days</span></span>`}
+        </button>`;
+      })}
+      <button class="btn bill-cta block big" disabled=${busy} onClick=${go}>${busy ? 'Opening Payment…' : 'Continue to Payment'}</button>
+      <p class="tiny muted center bill-fine">Payment is handled securely by Stripe. Your plan starts straight away and renews automatically. Cancel any time in Profile → Subscription and keep it until the end of the period you’ve paid for. Prices include VAT where it applies.</p>
       <p class="tiny muted center"><button class="link sm" onClick=${() => import('./terms.js').then((m) => m.openTerms())}>Terms of Sale</button></p>
     </div>`;
 }
@@ -112,20 +146,23 @@ export function openSubscription() { haptic(); openSheet((close) => html`<${Subs
 function Subscription({ close }) {
   const b = useBilling();
   useEffect(() => { loadBilling(); }, []);
-  if (!b) return html`<${SheetBar} title="Subscription" right=${html`<button class="link b" onClick=${close}>Done</button>`} /><div class="sheet-body"><p class="muted center">Loading…</p></div>`;
-  const lines = b.state === 'trial' ? [['Plan', 'Free trial'], ['Ends', `${day(b.until)} (${daysLeft(b.until)} ${daysLeft(b.until) === 1 ? 'day' : 'days'} left)`]]
-    : b.state === 'active' ? [['Plan', `${b.planName}, ${b.interval === 'year' ? 'yearly' : 'monthly'}`], [b.cancelAtPeriodEnd ? 'Ends' : 'Renews', b.until ? day(b.until) : '–']]
-      : [['Plan', 'None (trial ended)']];
+  const bar = html`<${SheetBar} title="" right=${html`<button class="link b" onClick=${close}>Done</button>`} />`;
+  if (!b) return html`${bar}<div class="sheet-body"><${RenuHero} title="Subscription" compact size=${56} /><p class="muted center">Loading…</p></div>`;
+  const title = b.state === 'trial' ? 'Free trial' : b.state === 'active' ? b.planName : 'No plan';
+  const sub = b.state === 'trial' ? `${daysWord(daysLeft(b.until))} left · ends ${day(b.until)}`
+    : b.state === 'active' ? `${b.interval === 'year' ? 'Yearly' : 'Monthly'} · ${b.cancelAtPeriodEnd ? 'ends' : 'renews'} ${b.until ? day(b.until) : '–'}`
+      : 'Your trial has ended. Choose a plan to pick up where you left off.';
   return html`
-    <${SheetBar} title="Subscription" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
-    <div class="sheet-body">
+    ${bar}
+    <div class="sheet-body bill-sub-sheet">
+      <${RenuHero} title=${title} sub=${sub} compact size=${56} />
       ${b.pastDue && html`<div class="card pad bill-alert">Your last payment didn’t go through. Update your card in Manage Subscription to keep your plan.</div>`}
-      <${Group}>${lines.map(([k, v]) => html`<${Row} key=${k} title=${k} detail=${v} />`)}<//>
-      <div class="card pad"><${Meter} b=${b} /></div>
+      ${b.renu?.allowance > 0 && html`<div class="card glass pad bill-meter-card"><${Meter} b=${b} />
+        <p class="tiny muted">${b.state === 'trial' ? 'Your trial includes 25 messages with Renu.' : `Up to ${b.renu.dailyMax || 40} a day. Builds and letters with Renu count as one each.`}</p></div>`}
       ${b.state === 'active'
-        ? html`<button class="btn btn-tinted block" onClick=${openManage}>Manage Subscription</button>
+        ? html`<button class="btn block bill-glass-btn" onClick=${openManage}>Manage Subscription</button>
             <p class="tiny muted center">Change your card or plan, see receipts, or cancel. Cancelling keeps your plan until ${b.until ? day(b.until) : 'the end of the period'}.</p>`
-        : html`<button class="btn btn-primary block" onClick=${() => { close(); setTimeout(openPricing, 350); }}>Choose a Plan</button>`}
+        : html`<button class="btn bill-cta block big" onClick=${() => { close(); setTimeout(openPricing, 350); }}>Choose a Plan</button>`}
     </div>`;
 }
 
@@ -134,11 +171,12 @@ export function TrialCard() {
   const b = useBilling();
   if (!billingOn() || b?.state !== 'trial') return null;
   const left = daysLeft(b.until);
-  const soon = left <= 2; // day 5 onwards: say so clearly, once a day is plenty
-  return html`<button class=${`card bill-trial tap ${soon ? 'soon' : ''}`} onClick=${openPricing}>
-    <span class="row-main"><span class="row-title">${left === 0 ? 'Free trial ends today' : `Free trial · ${left} ${left === 1 ? 'day' : 'days'} left`}</span>
-      <span class="row-sub">${soon ? 'Pick a plan to keep everything going. Your data stays either way.' : meterText(b)}</span></span>
-    <span class="btn btn-tinted sm">See Plans</span>
+  const soon = left <= 2; // day 5 onwards: say so clearly
+  return html`<button class=${`card ai-card bill-trial tap ${soon ? 'soon' : ''}`} onClick=${openPricing}>
+    <${DaysRing} left=${left} soon=${soon} />
+    <span class="row-main"><span class="row-title">${left === 0 ? 'Free trial ends today' : `${daysWord(left)} left in your trial`}</span>
+      <span class="row-sub">${soon ? 'Choose a plan to keep everything going.' : meterText(b)}</span></span>
+    <span class="bill-trial-go">Plans ${Icon.chevron()}</span>
   </button>`;
 }
 
@@ -148,13 +186,10 @@ const openSos = () => import('./sos.js').then((m) => m.openSos());
 export function Locked({ user }) {
   const b = useBilling();
   return html`<div class="page bill-locked">
-    <div class="bill-locked-top">
-      <img src="icons/icon-192-v5.png" alt="" width="64" height="64" />
-      <h1>${b?.state === 'ended' && b?.plan ? 'Your plan has ended' : 'Your free trial has ended'}</h1>
-      <p class="muted">Everything you’ve tracked is safe. Choose a plan to pick up where you left off${user?.firstName ? `, ${user.firstName}` : ''}.</p>
-      <button class="btn btn-primary block big" onClick=${openPricing}>Choose a Plan</button>
-      <p class="tiny muted">From ${PRICES.base.perMonth} a month on the yearly plan. Cancel any time.</p>
-    </div>
+    <${RenuHero} size=${88} title=${b?.state === 'ended' && b?.plan ? 'Your plan has ended' : 'Your free trial has ended'}
+      sub=${`Everything you’ve tracked is safe. Choose a plan and I’ll be right here${user?.firstName ? `, ${user.firstName}` : ''}.`} />
+    <button class="btn bill-cta block big" onClick=${openPricing}>Choose a Plan</button>
+    <p class="tiny muted center">From ${PRICES.base.perMonth} a month on the yearly plan. Cancel any time.</p>
     <${Group} header="Always free">
       <${Row} icon=${Icon.lifebuoy()} tint="#5AC8FA" title="Having a craving? SOS" chevron onClick=${openSos} />
       <${Row} icon=${Icon.phone()} tint="#FF453A" title="Need help now" detail="Crisis numbers" chevron onClick=${openCrisis} />
