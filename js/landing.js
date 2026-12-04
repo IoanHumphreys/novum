@@ -4,7 +4,8 @@
 // little on the page: Renu, one line, one button, the real app, what Renu helps with, pricing, questions.
 // onStart(): sign up (a plan picked here is kept for after sign-up); onSignIn(): log in.
 import { useState, useEffect } from '../vendor/preact-htm.js';
-import { html, haptic, Segmented } from './ui.js';
+import { html, haptic, Segmented, Icon } from './ui.js';
+import { lineIcon } from './goal-icons.js';
 import { BotAvatar } from './renu-core.js';
 
 // Prices as live (Stripe): keep in step with PRICES in billing.js
@@ -57,16 +58,15 @@ export function Landing({ onStart, onSignIn }) {
   return html`<div class="lp">
     <header class="lp-top">
       <span class="lp-brand"><img src="icons/icon-192-v5.png" alt="" width="34" height="34" />Renuvia</span>
-      <button type="button" class="btn btn-plain lp-signin" onClick=${() => { haptic(); onSignIn(); }}>Sign In</button>
+      <button type="button" class="btn bill-glass-btn lp-signin" onClick=${() => { haptic(); onSignIn(); }}>Sign In</button>
     </header>
 
     <main>
       <section class="lp-hero">
-        <${BotAvatar} size=${128} alive />
+        <div class="bill-hero lp-face"><span class="bill-hero-aurora" aria-hidden="true"></span><span class="bill-hero-face"><${BotAvatar} size=${128} alive /></span></div>
         <h1>Quit what’s holding you back.</h1>
         <p class="lp-lead">Count your days and money saved, ride out cravings in five minutes, and train with Renu, your coach in your pocket.</p>
-        <button type="button" class="btn btn-primary lp-cta" onClick=${start}>Start Your Free Week</button>
-        <p class="lp-fine">7 days free · 25 messages with Renu · no card</p>
+        <button type="button" class="btn bill-cta bill-cta-2 lp-cta" onClick=${start}><b>Start Your Free Week${Icon.chevron()}</b><small>7 days free · 25 messages with Renu · no card</small></button>
       </section>
 
       <section class="lp-shots" aria-label="The app">
@@ -78,7 +78,7 @@ export function Landing({ onStart, onSignIn }) {
         <h2>Ask Renu anything</h2>
         <p class="lp-sub">It knows your streaks, check-ins and workouts, if you let it.</p>
         <div class="lp-grid">
-          ${ASKS.map((a) => html`<div key=${a.title} class="card lp-ask-card">
+          ${ASKS.map((a) => html`<div key=${a.title} class="card glass lp-ask-card">
             <span class="lp-ask-ic" style=${`background:color-mix(in srgb, ${a.c} 16%, transparent)`} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke=${a.c} stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d=${a.d} /></svg></span>
             <b>${a.title}</b><span>${a.sub}</span>
           </div>`)}
@@ -90,12 +90,13 @@ export function Landing({ onStart, onSignIn }) {
         <p class="lp-sub">Both have everything in the app. Plus gives you more Renu.</p>
         <div class="lp-seg"><${Segmented} value=${interval} onChange=${setInterval} options=${[{ value: 'month', label: 'Monthly' }, { value: 'year', label: 'Yearly' }]} /></div>
         <div class="lp-grid">
-          ${PLANS.map((p) => html`<button key=${p.id} type="button" class=${`card lp-plan ${plan === p.id ? 'on' : ''}`} aria-pressed=${plan === p.id} onClick=${() => { haptic(6); setPlan(plan === p.id ? null : p.id); }}>
-            <b>${p.name}</b>
-            <span class="lp-price"><strong>${yearly ? p.year : p.month}</strong> ${yearly ? 'a year' : 'a month'}</span>
-            <span class=${`lp-note ${yearly ? 'save' : ''}`}>${yearly ? `${p.perMonth} a month · save ${p.saved}` : `or ${p.year} a year`}</span>
-            <span class="lp-msgs"><b>${p.messages}</b> Renu messages a month</span>
-          </button>`)}
+          ${PLANS.map((p) => { const on = plan === p.id; return html`<button key=${p.id} type="button" class=${`card bill-plan lp-plan ${on ? 'ai-card on' : 'glass'}`} aria-pressed=${on} onClick=${() => { haptic(6); setPlan(on ? null : p.id); }}>
+            <span class="bill-plan-top"><span class="bill-pick" aria-hidden="true">${on && Icon.check()}</span><b>${p.name}</b></span>
+            <span class="bill-amount"><b>${yearly ? p.perMonth : p.month}</b><small>/month</small></span>
+            <span class="bill-sub">${yearly ? `${p.year} billed once a year` : 'Billed monthly · cancel any time'}</span>
+            ${yearly ? html`<span class="bill-save">You save ${p.saved} a year</span>` : html`<span class="bill-save soft">Save ${p.saved} a year with yearly</span>`}
+            <span class="bill-renu">${lineIcon('sparkles')}<span><b>${p.messages} Renu messages</b> a month</span></span>
+          </button>`; })}
         </div>
         <p class="lp-fine center">Need more one month? 100 extra messages for £2.49. Prices include VAT.</p>
       </section>
@@ -111,7 +112,7 @@ export function Landing({ onStart, onSignIn }) {
       </section>
 
       <section class="lp-end">
-        <button type="button" class="btn btn-primary lp-cta" onClick=${start}>${plan ? `Start Free, Then ${PLANS.find((p) => p.id === plan).name}` : 'Start Your Free Week'}</button>
+        <button type="button" class="btn bill-cta bill-cta-2 lp-cta" onClick=${start}><b>${plan ? `Start Free, Then ${PLANS.find((p) => p.id === plan).name}` : 'Start Your Free Week'}${Icon.chevron()}</b><small>${plan ? `${PLANS.find((p) => p.id === plan)[interval]} a ${interval} after your free week` : '7 days free · 25 messages with Renu · no card'}</small></button>
       </section>
     </main>
 

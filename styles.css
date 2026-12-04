@@ -3563,3 +3563,10 @@ html.typing .screen-bot { padding-bottom: 96px; }
 }
 .lp h1, .lp h2, .lp-lead { text-wrap: balance; }
 .lp-sec > h2 + .card { margin-top: 22px; }
+/* Landing page, native touches: the app's own hero glow, plans-sheet button and plan cards */
+.lp-face { padding: 0; }
+.lp-face .bill-hero-aurora { left: -60px; right: -60px; top: -10px; height: 170px; }
+.lp .lp-cta.bill-cta { margin-top: 30px; min-width: min(360px, 100%); border-radius: 16px; }
+.lp-end .lp-cta.bill-cta { margin-top: 0; }
+.lp-plan.bill-plan { margin-bottom: 0; }
+.lp .glass { background: rgba(255, 255, 255, .045); }
