@@ -4,8 +4,7 @@
 import { html, openSheet, SheetBar } from './ui.js';
 
 // Who's selling (UK consumer law: the trader's name and a geographic postal address, given before anyone buys).
-// The address is still to come: Admin → Launch check stays red until it's filled in.
-export const SELLER = { name: 'Ioan Humphreys, trading as Renuvia', address: '' };
+export const SELLER = { name: 'Ioan Humphreys, trading as Renuvia', address: '14 Talyclun, Llangennech, Llanelli, SA14 8YH' };
 const UPDATED = '4 December 2026 (draft)';
 
 export function openTerms() { openSheet((close) => html`<${Terms} close=${close} />`, { tall: true }); }
