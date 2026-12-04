@@ -152,7 +152,9 @@ const run = async () => {
   await send('Page.navigate', { url: `http://localhost:${PORT}/#home` });
   await sleep(4000);
 
+  // (seeded under the old novum.* names, like a phone from before the rename: boot.js moves them, nobody is logged out)
   await step('Home', async () => true, '.checkin-card');
+  await step('Old Novum storage moved to renuvia.*', async () => ev("!Object.keys(localStorage).some((k) => k.startsWith('novum.')) && !!localStorage.getItem('renuvia.session') && !!localStorage.getItem('renuvia.v1:smoke1')"));
   await step('What it could buy', () => click('.wb-wish'), '.wl-hero'); await closeSheets();
   await step('Check-in', () => ev(`location.hash = '#checkin'`), '.ci-wd');
   await step('Renu', () => ev(`location.hash = '#bot'`), '.bot-compose');
@@ -196,10 +198,10 @@ const run = async () => {
   await send('Network.enable');
   await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await step('Offline: app starts', async () => { await send('Page.navigate', { url: `http://localhost:${PORT}/#home` }); await sleep(4000); return true; }, '.checkin-card');
-  const before = await ev(`JSON.parse(localStorage.getItem('novum.v1:smoke1') || '{}').cravings?.length || 0`);
+  const before = await ev(`JSON.parse(localStorage.getItem('renuvia.v1:smoke1') || '{}').cravings?.length || 0`);
   await step('Offline: SOS', () => ev(`location.hash = '#sos'`), '.sos-timer');
   await step('Offline: craving logged', async () => { await click('.sheet button', 'I Beat It'); await sleep(700); await click('.sheet-bar button', 'Save'); await sleep(900);
-    return (await ev(`JSON.parse(localStorage.getItem('novum.v1:smoke1') || '{}').cravings?.length || 0`)) === before + 1; });
+    return (await ev(`JSON.parse(localStorage.getItem('renuvia.v1:smoke1') || '{}').cravings?.length || 0`)) === before + 1; });
   await closeSheets();
   await step('Offline: check-in', () => ev(`location.hash = '#checkin'`), '.ci-wd');
   await step('Offline: the offline card shows', async () => { await ev(`location.hash = '#profile'`); await sleep(900); return true; }, '.offline-bar');

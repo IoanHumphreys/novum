@@ -109,7 +109,7 @@ function ShareProfile({ close }) {
 }
 
 // renuvia.app/#add=username: remember who, so it still works after signing up or logging in
-const PENDING = 'novum.pendingAdd';
+const PENDING = 'renuvia.pendingAdd';
 export function captureAddLink() {
   const m = location.hash.match(/^#add=([A-Za-z0-9_.]{3,20})$/);
   if (!m) return;

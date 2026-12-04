@@ -12,7 +12,7 @@ import { emojiIcon } from './goal-icons.js';
 
 // The last feed that loaded is kept on the phone (per account), so it shows instantly on open,
 // offline, or when the server can't be reached.
-const cacheKey = () => { const id = A.getSession()?.user?.id; return id ? `novum.activity.${id}` : ''; };
+const cacheKey = () => { const id = A.getSession()?.user?.id; return id ? `renuvia.activity.${id}` : ''; };
 function readCache() {
   try { const c = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); return c && Array.isArray(c.items) ? c : null; } catch { return null; }
 }

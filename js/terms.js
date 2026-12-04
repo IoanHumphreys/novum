@@ -3,9 +3,10 @@
 // postal address to be given before someone buys).
 import { html, openSheet, SheetBar } from './ui.js';
 
-// Who's selling: fill in before launch (trading name and a postal address for complaints and legal notices)
-export const SELLER = { name: '', address: '' };
-const UPDATED = '3 December 2026 (draft)';
+// Who's selling (UK consumer law: the trader's name and a geographic postal address, given before anyone buys).
+// The address is still to come: Admin → Launch check stays red until it's filled in.
+export const SELLER = { name: 'Ioan Humphreys, trading as Renuvia', address: '' };
+const UPDATED = '4 December 2026 (draft)';
 
 export function openTerms() { openSheet((close) => html`<${Terms} close=${close} />`, { tall: true }); }
 
@@ -14,7 +15,7 @@ function Terms({ close }) {
     <${SheetBar} title="Terms of Sale" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body privacy">
       <p class="pv-lead">These terms cover paying for Renuvia. Last updated ${UPDATED}.</p>
-      <p>${SELLER.name ? `Renuvia is sold by ${SELLER.name}, ${SELLER.address}.` : 'The seller’s name and address will be shown here before paid plans start.'} Questions: <a href="mailto:hello@renuvia.app">hello@renuvia.app</a>.</p>
+      <p>${SELLER.name ? `Renuvia is sold by ${SELLER.name}${SELLER.address ? `, ${SELLER.address}` : ' (postal address to follow before paid plans start)'}.` : 'The seller’s name and address will be shown here before paid plans start.'} Questions: <a href="mailto:hello@renuvia.app">hello@renuvia.app</a>.</p>
 
       <h3>Plans and prices</h3>
       <ul>

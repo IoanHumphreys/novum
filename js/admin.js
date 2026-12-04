@@ -290,7 +290,7 @@ function Errors({ versions, errors }) {
     ${versions.length > 0 && html`<${Group} header="By app version (7 days)" footer="Newest release first. Lots of errors from several people on a new version means that update broke something.">
       ${versions.map((v, i) => {
         const bad = i === 0 && (v.people >= 3 || v.startup >= 2);
-        return html`<${Row} key=${v.version} title=${`${v.version.replace(/^(?:novum|renuvia)-/, '')} · ${v.n} error${v.n === 1 ? '' : 's'}`}
+        return html`<${Row} key=${v.version} title=${`${v.version.replace(/^renuvia-/, '')} · ${v.n} error${v.n === 1 ? '' : 's'}`}
           sub=${`${v.people || 'No'} ${v.people === 1 ? 'person' : 'people'}${v.startup ? ` · ${v.startup} startup` : ''}${v.top ? ` · ${v.top}` : ''} · last ${ago(v.last)}`}
           detail=${bad ? 'Check' : ''} />`;
       })}

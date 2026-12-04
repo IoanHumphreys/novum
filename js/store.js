@@ -3,8 +3,8 @@
 // on the device so the app opens instantly and works offline. See sync.js.
 import { OLD_MINUTES } from './content.js';
 
-const LEGACY_KEY = 'novum.v1'; // pre-accounts data on this device
-let KEY = null;                // 'novum.v1:<userId>' while someone is logged in
+const LEGACY_KEY = 'renuvia.v1'; // pre-accounts data on this device
+let KEY = null;                // 'renuvia.v1:<userId>' while someone is logged in
 const DAY = 864e5;
 const MONTH_DAYS = 365.25 / 12;
 
@@ -147,7 +147,7 @@ export const subscribe = (fn) => { subs.add(fn); return () => subs.delete(fn); }
 
 // Switch to a logged-in user's cached data
 export function openUser(userId) {
-  KEY = `novum.v1:${userId}`;
+  KEY = `renuvia.v1:${userId}`;
   let next = defaultState();
   try { const raw = localStorage.getItem(KEY); if (raw) next = migrate(JSON.parse(raw)); } catch (e) { console.warn('Renuvia: could not read saved data', e); }
   state = next;
@@ -191,6 +191,7 @@ export function exportJSON(account = null, server = null) {
 }
 export function importJSON(text) {
   const obj = JSON.parse(text);
+  // (a backup file saved before the rename says app: 'novum': still welcome)
   const data = obj && (obj.app === 'renuvia' || obj.app === 'novum') ? obj.data : obj;
   if (!data || !Array.isArray(data.quits) || !data.profile) throw new Error('This file is not a Renuvia backup.');
   replaceState({ ...data, setupDone: true });

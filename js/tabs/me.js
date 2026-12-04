@@ -175,17 +175,17 @@ function AppStatus() {
   useEffect(() => {
     if (!sw) return undefined;
     const ask = () => { setOn(!!sw.controller); try { sw.controller?.postMessage('version'); } catch { /* old worker */ } };
-    const got = (e) => { if (e.data?.swVersion) setSwv(String(e.data.swVersion).replace(/^(?:novum|renuvia)-v/, '')); };
+    const got = (e) => { if (e.data?.swVersion) setSwv(String(e.data.swVersion).replace(/^renuvia-v/, '')); };
     sw.addEventListener('message', got);
     sw.addEventListener('controllerchange', ask);
     ask();
     return () => { sw.removeEventListener('message', got); sw.removeEventListener('controllerchange', ask); };
   }, []);
-  const n = String(typeof __RELEASE__ !== 'undefined' ? __RELEASE__ : 'dev').replace(/^(?:novum|renuvia)-v/, '');
+  const n = String(typeof __RELEASE__ !== 'undefined' ? __RELEASE__ : 'dev').replace(/^renuvia-v/, '');
   const check = async () => {
-    if (busy || !window.__novumCheckUpdate) return;
+    if (busy || !window.__renuviaCheckUpdate) return;
     haptic(); setBusy(true);
-    try { await window.__novumCheckUpdate(); toast(navigator.serviceWorker?.controller ? 'Checked. If there’s an update, it’s downloading now.' : 'Checked.'); }
+    try { await window.__renuviaCheckUpdate(); toast(navigator.serviceWorker?.controller ? 'Checked. If there’s an update, it’s downloading now.' : 'Checked.'); }
     catch { toast('Couldn’t check. Are you online?'); }
     finally { setBusy(false); }
   };
@@ -460,7 +460,7 @@ export function DeleteAccount({ close }) {
     A.setSession(null);
     S.closeUser({ wipe: true });
     if (uid) { forgetMeta(uid); A.setTrust(uid, null); }
-    try { localStorage.removeItem(`novum.push:${uid}`); } catch { /* ignore */ }
+    try { localStorage.removeItem(`renuvia.push:${uid}`); } catch { /* ignore */ }
     history.replaceState(null, '', location.pathname);
     window.scrollTo(0, 0);
     toast('Account deleted');

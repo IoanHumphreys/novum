@@ -23,6 +23,7 @@ export const PALETTES = {
   neon: ['#0a0a1f', '#08f7fe', '#fe53bb', '#f5d300'],
 };
 const PALETTE_NAMES = { ocean: 'Ocean', sunset: 'Sunset', aurora: 'Aurora', ember: 'Ember', forest: 'Forest', berry: 'Berry', mint: 'Mint', dusk: 'Dusk', candy: 'Candy', mono: 'Mono', neon: 'Neon' };
+// (the seed only shapes the pattern: kept from before the rename so default banners look the same as they always have)
 export const DEFAULT_BANNER = { style: 'mesh', palette: 'ocean', seed: 'novum' };
 const newSeed = () => Math.random().toString(36).slice(2, 8);
 

@@ -26,7 +26,7 @@ export const AVATAR_STYLES = [
   { id: 'miniavs', l: 'Mini' }, { id: 'big-ears', l: 'Big ears' }, { id: 'dylan', l: 'Dylan' }, { id: 'croodles', l: 'Doodle' },
   { id: 'pixel-art', l: 'Pixel' }, { id: 'fun-emoji', l: 'Emoji' }, { id: 'thumbs', l: 'Thumbs' }, { id: 'bottts', l: 'Robot' },
 ];
-// (The server keeps the same list of styles in novum-push/src/social.js: add new ones there too.)
+// (The server keeps the same list of styles in renuvia-server/src/social.js: add new ones there too.)
 const BGS = ['b6e3f4', 'c0aede', 'd1d4f9', 'ffd5dc', 'ffdfbf', 'c1f4c5', 'fde68a', 'a7f3d0', 'fbcfe8', 'fecaca', '93c5fd', '3b9bff', '1e293b', ''];
 const randSeed = () => Math.random().toString(36).slice(2, 10);
 // The owner's own picture is a file in the app (only the owner's account can save style 'owner'); everyone else's is DiceBear

@@ -20,7 +20,7 @@ export function blockedMessage(perm = permission()) {
   return 'Notifications are blocked. Allow them for renuvia.app in your browser’s site settings, then try again.';
 }
 
-const devKey = () => `novum.push:${getSession()?.user?.id || 'anon'}`;
+const devKey = () => `renuvia.push:${getSession()?.user?.id || 'anon'}`;
 export function deviceState() {
   try { return JSON.parse(localStorage.getItem(devKey())) || { enabled: false, deviceId: '' }; } catch { return { enabled: false, deviceId: '' }; }
 }

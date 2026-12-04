@@ -45,7 +45,7 @@ function useInstallPrompt() {
 }
 
 /* ---------- remembering "later" (per device, not per account) ---------- */
-const KEY = 'novum.install';
+const KEY = 'renuvia.install';
 const DAY = 864e5;
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const write = (patch) => { try { localStorage.setItem(KEY, JSON.stringify({ ...read(), ...patch })); } catch { /* private mode */ } };
@@ -230,7 +230,7 @@ export function InstallBanner() {
 }
 
 /* ---------- first launch from the Home Screen ---------- */
-const WELCOMED = 'novum.welcomed';
+const WELCOMED = 'renuvia.welcomed';
 export const markWelcomed = () => { try { localStorage.setItem(WELCOMED, '1'); } catch { /* ignore */ } };
 // Call once the app is showing. Offers notifications the first time Renuvia runs as a Home Screen app.
 export function maybeWelcomeInstalled() {

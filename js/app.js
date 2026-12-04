@@ -71,7 +71,7 @@ const Bot = lazy(() => import('./tabs/bot.js'), 'Bot', () => html`<div class="bo
 const Fitness = lazy(() => import('./tabs/fitness.js'), 'Fitness', () => html`<div class="page"><div class="lt"><h1 class="large-title">Fitness</h1></div></div>`);
 const openLogger = lazyOpen(() => import('./fitness/logger.js'), 'openLogger');
 // Cardio (v80-v81, since removed) kept a recording in progress on the phone: clear any left behind
-try {Object.keys(localStorage).filter((k) => k.startsWith('novum.cardio.live.')).forEach((k) => localStorage.removeItem(k)); } catch { /* storage unavailable */ }
+try {Object.keys(localStorage).filter((k) => k.startsWith('renuvia.cardio.live.')).forEach((k) => localStorage.removeItem(k)); } catch { /* storage unavailable */ }
 
 const TABS = [
   { id: 'home', label: 'Home', icon: Icon.home },
@@ -234,8 +234,8 @@ function App({ s }) {
 
 // "A new version is ready" banner (set by index.html when a new service worker takes over)
 function UpdateBanner() {
-  const [show, setShow] = useState(!!window.__novumUpdate);
-  useEffect(() => { const on = () => setShow(true); window.addEventListener('novum-update', on); return () => window.removeEventListener('novum-update', on); }, []);
+  const [show, setShow] = useState(!!window.__renuviaUpdate);
+  useEffect(() => { const on = () => setShow(true); window.addEventListener('renuvia-update', on); return () => window.removeEventListener('renuvia-update', on); }, []);
   if (!show) return null;
   // A dark glass card above the tab bar: the app icon, a short message, Update, and × to deal with it later
   return html`<div class="update-bar" role="status">
@@ -259,7 +259,7 @@ function OfflineBar() {
     window.addEventListener('offline', down); window.addEventListener('online', up); window.addEventListener('hashchange', hash);
     return () => { window.removeEventListener('offline', down); window.removeEventListener('online', up); window.removeEventListener('hashchange', hash); };
   }, []);
-  if (!off || hidden || onBot || window.__novumUpdate) return null;
+  if (!off || hidden || onBot || window.__renuviaUpdate) return null;
   return html`<div class="update-bar offline-bar" role="status">
     <span class="ob-ic">${Icon.wifiOff()}</span>
     <span class="ub-t"><b>You’re offline</b><small>Everything you log saves on this phone. SOS still works.</small></span>
@@ -329,4 +329,4 @@ function Root() {
 
 render(html`<${Root} />`, document.getElementById('app'));
 // Tells boot.js the app started, so its self-repair doesn't kick in
-window.__novumBooted = true;
+window.__renuviaBooted = true;

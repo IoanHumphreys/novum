@@ -8,13 +8,29 @@ if (window.top !== window.self) {
   try { window.top.location.replace(window.location.href); } catch { /* the browser blocked it: the page stays hidden */ }
 }
 
+// Renuvia used to be called Novum: what this phone saved under the old name (the login, the app's data, settings)
+// moves to the new name once, here, before the app reads any of it. Something already under the new name wins.
+// If the phone's storage is full, the old copy is taken out first to make room, and put back if it still won't fit.
+try {
+  for (const store of [localStorage, sessionStorage]) {
+    for (const k of Object.keys(store)) {
+      if (!k.startsWith('novum.')) continue;
+      const to = `renuvia.${k.slice(6)}`;
+      const v = store.getItem(k);
+      if (store.getItem(to) !== null) { store.removeItem(k); continue; }
+      try { store.setItem(to, v); store.removeItem(k); }
+      catch { store.removeItem(k); try { store.setItem(to, v); } catch { store.setItem(k, v); } }
+    }
+  }
+} catch { /* storage blocked (private browsing): nothing was saved to move */ }
+
 // Startup errors: the app's own error reporting only works once it has started, so anything that stops it
 // starting (a file that fails to load, a browser that doesn't support something) is sent from here.
 // Same server as js/config.js; at most 3 reports per page load.
 (() => {
   let sent = 0;
   // The release this phone has (newest "renuvia-vNN" offline copy), so the admin page can group errors by version
-  const version = () => (window.caches ? caches.keys().then((ks) => ks.filter((k) => /^(?:novum|renuvia)-v\d+$/.test(k)).sort((a, b) => b.split('-v')[1] - a.split('-v')[1])[0] || 'none') : Promise.resolve('none')).catch(() => 'none');
+  const version = () => (window.caches ? caches.keys().then((ks) => ks.filter((k) => /^renuvia-v\d+$/.test(k)).sort((a, b) => b.split('-v')[1] - a.split('-v')[1])[0] || 'none') : Promise.resolve('none')).catch(() => 'none');
   const send = (place, message, detail) => version().then((v) => fetch('https://api.renuvia.app/errors', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
     body: JSON.stringify({ place, version: v, message: String(message || 'Unknown').slice(0, 300), detail: `${String(detail || '').slice(0, 900)}\n${location.href}` }),
@@ -22,7 +38,7 @@ if (window.top !== window.self) {
   // Not Renuvia's bugs: browser extensions (crypto wallets etc.), other sites' scripts, Cloudflare's analytics beacon
   const noise = (m, d = '') => /window\.ethereum|\bethereum\b|^Script error\.?$|cloudflareinsights\.com/i.test(String(m || '').trim()) || /-extension:\/\//i.test(String(d));
   const report = (message, detail) => {
-    if (window.__novumBooted || sent >= 3 || noise(message, detail)) return;
+    if (window.__renuviaBooted || sent >= 3 || noise(message, detail)) return;
     sent++;
     try { send('startup', message, detail); } catch { /* never let reporting break anything */ }
   };
@@ -52,12 +68,12 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     // The app never started (see the self-repair below) and a fresh release just arrived: load it now
-    if (!window.__novumBooted) { location.reload(); return; }
-    window.__novumUpdate = true;
-    window.dispatchEvent(new Event('novum-update'));
+    if (!window.__renuviaBooted) { location.reload(); return; }
+    window.__renuviaUpdate = true;
+    window.dispatchEvent(new Event('renuvia-update'));
   });
 
-  // Self-repair: app.js sets window.__novumBooted once it has drawn the screen. If the app was opened through
+  // Self-repair: app.js sets window.__renuviaBooted once it has drawn the screen. If the app was opened through
   // its offline copy and an app file fails to load, or it still hasn't started after 8 seconds, the offline
   // copy is damaged. Throw away the saved files AND the service worker itself, then reload: that load comes
   // straight from the internet (no worker in between), and a fresh worker is installed afterwards.
@@ -67,16 +83,16 @@ if ('serviceWorker' in navigator) {
   // At most once every 2 minutes, so a real outage can't cause a reload loop.
   if (hadController) {
     const repair = () => {
-      if (window.__novumBooted || window.__novumRepairing) return;
+      if (window.__renuviaBooted || window.__renuviaRepairing) return;
       try {
-        const last = +localStorage.getItem('novum.repairAt') || 0;
+        const last = +localStorage.getItem('renuvia.repairAt') || 0;
         if (Date.now() - last < 120000) return;
-        localStorage.setItem('novum.repairAt', String(Date.now()));
+        localStorage.setItem('renuvia.repairAt', String(Date.now()));
       } catch { return; }
-      window.__novumRepairing = true;
+      window.__renuviaRepairing = true;
       Promise.all([
         navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.map((r) => r.unregister()))),
-        caches.keys().then((keys) => Promise.all(keys.filter((k) => !k.startsWith('novum-avatars')).map((k) => caches.delete(k)))),
+        caches.keys().then((keys) => Promise.all(keys.filter((k) => !k.startsWith('renuvia-avatars')).map((k) => caches.delete(k)))),
       ]).catch(() => {}).finally(() => location.reload());
     };
     setTimeout(repair, 8000);
@@ -86,9 +102,9 @@ if ('serviceWorker' in navigator) {
   // The offline copy isn't running: say why (at most once a day per phone), so it shows on the admin error list as "sw"
   const swProblem = (message, detail) => {
     try {
-      const last = +localStorage.getItem('novum.swReportAt') || 0;
+      const last = +localStorage.getItem('renuvia.swReportAt') || 0;
       if (Date.now() - last < 864e5) return;
-      localStorage.setItem('novum.swReportAt', String(Date.now()));
+      localStorage.setItem('renuvia.swReportAt', String(Date.now()));
     } catch { return; }
     fetch('https://api.renuvia.app/errors', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
@@ -104,7 +120,7 @@ if ('serviceWorker' in navigator) {
       document.addEventListener('visibilitychange', check);
       addEventListener('online', check);
       setInterval(check, 120000);
-      window.__novumCheckUpdate = () => reg.update();
+      window.__renuviaCheckUpdate = () => reg.update();
       // 20 seconds in, online, and still no offline copy in charge: report what state the worker is in
       setTimeout(() => {
         if (navigator.serviceWorker.controller || !navigator.onLine) return;

@@ -445,8 +445,8 @@ export function Skeleton({ rows = 3, avatar = false }) {
 export function loadFailed(e) {
   try {
     import('./api.js').then((A) => A.reportError('lazy', `Couldn’t load a screen: ${String(e?.message || e).slice(0, 160)}`, '')).catch(() => {});
-    const last = Number(sessionStorage.getItem('novum.lazyReload') || 0);
-    if (Date.now() - last > 60000) { sessionStorage.setItem('novum.lazyReload', String(Date.now())); location.reload(); return true; }
+    const last = Number(sessionStorage.getItem('renuvia.lazyReload') || 0);
+    if (Date.now() - last > 60000) { sessionStorage.setItem('renuvia.lazyReload', String(Date.now())); location.reload(); return true; }
   } catch { /* storage blocked: fall through to the message */ }
   return false;
 }
