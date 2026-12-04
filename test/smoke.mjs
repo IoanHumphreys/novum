@@ -75,6 +75,7 @@ const api = {
   '/admin/launch-check': { live: false, at: now, checks: [{ group: 'Stripe', title: 'Secret key', state: 'warn', detail: 'Sandbox key.' }, { group: 'Stripe', title: 'Renuvia monthly', state: 'ok', detail: '£6.49, sandbox.' }, { group: 'Switch on', title: 'Start day', state: 'bad', detail: 'BILLING_START isn’t set.' }] },
   // Paying inside the app: a made-up session (Stripe's form then says it can't load it, which is fine here)
   '/billing/checkout': { clientSecret: 'cs_test_smoke_secret_smoke', publishableKey: 'pk_test_smoke' },
+  '/admin/emails': { to: 's***@example.com', emails: [{ group: 'Account', purpose: 'welcome', name: 'Welcome', when: 'Right after sign-up' }, { group: 'Paid plans', purpose: 'winback', name: 'Win-back', when: 'Once, a week after a trial ends' }] },
   '/admin/log': { log: [{ at: now - 3600e3, action: 'refund', target: 'smoke', detail: '£5.84', admin: 'smoke' }, { at: now - 7200e3, action: 'unlock', detail: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', admin: 'smoke' }] },
   '/admin/announce-plans': { people: 12, startsOn: null, sentAt: null, email: { subject: 'Paid plans are coming', text: 'Hello, paid plans start soon.' } },
 };
@@ -182,7 +183,7 @@ const run = async () => {
   await ev(`location.hash = '#profile'`); await sleep(700);
   // Admin: the summary, then each part on its own screen
   await step('Admin', () => click('.row', 'Admin'), '.admin-status');
-  for (const [row, sel] of [['Money', '.admin-hero'], ['Renu', '.ru-bars'], ['Accounts', '.sheet .row'], ['Reports', '.sheet'], ['Errors', '.sheet .row'], ['Emails', '.sheet .row'], ['Backups', '.sheet .row'], ['Refund calculator', '.refund-form'], ['Launch check', '.sheet .admin-status'], ['Announce paid plans', '.admin-email-text'], ['Admin activity', '.sheet .row']]) {
+  for (const [row, sel] of [['Money', '.admin-hero'], ['Renu', '.ru-bars'], ['Accounts', '.sheet .row'], ['Reports', '.sheet'], ['Errors', '.sheet .row'], ['Emails', '.sheet .row'], ['Backups', '.sheet .row'], ['Refund calculator', '.refund-form'], ['Launch check', '.sheet .admin-status'], ['Announce paid plans', '.admin-email-text'], ['Admin activity', '.sheet .row'], ['Email previews', '.sheet .btn-tinted']]) {
     await step(`Admin: ${row}`, () => click('.admin .row', row), sel); await closeTop();
   }
   await step('Admin: Health', () => click('.admin-status'), '.ah-status'); await closeTop();

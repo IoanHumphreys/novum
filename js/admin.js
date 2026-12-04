@@ -82,6 +82,7 @@ function Admin({ close }) {
         <${Group} header="App">
           <${Row} icon=${Icon.pulse()} tint=${GREY} title="Errors" detail=${d.errorsToday ? `${d.errorsToday} today` : 'None today'} chevron onClick=${() => openPage('Errors', () => html`<${Errors} versions=${d.versions || []} errors=${d.errors || []} />`)} />
           <${Row} icon=${Icon.mail()} tint=${GREY} title="Emails" sub=${`Codes ${d.emailCodes ? 'on' : 'off'} · bot check ${d.turnstile ? 'on' : 'off'}`} chevron onClick=${() => openPage('Emails', () => html`<${Emails} mail=${d.mail} />`)} />
+          <${Row} icon=${Icon.mail()} tint=${GREY} title="Email previews" sub="Every email Renuvia sends, sent to you" chevron onClick=${() => openPage('Email previews', () => html`<${EmailPreviews} />`)} />
           <${Row} icon=${Icon.shield()} tint=${GREY} title="Admin activity" sub="Every admin action: who, what, when" chevron onClick=${() => openPage('Admin activity', () => html`<${AdminLog} />`)} />
           <${Row} icon=${Icon.cloud()} tint=${GREY} title="Backups" detail=${lastBackup ? ago(lastBackup.at) : 'None yet'} chevron onClick=${() => openPage('Backups', () => html`<${Backups} list=${d.backups || []} />`)} />
         <//>
@@ -168,8 +169,32 @@ function Reasons({ r }) {
   <//>`;
 }
 
+/* ---------- email previews: every email, and a sample of any sent to your own inbox ---------- */
+function EmailPreviews() {
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState('');
+  const [sending, setSending] = useState('');
+  useEffect(() => { A.call('GET', '/admin/emails').then(setD, (e) => setErr(e.message)); }, []);
+  const send = async (x) => {
+    if (sending) return;
+    haptic(); setSending(x.purpose);
+    try { const r = await A.call('POST', '/admin/emails/send', { purpose: x.purpose }); toast(`“${x.name}” sent to ${r.to}`); }
+    catch (e) { toast(e.message); }
+    setSending('');
+  };
+  if (err) return html`<p class="auth-err center">${err}</p>`;
+  if (!d) return html`<${Skeleton} rows=${6} />`;
+  const groups = [...new Set(d.emails.map((x) => x.group))];
+  return html`${groups.map((g, i) => html`<${Group} key=${g} header=${g} footer=${i === groups.length - 1 ? `Samples go to ${d.to}, marked [Preview], with made-up details (codes are always 123456). Check them in your phone’s mail app, in dark mode too.` : ''}>
+    ${d.emails.filter((x) => x.group === g).map((x) => html`<div class="row" key=${x.purpose}>
+      <span class="row-main"><span class="row-title">${x.name}</span><span class="row-sub">${x.when}</span></span>
+      <button class="btn btn-tinted sm" disabled=${!!sending} onClick=${() => send(x)}>${sending === x.purpose ? 'Sending…' : 'Send Me'}</button>
+    </div>`)}
+  <//>`)}`;
+}
+
 /* ---------- admin activity: every admin action, newest first (kept a year) ---------- */
-const ACTION = { unlock: 'Opened Admin', refund: 'Refunded', reset_password: 'Reset password', announce_plans: 'Sent the paid plans email', announce_move: 'Sent the move email', reset_test: 'Restarted billing test', backup_made: 'Made a backup', backup_downloaded: 'Downloaded a backup' };
+const ACTION = { email_preview: 'Sent an email preview', unlock: 'Opened Admin', refund: 'Refunded', reset_password: 'Reset password', announce_plans: 'Sent the paid plans email', announce_move: 'Sent the move email', reset_test: 'Restarted billing test', backup_made: 'Made a backup', backup_downloaded: 'Downloaded a backup' };
 function AdminLog() {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
