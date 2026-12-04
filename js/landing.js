@@ -106,7 +106,7 @@ export function Landing({ onStart, onSignIn }) {
             ? html`<b>Continue with ${PLANS.find((p) => p.id === plan).name}${Icon.chevron()}</b><small>Free for 7 days, then ${PLANS.find((p) => p.id === plan)[interval]} a ${interval}</small>`
             : html`<b>Start Your Free Week${Icon.chevron()}</b><small>Pick a plan now, or choose later</small>`}</button>
         </div>
-        <p class="lp-fine center">Need more one month? 100 extra messages for £2.49. Prices include VAT.</p>
+        <p class="lp-fine center">Need more one month? 100 extra messages for £2.49.</p>
       </section>
 
       <section class="lp-sec">
