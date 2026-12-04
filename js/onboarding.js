@@ -591,7 +591,7 @@ export function DayZero({ user }) {
         <${Q} emoji="🚪" title="What are you leaving behind?" sub="Pick everything you’re quitting. Each gets its own counter, milestones and money tracker." />
         <div class="pick-grid">
           ${ADDICTIONS.map((a) => html`<button type="button" class="pick ${picked.includes(a.kind) ? 'on' : ''}" style="--c:${a.color}" onClick=${() => toggle(a.kind)} aria-pressed=${picked.includes(a.kind)}>
-            <span class="pick-e"><${QuitIcon} q=${a} /></span><span class="pick-l">${a.label}</span><span class="pick-tick">${Icon.check()}</span>
+            <span class="pick-e" aria-hidden="true">${a.emoji}</span><span class="pick-l">${a.label}</span><span class="pick-tick">${Icon.check()}</span>
           </button>`)}
         </div>
         ${picked.includes('other') && html`<${BigInput} class="wiz-in mt12" placeholder="What is it? e.g. Social media" maxlength="24" value=${otherName} onInput=${(e) => setOtherName(e.target.value)} />`}`}

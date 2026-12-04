@@ -4,7 +4,7 @@ import * as S from './store.js';
 import { html, haptic, Icon, Ring, useNow, openSheet, closeAllSheets, SheetBar, Segmented, Group, Field, toast, lazyOpen } from './ui.js';
 import { HEALTH_NOTE, healthFor, ADDICTIONS, addictionByKind, TRIGGERS, minutesFor, MINUTES_RANGE } from './content.js';
 import { openShareSheet, cardFor } from './celebrate.js';
-import { DAY, fmtLeft, confirmSheet, milestoneInfo, CostField, QuitIcon } from './shared.js';
+import { DAY, fmtLeft, confirmSheet, milestoneInfo, CostField } from './shared.js';
 // SOS loads when it's opened (keeps it out of start-up)
 const openSos = lazyOpen(() => import('./sos.js'), 'openSos');
 import { lineIcon } from './goal-icons.js';
@@ -57,7 +57,7 @@ export function AddQuit({ close }) {
     <div class="sheet-body">
       <div class="pick-grid">
         ${options.map((o) => html`<button class="pick ${kind === o.kind ? 'on' : ''}" style="--c:${o.color}" onClick=${() => { haptic(); setKind(o.kind); }}>
-          <span class="pick-e"><${QuitIcon} q=${o} /></span><span class="pick-l">${o.label}</span><span class="pick-tick">${Icon.check()}</span></button>`)}
+          <span class="pick-e" aria-hidden="true">${o.emoji}</span><span class="pick-l">${o.label}</span><span class="pick-tick">${Icon.check()}</span></button>`)}
       </div>
       ${kind && html`
         <${Group} header="Details" footer="Quitting soon? Pick a future date and Renuvia will count down to it.">

@@ -255,12 +255,33 @@ function Subscription({ close }) {
         <b class="bill-topup-p">${TOPUP_PRICE}</b></button>`}
       ${b.state === 'active'
         ? html`<button class="btn block bill-glass-btn" onClick=${() => openManage()}>Manage Subscription</button>
-            <p class="tiny muted center">Change your card or plan and see receipts.</p>
+            <p class="tiny muted center">Change your card or plan.</p>
+            <button class="btn block bill-glass-btn" onClick=${openReceipts}>Receipts</button>
             ${b.refundable && html`<div class="bill-cancel"><button class="link sm" onClick=${openRefund}>Cancel and Get a Refund</button></div>
               <p class="tiny muted center">Within 14 days of subscribing you can cancel for a refund, less what you’ve used.</p>`}
             ${!b.cancelAtPeriodEnd && !b.refundable && html`<div class="bill-cancel"><button class="link sm" onClick=${() => openManage('cancel')}>Cancel Plan</button></div>
               <p class="tiny muted center">You keep your plan until ${b.until ? day(b.until) : 'the end of the period'}.</p>`}`
         : html`<button class="btn bill-cta block big" onClick=${() => { close(); setTimeout(openPricing, 350); }}>Choose a Plan</button>`}
+    </div>`;
+}
+
+/* ---------- receipts: every payment (plans, renewals, top-ups), each with Stripe's receipt ---------- */
+export function openReceipts() { haptic(); openSheet((close) => html`<${Receipts} close=${close} />`, { tall: true }); }
+function Receipts({ close }) {
+  const [list, setList] = useState(null);
+  const [err, setErr] = useState('');
+  useEffect(() => { A.call('GET', '/billing/receipts').then((r) => setList(r.receipts), (e) => setErr(e.message || 'Couldn’t load your receipts. Try again.')); }, []);
+  const when = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return html`
+    <${SheetBar} title="Receipts" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
+    <div class="sheet-body">
+      ${err && html`<p class="auth-err center">${err}</p>`}
+      ${!list && !err && html`<p class="muted center">Loading…</p>`}
+      ${list && html`<${Group} footer="Each opens Stripe’s receipt, which you can download as a PDF. Prices include VAT where it applies.">
+        ${list.length ? list.map((r, i) => html`<${Row} key=${i} title=${r.what} sub=${`${when(r.at)}${r.number ? ` · ${r.number}` : ''}`}
+          detail=${gbp(r.amount)} chevron=${!!r.url} onClick=${r.url ? () => { haptic(); window.open(r.url, '_blank', 'noopener'); } : undefined} />`)
+          : html`<${Row} sub="No payments yet." />`}
+      <//>`}
     </div>`;
 }
 

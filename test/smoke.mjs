@@ -76,6 +76,7 @@ const api = {
   // Paying inside the app: a made-up session (Stripe's form then says it can't load it, which is fine here)
   '/billing/checkout': { clientSecret: 'cs_test_smoke_secret_smoke', publishableKey: 'pk_test_smoke' },
   '/admin/emails': { to: 's***@example.com', emails: [{ group: 'Account', purpose: 'welcome', name: 'Welcome', when: 'Right after sign-up' }, { group: 'Paid plans', purpose: 'winback', name: 'Win-back', when: 'Once, a week after a trial ends' }] },
+  '/billing/receipts': { receipts: [{ at: now - DAY, amount: 649, what: '1 × Renuvia (at £6.49 / month)', number: 'R-0001', url: 'https://invoice.stripe.com/i/1' }] },
   '/admin/log': { log: [{ at: now - 3600e3, action: 'refund', target: 'smoke', detail: '£5.84', admin: 'smoke' }, { at: now - 7200e3, action: 'unlock', detail: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', admin: 'smoke' }] },
   '/admin/announce-plans': { people: 12, startsOn: null, sentAt: null, email: { subject: 'Paid plans are coming', text: 'Hello, paid plans start soon.' } },
 };
@@ -168,6 +169,7 @@ const run = async () => {
   await step('Profile', () => ev(`location.hash = '#profile'`), '.jr-card');
   await step('Profile Progress', () => click('.prog-card'), '.prog-sheet'); await closeSheets();
   await step('Your journey', () => click('.jr-card'), '.sheet'); await closeSheets();
+  await step('Add something to quit', () => click('.row', 'Add something to quit'), '.pick-grid .pick-e'); await closeSheets();
 
   // Paid plans (with the pretend server): the trial card, the plans, Subscription on a trial and on a paid plan
   const closeTop = async () => { await ev(`(() => { const b = [...document.querySelectorAll('.sheet-bar button')].filter((e) => e.textContent.includes('Done')).pop(); if (b) b.click(); })()`); await sleep(600); };
@@ -180,6 +182,7 @@ const run = async () => {
   await ev('window.__plan = "active"');
   await step('Subscription (paid)', () => click('.row', 'Subscription'), '.bill-topup'); 
   await step('Yearly offer', async () => true, '.bill-yearly');
+  await step('Receipts', () => click('.sheet button', 'Receipts'), '.sheet .row-detail'); await closeTop();
   await step('Cancel and refund', () => click('.sheet button', 'Cancel and Get a Refund'), '.bill-refund-sum'); await closeSheets();
   await step('Renu: Plan button', async () => { await ev(`location.hash = '#bot'`); await sleep(700); return click('.bot-plan-btn'); }, '.bill-sub-sheet'); await closeSheets();
   await ev(`location.hash = '#profile'`); await sleep(700);
