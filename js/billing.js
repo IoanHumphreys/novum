@@ -108,11 +108,21 @@ export async function offerPlansOnce() {
   localStorage.setItem('renuOffer', today);
   openPricing();
 }
-export function openPricing() { haptic(); openSheet((close) => html`<${Plans} close=${close} />`, { tall: true }); }
-function Plans({ close }) {
+// preset: { plan, interval } to open with that plan chosen (e.g. picked on the landing page before signing up)
+export function openPricing(preset = null) { haptic(); openSheet((close) => html`<${Plans} close=${close} preset=${preset} />`, { tall: true }); }
+// A plan picked on the landing page: offered once the new member is in the app (only where paid plans are on)
+export async function offerWantedPlan() {
+  let w = null;
+  try { w = JSON.parse(localStorage.getItem('renuvia.wantPlan') || 'null'); localStorage.removeItem('renuvia.wantPlan'); } catch { /* private mode */ }
+  if (!w || !['base', 'plus'].includes(w.plan) || !billingOn()) return;
+  const b = cache || await loadBilling();
+  if (!b?.on || b.state === 'active') return;
+  openPricing({ plan: w.plan, interval: w.interval === 'year' ? 'year' : 'month' });
+}
+function Plans({ close, preset }) {
   const b = useBilling();
-  const [interval, setInterval] = useState('year');
-  const [plan, setPlan] = useState('base');
+  const [interval, setInterval] = useState(preset?.interval || 'year');
+  const [plan, setPlan] = useState(preset?.plan || 'base');
   const [busy, setBusy] = useState(false);
   const go = async () => {
     setBusy(true);

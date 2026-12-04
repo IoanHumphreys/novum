@@ -221,6 +221,15 @@ const run = async () => {
     return ev(`/offline|connection|signal/i.test(document.querySelector('.bot-chat')?.textContent + (document.querySelector('.bot-status')?.textContent || ''))`);
   });
   await send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+
+  // A visitor in a browser, signed out: the landing page, its price toggle, Ask Renu, and Start goes to sign-up
+  await ev("localStorage.removeItem('renuvia.session')");
+  await step('Landing page', async () => { await send('Page.navigate', { url: `http://localhost:${PORT}/` }); await sleep(3500); return true; }, '.lp-hero');
+  await step('Landing: Renu demo writes itself', async () => { await sleep(4500); return ev("document.querySelector('.lp-bot')?.textContent.includes('stress that set this off')"); });
+  await step('Landing: yearly prices', async () => { await click('.lp-toggle button', 'Yearly'); await sleep(300); return ev("document.querySelector('.lp-plans')?.textContent.includes('£59.99')"); });
+  await step('Landing: Ask Renu answers', async () => { await click('.lp-ask-head'); await sleep(300); await click('.lp-chips button', 'cancel'); return true; }, '.lp-ask-turn');
+  await step('Landing: Start goes to sign-up', () => click('.lp-plan button', 'Renuvia Plus'), '.auth');
+  await step('Landing: a picked plan is kept for after sign-up', async () => ev("JSON.parse(localStorage.getItem('renuvia.wantPlan') || '{}').plan === 'plus'"));
 };
 
 const timer = setTimeout(() => { problems.push('timed out'); finish(); }, 180000);

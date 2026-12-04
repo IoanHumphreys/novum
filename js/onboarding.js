@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from '../vendor/preact-htm.js';
 import * as S from './store.js';
 import * as A from './api.js';
-import { html, haptic, Icon, Segmented, Toggle, toast, useNow, capName, lazyOpen } from './ui.js';
+import { html, haptic, Icon, Segmented, Toggle, toast, useNow, capName, lazyOpen, lazy } from './ui.js';
 import { ADDICTIONS, addictionByKind, REASON_IDEAS, SLOGAN_WORDS } from './content.js';
 import { enablePush, pushSupported, isStandalone } from './push.js';
 import { InstallGuide, HomeScreenTip, guideFirst, skipGuide, markWelcomed, installEnv } from './install.js';
@@ -98,14 +98,35 @@ function useTurnstile(action) {
 }
 
 /* ============ welcome ============ */
+// The public landing page, for signed-out visitors in a browser (loaded only for them)
+const Landing = lazy(() => import('./landing.js'), 'Landing', () => html`<div class="boot">RENUVIA</div>`);
+// A website lets people zoom and select text (the app itself doesn't): on while the landing page shows
+function useWebsiteViewport(on) {
+  useEffect(() => {
+    if (!on) return undefined;
+    const m = document.querySelector('meta[name=viewport]');
+    const was = m?.getAttribute('content');
+    m?.setAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover');
+    return () => { if (was) m.setAttribute('content', was); };
+  }, [on]);
+}
 export function AuthScreen() {
   // On a phone that hasn't added Renuvia yet, show how first: signing up inside the Home Screen app means only doing it once
   // renuvia.app/#reset (the "This wasn't me" button in new-login emails) goes straight to Forgot password
-  const [mode, setMode] = useState(location.hash === '#reset' ? 'reset' : guideFirst() ? 'install' : 'welcome');
-  if (mode === 'reset') return html`<${LogIn} startReset back=${() => { history.replaceState(null, '', location.pathname); setMode('welcome'); }} toSignup=${() => setMode('signup')} />`;
-  if (mode === 'install') return html`<div class="auth ig-screen"><${InstallGuide} skipLabel=${installEnv().kind === 'inapp' ? 'Continue here anyway' : 'Continue in the browser'} onSkip=${() => { skipGuide(); setMode('welcome'); }} /></div>`;
-  if (mode === 'signup') return html`<${SignUp} back=${() => setMode('welcome')} toLogin=${() => setMode('login')} />`;
-  if (mode === 'login') return html`<${LogIn} back=${() => setMode('welcome')} toSignup=${() => setMode('signup')} />`;
+  // In a browser the first thing a visitor sees is the landing page; the Home Screen app goes straight to sign-in
+  const web = installEnv().kind !== 'installed';
+  const first = web ? 'landing' : 'welcome';
+  const [mode, setMode] = useState(location.hash === '#reset' ? 'reset' : web ? 'landing' : guideFirst() ? 'install' : 'welcome');
+  const [after, setAfter] = useState('welcome');
+  useWebsiteViewport(mode === 'landing');
+  useEffect(() => { window.scrollTo(0, 0); }, [mode]);
+  // Starting from the landing page on a phone: the Home Screen guide first (signing up there means doing it once)
+  const startSignup = () => { haptic(); if (guideFirst()) { setAfter('signup'); setMode('install'); } else setMode('signup'); };
+  if (mode === 'landing') return html`<${Landing} onStart=${startSignup} onSignIn=${() => { haptic(); setMode('login'); }} />`;
+  if (mode === 'reset') return html`<${LogIn} startReset back=${() => { history.replaceState(null, '', location.pathname); setMode(first); }} toSignup=${() => setMode('signup')} />`;
+  if (mode === 'install') return html`<div class="auth ig-screen"><${InstallGuide} skipLabel=${installEnv().kind === 'inapp' ? 'Continue here anyway' : 'Continue in the browser'} onSkip=${() => { skipGuide(); setMode(after); }} /></div>`;
+  if (mode === 'signup') return html`<${SignUp} back=${() => setMode(first)} toLogin=${() => setMode('login')} />`;
+  if (mode === 'login') return html`<${LogIn} back=${() => setMode(first)} toSignup=${() => setMode('signup')} />`;
   return html`<div class="auth welcome">
     <div class="wl-sky" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
     <div class="wl-hero">

@@ -29,6 +29,7 @@ const Locked = lazy(() => import('./billing.js'), 'Locked', () => html`<div clas
 const openPricing = lazyOpen(() => import('./billing.js'), 'openPricing');
 const offerPlansOnce = lazyOpen(() => import('./billing.js'), 'offerPlansOnce');
 const openSubscription = lazyOpen(() => import('./billing.js'), 'openSubscription');
+const offerWantedPlan = lazyOpen(() => import('./billing.js'), 'offerWantedPlan');
 async function afterPayment() {
   history.replaceState(null, '', '#home');
   toast('Payment received. Setting up your plan…');
@@ -120,6 +121,8 @@ window.addEventListener('error', (e) => report(`${(e.filename || '').split('/').
 window.addEventListener('unhandledrejection', (e) => report('promise', e.reason?.message || String(e.reason || ''), e.reason?.stack));
 
 function App({ s }) {
+  // A plan picked on the landing page before signing up: offer it once they're in
+  useEffect(() => { const t = setTimeout(() => offerWantedPlan(), 1500); return () => clearTimeout(t); }, []);
   // #reset comes from "This wasn't me" in a new-login email: when logged in, Profile has the password and devices settings
   // #goals is the old Goals tab (habit reminders still link to it): goals now live in Fitness
   // #progress is the old Progress tab: it now opens from Profile
