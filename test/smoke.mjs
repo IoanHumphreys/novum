@@ -19,11 +19,13 @@ const CHROME = process.env.CHROME || [
 if (!CHROME) { console.error('Chrome not found. Set CHROME=/path/to/chrome'); process.exit(1); }
 const PORT = 8000 + Math.floor(Math.random() * 900);
 const DBG = PORT + 1000;
+// WIDTH=1440: run at laptop size (with SHOTS, to see the website pages as a laptop does). Default: a phone.
+const W = Number(process.env.WIDTH) || 390, H = W >= 1000 ? 900 : 844;
 
 /* ---------- a tiny static server for the repo ---------- */
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const srv = http.createServer((q, r) => {
-  let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';
+  let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/' || /^\/(account|admin)\/?$/.test(p)) p = '/index.html'; // (as _redirects does on Cloudflare)
   const f = path.join(root, p);
   if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   r.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
@@ -80,6 +82,10 @@ const api = {
   '/billing/change-quote': { plan: 'plus', interval: 'month', name: 'Renuvia Plus monthly', price: 999, from: 'Renuvia monthly', now: true, at: now, amountDue: 350, prorationDate: Math.floor(now / 1000) },
   '/billing/card': { clientSecret: 'cs_test_smoke_secret_smoke', publishableKey: 'pk_test_smoke', sessionId: 'cs_test_smoke' },
   '/admin/log': { log: [{ at: now - 3600e3, action: 'refund', target: 'smoke', detail: '£5.84', admin: 'smoke' }, { at: now - 7200e3, action: 'unlock', detail: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', admin: 'smoke' }] },
+  '/admin/hub': { nearLimit: [{ username: 'smoke', plan: 'base_month', cost: 2.6, cap: 3 }], trend: { base_month: { members: 1, now: 0.9, before: 0.6 } },
+    renewals: [{ username: 'smoke', plan: 'base', at: now + 9 * DAY, pence: 5999 }], ending: [], trials: { week: 2, month: 5 },
+    feed: [{ at: now - 3600e3, kind: 'started', username: 'smoke', plan: 'base_month' }, { at: now - 2 * 3600e3, kind: 'joined', username: 'sam' }, { at: now - DAY, kind: 'cancelled', username: 'ann', reason: 'too_expensive' }],
+    stripeFees: { at: now, payments: 2, fees: 60, amount: 1298, scale: 1.02, more: false } },
   '/admin/announce-plans': { people: 12, startsOn: null, sentAt: null, email: { subject: 'Paid plans are coming', text: 'Hello, paid plans start soon.' } },
 };
 const mockFetch = `(() => {
@@ -97,7 +103,7 @@ const mockFetch = `(() => {
 
 /* ---------- drive Chrome over the DevTools protocol ---------- */
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rs'));
-const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${DBG}`, `--user-data-dir=${dir}`, '--no-first-run', '--no-sandbox', '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${DBG}`, `--user-data-dir=${dir}`, '--no-first-run', '--no-sandbox', `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const problems = [];
 let ws, seq = 0; const pend = new Map();
@@ -149,7 +155,7 @@ const run = async () => {
     }
   };
   await send('Runtime.enable'); await send('Page.enable');
-  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: W >= 1000 ? 1 : 2, mobile: W < 1000 });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: mockFetch });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('renuOffer', new Date().toLocaleDateString('en-GB', { timeZone: 'Europe/London' })); if (!sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.setItem('novum.session', ${JSON.stringify(JSON.stringify(session))}); localStorage.setItem('novum.v1:smoke1', ${JSON.stringify(JSON.stringify(state))}); }` });
   await send('Page.navigate', { url: `http://localhost:${PORT}/#home` });
@@ -230,6 +236,27 @@ const run = async () => {
   await ev("(() => { const b = [...document.querySelectorAll('.lp-ask .link')].pop(); if (b) b.click(); })()"); await sleep(300);
   await step('Landing: pick Plus, then Start goes to sign-up', async () => { await click('.lp-plan', 'Renuvia Plus'); await sleep(200); if (!(await ev("document.querySelector('.lp-buy button')?.textContent.includes('Continue with Renuvia Plus')"))) return false; return click('.lp-buy button'); }, '.auth');
   await step('Landing: a picked plan is kept for after sign-up', async () => ev("JSON.parse(localStorage.getItem('renuvia.wantPlan') || '{}').plan === 'plus'"));
+
+  // The website's signed-in pages: renuvia.app/account (signed out: sign-in first) and /admin (the owner hub)
+  await ev("localStorage.removeItem('renuvia.wantPlan')");
+  await step('Account page: signed out asks to sign in', async () => { await send('Page.navigate', { url: `http://localhost:${PORT}/account` }); await sleep(3000); return true; }, '.auth');
+  await ev(`localStorage.setItem('renuvia.session', ${JSON.stringify(JSON.stringify(session))})`);
+  await step('Account page', async () => { await send('Page.navigate', { url: `http://localhost:${PORT}/account` }); await sleep(3500); return ev("document.querySelector('.web-head h1')?.textContent === 'Your account'"); }, '#ac-messages');
+  await step('Account page: receipts and sign-in rows', async () => ev("!!document.querySelector('#ac-receipts .web-table') && document.querySelectorAll('#ac-account .web-row').length === 4"));
+  await step('Account page: help answers from the account', async () => { await click('.lp-renu-btn'); await sleep(400); return click('.web-chip', 'messages'); }, '.web-help-a');
+  await step('Account page: Change Email opens', async () => click('.web-row', 'Email'), '.sheet');
+  await closeSheets();
+  await step('Owner hub', async () => { await send('Page.navigate', { url: `http://localhost:${PORT}/admin` }); await sleep(3500); return ev("document.querySelectorAll('.web-tile').length === 6 && document.querySelectorAll('.web-table tbody tr').length === 5"); }, '.web-split');
+  await step('Owner hub: needs a look and activity', async () => ev("document.querySelectorAll('.web-alert').length >= 2 && document.querySelectorAll('.web-feed li').length === 3"));
+  await step('Owner hub: what if moves the profit', async () => {
+    const before = await ev("document.querySelectorAll('.web-results b')[1].textContent");
+    await ev("(() => { const i = document.querySelector('.web-sliders input'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, '500'); i.dispatchEvent(new Event('input', { bubbles: true })); })()");
+    await sleep(300);
+    return before !== await ev("document.querySelectorAll('.web-results b')[1].textContent");
+  });
+  await step('Owner hub: Money page', async () => click('.web-item', 'Money'), '.admin-hero');
+  await step('Owner hub: Launch check page', async () => click('.web-item', 'Launch check'), '.web-narrow');
+  await step('Owner hub: Members page', async () => click('.web-item', 'Members'), '.web-alert');
 };
 
 const timer = setTimeout(() => { problems.push('timed out'); finish(); }, 180000);

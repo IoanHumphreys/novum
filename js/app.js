@@ -65,6 +65,10 @@ captureAddLink();
 // (the biggest file in the app) loads then, not on every start. The splash shows while it loads.
 const splash = () => html`<div class="boot">RENUVIA</div>`;
 const AuthScreen = lazy(() => import('./onboarding.js'), 'AuthScreen', splash);
+// The website's signed-in pages: renuvia.app/account (members) and renuvia.app/admin (the owner hub), each loaded only there
+const Portal = lazy(() => import('./portal.js'), 'Portal', splash);
+const Hub = lazy(() => import('./hub.js'), 'Hub', splash);
+const SITE = (location.pathname.match(/^\/(account|admin)(\/|$)/) || [])[1] || null;
 const DayZero = lazy(() => import('./onboarding.js'), 'DayZero', splash);
 // The Fitness tab (and its exercise library) loads the first time it's opened
 const Profile = lazy(() => import('./tabs/me.js'), 'Profile', () => html`<div class="page"><div class="lt"><h1 class="large-title">Profile</h1></div></div>`);
@@ -325,13 +329,15 @@ function Root() {
   }, []);
 
   let body;
-  if (!session) body = html`<${AuthScreen} />`;
+  // renuvia.app/account and /admin: sign in if needed, then the page (no setup or lock screens: it's the website)
+  if (SITE) body = session ? (SITE === 'admin' ? html`<${Hub} />` : html`<${Portal} />`) : html`<${AuthScreen} site=${SITE} />`;
+  else if (!session) body = html`<${AuthScreen} />`;
   else if (!ready) body = html`<div class="boot">RENUVIA</div>`;
   else if (!s.setupDone) body = html`<${DayZero} user=${session.user} />`;
   // Paid plans: a trial or plan that has ended locks the app (SOS, crisis numbers, data and deleting stay open)
   else if (session.user?.access === 'ended') body = html`<${Locked} user=${session.user} />`;
   else body = html`<${App} s=${s} />`;
-  return html`${body}<${CelebrationHost} /><${WrappedHost} /><${SheetHost} /><${UpdateBanner} /><${OfflineBar} />`;
+  return html`${body}<${CelebrationHost} /><${WrappedHost} /><${SheetHost} />${!SITE && html`<${UpdateBanner} /><${OfflineBar} />`}`;
 }
 
 render(html`<${Root} />`, document.getElementById('app'));

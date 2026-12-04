@@ -527,3 +527,6 @@ function UserSheet({ u, close }) {
         <p class="muted center tiny mt8">Makes a temporary password and logs them out of every device.</p>`}
     </div>`;
 }
+
+// The owner hub on the website (hub.js) shows these as pages of its own
+export { Unlock, Money, Health, People, Reports, Errors, Emails, EmailPreviews, AdminLog, LaunchCheck, Announce, RefundCalc, Backups, resetTest, PLAN_NAME, usd };

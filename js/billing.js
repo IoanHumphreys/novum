@@ -13,7 +13,7 @@ import { lineIcon } from './goal-icons.js';
 
 // save / saved: yearly against 12 months (base £59.99 vs £77.88, Plus £99.99 vs £119.88)
 export const PRICES = { base: { month: '£6.49', year: '£59.99', perMonth: '£5.00', save: '23%', saved: '£17.89' }, plus: { month: '£9.99', year: '£99.99', perMonth: '£8.33', save: '17%', saved: '£19.89' } };
-const PLAN_INFO = {
+export const PLAN_INFO = {
   base: { name: 'Renuvia', renu: 150 },
   plus: { name: 'Renuvia Plus', renu: 400 },
 };
@@ -299,11 +299,11 @@ export async function openCard() {
     }} />`, { tall: true });
   } catch (e) { toast(e.message || 'Couldn’t open the card form. Try again.'); }
 }
-async function resumePlan() {
+export async function resumePlan() {
   haptic();
   try { await A.call('POST', '/billing/resume', {}); await afterChange('Your plan will renew as normal.'); } catch (e) { toast(e.message); }
 }
-async function keepPlan() {
+export async function keepPlan() {
   haptic();
   try { await A.call('POST', '/billing/change/keep', {}); await afterChange('You’re staying on your current plan.'); } catch (e) { toast(e.message); }
 }

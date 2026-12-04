@@ -110,13 +110,14 @@ function useWebsiteViewport(on) {
     return () => { if (was) m.setAttribute('content', was); };
   }, [on]);
 }
-export function AuthScreen() {
+// site: 'account' or 'admin' when signing in on renuvia.app/account or /admin (sign-in first; Back goes to the front page)
+export function AuthScreen({ site = null } = {}) {
   // On a phone that hasn't added Renuvia yet, show how first: signing up inside the Home Screen app means only doing it once
   // renuvia.app/#reset (the "This wasn't me" button in new-login emails) goes straight to Forgot password
   // In a browser the first thing a visitor sees is the landing page; the Home Screen app goes straight to sign-in
   const web = installEnv().kind !== 'installed';
   const first = web ? 'landing' : 'welcome';
-  const [mode, setMode] = useState(location.hash === '#reset' ? 'reset' : web ? 'landing' : guideFirst() ? 'install' : 'welcome');
+  const [mode, setMode] = useState(location.hash === '#reset' ? 'reset' : site ? 'login' : web ? 'landing' : guideFirst() ? 'install' : 'welcome');
   const [after, setAfter] = useState('welcome');
   useWebsiteViewport(mode === 'landing');
   useEffect(() => { window.scrollTo(0, 0); }, [mode]);
@@ -126,7 +127,7 @@ export function AuthScreen() {
   if (mode === 'reset') return html`<${LogIn} startReset back=${() => { history.replaceState(null, '', location.pathname); setMode(first); }} toSignup=${() => setMode('signup')} />`;
   if (mode === 'install') return html`<div class="auth ig-screen"><${InstallGuide} skipLabel=${installEnv().kind === 'inapp' ? 'Continue here anyway' : 'Continue in the browser'} onSkip=${() => { skipGuide(); setMode(after); }} /></div>`;
   if (mode === 'signup') return html`<${SignUp} back=${() => setMode(first)} toLogin=${() => setMode('login')} />`;
-  if (mode === 'login') return html`<${LogIn} back=${() => setMode(first)} toSignup=${() => setMode('signup')} />`;
+  if (mode === 'login') return html`<${LogIn} back=${() => (site ? (location.href = '/') : setMode(first))} toSignup=${() => setMode('signup')} />`;
   return html`<div class="auth welcome">
     <div class="wl-sky" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
     <div class="wl-hero">

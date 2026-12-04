@@ -1,0 +1,6 @@
+# renuvia.app/account (members) and /admin (the owner hub) are pages of the app: serve its page with a 200.
+# (Everything else that does not exist gets 404.html, a real 404.) A trailing slash goes to the plain address.
+/account/  /account  301
+/admin/  /admin  301
+/account  /  200
+/admin  /  200
