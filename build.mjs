@@ -38,7 +38,10 @@ function previousRelease(count = 2) {
   return out;
 }
 const prevs = previousRelease();
-const keep = new Set(prevs.flatMap((p) => p.files));
+// Files never to keep or put back, even from an earlier release: they held something that had to come off the site
+// (c-GLUVQZBN.js: the seller's home address in the Terms of Sale, removed at the owner's request on 4 Dec 2026).
+const NEVER = new Set(['dist/c-GLUVQZBN.js']);
+const keep = new Set(prevs.flatMap((p) => p.files).filter((f) => !NEVER.has(f)));
 const commitOf = (f) => prevs.find((p) => p.files.includes(f))?.commit;
 for (const f of fs.existsSync(OUT) ? fs.readdirSync(OUT) : []) if (!keep.has(`${OUT}/${f}`)) fs.rmSync(path.join(OUT, f), { force: true });
 // Put back any of the previous release's files that are missing (an earlier build, run before sw.js's VERSION was

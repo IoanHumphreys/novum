@@ -32,7 +32,7 @@ import{c as X}from"./c-XMI7YKR4.js";import{c as V,f as m,s as _}from"./c-T3QVEWK
         <div class="bill-incl-grid">${re.map(([c,u])=>n`<span key=${u}>${U(c)}${u}</span>`)}</div>
       </div>
       <p class="tiny muted center bill-fine">Your plan starts straight away and renews automatically. For the first 14 days, while you can cancel for a refund, Renu’s messages are half your plan’s; the full amount opens on day 15. Cancel any time in Profile → Subscription and keep it until the end of the period you’ve paid for. Prices include VAT where it applies.</p>
-      <p class="tiny muted center"><button class="link sm" onClick=${()=>import("./c-GLUVQZBN.js").then(c=>c.openTerms())}>Terms of Sale</button></p>
+      <p class="tiny muted center"><button class="link sm" onClick=${()=>import("./c-ATG5IKNV.js").then(c=>c.openTerms())}>Terms of Sale</button></p>
     </div>
     <div class="bill-foot">
       <button class="btn bill-cta bill-cta-2 block big" disabled=${d} onClick=${f}>${d?n`<b>Opening Payment…</b>`:n`<b>Start ${F[o].name}${y.chevron()}</b>
@@ -149,9 +149,9 @@ import{c as X}from"./c-XMI7YKR4.js";import{c as V,f as m,s as _}from"./c-T3QVEWK
     <${A} header="Always free">
       <${$} icon=${y.lifebuoy()} tint="#5AC8FA" title="Having a craving? SOS" chevron onClick=${Re} />
       <${$} icon=${y.phone()} tint="#FF453A" title="Need help now" detail="Crisis numbers" chevron onClick=${Te} />
-      <${$} icon=${y.download()} tint="#8E8E93" title="Download my data" chevron onClick=${()=>import("./c-M5G7ZHJR.js").then(a=>a.openData())} />
-      <${$} icon=${y.trash()} tint="#8E8E93" title="Delete my account" chevron onClick=${()=>import("./c-M5G7ZHJR.js").then(a=>a.openDeleteAccount())} />
-      <${$} icon=${y.logout()} tint="#8E8E93" title="Log out" chevron onClick=${()=>import("./c-M5G7ZHJR.js").then(a=>a.logOutEverywhereLocal())} />
+      <${$} icon=${y.download()} tint="#8E8E93" title="Download my data" chevron onClick=${()=>import("./c-V4YGDETH.js").then(a=>a.openData())} />
+      <${$} icon=${y.trash()} tint="#8E8E93" title="Delete my account" chevron onClick=${()=>import("./c-V4YGDETH.js").then(a=>a.openDeleteAccount())} />
+      <${$} icon=${y.logout()} tint="#8E8E93" title="Log out" chevron onClick=${()=>import("./c-V4YGDETH.js").then(a=>a.logOutEverywhereLocal())} />
     <//>
   </div>`}function Te(){x(e=>n`<${P} title="Need help now" right=${n`<button class="link b" onClick=${e}>Done</button>`} />
     <div class="sheet-body">
