@@ -3566,16 +3566,16 @@ html.typing .screen-bot { padding-bottom: 96px; }
 /* Landing page, native touches: the app's own hero glow, plans-sheet button and plan cards */
 .lp-face { padding: 0; }
 .lp-face .bill-hero-aurora { left: -60px; right: -60px; top: -10px; height: 170px; }
-.lp .lp-cta.bill-cta { margin-top: 30px; min-width: min(360px, 100%); border-radius: 16px; }
+.lp .lp-cta.bill-cta { margin-top: 28px; border-radius: 14px; }
 .lp-end .lp-cta.bill-cta { margin-top: 0; }
 .lp-plan.bill-plan { margin-bottom: 0; }
 .lp .glass { background: rgba(255, 255, 255, .045); }
 .lp-buy { text-align: center; }
 .lp-buy .lp-cta.bill-cta { margin-top: 18px; }
-/* Landing page buttons: more room than the app's sheet button (longer second lines, bigger screens) */
-.lp .bill-cta.bill-cta-2 { padding: 15px 30px 16px; gap: 5px; min-height: 66px; width: min(420px, 100%); }
-.lp .bill-cta-2 b { font-size: 18px; gap: 6px; }
-.lp .bill-cta-2 small { font-size: 14px; line-height: 1.35; text-wrap: balance; }
+/* Landing page buttons: sized to their words (not full width), with room between the two lines */
+.lp .bill-cta.bill-cta-2 { padding: 11px 26px 12px; gap: 3px; min-height: 0; width: fit-content; min-width: min(280px, 100%); max-width: 100%; }
+.lp .bill-cta-2 b { font-size: 16px; gap: 5px; }
+.lp .bill-cta-2 small { font-size: 12.5px; line-height: 1.3; text-wrap: balance; }
 .lp .lp-plan.bill-plan { padding: 20px 20px 18px; gap: 10px; }
 /* Landing page on a laptop or bigger: a real desktop layout (the app itself stays phone-shaped) */
 .lp .lp-cta.bill-cta { margin-left: auto; margin-right: auto; }

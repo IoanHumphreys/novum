@@ -2,7 +2,7 @@
 // straight to sign-in). Loaded only for visitors, as its own file. It looks like the app on purpose (the user's
 // call, 4 Dec 2026: "direction B"): the app's own background, font, cards, button, switch and Renu's face, with
 // little on the page: Renu, one line, one button, the real app, what Renu helps with, pricing, questions.
-// onStart(): sign up (a plan picked here is kept for after sign-up); onSignIn(): log in.
+// onStart(): sign up; onSignIn(): log in (a plan picked here is kept for after either).
 import { useState, useEffect } from '../vendor/preact-htm.js';
 import { html, haptic, Segmented, Icon } from './ui.js';
 import { lineIcon } from './goal-icons.js';
@@ -51,14 +51,15 @@ export function Landing({ onStart, onSignIn }) {
   const [plan, setPlan] = useState(null);
   const [open, setOpen] = useState(-1);
   const [asking, setAsking] = useState(false);
-  // A plan picked here is kept for after sign-up, when the app offers it straight away
-  const start = () => { haptic(); try { if (plan) localStorage.setItem('renuvia.wantPlan', JSON.stringify({ plan, interval })); } catch { /* private mode */ } onStart(); };
+  // A plan picked here is kept for after sign-up or sign-in, when the app offers it straight away
+  const keepPlan = () => { try { if (plan) localStorage.setItem('renuvia.wantPlan', JSON.stringify({ plan, interval })); } catch { /* private mode */ } };
+  const start = () => { haptic(); keepPlan(); onStart(); };
   useEffect(() => { document.title = 'Renuvia: quit what’s holding you back'; return () => { document.title = 'Renuvia'; }; }, []);
   const yearly = interval === 'year';
   return html`<div class="lp">
     <header class="lp-top">
       <span class="lp-brand"><img src="icons/icon-192-v5.png" alt="" width="34" height="34" />Renuvia</span>
-      <button type="button" class="btn bill-glass-btn lp-signin" onClick=${() => { haptic(); onSignIn(); }}>Sign In</button>
+      <button type="button" class="btn bill-glass-btn lp-signin" onClick=${() => { haptic(); keepPlan(); onSignIn(); }}>Sign In</button>
     </header>
 
     <main>
