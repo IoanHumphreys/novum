@@ -246,6 +246,11 @@ const run = async () => {
   await step('Account page: help answers from the account', async () => { await click('.lp-renu-btn'); await sleep(400); return click('.web-chip', 'messages'); }, '.web-help-a');
   await step('Account page: Change Email opens', async () => click('.web-row', 'Email'), '.sheet');
   await closeSheets();
+  // The owner hub is for a laptop or computer: a phone gets a message instead (and the account page has no link to it)
+  if (W < 1000) {
+    await step('Owner hub: a phone is asked to use a computer', async () => { await send('Page.navigate', { url: `http://localhost:${PORT}/admin` }); await sleep(3000); return ev("/computer/.test(document.querySelector('.web-head h1')?.textContent || '') && !document.querySelector('.web-tiles')"); });
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, screenWidth: 1440, screenHeight: 900, deviceScaleFactor: 1, mobile: false });
+  }
   await step('Owner hub', async () => { await send('Page.navigate', { url: `http://localhost:${PORT}/admin` }); await sleep(3500); return ev("document.querySelectorAll('.web-tile').length === 6 && document.querySelectorAll('.web-table tbody tr').length === 5"); }, '.web-split');
   await step('Owner hub: needs a look and activity', async () => ev("document.querySelectorAll('.web-alert').length >= 2 && document.querySelectorAll('.web-feed li').length === 3"));
   await step('Owner hub: what if moves the profit', async () => {

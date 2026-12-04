@@ -6,7 +6,7 @@ import { useState, useEffect } from '../vendor/preact-htm.js';
 import { html, haptic, Icon } from './ui.js';
 import * as A from './api.js';
 import { BotAvatar } from './renu-core.js';
-import { WebShell, useWebsite, webSignOut } from './web.js';
+import { WebShell, useWebsite, webSignOut, onComputer } from './web.js';
 import { useBilling, loadBilling, billingOn, daysLeft, buyTopup, openPricing, openChangePlan, openCard, openCancel, openRefund, resumePlan, keepPlan, PRICES, PLAN_INFO, TOPUP_PRICE } from './billing.js';
 import { openChangeEmail, openPassword, openSessions, openDeleteAccount } from './tabs/me.js';
 
@@ -30,7 +30,7 @@ export function Portal() {
   useEffect(() => { A.refreshMe().catch(() => null).then(() => loadBilling()); }, []);
   const pick = (id) => { setCurrent(id); document.getElementById(`ac-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const links = [
-    ...(user.isAdmin ? [{ label: 'Owner Hub', href: '/admin' }] : []),
+    ...(user.isAdmin && onComputer() ? [{ label: 'Owner Hub', href: '/admin' }] : []),
     { label: 'Open the App', href: '/' },
     { label: 'Sign Out', onClick: webSignOut },
   ];

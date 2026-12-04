@@ -5,7 +5,7 @@
 import { useState, useEffect } from '../vendor/preact-htm.js';
 import { html, haptic, Icon, Skeleton, Toggle } from './ui.js';
 import * as A from './api.js';
-import { WebShell, useWebsite, webSignOut } from './web.js';
+import { WebShell, useWebsite, webSignOut, onComputer } from './web.js';
 import { Unlock, Money, Health, People, Reports, Errors, Emails, EmailPreviews, AdminLog, LaunchCheck, Announce, RefundCalc, Backups, RenuUsage, resetTest, PLAN_NAME, usd } from './admin.js';
 
 const KEYS = ['base_month', 'base_year', 'plus_month', 'plus_year'];
@@ -52,12 +52,17 @@ export function Hub() {
       setD(o); setM(mo); setH(hu); setLocked(false);
     } catch (e) { if (e.data?.adminCode) setLocked(true); else setErr(e.message || 'Couldn’t load the hub. Try again.'); }
   };
-  useEffect(() => { if (user.isAdmin) load(); }, []);
+  const computer = onComputer();
+  useEffect(() => { if (user.isAdmin && computer) load(); }, []);
   const pick = (id) => { setPage(id); history.replaceState(null, '', `#${id}`); window.scrollTo(0, 0); };
   const links = [{ label: 'Your Account', href: '/account' }, { label: 'Open the App', href: '/' }, { label: 'Sign Out', onClick: webSignOut }];
   if (!user.isAdmin) {
     return html`<${WebShell} brand="Renuvia" items=${[]} links=${links}><header class="web-head"><h1>Owner hub</h1>
       <p>This page is for Renuvia’s owner. Your own account is at <a href="/account">renuvia.app/account</a>.</p></header><//>`;
+  }
+  if (!computer) {
+    return html`<${WebShell} brand="Owner hub" items=${[]} links=${links}><header class="web-head"><h1>Open this on a computer</h1>
+      <p>The owner hub is made for a laptop or computer, so it doesn’t open on phones or iPads. Go to <b>renuvia.app/admin</b> on your laptop.</p></header><//>`;
   }
   const title = PAGES.find((p) => p.id === page)?.label;
   let body;

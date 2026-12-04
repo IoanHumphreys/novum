@@ -6,6 +6,16 @@ import { html, haptic } from './ui.js';
 import * as A from './api.js';
 
 
+// The hub is for a laptop or computer only: not phones or iPads (it's a dense finance screen). Phones and Android
+// tablets say so in their browser name; an iPad calls itself a Mac, so it's told apart by its touch screen (Macs have
+// none). A screen under 1000 points wide (a small window, or a phone that hid its name) gets the message too.
+export function onComputer() {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod|Android|Mobile|Silk|Kindle|PlayBook|BlackBerry/i.test(ua)) return false;
+  if (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return false;
+  return Math.max(screen.width, screen.height) >= 1000;
+}
+
 // A website lets people zoom and select text (the app itself doesn't): on while one of these pages shows
 export function useWebsite(title) {
   useEffect(() => {
