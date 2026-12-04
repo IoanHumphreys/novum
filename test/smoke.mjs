@@ -77,6 +77,8 @@ const api = {
   '/billing/checkout': { clientSecret: 'cs_test_smoke_secret_smoke', publishableKey: 'pk_test_smoke' },
   '/admin/emails': { to: 's***@example.com', emails: [{ group: 'Account', purpose: 'welcome', name: 'Welcome', when: 'Right after sign-up' }, { group: 'Paid plans', purpose: 'winback', name: 'Win-back', when: 'Once, a week after a trial ends' }] },
   '/billing/receipts': { receipts: [{ at: now - DAY, amount: 649, what: '1 × Renuvia (at £6.49 / month)', number: 'R-0001', url: 'https://invoice.stripe.com/i/1' }] },
+  '/billing/change-quote': { plan: 'plus', interval: 'month', name: 'Renuvia Plus monthly', price: 999, from: 'Renuvia monthly', now: true, at: now, amountDue: 350, prorationDate: Math.floor(now / 1000) },
+  '/billing/card': { clientSecret: 'cs_test_smoke_secret_smoke', publishableKey: 'pk_test_smoke', sessionId: 'cs_test_smoke' },
   '/admin/log': { log: [{ at: now - 3600e3, action: 'refund', target: 'smoke', detail: '£5.84', admin: 'smoke' }, { at: now - 7200e3, action: 'unlock', detail: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', admin: 'smoke' }] },
   '/admin/announce-plans': { people: 12, startsOn: null, sentAt: null, email: { subject: 'Paid plans are coming', text: 'Hello, paid plans start soon.' } },
 };
@@ -182,7 +184,11 @@ const run = async () => {
   await ev('window.__plan = "active"');
   await step('Subscription (paid)', () => click('.row', 'Subscription'), '.bill-topup'); 
   await step('Yearly offer', async () => true, '.bill-yearly');
-  await step('Receipts', () => click('.sheet button', 'Receipts'), '.sheet .row-detail'); await closeTop();
+  await step('Receipts', () => click('.sheet .row', 'Receipts'), '.sheet .row-detail'); await closeTop();
+  await step('Change plan', async () => { await click('.sheet .row', 'Change Plan'); await sleep(700); return click('.sheet .row', 'Plus monthly'); }, '.bill-quote');
+  await ev("(() => { const b = [...document.querySelectorAll('.sheet-bar button')].filter((e) => e.textContent.includes('Close')).pop(); if (b) b.click(); })()"); await sleep(600);
+  await step('Update card (in the app)', () => click('.sheet .row', 'Update Card'), '.bill-pay');
+  await ev("(() => { const b = [...document.querySelectorAll('.sheet-bar button')].filter((e) => e.textContent.includes('Close')).pop(); if (b) b.click(); })()"); await sleep(600);
   await step('Cancel and refund', () => click('.sheet button', 'Cancel and Get a Refund'), '.bill-refund-sum'); await closeSheets();
   await step('Renu: Plan button', async () => { await ev(`location.hash = '#bot'`); await sleep(700); return click('.bot-plan-btn'); }, '.bill-sub-sheet'); await closeSheets();
   await ev(`location.hash = '#profile'`); await sleep(700);

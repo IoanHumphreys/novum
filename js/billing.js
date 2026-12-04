@@ -184,7 +184,7 @@ async function startCheckout(path, body, done) {
   if (r.url) { location.href = r.url; return; }
   openSheet((close) => html`<${PayForm} r=${r} close=${close} done=${done} />`, { tall: true });
 }
-function PayForm({ r, close, done }) {
+function PayForm({ r, close, done, after }) {
   const box = useRef(null);
   const [err, setErr] = useState('');
   const [ready, setReady] = useState(false);
@@ -196,7 +196,7 @@ function PayForm({ r, close, done }) {
         if (gone) return;
         const stripe = Stripe(r.publishableKey);
         co = await stripe.initEmbeddedCheckout({ fetchClientSecret: async () => r.clientSecret,
-          onComplete: () => { haptic(20); close(); setTimeout(() => { location.hash = done; }, 350); } });
+          onComplete: async () => { haptic(20); close(); if (after) await after(); if (done) setTimeout(() => { location.hash = done; }, 350); } });
         if (gone) { co.destroy(); return; }
         co.mount(box.current);
         setReady(true);
@@ -245,7 +245,9 @@ function Subscription({ close }) {
     <div class="sheet-body bill-sub-sheet">
       <${RenuHero} title=${title} sub=${sub} compact size=${56} />
       ${b.pastDue && html`<div class="card pad bill-alert"><p>Your last payment didn’t go through. Update your card to keep your plan.</p>
-        <button class="btn btn-tinted sm" onClick=${() => openManage('card')}>Update Card</button></div>`}
+        <button class="btn btn-tinted sm" onClick=${openCard}>Update Card</button></div>`}
+      ${b.pending && html`<div class="card pad bill-pending"><p>Switches to <b>${planLabel(b.pending.plan, b.pending.interval)}</b> on ${day(b.pending.at)}. You keep ${b.planName} until then.</p>
+        <button class="link sm" onClick=${keepPlan}>Keep Current Plan</button></div>`}
       ${b.yearlyOffer && html`<${YearlyOffer} b=${b} />`}
       ${b.renu?.allowance > 0 && html`<div class="card glass pad bill-meter-card"><${Meter} b=${b} />
         <p class="tiny muted">${b.state === 'trial' ? 'Your trial includes 25 messages with Renu.' : b.renu.fullFrom ? `Half your plan’s messages for the first 14 days, while you can still cancel for a refund. Your full ${b.renu.fullAllowance} opens on ${day(b.renu.fullFrom)}.` : `${b.interval === 'year' ? `Up to ${b.renu.allowance} in any 30 days on yearly` : 'A fresh allowance each time your plan renews'}. Up to ${b.renu.dailyMax || 40} a day; builds and letters count as one each.`}</p></div>`}
@@ -254,14 +256,112 @@ function Subscription({ close }) {
         <span class="row-main"><span class="row-title">100 more Renu messages</span><span class="row-sub">On top of your plan, for 30 days. Paid once, nothing renews.</span></span>
         <b class="bill-topup-p">${TOPUP_PRICE}</b></button>`}
       ${b.state === 'active'
-        ? html`<button class="btn block bill-glass-btn" onClick=${() => openManage()}>Manage Subscription</button>
-            <p class="tiny muted center">Change your card or plan.</p>
-            <button class="btn block bill-glass-btn" onClick=${openReceipts}>Receipts</button>
+        ? html`${b.cancelAtPeriodEnd && html`<div class="card pad bill-ending"><p>Your plan ends on <b>${b.until ? day(b.until) : 'the end of this period'}</b> and won’t renew.</p>
+              <button class="btn bill-cta block" onClick=${resumePlan}>Resume Plan</button></div>`}
+            <${Group}>
+              <${Row} icon=${Icon.star()} tint="#5AC8FA" title="Change Plan" sub=${b.pending ? 'A switch is waiting for renewal' : 'Renuvia or Plus, monthly or yearly'} chevron onClick=${() => openChangePlan(b)} />
+              <${Row} icon=${Icon.lock()} tint="#5AC8FA" title="Update Card" sub="Change the card your plan uses" chevron onClick=${openCard} />
+              <${Row} icon=${Icon.doc()} tint="#5AC8FA" title="Receipts" chevron onClick=${openReceipts} />
+            <//>
             ${b.refundable && html`<div class="bill-cancel"><button class="link sm" onClick=${openRefund}>Cancel and Get a Refund</button></div>
               <p class="tiny muted center">Within 14 days of subscribing you can cancel for a refund, less what you’ve used.</p>`}
-            ${!b.cancelAtPeriodEnd && !b.refundable && html`<div class="bill-cancel"><button class="link sm" onClick=${() => openManage('cancel')}>Cancel Plan</button></div>
-              <p class="tiny muted center">You keep your plan until ${b.until ? day(b.until) : 'the end of the period'}.</p>`}`
+            ${!b.cancelAtPeriodEnd && !b.refundable && html`<div class="bill-cancel"><button class="link sm" onClick=${() => openCancel(b)}>Cancel Plan</button></div>
+              <p class="tiny muted center">You keep your plan until ${b.until ? day(b.until) : 'the end of the period'}.</p>`}
+            <p class="tiny muted center"><button class="link sm" onClick=${() => openManage()}>More options on Stripe</button></p>`
         : html`<button class="btn bill-cta block big" onClick=${() => { close(); setTimeout(openPricing, 350); }}>Choose a Plan</button>`}
+    </div>`;
+}
+
+/* ---------- managing the plan inside the app (server: routes/manage.js) ---------- */
+const planLabel = (plan, interval) => `${PLAN_INFO[plan]?.name || plan} ${interval === 'year' ? 'yearly' : 'monthly'}`;
+const priceLabel = (plan, interval) => `${PRICES[plan]?.[interval]} a ${interval === 'year' ? 'year' : 'month'}`;
+const afterChange = async (msg) => { toast(msg, { ms: 6000 }); await A.refreshMe().catch(() => null); loadBilling(); };
+
+// A new card: Stripe's own form in a sheet (setup mode: nothing is charged), then it becomes the plan's card
+export async function openCard() {
+  haptic();
+  try {
+    const r = await A.call('POST', '/billing/card', { embedded: true });
+    if (r.url) { location.href = r.url; return; }
+    openSheet((close) => html`<${PayForm} r=${r} close=${close} after=${async () => {
+      try { const x = await A.call('POST', '/billing/card/apply', { sessionId: r.sessionId }); await afterChange(x.paid ? 'Card updated, and your payment went through.' : 'Card updated.'); }
+      catch (e) { toast(e.message || 'Card saved. It can take a minute to show.'); }
+    }} />`, { tall: true });
+  } catch (e) { toast(e.message || 'Couldn’t open the card form. Try again.'); }
+}
+async function resumePlan() {
+  haptic();
+  try { await A.call('POST', '/billing/resume', {}); await afterChange('Your plan will renew as normal.'); } catch (e) { toast(e.message); }
+}
+async function keepPlan() {
+  haptic();
+  try { await A.call('POST', '/billing/change/keep', {}); await afterChange('You’re staying on your current plan.'); } catch (e) { toast(e.message); }
+}
+
+// Change Plan: pick one, see exactly what it costs today (or when it starts), confirm
+export function openChangePlan(b, pick = null) { haptic(); openSheet((close) => html`<${ChangePlan} b=${b} pick=${pick} close=${close} />`, { tall: true }); }
+function ChangePlan({ b, pick, close }) {
+  const options = [['base', 'month'], ['base', 'year'], ['plus', 'month'], ['plus', 'year']].filter(([p, i]) => !(p === b.plan && i === b.interval));
+  const [sel, setSel] = useState(pick);
+  const [q, setQ] = useState(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const choose = async (plan, interval) => {
+    haptic(6); setSel({ plan, interval }); setQ(null); setErr('');
+    try { setQ(await A.call('GET', `/billing/change-quote?plan=${plan}&interval=${interval}`)); } catch (e) { setErr(e.message); }
+  };
+  useEffect(() => { if (pick) choose(pick.plan, pick.interval); }, []);
+  const go = async () => {
+    setBusy(true); setErr('');
+    try {
+      const r = await A.call('POST', '/billing/change', { plan: q.plan, interval: q.interval, expect: q.amountDue ?? null, prorationDate: q.prorationDate ?? null, confirm: true });
+      close();
+      await afterChange(r.now ? `You’re on ${r.name} now.` : `You’ll switch to ${r.name} on ${day(r.at)}.`);
+    } catch (e) {
+      setBusy(false);
+      if (e.data?.quote) { setQ(e.data.quote); setErr(e.message); } else if (e.data?.card) { setErr(e.message); } else setErr(e.message);
+    }
+  };
+  return html`
+    <${SheetBar} title="Change plan" right=${html`<button class="link b" onClick=${close}>Close</button>`} />
+    <div class="sheet-body">
+      <${Group} header=${`You’re on ${planLabel(b.plan, b.interval)}`}>
+        ${options.map(([p, i]) => html`<${Row} key=${p + i} title=${planLabel(p, i)} sub=${`${priceLabel(p, i)} · ${PLAN_INFO[p].renu} Renu messages a month`}
+          detail=${sel?.plan === p && sel?.interval === i ? Icon.check() : ''} onClick=${() => choose(p, i)} />`)}
+      <//>
+      ${sel && !q && !err && html`<p class="muted center">Working out the price…</p>`}
+      ${q && html`<div class="card glass pad bill-quote">
+        ${q.now
+          ? html`<span class="tile-k">Pay today</span><b>${gbp(q.amountDue)}</b>
+              <span class="tile-u">${planLabel(q.plan, q.interval)} starts now. That’s ${priceLabel(q.plan, q.interval)}, less what’s left of your current plan. Then ${priceLabel(q.plan, q.interval)} from your next renewal.</span>`
+          : html`<span class="tile-k">Starts on</span><b>${day(q.at)}</b>
+              <span class="tile-u">Nothing to pay now. You keep ${planLabel(b.plan, b.interval)} until then, then it’s ${priceLabel(q.plan, q.interval)}.</span>`}
+      </div>`}
+      ${err && html`<p class="auth-err center">${err}</p>`}
+      ${err && /card/i.test(err) && html`<button class="btn block bill-glass-btn" onClick=${() => { close(); setTimeout(openCard, 350); }}>Update Card</button>`}
+      ${q && html`<button class="btn bill-cta block big" disabled=${busy} onClick=${go}>${busy ? 'Switching…' : q.now ? `Switch and Pay ${gbp(q.amountDue)}` : `Switch on ${day(q.at)}`}</button>
+        <p class="tiny muted center">${q.now ? 'Paid with the card on your plan. A receipt goes to your email.' : 'You can change your mind any time before then.'}</p>`}
+    </div>`;
+}
+
+// Cancel Plan (after the 14 days): why, then it stops renewing; the plan runs to the end of what's paid for
+export function openCancel(b) { haptic(); openSheet((close) => html`<${CancelPlan} b=${b} close=${close} />`, { tall: true }); }
+function CancelPlan({ b, close }) {
+  const [reason, setReason] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const go = async () => {
+    setBusy(true);
+    try { await A.call('POST', '/billing/cancel', { confirm: true, ...(reason ? { reason } : {}) }); close(); await afterChange(`Cancelled. You keep your plan until ${b.until ? day(b.until) : 'the end of the period'}.`); }
+    catch (e) { setBusy(false); toast(e.message); }
+  };
+  return html`
+    <${SheetBar} title="Cancel plan" right=${html`<button class="link b" onClick=${close}>Close</button>`} />
+    <div class="sheet-body bill-refund">
+      <p class="confirm-text">Your plan stops renewing. You keep everything, Renu included, until <b>${b.until ? day(b.until) : 'the end of the period'}</b>, and you can resume any time before then.</p>
+      <${Group} header="Why are you leaving? (optional)">
+        ${REASONS.map(([k, label]) => html`<${Row} key=${k} title=${label} detail=${reason === k ? Icon.check() : ''} onClick=${() => { haptic(6); setReason(reason === k ? null : k); }} />`)}
+      <//>
+      <button class="btn btn-danger block" disabled=${busy} onClick=${go}>${busy ? 'Cancelling…' : 'Cancel Plan'}</button>
     </div>`;
 }
 
@@ -343,7 +443,7 @@ function YearlyOffer({ b, onClose }) {
     <span class="row-main"><span class="row-title">Switch to yearly, save ${saved}</span>
       <span class="row-sub">${b.planName} for ${PRICES[b.plan].year} a year instead of ${PRICES[b.plan].month} a month. Stripe credits what’s left of this month.</span></span>
     <div class="bill-yearly-b">
-      <button class="btn btn-tinted sm" onClick=${() => openManage('yearly')}>Switch to Yearly</button>
+      <button class="btn btn-tinted sm" onClick=${() => openChangePlan(b, { plan: b.plan, interval: 'year' })}>Switch to Yearly</button>
       ${onClose && html`<button class="link sm" onClick=${onClose}>Not Now</button>`}
     </div>
   </div>`;

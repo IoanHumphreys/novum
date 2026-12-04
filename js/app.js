@@ -141,6 +141,7 @@ function App({ s }) {
     // #subscription (the yearly renewal email) opens Subscription over Profile
     if (initial === 'subscription') { history.replaceState(null, '', '#profile'); setTab('profile'); setTimeout(openSubscription, 400); }
     if (initial === 'billing=cancelled') history.replaceState(null, '', '#home');
+    if (initial === 'billing=card') { history.replaceState(null, '', '#profile'); setTab('profile'); setTimeout(() => toast('Card updated.'), 600); }
     // Back from paying for a top-up: Stripe tells the server a moment later, so check a few times
     if (initial === 'billing=topup') { history.replaceState(null, '', '#bot'); setTab('bot'); afterTopup(); }
     // Just logged in with a password found in a data breach elsewhere: suggest changing it
@@ -186,6 +187,8 @@ function App({ s }) {
       // Paid inside the app (the in-app payment form finished): the same checks as coming back from Stripe's page
       if (h === 'billing=done') { setTab('home'); afterPayment(); return; }
       if (h === 'billing=topup') { history.replaceState(null, '', '#bot'); setTab('bot'); afterTopup(); return; }
+      // Back from a bank check while saving a new card (the webhook puts it on the plan)
+      if (h === 'billing=card') { setTab('profile'); history.replaceState(null, '', '#profile'); toast('Card updated.'); return; }
       if (TABS.some((t) => t.id === h)) setTab(h);
     };
     window.addEventListener('hashchange', on);

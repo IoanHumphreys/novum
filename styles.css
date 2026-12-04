@@ -3482,3 +3482,10 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .del-plan { margin: 0 0 14px; font-size: 14.5px; line-height: 1.45; color: var(--text-2); }
 .del-plan p { margin: 0 0 8px; }
 .del-plan b { color: var(--text); }
+/* Managing the plan in the app: a switch waiting for renewal, a plan that's ending, and the price of a switch */
+.bill-pending, .bill-ending { margin: 0 0 12px; font-size: 14.5px; line-height: 1.45; color: var(--text-2); }
+.bill-pending p, .bill-ending p { margin: 0 0 10px; }
+.bill-pending b, .bill-ending b { color: var(--text); }
+.bill-quote { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 14px; padding: 16px; border-radius: 18px; }
+.bill-quote b { font-size: 30px; font-weight: 750; letter-spacing: -.02em; }
+.bill-quote .tile-u { line-height: 1.4; }
