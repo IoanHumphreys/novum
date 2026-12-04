@@ -250,7 +250,7 @@ ${hint}` : m.text })), context: s.bot.useData ? contextFor(s, Date.now(), await 
     S.update((d) => { const mine = d.bot.chat.find((m) => m.id === id); if (mine) mine.failed = true; });
     // Trial over, or this month's messages used: say so, with a way to choose a plan (not a dead end)
     const upsell = !!(e.data?.paywall || (e.data?.allowance && (e.data.plan === 'trial' || e.data.plan === 'base')));
-    // On a paid plan with the messages used: 100 more for £1.99 straight away (no plan change needed)
+    // On a paid plan with the messages used: 100 more for £2.49 straight away (no plan change needed)
     onState({ thinking: false, live: '', error: e.message, upsell, topup: !!e.data?.topup });
   } finally { busy = false; if (current?.id === req) current = null; }
 }
