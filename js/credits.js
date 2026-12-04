@@ -27,7 +27,6 @@ const CODE = [
   { n: 'htm', a: 'Google Inc.', l: 'Apache 2.0', u: 'https://github.com/developit/htm' },
   { n: 'qrcode-generator', a: 'Kazuhiko Arase', l: 'MIT', u: 'https://github.com/kazuhikoarase/qrcode-generator' },
   { n: 'Lucide icons (goal icons and line icons)', a: 'Lucide Icons and Contributors; some shapes from Feather by Cole Bemis', l: 'ISC and MIT', u: 'https://lucide.dev' },
-  { n: 'Inter (the website’s typeface)', a: 'The Inter Project Authors (Rasmus Andersson)', l: 'SIL Open Font License 1.1', u: 'https://rsms.me/inter/' },
 ];
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' };

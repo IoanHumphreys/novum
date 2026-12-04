@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(root, 'site');
-const FILES = ['index.html', '404.html', 'sw.js', 'manifest.json', '_headers', '_redirects', 'dist', 'icons', 'fonts', 'img', '.well-known'];
+const FILES = ['index.html', '404.html', 'sw.js', 'manifest.json', '_headers', '_redirects', 'dist', 'icons', 'img', '.well-known'];
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT);
