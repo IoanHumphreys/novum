@@ -3570,3 +3570,5 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .lp-end .lp-cta.bill-cta { margin-top: 0; }
 .lp-plan.bill-plan { margin-bottom: 0; }
 .lp .glass { background: rgba(255, 255, 255, .045); }
+.lp-buy { text-align: center; }
+.lp-buy .lp-cta.bill-cta { margin-top: 18px; }

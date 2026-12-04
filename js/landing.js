@@ -98,6 +98,11 @@ export function Landing({ onStart, onSignIn }) {
             <span class="bill-renu">${lineIcon('sparkles')}<span><b>${p.messages} Renu messages</b> a month</span></span>
           </button>`; })}
         </div>
+        <div class="lp-buy">
+          <button type="button" class="btn bill-cta bill-cta-2 lp-cta" onClick=${start}>${plan
+            ? html`<b>Continue with ${PLANS.find((p) => p.id === plan).name}${Icon.chevron()}</b><small>Create your account · ${PLANS.find((p) => p.id === plan)[interval]} a ${interval} after 7 days free</small>`
+            : html`<b>Start Your Free Week${Icon.chevron()}</b><small>Tap a plan to pick it now, or choose later</small>`}</button>
+        </div>
         <p class="lp-fine center">Need more one month? 100 extra messages for £2.49. Prices include VAT.</p>
       </section>
 

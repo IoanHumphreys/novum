@@ -228,7 +228,7 @@ const run = async () => {
   await step('Landing: yearly prices', async () => { await click('.lp .seg button', 'Yearly'); await sleep(300); return ev("document.querySelector('.lp').textContent.includes('£59.99')"); });
   await step('Landing: Ask Renu answers', async () => { await click('.lp-renu-btn'); await sleep(400); await click('.lp-chips button', 'cancel'); return true; }, '.lp-ask-turn');
   await ev("(() => { const b = [...document.querySelectorAll('.lp-ask .link')].pop(); if (b) b.click(); })()"); await sleep(300);
-  await step('Landing: pick Plus, then Start goes to sign-up', async () => { await click('.lp-plan', 'Renuvia Plus'); await sleep(200); return click('.lp-end button'); }, '.auth');
+  await step('Landing: pick Plus, then Start goes to sign-up', async () => { await click('.lp-plan', 'Renuvia Plus'); await sleep(200); if (!(await ev("document.querySelector('.lp-buy button')?.textContent.includes('Continue with Renuvia Plus')"))) return false; return click('.lp-buy button'); }, '.auth');
   await step('Landing: a picked plan is kept for after sign-up', async () => ev("JSON.parse(localStorage.getItem('renuvia.wantPlan') || '{}').plan === 'plus'"));
 };
 
