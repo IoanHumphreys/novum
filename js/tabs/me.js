@@ -13,6 +13,7 @@ import { openInstallGuide, canInstall, installEnv } from '../install.js';
 import { openBuddies, refreshBuddies, useBuddies } from '../social.js';
 import { refreshActivity } from '../activity.js';
 import { lineIcon } from '../goal-icons.js';
+import { onComputer } from '../web.js';
 const openAdmin = lazyOpen(() => import('../admin.js'), 'openAdmin');
 import { ProfileHeader, openPeople } from '../profile.js';
 const openPrivacy = lazyOpen(() => import('../privacy.js'), 'openPrivacy');
@@ -150,7 +151,9 @@ export function Profile({ s }) {
       <${Row} icon=${Icon.bell()} tint=${TINT.settings} title="Notifications" detail=${!pushConfigured() ? 'Not set up' : dev.enabled ? 'On' : 'Off'} chevron onClick=${openNotifications} />
       <${Row} icon=${Icon.shield()} tint=${TINT.settings} title="Your data & privacy" chevron onClick=${openData} />
       <${Row} icon=${Icon.compass()} tint=${TINT.settings} title="Show the tour again" chevron onClick=${replayTour} />
-      ${user.isAdmin && html`<${Row} icon=${Icon.sliders()} tint=${TINT.settings} title="Admin" chevron onClick=${openAdmin} />`}
+      ${user.isAdmin && (onComputer()
+        ? html`<${Row} icon=${Icon.sliders()} tint=${TINT.settings} title="Admin" chevron onClick=${openAdmin} />`
+        : html`<${Row} icon=${Icon.sliders()} tint=${TINT.settings} title="Admin" detail="Computer only" onClick=${() => { haptic(); toast('Admin opens on a laptop or computer. Go to renuvia.app/admin there.'); }} />`)}
     <//>
 
     <div class="about">

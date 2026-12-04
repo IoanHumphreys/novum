@@ -7,6 +7,7 @@ import * as A from './api.js';
 import { confirmSheet } from './shared.js';
 import { CodeInput, JunkHint } from './authkit.js';
 import { lineIcon } from './goal-icons.js';
+import { onComputer } from './web.js';
 
 const ago = (t) => {
   if (!t) return 'never';
@@ -21,7 +22,9 @@ const ago = (t) => {
 const when = (t) => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const EVENT = { delivered: 'Delivered', requests: 'Sent', opened: 'Opened', clicks: 'Clicked', softBounces: 'Soft bounce', hardBounces: 'Bounced', blocked: 'Blocked', spam: 'Marked spam', error: 'Error', deferred: 'Delayed', invalid: 'Invalid address' };
 
-export function openAdmin() { openSheet((close) => html`<${Admin} close=${close} />`, { tall: true }); }
+// Admin is for a laptop or computer only, like the owner hub: a phone or iPad gets a note instead
+const ADMIN_PHONE_NOTE = 'Admin opens on a laptop or computer. Go to renuvia.app/admin there.';
+export function openAdmin() { if (!onComputer()) { toast(ADMIN_PHONE_NOTE); return; } openSheet((close) => html`<${Admin} close=${close} />`, { tall: true }); }
 
 // The page is a short summary (status and four numbers) with everything else one tap away, each on its own screen
 function openPage(title, render) {

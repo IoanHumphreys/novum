@@ -198,6 +198,14 @@ const run = async () => {
   await step('Cancel and refund', () => click('.sheet button', 'Cancel and Get a Refund'), '.bill-refund-sum'); await closeSheets();
   await step('Renu: Plan button', async () => { await ev(`location.hash = '#bot'`); await sleep(700); return click('.bot-plan-btn'); }, '.bill-sub-sheet'); await closeSheets();
   await ev(`location.hash = '#profile'`); await sleep(700);
+  // Admin is for a laptop or computer only: a phone gets a note instead of the screen
+  if (W < 1000) {
+    await step('Admin: a phone is asked to use a computer', () => click('.row', 'Admin'), '.toast');
+    if (await ev(`!!document.querySelector('.admin-status')`)) problems.push('Admin: opened on a phone');
+    // then pretend to be a computer (a big screen) for the rest, and draw Profile again
+    await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, screenWidth: 1440, screenHeight: 900, deviceScaleFactor: 2, mobile: false });
+    await ev(`location.hash = '#home'`); await sleep(500); await ev(`location.hash = '#profile'`); await sleep(700);
+  }
   // Admin: the summary, then each part on its own screen
   await step('Admin', () => click('.row', 'Admin'), '.admin-status');
   for (const [row, sel] of [['Money', '.admin-hero'], ['Renu', '.ru-bars'], ['Accounts', '.sheet .row'], ['Reports', '.sheet'], ['Errors', '.sheet .row'], ['Emails', '.sheet .row'], ['Backups', '.sheet .row'], ['Refund calculator', '.refund-form'], ['Launch check', '.sheet .admin-status'], ['Announce paid plans', '.admin-email-text'], ['Admin activity', '.sheet .row'], ['Email previews', '.sheet .btn-tinted']]) {
@@ -205,6 +213,7 @@ const run = async () => {
   }
   await step('Admin: Health', () => click('.admin-status'), '.ah-status'); await closeTop();
   await step('Admin: start test again', () => click('.admin .row', 'Start my billing test again'), '.confirm-text'); await closeSheets();
+  if (W < 1000) await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
 
   // No signal: the app must still start (from its offline copy), SOS and logging a craving must work, check-ins must
   // open, Profile must say changes save later, and Renu must say plainly it needs a connection.
