@@ -242,7 +242,8 @@ function App({ s }) {
 function UpdateBanner() {
   const [show, setShow] = useState(!!window.__renuviaUpdate);
   useEffect(() => { const on = () => setShow(true); window.addEventListener('renuvia-update', on); return () => window.removeEventListener('renuvia-update', on); }, []);
-  if (!show) return null;
+  // (members only: a visitor on the landing page just gets the new version next time they open it)
+  if (!show || !A.getSession()) return null;
   // A dark glass card above the tab bar: the app icon, a short message, Update, and × to deal with it later
   return html`<div class="update-bar" role="status">
     <img src="icons/icon-192-v5.png" alt="" width="40" height="40" class="ub-ic" />

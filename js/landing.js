@@ -62,16 +62,18 @@ export function Landing({ onStart, onSignIn }) {
     </header>
 
     <main>
-      <section class="lp-hero">
-        <div class="bill-hero lp-face"><span class="bill-hero-aurora" aria-hidden="true"></span><span class="bill-hero-face"><${BotAvatar} size=${128} alive /></span></div>
-        <h1>Quit what’s holding you back.</h1>
-        <p class="lp-lead">Count your days and money saved, ride out cravings in five minutes, and train with Renu, your coach in your pocket.</p>
-        <button type="button" class="btn bill-cta bill-cta-2 lp-cta" onClick=${start}><b>Start Your Free Week${Icon.chevron()}</b><small>7 days free · 25 messages with Renu · no card</small></button>
-      </section>
-
-      <section class="lp-shots" aria-label="The app">
-        <img src="img/landing/home.png" alt="Renuvia’s home screen: days free and money saved" width="390" height="844" />
-        <img src="img/landing/renu.png" alt="Chatting with Renu, who builds a workout" width="390" height="844" loading="lazy" />
+      <!-- On a phone: Renu, the words and the button, then the screenshots. On a laptop: words left, screenshots right. -->
+      <section class="lp-hero-wrap">
+        <div class="lp-hero">
+          <div class="bill-hero lp-face"><span class="bill-hero-aurora" aria-hidden="true"></span><span class="bill-hero-face"><${BotAvatar} size=${128} alive /></span></div>
+          <h1>Quit what’s holding you back.</h1>
+          <p class="lp-lead">Count your days and money saved, ride out cravings in five minutes, and train with Renu, your coach in your pocket.</p>
+          <button type="button" class="btn bill-cta bill-cta-2 lp-cta" onClick=${start}><b>Start Your Free Week${Icon.chevron()}</b><small>7 days free · 25 messages with Renu · no card</small></button>
+        </div>
+        <div class="lp-shots" aria-label="The app">
+          <img src="img/landing/home.png" alt="Renuvia’s home screen: days free and money saved" width="390" height="844" />
+          <img src="img/landing/renu.png" alt="Chatting with Renu, who builds a workout" width="390" height="844" loading="lazy" />
+        </div>
       </section>
 
       <section class="lp-sec">
@@ -100,8 +102,8 @@ export function Landing({ onStart, onSignIn }) {
         </div>
         <div class="lp-buy">
           <button type="button" class="btn bill-cta bill-cta-2 lp-cta" onClick=${start}>${plan
-            ? html`<b>Continue with ${PLANS.find((p) => p.id === plan).name}${Icon.chevron()}</b><small>Create your account · ${PLANS.find((p) => p.id === plan)[interval]} a ${interval} after 7 days free</small>`
-            : html`<b>Start Your Free Week${Icon.chevron()}</b><small>Tap a plan to pick it now, or choose later</small>`}</button>
+            ? html`<b>Continue with ${PLANS.find((p) => p.id === plan).name}${Icon.chevron()}</b><small>Free for 7 days, then ${PLANS.find((p) => p.id === plan)[interval]} a ${interval}</small>`
+            : html`<b>Start Your Free Week${Icon.chevron()}</b><small>Pick a plan now, or choose later</small>`}</button>
         </div>
         <p class="lp-fine center">Need more one month? 100 extra messages for £2.49. Prices include VAT.</p>
       </section>
