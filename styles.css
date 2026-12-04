@@ -3539,7 +3539,7 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .lp-demo { flex: 1 1 420px; min-width: 0; border: 1px solid var(--lp-line); border-radius: 18px; background: var(--lp-surface); padding: 22px; }
 .lp-demo-top { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--lp-line); font-size: 15px; }
 .lp-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lp-accent); flex: none; }
-.lp-demo-top .lp-dot { width: 26px; height: 26px; }
+.lp-demo-top .bot-av { flex: none; }
 .lp-status { font-size: 13px; color: var(--lp-text3); }
 .lp-mini { margin-left: auto; font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--lp-line2); color: var(--lp-text2); }
 .lp-demo-chat { padding-top: 18px; display: flex; flex-direction: column; gap: 14px; min-height: 310px; }

@@ -5,6 +5,7 @@
 // onStart(): sign up (with an optional plan in mind, kept for after sign-up); onSignIn(): log in.
 import { useState, useEffect, useRef } from '../vendor/preact-htm.js';
 import { html } from './ui.js';
+import { BotAvatar } from './renu-core.js';
 
 // Prices as live (Stripe): keep in step with PRICES in billing.js
 const PLANS = [
@@ -202,7 +203,7 @@ function Demo() {
   const done = n >= REPLY.length;
   return html`<div class="lp-demo">
     <div class="lp-demo-top">
-      <span class="lp-dot" aria-hidden="true"></span><b>Renu</b><span class="lp-status">${done ? '' : n === 0 ? 'Thinking' : 'Writing'}</span>
+      <${BotAvatar} size=${36} thinking=${n === 0} alive=${n > 0} /><b>Renu</b><span class="lp-status">${done ? '' : n === 0 ? 'Thinking' : 'Writing'}</span>
       <button type="button" class="lp-mini" onClick=${play}>Replay</button>
     </div>
     <div class="lp-demo-chat">
