@@ -29,7 +29,7 @@ import { openWishlist, savedNow } from './home.js';
 import { openAddQuit, openQuitEditor, openTimeline } from '../quits.js';
 import { openReasons } from '../sos.js';
 import { clearDayOne } from '../dayone.js';
-import { SubscriptionRow } from '../billing.js';
+import { SubscriptionRow, useBilling, openRefund } from '../billing.js';
 
 /* ============ PROFILE ============ */
 // One colour per section for the soft row icons (your quits use their own colours)
@@ -441,6 +441,7 @@ export function PasswordSheet({ close }) {
 export function openDeleteAccount() { openSheet((close) => html`<${DeleteAccount} close=${close} />`); }
 
 export function DeleteAccount({ close }) {
+  const bill = useBilling(); // a paid plan ends when the account goes
   const [pw, setPw] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [err, setErr] = useState('');
@@ -496,6 +497,11 @@ export function DeleteAccount({ close }) {
     <div class="sheet-body">
       ${!codeFor ? html`
         <p class="confirm-text">This permanently deletes your account, counters, check-ins, goals and notes from Renuvia. Export a copy first if you might want it.</p>
+        ${bill?.state === 'active' && html`<div class="card pad del-plan">
+          <p><b>Your ${bill.planName} plan ends too.</b> It’s cancelled straight away, so you won’t be charged again${bill.refundable ? '' : ', with no refund for the rest of this period'}.</p>
+          ${bill.refundable && html`<p>You’re within 14 days of subscribing: cancel for a refund first, then delete your account.</p>
+            <button class="btn btn-tinted sm" onClick=${() => { close(); setTimeout(openRefund, 350); }}>Cancel and Get a Refund</button>`}
+        </div>`}
         <${Group} header="Step 1 of 2 · Your password" footer=${err ? html`<span class="err">${err}</span>` : 'Then we’ll email you a code to make sure it’s really you.'}>
           <${Field} label="Password"><div class="tf-row"><input type=${showPw ? 'text' : 'password'} autocomplete="current-password" value=${pw}
             onInput=${(e) => { setErr(''); setPw(e.target.value); }} onKeyDown=${(e) => e.key === 'Enter' && sendCode()} />

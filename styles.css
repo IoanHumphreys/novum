@@ -3478,3 +3478,7 @@ html.typing .screen-bot { padding-bottom: 96px; }
 /* Paying inside the app: Stripe's form in its own frame, on a light card so its colours (set in Stripe's branding) read */
 .bill-pay-form { min-height: 420px; border-radius: 18px; overflow: hidden; }
 .bill-pay-wait { margin: 40px 0; }
+/* Delete account: what happens to a paid plan */
+.del-plan { margin: 0 0 14px; font-size: 14.5px; line-height: 1.45; color: var(--text-2); }
+.del-plan p { margin: 0 0 8px; }
+.del-plan b { color: var(--text); }

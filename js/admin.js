@@ -82,6 +82,7 @@ function Admin({ close }) {
         <${Group} header="App">
           <${Row} icon=${Icon.pulse()} tint=${GREY} title="Errors" detail=${d.errorsToday ? `${d.errorsToday} today` : 'None today'} chevron onClick=${() => openPage('Errors', () => html`<${Errors} versions=${d.versions || []} errors=${d.errors || []} />`)} />
           <${Row} icon=${Icon.mail()} tint=${GREY} title="Emails" sub=${`Codes ${d.emailCodes ? 'on' : 'off'} · bot check ${d.turnstile ? 'on' : 'off'}`} chevron onClick=${() => openPage('Emails', () => html`<${Emails} mail=${d.mail} />`)} />
+          <${Row} icon=${Icon.shield()} tint=${GREY} title="Admin activity" sub="Every admin action: who, what, when" chevron onClick=${() => openPage('Admin activity', () => html`<${AdminLog} />`)} />
           <${Row} icon=${Icon.cloud()} tint=${GREY} title="Backups" detail=${lastBackup ? ago(lastBackup.at) : 'None yet'} chevron onClick=${() => openPage('Backups', () => html`<${Backups} list=${d.backups || []} />`)} />
         <//>
 
@@ -164,6 +165,21 @@ function Reasons({ r }) {
     ${counts.length ? counts.map((x) => html`<${Row} key=${x.reason} title=${REASON[x.reason] || x.reason} detail=${`${x.n} · ${pct(x.n / total)}`} />`)
       : html`<${Row} sub="Nobody has cancelled." />`}
     ${(r?.comments || []).map((c, i) => html`<${Row} key=${`c${i}`} title=${`“${c.comment}”`} sub=${`@${c.username || '(deleted)'} · ${REASON[c.reason] || c.reason} · ${when(c.at)}`} />`)}
+  <//>`;
+}
+
+/* ---------- admin activity: every admin action, newest first (kept a year) ---------- */
+const ACTION = { unlock: 'Opened Admin', refund: 'Refunded', reset_password: 'Reset password', announce_plans: 'Sent the paid plans email', announce_move: 'Sent the move email', reset_test: 'Restarted billing test', backup_made: 'Made a backup', backup_downloaded: 'Downloaded a backup' };
+function AdminLog() {
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState('');
+  useEffect(() => { A.call('GET', '/admin/log').then((r) => setD(r.log), (e) => setErr(e.message)); }, []);
+  if (err) return html`<p class="auth-err center">${err}</p>`;
+  if (!d) return html`<${Skeleton} rows=${5} />`;
+  return html`<${Group} footer="Every admin action is recorded here and kept for a year. Anything you don’t recognise: change your password and look at Logged-in devices.">
+    ${d.length ? d.map((x, i) => html`<${Row} key=${i} title=${`${ACTION[x.action] || x.action}${x.target ? ` @${x.target}` : ''}${x.action === 'refund' && x.detail ? ` · ${x.detail}` : ''}`}
+      sub=${`@${x.admin || '?'} · ${when(x.at)}${x.action === 'unlock' && x.detail ? ` · ${x.detail.replace(/^Mozilla\/5\.0 \(([^)]+)\).*/, '$1').slice(0, 60)}` : ''}`} />`)
+      : html`<${Row} sub="Nothing yet." />`}
   <//>`;
 }
 
