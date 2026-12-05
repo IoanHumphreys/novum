@@ -11,7 +11,7 @@ import { openSos } from '../sos.js';
 import { openEvent } from '../plans.js';
 import { GoalIcon } from '../goal-icons.js';
 import { LOOKS, BGS, lookOf, bgOf, BotAvatar, renuOpen, bgStyle } from '../renu-core.js';
-import { billingOn, checkRenuWarnings, useBilling, meterText, openPricing, openSubscription, buyTopup, TOPUP_PRICE } from '../billing.js';
+import { billingOn, checkRenuWarnings, useBilling, meterText, openPricing, openSubscription, buyTopup, TOPUP_PRICE, PRICES } from '../billing.js';
 export { LOOKS, BGS, BotAvatar, renuOpen, bgStyle };
 // Craving mode loads the first time it's opened
 const openCravingMode = () => import('./craving.js').then((m) => m.openCravingMode()).catch(() => toast('Couldn’t open craving mode. Check your connection.'));
@@ -861,8 +861,13 @@ export function Bot({ s }) {
         ${st.topup && html`<button class="btn btn-tinted bot-upsell" onClick=${buyTopup}>Get 100 More · ${TOPUP_PRICE}</button>`}
         ${st.upsell && html`<button class=${`btn ${st.topup ? 'bill-glass-btn' : 'btn-tinted'} bot-upsell`} onClick=${openPricing}>${bill?.state === 'active' ? 'See Renuvia Plus' : 'See Plans'}</button>`}
       </div>`}
+      ${billingOn() && bill && bill.state !== 'active' && !st.upsell && html`<div class="card bot-plan-card">
+        <div class="bpc-t">${bill.state === 'trial' ? `Keep ${b.name} after your trial` : `Get ${b.name} back`}</div>
+        <div class="bpc-s">${bill.state === 'trial' && bill.renu?.allowance ? meterText(bill) : `Plans from ${PRICES.base.month} a month. Cancel any time.`}</div>
+        <button class="btn btn-primary block" onClick=${() => { haptic(); openPricing(); }}>Choose a Plan</button>
+      </div>`}
       ${billingOn()
-        ? bill?.renu?.allowance > 0 && html`<button class=${`bot-note bot-note-btn ${bill.renu.used / bill.renu.allowance >= 0.8 ? 'warn' : ''}`} onClick=${openSubscription}>${meterText(bill)}</button>`
+        ? bill?.state === 'active' && bill?.renu?.allowance > 0 && html`<button class=${`bot-note bot-note-btn ${bill.renu.used / bill.renu.allowance >= 0.8 ? 'warn' : ''}`} onClick=${openSubscription}>${meterText(bill)}</button>`
         : st.left != null && st.left <= 5 && html`<p class="bot-note">${st.left ? `${st.left} ${st.left === 1 ? 'message' : 'messages'} left today` : 'That’s today’s messages used. Renu’s back tomorrow.'}</p>`}
       <div ref=${end} class="bot-end ${sugs.length ? 'with-sugs' : ''}"></div>
     </div>`;

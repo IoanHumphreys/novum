@@ -1681,7 +1681,7 @@ input:autofill { background: transparent; }
 .stack-av { border-radius: 50%; box-shadow: 0 0 0 2.5px var(--card); display: block; }
 .stack-av + .stack-av { margin-left: -18px; }
 .act-stack .act-main { display: flex; flex-direction: column; }
-.stack-list { background: rgba(255, 255, 255, 0.02); border-top: 0.5px solid var(--sep); }
+.stack-list { background: rgba(255, 255, 255, 0.02); border-top: 0.5px solid var(--sep); max-height: 252px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .stack-list .act-item { padding-left: 28px; }
 .stack-list .act-swipe + .act-swipe { border-top: 0.5px solid var(--sep); }
 /* a buddy's milestone: big and celebratory */
@@ -3717,3 +3717,7 @@ html.typing .screen-bot { padding-bottom: 96px; }
   .web-links { flex-direction: row; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; }
   .web-head h1 { font-size: 30px; }
 }
+/* v204: Renu page, a plain plan card for anyone not on a paid plan yet (trial, or trial/plan ended) */
+.bot-plan-card { margin: 8px auto 16px; max-width: 420px; padding: 16px; text-align: center; }
+.bot-plan-card .bpc-t { font-size: 16px; font-weight: 700; }
+.bot-plan-card .bpc-s { font-size: 13.5px; color: var(--text-2); margin: 4px 0 12px; }

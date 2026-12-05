@@ -4,7 +4,7 @@ import { useState, useEffect } from '../vendor/preact-htm.js';
 // The QR library (21 KB) loads only when a QR code is first shown
 import * as S from './store.js';
 import * as A from './api.js';
-import { html, haptic, openSheet, SheetBar, toast } from './ui.js';
+import { html, haptic, openSheet, SheetBar, toast, Icon } from './ui.js';
 import { STATUSES, statusOf } from './content.js';
 import { emojiIcon, lineIcon } from './goal-icons.js';
 
@@ -15,7 +15,7 @@ const DAY = 864e5;
 export function MyStatus({ s }) {
   const st = statusOf(s.social?.status);
   return html`<button class="status-chip ${st ? 'set' : ''}" style=${st ? `--c:${st.c}` : ''} onClick=${openStatusPicker}>
-    ${st ? html`<span>${emojiIcon(st.e)}</span>${st.l}` : html`<span>＋</span>Set today’s status`}
+    ${st ? html`<span>${emojiIcon(st.e)}</span>${st.l}` : html`<span>${Icon.plus()}</span>Set today’s status`}
   </button>`;
 }
 export function openStatusPicker() { haptic(); openSheet((close) => html`<${StatusPicker} close=${close} />`); }
