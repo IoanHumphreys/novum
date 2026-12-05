@@ -206,6 +206,18 @@ const run = async () => {
     return ev("/One notification listing the habits/.test(document.body.textContent)");
   });
   await closeSheets();
+  // A nudge can count towards a habit: finishing the nudge ticks the habit
+  await step('Nudges: a nudge counts towards a habit', async () => {
+    await click('.nudge-btn'); await sleep(700);
+    await click('.sheet .nudge-tick.on[aria-label^="Read 10 pages"]'); await sleep(300); // undo the habit tick from before
+    await click('.sheet button.row', 'Creatine'); await sleep(800);
+    await click('.sheet button.nudge-link', 'Read 10 pages'); await sleep(300);
+    await click('.sheet-bar button', 'Save'); await sleep(900);
+    if (!(await ev("/counts towards Read 10 pages/.test(document.querySelector('.sheet')?.textContent || '')"))) return false;
+    await click('.sheet .nudge-tick[aria-label="Tick off Creatine"]'); await sleep(400);
+    return ev("!!document.querySelector('.sheet .nudge-tick.on[aria-label^=\"Read 10 pages\"]')");
+  });
+  await closeSheets();
   // A habit set to certain days: the day buttons, and "how often" follows the days picked
   await step('Habit: set days', async () => {
     await click('button, .card', 'Goals & Habits'); await sleep(700);

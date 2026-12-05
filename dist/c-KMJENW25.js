@@ -149,9 +149,9 @@ import{c as ee}from"./c-EEVTOINR.js";import{c as V,f as m,s as _}from"./c-T3QVEW
     <${A} header="Always free">
       <${$} icon=${y.lifebuoy()} tint="#5AC8FA" title="Having a craving? SOS" chevron onClick=${Te} />
       <${$} icon=${y.phone()} tint="#FF453A" title="Need help now" detail="Crisis numbers" chevron onClick=${Ee} />
-      <${$} icon=${y.download()} tint="#8E8E93" title="Download my data" chevron onClick=${()=>import("./c-72DK3ELN.js").then(a=>a.openData())} />
-      <${$} icon=${y.trash()} tint="#8E8E93" title="Delete my account" chevron onClick=${()=>import("./c-72DK3ELN.js").then(a=>a.openDeleteAccount())} />
-      <${$} icon=${y.logout()} tint="#8E8E93" title="Log out" chevron onClick=${()=>import("./c-72DK3ELN.js").then(a=>a.logOutEverywhereLocal())} />
+      <${$} icon=${y.download()} tint="#8E8E93" title="Download my data" chevron onClick=${()=>import("./c-SMW5PAGV.js").then(a=>a.openData())} />
+      <${$} icon=${y.trash()} tint="#8E8E93" title="Delete my account" chevron onClick=${()=>import("./c-SMW5PAGV.js").then(a=>a.openDeleteAccount())} />
+      <${$} icon=${y.logout()} tint="#8E8E93" title="Log out" chevron onClick=${()=>import("./c-SMW5PAGV.js").then(a=>a.logOutEverywhereLocal())} />
     <//>
   </div>`}function Ee(){x(e=>n`<${P} title="Need help now" right=${n`<button class="link b" onClick=${e}>Done</button>`} />
     <div class="sheet-body">
