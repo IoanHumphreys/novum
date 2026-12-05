@@ -185,10 +185,30 @@ const run = async () => {
   await step('Routines', () => click('.fx-tile', 'Routines'), '.rt-cover');
   await step('Routines: each has its body diagram', async () => ev("document.querySelectorAll('.fx-routine .muscle-map').length === 2 && !!document.querySelector('.rt-next .muscle-map')"));
   await step('Routine page', () => click('.fx-routine-main'), '.rt-body .muscle-map'); await closeSheets();
-  await step('Goals & habits', () => click('button, .card', 'Goals & habits'), '.ny-mini'); await closeSheets();
+  await step('Goals & Habits', () => click('button, .card', 'Goals & Habits'), '.ny-mini'); await closeSheets();
+  // Habits show in Nudges with their own ticks and reminders
+  await step('Nudges: habits and their reminder', async () => {
+    await click('button, .card', 'Goals & Habits'); await sleep(700);
+    await click('.sheet-bar button', 'New'); await sleep(700);
+    await ev("(() => { const i = document.querySelector('.eh-name'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Read 10 pages'); i.dispatchEvent(new Event('input', { bubbles: true })); })()"); await sleep(300);
+    await click('.sheet-bar button', 'Add'); await sleep(900);
+    await closeSheets();
+    await click('.nudge-btn'); await sleep(700);
+    if (!(await ev("/Read 10 pages/.test(document.querySelector('.sheet')?.textContent || '')"))) return false;
+    await click('.sheet .nudge-tick[aria-label="Tick off Read 10 pages"]'); await sleep(300);
+    if (!(await ev("!!document.querySelector('.sheet .nudge-tick.on[aria-pressed=\"true\"]')"))) return false;
+    return true;
+  });
+  await step('Nudges: the shared habit reminder', async () => {
+    const has = await ev("[...document.querySelectorAll('.sheet .group-header, .sheet h3, .sheet .gh')].some((e) => /Habits/i.test(e.textContent)) || /Habit reminder/.test(document.querySelector('.sheet')?.textContent || '')");
+    if (!has) return false;
+    await click('.sheet button.row', 'Habit reminder'); await sleep(600);
+    return ev("/One notification listing the habits/.test(document.body.textContent)");
+  });
+  await closeSheets();
   // A habit set to certain days: the day buttons, and "how often" follows the days picked
   await step('Habit: set days', async () => {
-    await click('button, .card', 'Goals & habits'); await sleep(700);
+    await click('button, .card', 'Goals & Habits'); await sleep(700);
     await click('.sheet-bar button', 'New'); await sleep(700);
     await click('[aria-label="Less often"]'); await sleep(200);
     await click('[aria-label="Set days"]'); await sleep(300);

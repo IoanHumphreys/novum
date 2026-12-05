@@ -79,8 +79,6 @@ function RoutinePage({ id, close, onStart }) {
     <div class="sheet-body rt-page">
       <section class="card ai-card rt-body">
         <${MuscleMap} heat=${info.heat} height=${230} />
-        ${info.main.length > 0 && html`<p class="rt-key"><i class="on"></i>Main: ${info.main.join(', ')}</p>`}
-        ${info.also.length > 0 && html`<p class="rt-key"><i></i>Also: ${info.also.join(', ')}</p>`}
         <p class="rt-meta">${plural(r.ex.length, 'exercise')} · ${plural(info.sets, 'set')} · about ${info.mins} min${daysOf(r) ? ` · ${daysOf(r)}` : ''}</p>
       </section>
       <section class="card rt-days">

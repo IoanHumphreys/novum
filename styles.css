@@ -3774,9 +3774,6 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .rt-ask .ai-k { font-size: 15px; color: var(--text); }
 .rt-ask .ai-k .ic { color: #8fd3ff; }
 .rt-body { padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.rt-key { margin: 0; display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--text-2); }
-.rt-key i { width: 10px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 55%, transparent); }
-.rt-key i.on { background: var(--accent); }
 .rt-meta { margin: 4px 0 0; font-size: 13px; color: var(--text-3); text-align: center; }
 .rt-n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; font-size: 13px; font-weight: 700; margin-right: 12px; }
 .fx-routine-txt b { color: var(--text); }

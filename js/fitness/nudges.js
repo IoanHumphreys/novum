@@ -6,8 +6,8 @@
 import { useState, useEffect } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
 import { html, haptic, Icon, openSheet, SheetBar, Group, Toggle, toast, Empty } from '../ui.js';
-import { confirmSheet } from '../shared.js';
-import { lineIcon } from '../goal-icons.js';
+import { confirmSheet, toggleTick, typeText } from '../shared.js';
+import { lineIcon, GoalIcon } from '../goal-icons.js';
 import { renuOpen } from '../renu-core.js';
 
 function useApp() { const [s, setS] = useState(S.getState()); useEffect(() => S.subscribe(setS), []); return s; }
@@ -27,7 +27,7 @@ export const TEMPLATES = [
 const ICONS = ['cup-soda', 'pill', 'droplet', 'utensils', 'apple', 'salad', 'coffee', 'zap', 'dumbbell', 'wind', 'bed', 'sun', 'moon', 'heart-pulse', 'sparkles'];
 
 /* ---------- the rules live in plan.js (tested in test/plan.test.mjs) ---------- */
-import { toMin, fmtTime, isToday, goalOf, doneOf, dueOf, dueCount, nextTime, daysText } from './plan.js';
+import { toMin, fmtTime, isToday, goalOf, doneOf, dueOf, dueCount, nextTime, daysText, habitsToday, habitsLeft, habitDone, habitAt } from './plan.js';
 export { fmtTime, isToday, goalOf, doneOf, dueOf, dueCount };
 const cleanTimes = (ts) => [...new Set((ts || []).filter((t) => /^\d{2}:\d{2}$/.test(t)))].sort().slice(0, MAX_TIMES);
 
@@ -79,19 +79,28 @@ function Nudges({ close }) {
   const list = s.fitness.nudges || [];
   const today = list.filter((n) => isToday(n));
   const later = list.filter((n) => !isToday(n));
-  const left = today.reduce((a, n) => a + goalOf(n) - doneOf(n), 0);
+  const habits = (s.goals || []).filter((g) => g.type === 'habit');
+  const habitsNow = habitsToday(s);
+  const left = today.reduce((a, n) => a + goalOf(n) - doneOf(n), 0) + habitsLeft(s);
   const due = dueCount(s);
   const canAsk = renuOpen() && !s.bot?.blocked && !(S.ageOf(s.profile) != null && S.ageOf(s.profile) < 18) && !!s.bot?.agreedAt;
   const planned = (s.fitness.routines || []).some((r) => r.days?.length);
   return html`
     <${SheetBar} title="Nudges" left=${list.length ? html`<button class="link" onClick=${openTemplates}>Add</button>` : null} right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body">
+      ${(list.length > 0 || habits.length > 0) && html`<p class="muted center sheet-intro">${due && due < left ? `${due} due now · ${left} left today` : left ? `${left} to tick off today` : today.length || habitsNow.length ? 'All done for today. Nice.' : 'Nothing for today.'}</p>`}
+      ${habits.length > 0 && html`<${Group} header="Habits" footer=${`Ticking here ticks them on Home too. Tap one to change its reminder.`}>
+        ${habits.map((g) => html`<${HabitRow} key=${g.id} s=${s} g=${g} off=${!habitsNow.includes(g)} />`)}
+        <button class="row tap" onClick=${() => openHabitShared()}>
+          <span class="row-ic tinted" style="--c:#8E8E93">${Icon.bell()}</span>
+          <span class="row-main"><span class="row-title">Habit reminder</span><span class="row-sub">${s.notifyPrefs?.habits === false ? 'Off' : `${fmtTime(s.notifyPrefs?.habitsAt || '18:00')} · habits without their own time`}</span></span>
+          <span class="row-chev">${Icon.chevron()}</span></button>
+      <//>`}
       ${list.length ? html`
-        <p class="muted center sheet-intro">${due && due < left ? `${due} due now · ${left} left today` : left ? `${left} to tick off today` : today.length ? 'All done for today. Nice.' : 'Nothing for today.'}</p>
         ${today.length > 0 && html`<${Group} header="Today">${today.map((n) => html`<${NudgeRow} key=${n.id} n=${n} />`)}<//>`}
         ${later.length > 0 && html`<${Group} header="Other days">${later.map((n) => html`<${NudgeRow} key=${n.id} n=${n} off />`)}<//>`}
         <button class="btn btn-tinted block" onClick=${openTemplates}>${Icon.plus()} Add a Nudge</button>`
-      : html`<${Empty} icon=${Icon.bell()} color="#5AC8FA" title="Nothing to remember yet" text="Add the small things you want to keep on top of, like a protein shake twice a day. You'll get a notification at each time, and tick them off here." />
+      : html`<${Empty} icon=${Icon.bell()} color="#5AC8FA" title=${habits.length ? 'No nudges yet' : 'Nothing to remember yet'} text="Add the small things you want to keep on top of, like a protein shake twice a day. You'll get a notification at each time, and tick them off here." />
         <${Templates} onPick=${(t) => openEditor(null, t)} />`}
       ${canAsk && html`<button class="card ai-card nudge-renu tap" onClick=${() => { close(); askRenu(); }}>
         <span class="ai-k">${Icon.sparkle()} Set it up with Renu</span>
@@ -126,6 +135,59 @@ function NudgeRow({ n, off }) {
     </button>`}
   </div>`;
 }
+// A habit from Goals & Habits: the same tick as Home, its reminder set here
+function HabitRow({ s, g, off }) {
+  const done = habitDone(g), at = habitAt(s, g);
+  const when = at ? `${g.remindAt ? 'Reminder' : 'With habit reminder'} · ${fmtTime(at)}` : 'No reminder';
+  const sub = off ? `${S.habitDaysText(g) || typeText(g)} · ${when}` : done ? 'Done for today' : `${typeText(g)} · ${when}`;
+  return html`<div class=${`row nudge-row ${done && !off ? 'full' : ''}`}>
+    <button class="nudge-main" onClick=${() => openHabitReminder(g.id)}>
+      <span class="row-ic tinted" style=${`--c:${g.color || '#3B9BFF'}`}><${GoalIcon} g=${g} /></span>
+      <span class="row-main"><span class="row-title">${g.name}</span><span class="row-sub">${sub}</span></span>
+    </button>
+    ${!off && html`<button class=${`nudge-tick ${done ? 'on' : ''}`} aria-pressed=${done} aria-label=${done ? `${g.name} done. Tap to undo` : `Tick off ${g.name}`}
+      onClick=${() => toggleTick(g.id)}>${Icon.check()}</button>`}
+  </div>`;
+}
+// One habit's reminder: its own time, or the shared habit reminder
+function openHabitReminder(id) { openSheet((close) => html`<${HabitReminder} id=${id} close=${close} />`); }
+function HabitReminder({ id, close }) {
+  const s = useApp();
+  const g = (s.goals || []).find((x) => x.id === id);
+  if (!g) return null;
+  const set = (v) => S.update((d) => { const x = d.goals.find((y) => y.id === id); if (x) x.remindAt = v; });
+  const shared = s.notifyPrefs?.habits === false ? '' : (s.notifyPrefs?.habitsAt || '18:00');
+  const edit = () => { close(); import('../tabs/goals.js').then((m) => setTimeout(() => m.openGoalEditor(g), 350)); };
+  return html`<${SheetBar} title=${g.name} left=${html`<button class="link" onClick=${edit}>Edit</button>`} right=${html`<button class="link b" onClick=${close}>Done</button>`} />
+    <div class="sheet-body">
+      <${Group} header="Reminder" footer=${g.remindAt ? 'A notification at this time on the habit’s days, unless it’s ticked.' : shared ? `Comes with your habit reminder at ${fmtTime(shared)}, unless it’s ticked.` : 'No reminder. Switch on its own time, or the habit reminder.'}>
+        <div class="row">
+          <span class="row-main"><span class="row-title">Its own time</span></span>
+          ${g.remindAt && html`<input type="time" class="time-in" value=${g.remindAt} onChange=${(e) => e.target.value && set(e.target.value)} aria-label="Reminder time" />`}
+          <${Toggle} on=${!!g.remindAt} label="Its own time" onChange=${(v) => { haptic(6); set(v ? (shared || '18:00') : ''); }} />
+        </div>
+      <//>
+      <p class="tiny muted center">${S.habitDaysText(g) ? `Set for ${S.habitDaysText(g)}. ` : ''}Change its days and target with Edit.</p>
+    </div>`;
+}
+// The shared habit reminder (was in Profile → Notifications)
+function openHabitShared() { openSheet((close) => html`<${HabitShared} close=${close} />`); }
+function HabitShared({ close }) {
+  const s = useApp();
+  const n = s.notifyPrefs || {};
+  const setN = (patch) => S.update((d) => { d.notifyPrefs = { ...d.notifyPrefs, ...patch }; });
+  return html`<${SheetBar} title="Habit reminder" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
+    <div class="sheet-body">
+      <${Group} footer="One notification listing the habits not ticked yet today. Habits with their own time get their own.">
+        <div class="row">
+          <span class="row-main"><span class="row-title">Habit reminder</span></span>
+          ${n.habits !== false && html`<input type="time" class="time-in" value=${n.habitsAt || '18:00'} onChange=${(e) => e.target.value && setN({ habitsAt: e.target.value })} aria-label="Habit reminder time" />`}
+          <${Toggle} on=${n.habits !== false} label="Habit reminder" onChange=${(v) => { haptic(6); setN({ habits: v }); }} />
+        </div>
+      <//>
+    </div>`;
+}
+
 // Two or more a day: a ring split into parts, the done parts filled
 function Dots({ n, d }) {
   const r = 15, c = 2 * Math.PI * r, gap = 3, seg = c / n - gap;

@@ -651,12 +651,11 @@ export function NotifySettings({ s, header = 'Notifications' }) {
         ${n.checkin && html`<input type="time" class="time-in" value=${n.checkinAt} onChange=${(e) => e.target.value && setN({ checkinAt: e.target.value })} />`}
         <${Toggle} on=${n.checkin} label="Check-in reminder" onChange=${(v) => setN({ checkin: v })} />
       </div>
-      <div class="row">
+      <button class="row tap" onClick=${() => import('../fitness/nudges.js').then((m) => m.openNudges())}>
         <span class="row-ic tinted" style=${`--c:${TINT.tools}`}>${Icon.goals()}</span>
-        <span class="row-main"><span class="row-title">Habit nudges</span><span class="row-sub">Habits not ticked yet today</span></span>
-        ${n.habits && html`<input type="time" class="time-in" value=${n.habitsAt} onChange=${(e) => e.target.value && setN({ habitsAt: e.target.value })} />`}
-        <${Toggle} on=${n.habits} label="Habit nudges" onChange=${(v) => setN({ habits: v })} />
-      </div>
+        <span class="row-main"><span class="row-title">Habit reminders</span><span class="row-sub">Set in Nudges, with your other reminders</span></span>
+        <span class="row-chev">${Icon.chevron()}</span>
+      </button>
       <div class="row">
         <span class="row-ic tinted" style=${`--c:${TINT.tools}`}>${Icon.progress()}</span>
         <span class="row-main"><span class="row-title">Weekly recap</span><span class="row-sub">Sundays: check-ins, cravings and money saved</span></span>

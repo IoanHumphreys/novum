@@ -43,7 +43,7 @@ export function Fitness({ s }) {
         sub="How-to and muscles" onClick=${openLibrary} />
       <${Tile} icon=${Icon.progress()} color="#FFD60A" title="Progress" value=${plural(month, 'workout')}
         sub="last 30 days · charts" onClick=${openFitnessProgress} />
-      <${Tile} icon=${Icon.goals()} color="#FF375F" title="Goals & habits" value=${goals ? `${goals} active` : 'None yet'}
+      <${Tile} icon=${Icon.goals()} color="#FF375F" title="Goals & Habits" value=${goals ? `${goals} active` : 'None yet'}
         sub=${goals ? 'Tick off habits and track targets' : 'Set goals for 2027 or any date'} onClick=${openGoals} />
     </div>
   <//>`;
@@ -71,7 +71,7 @@ function StartCard({ a, next, when, s }) {
 
 // Goals & habits on their own screen
 function openGoals() {
-  openSheet((close) => html`<${SheetBar} title="Goals & habits" left=${html`<button class="link" onClick=${() => openGoalEditor()}>New</button>`} right=${html`<button class="link b" onClick=${close}>Done</button>`} />
+  openSheet((close) => html`<${SheetBar} title="Goals & Habits" left=${html`<button class="link" onClick=${() => openGoalEditor()}>New</button>`} right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body"><${GoalsSheet} /></div>`, { tall: true });
 }
 function GoalsSheet() {

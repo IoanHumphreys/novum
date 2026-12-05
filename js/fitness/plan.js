@@ -27,8 +27,24 @@ export function dueOf(n, d = new Date()) {
   const passed = n.times?.length ? n.times.filter((t) => toMin(t) <= nowMin(d)).length : 1;
   return Math.max(0, passed - doneOf(n, d));
 }
-// The number on the Nudges button
-export const dueCount = (s, d = new Date()) => (s.fitness?.nudges || []).reduce((a, n) => a + dueOf(n, d), 0);
+/* ---------- habits (Goals & Habits) on the Nudges screen ---------- */
+// The habits Home shows today (set days, or ticked anyway)
+export const habitsToday = (s, d = new Date()) => (s.goals || []).filter((g) => g.type === 'habit' && S.habitShows(g, S.dayKey(d)));
+export const habitDone = (g, d = new Date()) => (g.ticks || []).includes(S.dayKey(d));
+// A habit's reminder: its own time, or the one shared habit reminder ('' = none)
+export const habitAt = (s, g) => (/^\d{2}:\d{2}$/.test(g.remindAt || '') ? g.remindAt : s.notifyPrefs?.habits === false ? '' : (s.notifyPrefs?.habitsAt || '18:00'));
+// Weekly habits (3× a week) that already have this week's ticks aren't owed today
+const weekMet = (g, d) => {
+  if ((g.perWeek || 7) >= 7) return false;
+  const mon = S.dayKey(S.addDays(d, -weekday(d)));
+  return (g.ticks || []).filter((k) => k >= mon && k <= S.dayKey(d)).length >= g.perWeek;
+};
+// Owed now: not ticked today, and its reminder time has passed (no reminder: owed from the morning)
+export const habitDue = (s, g, d = new Date()) => !habitDone(g, d) && !weekMet(g, d) && (() => { const at = habitAt(s, g); return !at || toMin(at) <= nowMin(d); })();
+export const habitsLeft = (s, d = new Date()) => habitsToday(s, d).filter((g) => !habitDone(g, d) && !weekMet(g, d)).length;
+// The number on the Nudges button: nudge ticks owed plus habits owed
+export const dueCount = (s, d = new Date()) => (s.fitness?.nudges || []).reduce((a, n) => a + dueOf(n, d), 0)
+  + habitsToday(s, d).filter((g) => habitDue(s, g, d)).length;
 export const nextTime = (n, d = new Date()) => (n.times || []).slice().sort().find((t) => toMin(t) > nowMin(d));
 export const daysText = (n) => (!n.days?.length || n.days.length === 7 ? 'Every day'
   : n.days.length === 5 && [0, 1, 2, 3, 4].every((i) => n.days.includes(i)) ? 'Weekdays'

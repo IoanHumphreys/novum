@@ -1,5 +1,5 @@
 /*r1*/
-import{b as nt,f as at}from"./c-X4U7UEB3.js";import{g as it}from"./c-TWXQXA3T.js";import{a as ut,d as $t,f as dt}from"./c-I7PVZUO2.js";import{a as rt,b as E,c as d,d as f,e as B,f as lt,g as ct,l as A}from"./c-IKO5ZXHC.js";import{a as tt,b as et,e as b,f as st,g as ot}from"./c-QLROWST6.js";import"./c-4YYR7Q7X.js";import"./c-Z6GI7F3W.js";import"./c-ZPBOV3WF.js";import"./c-MFVXXYFL.js";import"./c-PFM4BSWT.js";import"./c-6FYOREYG.js";import{e as Q,f as W,l as V,o as Z,p as P,u as _}from"./c-DFK4MEQ7.js";import"./c-3SZ6PE4X.js";import"./c-IZPW7LVZ.js";import"./c-AB2BU65F.js";import{j as X,k as j,l as q,m as J}from"./c-IC4QME32.js";import"./c-7UT2C2PS.js";import"./c-X6S4S5FH.js";import"./c-FVU5NU6Y.js";import"./c-ZE2HL2EW.js";import"./c-UBOLS4GH.js";import"./c-FV74RV37.js";import"./c-SDZ4RVGP.js";import{m as z}from"./c-SL36EOFN.js";import{d as K}from"./c-EEVTOINR.js";import"./c-T3QVEWKF.js";import"./c-JRTPDJQR.js";import"./c-NHFSODCF.js";import{Ca as D,Da as M,Ea as u,G as I,H as v,Ia as m,L as H,La as k,Ma as Y,N as S,P as L,Pa as F,R as x,S as C,V as w,Va as T,Ya as U,b as g,c as y,f as s,oa as N,xa as O}from"./c-ZR2N34PP.js";import"./c-SANQD2RH.js";function R(){let[o,e]=g(x());return y(()=>C(e),[]),o}function pt(){m(o=>s`<${bt} close=${o} />`,{tall:!0})}function bt({close:o}){let e=R(),i=Date.now(),n=B(e,i),a=X(e,i),r=J(e,i),l=e.fitness.routines.some(t=>t.days?.length),$=t=>{let c=H(new Date(i),v(t));return c===0?"Today":c===1?"Tomorrow":S(v(t),{weekday:"long"})};return s`
+import{a as ut,d as $t,f as dt}from"./c-YEVNYILG.js";import{a as rt,b as E,c as d,d as f,e as B,f as lt,g as ct,l as A}from"./c-IKO5ZXHC.js";import{a as ot,b as nt,e as b,f as at,g as it}from"./c-QLROWST6.js";import"./c-4YYR7Q7X.js";import{e as _,f as W,l as tt,o as et,p as P,u as st}from"./c-DFK4MEQ7.js";import"./c-7Q5NSYQI.js";import{b as Q,f as V}from"./c-WSTGKG52.js";import{g as Z}from"./c-UG2EQZ2Z.js";import"./c-HECBBZZY.js";import"./c-MFVXXYFL.js";import"./c-PFM4BSWT.js";import"./c-6FYOREYG.js";import"./c-VPZ2ICCH.js";import"./c-IZPW7LVZ.js";import"./c-AB2BU65F.js";import"./c-YN36QTMK.js";import"./c-7UT2C2PS.js";import"./c-X6S4S5FH.js";import{n as X,o as j,p as q,q as J}from"./c-2QLDTSGM.js";import"./c-ZE2HL2EW.js";import"./c-UBOLS4GH.js";import"./c-FV74RV37.js";import"./c-SDZ4RVGP.js";import{m as z}from"./c-SL36EOFN.js";import{d as K}from"./c-EEVTOINR.js";import"./c-T3QVEWKF.js";import"./c-JRTPDJQR.js";import"./c-NHFSODCF.js";import{Ca as D,Da as M,Ea as u,G as H,H as v,Ia as m,L as I,La as k,Ma as Y,N as S,P as L,Pa as F,R as x,S as C,V as w,Va as T,Ya as U,b as g,c as y,f as s,oa as N,xa as O}from"./c-ZR2N34PP.js";import"./c-SANQD2RH.js";function R(){let[o,e]=g(x());return y(()=>C(e),[]),o}function pt(){m(o=>s`<${bt} close=${o} />`,{tall:!0})}function bt({close:o}){let e=R(),i=Date.now(),n=B(e,i),a=X(e,i),r=J(e,i),l=e.fitness.routines.some(t=>t.days?.length),$=t=>{let c=I(new Date(i),v(t));return c===0?"Today":c===1?"Tomorrow":S(v(t),{weekday:"long"})};return s`
     <${k} title="This week" right=${s`<button class="link b" onClick=${o}>Done</button>`} />
     <div class="sheet-body">
       <div class="card fx-week">
@@ -12,7 +12,7 @@ import{b as nt,f as at}from"./c-X4U7UEB3.js";import{g as it}from"./c-TWXQXA3T.js
         ${a.map(t=>s`<div class="row fx-up" key=${t.k+t.r.id}>
           <span class=${`row-ic ${t.planned?"tinted":"fx-up-sug"}`} style="--c:#30D158">${u.calendar()}</span>
           <span class="row-main"><span class="row-title">${t.r.name}</span><span class="row-sub">${$(t.k)}${t.planned?"":" · suggested"}</span></span>
-          ${t.k===I(new Date(i))&&s`<button class="btn btn-tinted sm" disabled=${!!e.fitness.active} onClick=${()=>{o(),setTimeout(()=>b(t.r),350)}}>Start</button>`}
+          ${t.k===H(new Date(i))&&s`<button class="btn btn-tinted sm" disabled=${!!e.fitness.active} onClick=${()=>{o(),setTimeout(()=>b(t.r),350)}}>Start</button>`}
         </div>`)}
         <button class="row tap" onClick=${ht}><span class="row-main"><span class="row-title fx-up-plan">${u.pencil()} ${l?"Change Your Plan":"Plan Your Week"}</span></span><span class="row-chev">${u.chevron()}</span></button>
       <//>`}
@@ -30,18 +30,18 @@ import{b as nt,f as at}from"./c-X4U7UEB3.js";import{g as it}from"./c-TWXQXA3T.js
     </div>`}function mt(){m(o=>s`<${gt} close=${o} />`,{tall:!0})}function gt({close:o}){let e=R(),i=Date.now(),n=P(e);return s`<${k} title="History" right=${s`<button class="link b" onClick=${o}>Done</button>`} />
     <div class="sheet-body"><div class="card list">
       ${n.length?n.map(a=>s`<${A} key=${a.id} w=${a} s=${e} now=${i} onClick=${()=>kt(a.id)} />`):s`<div class="row"><span class="row-main"><span class="row-sub">Finished workouts show up here.</span></span></div>`}
-    </div></div>`}function kt(o){m(e=>s`<${yt} id=${o} close=${e} />`,{tall:!0})}function yt({id:o,close:e}){let i=R(),n=i.fitness.workouts.find(t=>t.id===o);if(!n)return null;let a=Z(n,i),r={id:n.rid,name:n.name,ex:n.ex.map(t=>({x:t.x,sets:t.sets.length,reps:""}))},l=()=>z({title:"Delete workout",text:`Delete “${n.name}” from your history? Any bests set in it go too.`,confirm:"Delete Workout",onConfirm:()=>{e(),w(t=>{t.fitness.workouts=t.fitness.workouts.filter(c=>c.id!==o)}),T("Workout deleted")}}),$=()=>{w(t=>{t.fitness.routines.push({id:L(),name:n.name,ex:r.ex})}),D(15),T("Saved as a routine")};return s`
+    </div></div>`}function kt(o){m(e=>s`<${yt} id=${o} close=${e} />`,{tall:!0})}function yt({id:o,close:e}){let i=R(),n=i.fitness.workouts.find(t=>t.id===o);if(!n)return null;let a=et(n,i),r={id:n.rid,name:n.name,ex:n.ex.map(t=>({x:t.x,sets:t.sets.length,reps:""}))},l=()=>z({title:"Delete workout",text:`Delete “${n.name}” from your history? Any bests set in it go too.`,confirm:"Delete Workout",onConfirm:()=>{e(),w(t=>{t.fitness.workouts=t.fitness.workouts.filter(c=>c.id!==o)}),T("Workout deleted")}}),$=()=>{w(t=>{t.fitness.routines.push({id:L(),name:n.name,ex:r.ex})}),D(15),T("Saved as a routine")};return s`
     <${k} title=${n.name} right=${s`<button class="link b" onClick=${e}>Done</button>`} />
     <div class="sheet-body">
       <p class="muted center">${S(new Date(n.start),{weekday:"long",day:"numeric",month:"long",year:"numeric"})} · ${a.mins} min · ${d(a.sets,"set")}${a.volume?` · ${E(a.volume)}`:""}</p>
       ${n.ex.map((t,c)=>{let h=W(t.x,i);return s`<div class="card fx-wex" key=${c}>
-          <div class="fx-wex-h"><${tt} e=${h} /><b>${h.n}</b></div>
-          ${t.sets.map((p,G)=>s`<div class="fx-wset ${p.pb?"pb":""}" key=${G}><span>${G+1}</span><span>${V(p,h.t)}</span>${p.pb&&s`<span class="pill sm fx-pb">Best</span>`}</div>`)}
+          <div class="fx-wex-h"><${ot} e=${h} /><b>${h.n}</b></div>
+          ${t.sets.map((p,G)=>s`<div class="fx-wset ${p.pb?"pb":""}" key=${G}><span>${G+1}</span><span>${tt(p,h.t)}</span>${p.pb&&s`<span class="pill sm fx-pb">Best</span>`}</div>`)}
         </div>`})}
       <button class="btn btn-primary block" disabled=${!!i.fitness.active} onClick=${()=>{e(),setTimeout(()=>b(r),350)}}>${u.refresh()} Do This Workout Again</button>
       ${!n.rid&&s`<button class="btn btn-tinted block" onClick=${$}>Save as a Routine</button>`}
       <button class="btn btn-plain danger block" onClick=${l}>Delete Workout</button>
-    </div>`}var vt=U(()=>import("./c-PKCM3G5C.js"),"openFitnessProgress");function jt({s:o}){let e=M(6e4),i=o.fitness,n=i.active,a=j(o,e),r=a?.r||_(o),l=B(o,e),$=P(o)[0],t=o.goals.filter(p=>O(p,o).pct<1).length,c=i.workouts.filter(p=>p.start>e-30*864e5).length,h=s`<div class="fx-title-btns"><${it} s=${o} /><button class="icon-btn accent" aria-label="Start an empty workout" onClick=${()=>b()}>${u.plus()}</button></div>`;return s`<${Y} title="Fitness" titleRight=${h}>
+    </div>`}var vt=U(()=>import("./c-VC7KBGQU.js"),"openFitnessProgress");function jt({s:o}){let e=M(6e4),i=o.fitness,n=i.active,a=j(o,e),r=a?.r||st(o),l=B(o,e),$=P(o)[0],t=o.goals.filter(p=>O(p,o).pct<1).length,c=i.workouts.filter(p=>p.start>e-30*864e5).length,h=s`<div class="fx-title-btns"><${Z} s=${o} /><button class="icon-btn accent" aria-label="Start an empty workout" onClick=${()=>b()}>${u.plus()}</button></div>`;return s`<${Y} title="Fitness" titleRight=${h}>
     <${St} a=${n} next=${r} when=${a&&!a.today?q(a.k,e):"Up next"} s=${o} />
 
     <div class="fx-tiles-grid">
@@ -51,16 +51,16 @@ import{b as nt,f as at}from"./c-X4U7UEB3.js";import{g as it}from"./c-TWXQXA3T.js
         sub=${i.routines.length?r?`Next: ${r.name}`:"":"Pick a starter plan"} onClick=${i.routines.length?ut:$t} />
       <${f} icon=${u.clock()} color="#FF9F0A" title="History" value=${d(i.workouts.length,"workout")}
         sub=${$?`Last: ${rt($.start,e).toLowerCase()}`:"Nothing logged yet"} onClick=${mt} />
-      <${f} icon=${u.search()} color="#BF5AF2" title="Exercises" value=${String(Q.length+i.custom.length)}
-        sub="How-to and muscles" onClick=${et} />
+      <${f} icon=${u.search()} color="#BF5AF2" title="Exercises" value=${String(_.length+i.custom.length)}
+        sub="How-to and muscles" onClick=${nt} />
       <${f} icon=${u.progress()} color="#FFD60A" title="Progress" value=${d(c,"workout")}
         sub="last 30 days · charts" onClick=${vt} />
-      <${f} icon=${u.goals()} color="#FF375F" title="Goals & habits" value=${t?`${t} active`:"None yet"}
+      <${f} icon=${u.goals()} color="#FF375F" title="Goals & Habits" value=${t?`${t} active`:"None yet"}
         sub=${t?"Tick off habits and track targets":"Set goals for 2027 or any date"} onClick=${xt} />
     </div>
-  <//>`}function St({a:o,next:e,when:i,s:n}){if(o)return s`<button class="card fx-live tap" onClick=${st}>
+  <//>`}function St({a:o,next:e,when:i,s:n}){if(o)return s`<button class="card fx-live tap" onClick=${at}>
     <span class="fx-live-dot"></span>
-    <span class="row-main"><span class="row-title">${o.name}</span><span class="row-sub">In progress · <${ot} start=${o.start} /></span></span>
+    <span class="row-main"><span class="row-title">${o.name}</span><span class="row-sub">In progress · <${it} start=${o.start} /></span></span>
     <span class="btn btn-primary sm">Resume</span>
   </button>`;let a=K()&&!n.bot?.blocked&&!(N(n.profile)!=null&&N(n.profile)<18)&&!!n.bot?.agreedAt;return s`<div class="card fx-hero">
     <span class="fx-hero-k">${e?i:"Ready when you are"}</span>
@@ -70,5 +70,5 @@ import{b as nt,f as at}from"./c-X4U7UEB3.js";import{g as it}from"./c-TWXQXA3T.js
       <button class="btn fx-hero-btn" onClick=${()=>b(e)}>Start Workout</button>
       ${a&&s`<button class="btn fx-hero-btn renu" onClick=${()=>dt()}>${u.sparkle()} Build With Renu</button>`}
     </div>
-  </div>`}function xt(){m(o=>s`<${k} title="Goals & habits" left=${s`<button class="link" onClick=${()=>at()}>New</button>`} right=${s`<button class="link b" onClick=${o}>Done</button>`} />
-    <div class="sheet-body"><${Ct} /></div>`,{tall:!0})}function Ct(){let[o,e]=g(x());return y(()=>C(e),[]),s`<${nt} s=${o} />`}export{jt as Fitness};
+  </div>`}function xt(){m(o=>s`<${k} title="Goals & Habits" left=${s`<button class="link" onClick=${()=>V()}>New</button>`} right=${s`<button class="link b" onClick=${o}>Done</button>`} />
+    <div class="sheet-body"><${Ct} /></div>`,{tall:!0})}function Ct(){let[o,e]=g(x());return y(()=>C(e),[]),s`<${Q} s=${o} />`}export{jt as Fitness};

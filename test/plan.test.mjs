@@ -30,7 +30,21 @@ eq('goal: one per time, at least one', [P.goalOf(shake), P.goalOf({ times: [] })
 eq('doneOf never above the goal', P.doneOf({ ...shake, log: { '2026-12-02': 5 } }, wed(12)), 2);
 eq('next time', [P.nextTime(shake, wed(9)), P.nextTime(shake, wed(11)), P.nextTime(shake, wed(17))], ['10:00', '16:00', undefined]);
 eq('dueCount adds them up', P.dueCount(state({ nudges: [shake, { ...shake, id: 'b', times: ['08:00'] }] }), wed(16, 30)), 3);
-eq('time text', ['16:00', '09:30', '00:00', '12:05'].map(P.fmtTime), ['4pm', '9:30am', '12am', '12:05pm']);
+/* ---------- habits on the Nudges screen ---------- */
+const hb = (o = {}) => ({ id: 'h', type: 'habit', name: 'Read', perWeek: 7, ticks: [], remindAt: '', ...o });
+const hs = (goals, notifyPrefs = { habits: true, habitsAt: '18:00' }) => ({ ...state(), goals, notifyPrefs });
+eq('habit uses the shared reminder time', P.habitAt(hs([]), hb()), '18:00');
+eq('habit with its own time', P.habitAt(hs([]), hb({ remindAt: '07:30' })), '07:30');
+eq('shared reminder off: no time', P.habitAt(hs([], { habits: false }), hb()), '');
+eq('habit not owed before its time', P.dueCount(hs([hb()]), wed(17)), 0);
+eq('habit owed after its time', P.dueCount(hs([hb()]), wed(18, 5)), 1);
+eq('no reminder: owed all day', P.dueCount(hs([hb()], { habits: false }), wed(8)), 1);
+eq('ticked today: not owed', P.dueCount(hs([hb({ ticks: ['2026-12-02'] })]), wed(19)), 0);
+eq('habit not set for Wednesday: not shown or owed', [P.habitsToday(hs([hb({ days: [0, 4] })]), wed(19)).length, P.dueCount(hs([hb({ days: [0, 4] })]), wed(19))], [0, 0]);
+eq('2× a week already done this week: not owed', P.dueCount(hs([hb({ perWeek: 2, ticks: ['2026-11-30', '2026-12-01'] })]), wed(19)), 0);
+eq('habits and nudges add up', P.dueCount({ ...hs([hb()]), fitness: { nudges: [shake], routines: [], workouts: [] } }, wed(18, 5)), 3);
+eq('habits left today', P.habitsLeft(hs([hb(), hb({ id: 'x', ticks: ['2026-12-02'] })]), wed(9)), 1);
+eq('time text',['16:00', '09:30', '00:00', '12:05'].map(P.fmtTime), ['4pm', '9:30am', '12am', '12:05pm']);
 eq('days text', [[], [0, 1, 2, 3, 4], [5, 6], [2, 0], [0, 1, 2, 3, 4, 5, 6]].map((days) => P.daysText({ days })), ['Every day', 'Weekdays', 'Weekends', 'Mon, Wed', 'Every day']);
 
 /* ---------- planned week ---------- */
