@@ -1,13 +1,12 @@
-// Admin page (only for accounts listed in the server’s ADMIN_EMAILS). The first screen is a summary: a status line
-// and four numbers. Everything else (money, Renu, accounts, reports, errors, emails, backups, tools) opens on its own
-// screen, one tap away.
+// The owner hub's working parts (only for accounts listed in the server's ADMIN_EMAILS): money, Renu costs, accounts,
+// reports, errors, emails, backups, the launch check and tools. js/hub.js (renuvia.app/admin, laptops and computers only)
+// lays them out as pages; the old phone Admin screen that used to hold them is gone.
 import { useState, useEffect } from '../vendor/preact-htm.js';
 import { html, haptic, openSheet, SheetBar, Group, Row, toast, Skeleton, Icon } from './ui.js';
 import * as A from './api.js';
 import { confirmSheet } from './shared.js';
 import { CodeInput, JunkHint } from './authkit.js';
 import { lineIcon } from './goal-icons.js';
-import { onComputer } from './web.js';
 
 const ago = (t) => {
   if (!t) return 'never';
@@ -22,82 +21,7 @@ const ago = (t) => {
 const when = (t) => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const EVENT = { delivered: 'Delivered', requests: 'Sent', opened: 'Opened', clicks: 'Clicked', softBounces: 'Soft bounce', hardBounces: 'Bounced', blocked: 'Blocked', spam: 'Marked spam', error: 'Error', deferred: 'Delayed', invalid: 'Invalid address' };
 
-// Admin is for a laptop or computer only, like the owner hub: a phone or iPad gets a note instead
-const ADMIN_PHONE_NOTE = 'Admin opens on a laptop or computer. Go to renuvia.app/admin there.';
-export function openAdmin() { if (!onComputer()) { toast(ADMIN_PHONE_NOTE); return; } openSheet((close) => html`<${Admin} close=${close} />`, { tall: true }); }
-
-// The page is a short summary (status and four numbers) with everything else one tap away, each on its own screen
-function openPage(title, render) {
-  haptic();
-  openSheet((close) => html`<${SheetBar} title=${title} right=${html`<button class="link b" onClick=${close}>Done</button>`} />
-    <div class="sheet-body admin-page">${render(close)}</div>`, { tall: true });
-}
 const money = (p) => (p == null ? '–' : `£${(p / 100).toFixed(p >= 100000 ? 0 : 2)}`);
-const GREY = '#8E8E93';
-
-function Admin({ close }) {
-  const [d, setD] = useState(null);
-  const [m, setM] = useState(null);
-  const [err, setErr] = useState('');
-  const [locked, setLocked] = useState(false);
-  const load = async () => {
-    setErr('');
-    try {
-      const [o, mo] = await Promise.all([A.adminOverview(), A.call('GET', '/admin/money').catch(() => null)]);
-      setD(o); setM(mo); setLocked(false);
-    } catch (e) { if (e.data?.adminCode) setLocked(true); else setErr(e.message); }
-  };
-  useEffect(() => { load(); }, []);
-  const h = d?.health;
-  const ok = h && !h.issues.length;
-  const lastBackup = d?.backups?.[0];
-  return html`
-    <${SheetBar} title="Admin" left=${html`<button class="link" onClick=${load}>Refresh</button>`} right=${html`<button class="link b" onClick=${close}>Done</button>`} />
-    <div class="sheet-body admin">
-      ${locked && html`<${Unlock} onDone=${load} />`}
-      ${err && html`<p class="auth-err center">${err}</p>`}
-      ${!d && !err && !locked && html`<${Skeleton} rows=${4} avatar />`}
-      ${d && html`
-        <button class=${`card admin-status tap ${ok ? 'ok' : 'warn'}`} onClick=${() => openPage('Health', () => html`<${Health} h=${h} />`)}>
-          <span class="admin-dot"></span>
-          <span class="row-main"><span class="row-title">${ok ? 'All good' : 'Needs a look'}</span>
-            <span class="row-sub">${ok ? 'The app is starting for people and notifications are getting through.' : h.issues.join(' · ')}</span></span>
-          <span class="row-chev">${Icon.chevron()}</span>
-        </button>
-
-        <div class="tiles admin-tiles">
-          <div class="tile"><span class="tile-k">Active today</span><b>${h.active.day}</b><span class="tile-u">${h.active.week} this week</span></div>
-          <div class="tile"><span class="tile-k">Accounts</span><b>${d.users.length}</b><span class="tile-u">of ${d.maxUsers} spaces</span></div>
-          <div class="tile"><span class="tile-k">Paying</span><b>${m ? m.paying : '–'}</b><span class="tile-u">${m ? `${money(m.mrr)} a month` : 'not set up'}</span></div>
-          <div class=${`tile ${d.errorsToday ? 'warn' : ''}`}><span class="tile-k">Errors</span><b>${d.errorsToday ?? 0}</b><span class="tile-u">last 24 hours</span></div>
-        </div>
-
-        <${Group} header="Business">
-          <${Row} icon=${Icon.pound()} tint=${GREY} title="Money" detail=${m ? `${money(m.mrr)}/mo` : ''} chevron onClick=${() => openPage('Money', () => html`<${Money} m=${m} />`)} />
-          ${d.renu && html`<${Row} icon=${Icon.sparkle()} tint=${GREY} title="Renu" detail=${d.renu.today ? `${usd(d.renu.today.spent)} today` : ''} chevron onClick=${() => openPage('Renu', () => html`<${RenuUsage} r=${d.renu} />`)} />`}
-        <//>
-
-        <${Group} header="People">
-          <${Row} icon=${Icon.users()} tint=${GREY} title="Accounts" detail=${d.users.length} chevron onClick=${() => openPage('Accounts', () => html`<${People} users=${d.users} />`)} />
-          <${Row} icon=${Icon.alert()} tint=${GREY} title="Reports" detail=${d.reports?.length || 'None'} chevron onClick=${() => openPage('Reports', () => html`<${Reports} list=${d.reports || []} />`)} />
-        <//>
-
-        <${Group} header="App">
-          <${Row} icon=${Icon.pulse()} tint=${GREY} title="Errors" detail=${d.errorsToday ? `${d.errorsToday} today` : 'None today'} chevron onClick=${() => openPage('Errors', () => html`<${Errors} versions=${d.versions || []} errors=${d.errors || []} />`)} />
-          <${Row} icon=${Icon.mail()} tint=${GREY} title="Emails" sub=${`Codes ${d.emailCodes ? 'on' : 'off'} · bot check ${d.turnstile ? 'on' : 'off'}`} chevron onClick=${() => openPage('Emails', () => html`<${Emails} mail=${d.mail} />`)} />
-          <${Row} icon=${Icon.mail()} tint=${GREY} title="Email previews" sub="Every email Renuvia sends, sent to you" chevron onClick=${() => openPage('Email previews', () => html`<${EmailPreviews} />`)} />
-          <${Row} icon=${Icon.shield()} tint=${GREY} title="Admin activity" sub="Every admin action: who, what, when" chevron onClick=${() => openPage('Admin activity', () => html`<${AdminLog} />`)} />
-          <${Row} icon=${Icon.cloud()} tint=${GREY} title="Backups" detail=${lastBackup ? ago(lastBackup.at) : 'None yet'} chevron onClick=${() => openPage('Backups', () => html`<${Backups} list=${d.backups || []} />`)} />
-        <//>
-
-        <${Group} header="Tools">
-          <${Row} icon=${Icon.checks()} tint=${GREY} title="Launch check" sub="Everything paid plans need, checked live" chevron onClick=${() => openPage('Launch check', () => html`<${LaunchCheck} />`)} />
-          <${Row} icon=${Icon.mail()} tint=${GREY} title="Announce paid plans" sub="One email to everyone, once" chevron onClick=${() => openPage('Announce paid plans', (close) => html`<${Announce} close=${close} />`)} />
-          <${Row} icon=${Icon.undo()} tint=${GREY} title="Refund calculator" chevron onClick=${() => openPage('Refund calculator', () => html`<${RefundCalc} />`)} />
-          ${d.tester && html`<${Row} icon=${Icon.refresh()} tint=${GREY} title="Start my billing test again" sub="Cancels your test plan and starts a fresh trial" chevron onClick=${resetTest} />`}
-        <//>`}
-    </div>`;
-}
 
 // Billing testers only: cancel the sandbox plan, clear top-ups and offers, and start a new 7-day trial
 function resetTest() {

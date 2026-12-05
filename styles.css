@@ -3785,3 +3785,8 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .rt-meta { margin: 4px 0 0; font-size: 13px; color: var(--text-3); text-align: center; }
 .rt-n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; font-size: 13px; font-weight: 700; margin-right: 12px; }
 .fx-routine-txt b { color: var(--text); }
+/* v208: Up next text wraps beside the diagram on small phones instead of running off the card */
+.rt-next-main { width: 100%; gap: 12px; }
+.rt-next-txt { flex: 1; white-space: normal; overflow-wrap: anywhere; }
+.rt-next-txt b { font-size: 21px; line-height: 1.15; }
+.rt-next-txt span, .rt-next-txt small { line-height: 1.35; }
