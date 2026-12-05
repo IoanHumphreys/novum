@@ -88,17 +88,7 @@ export function contextFor(s, now = Date.now(), fit = null) {
     lines.push('Saved routines (exercise id: name, sets × reps):');
     for (const r of s.fitness.routines.slice(0, 10)) lines.push(`- "${r.name}"${planned(r)}: ${r.ex.slice(0, 14).map((e) => `${e.x}: ${fit.exById(e.x, s)?.n || e.x} ${e.sets || 3}×${e.reps || '8-12'}`).join('; ')}`);
   } else if (s.fitness?.routines?.length) lines.push(`Saved routines: ${s.fitness.routines.slice(0, 10).map((r) => `${r.name}${planned(r)}`).join(', ')}`);
-  // Nudges: today's, with how many are ticked ("Protein shake 1/2 (10am, 4pm)"), and the names of the rest
-  const nudges = s.fitness?.nudges || [];
-  if (nudges.length) {
-    const wd = (new Date(now).getDay() + 6) % 7;
-    const today = nudges.filter((n) => !n.days?.length || n.days.includes(wd)).slice(0, 10);
-    const k = S.dayKey(new Date(now));
-    const hm = (t) => { const [h, mi] = t.split(':').map(Number); return `${h % 12 || 12}${mi ? `:${String(mi).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`; };
-    if (today.length) lines.push(`Nudges today (their reminders, ticked/total): ${today.map((n) => { const goal = Math.max(1, n.times?.length || 0); const done = Math.min(goal, n.log?.[k] || 0); return `${n.name} ${done >= goal ? 'done' : `${done}/${goal}`}${n.times?.length ? ` (${n.times.map(hm).join(', ')})` : ''}`; }).join('; ')}`);
-    const other = nudges.filter((n) => !today.includes(n)).map((n) => n.name).slice(0, 10);
-    if (other.length) lines.push(`Other nudges (not today): ${other.join(', ')}`);
-  }
+
   const goals = (s.goals || []).filter((g) => !S.isGoalDone(g, s)).slice(0, 5);
   if (goals.length) lines.push(`Goals: ${goals.map((g) => g.name).join('; ')}`);
   if (s.reasons?.length) lines.push(`Their reasons for quitting: ${s.reasons.slice(0, 5).map((r) => (typeof r === 'string' ? r : r.text)).filter(Boolean).join('; ')}`);
@@ -301,11 +291,7 @@ const ACT_LOOK = {
   check_in: { icon: () => Icon.checkin(), c: '#A26BFF', label: 'Check in now' },
   start_routine: { icon: () => Icon.dumbbell(), c: '#30D158', label: 'Start workout' },
   plan_ahead: { icon: () => Icon.calendar(), c: '#5E5CE6', label: 'Plan for it' },
-  add_nudge: { icon: () => Icon.bell(), c: '#5AC8FA', label: 'Add nudge' },
-  tick_nudge: { icon: () => Icon.check(), c: '#30D158', label: 'Tick it off', done: 'Ticked' },
 };
-// Nudges live in Fitness; their code loads when one of these buttons is tapped
-const nudgesMod = () => import('../fitness/nudges.js');
 function runAct(s, m, a, i) {
   haptic(10);
   if (a.type === 'craving_mode') openCravingMode();
@@ -313,19 +299,7 @@ function runAct(s, m, a, i) {
   else if (a.type === 'check_in') location.hash = '#checkin';
   else if (a.type === 'start_routine') { const r = findRoutine(s, a.name); if (r) startWorkout(r); else toast('That routine isn’t saved any more'); }
   else if (a.type === 'plan_ahead') openEvent({ title: a.name, emoji: '📅', date: a.date && a.date >= S.dayKey() ? a.date : S.dayKey(S.addDays(new Date(), 1)), trigger: '', plan: a.note || '' });
-  else if (a.type === 'add_nudge') {
-    // The form opens filled in: they check it and save (nothing is added without that)
-    const days = a.note === 'weekdays' ? [0, 1, 2, 3, 4] : a.note === 'weekends' ? [5, 6] : [];
-    nudgesMod().then((N) => N.openEditor(null, { name: a.name, icon: N.iconGuess(a.name), times: a.times || [], days }));
-  } else if (a.type === 'tick_nudge') {
-    nudgesMod().then((N) => {
-      const n = N.findNudge(S.getState(), a.name);
-      if (!n) { toast('That nudge isn’t saved any more'); return; }
-      const { done, goal } = N.tick(n.id);
-      markDone(m.id, i);
-      toast(goal > 1 ? `${n.name}: ${done} of ${goal} today` : `${n.name} ticked off`);
-    });
-  } else if (a.type === 'log_craving') {
+  else if (a.type === 'log_craving') {
     const total = s.cravings.filter((c) => c.beaten).length + 1;
     S.update((d) => d.cravings.push({ id: S.uid(), t: Date.now(), quitIds: d.quits.map((q) => q.id), triggers: [], beaten: true, secs: 0 }));
     markDone(m.id, i);
@@ -334,8 +308,7 @@ function runAct(s, m, a, i) {
 }
 function Actions({ s, m }) {
   const acts = (m.acts || []).map((a, i) => ({ a, i }));
-  const hasNudge = (name) => (s.fitness.nudges || []).some((n) => n.name.trim().toLowerCase() === String(name || '').trim().toLowerCase());
-  const buttons = acts.filter(({ a }) => a.type !== 'save_routine' && ACT_LOOK[a.type] && (a.type !== 'start_routine' || findRoutine(s, a.name)) && (a.type !== 'tick_nudge' || a.done || hasNudge(a.name)));
+  const buttons = acts.filter(({ a }) => a.type !== 'save_routine' && ACT_LOOK[a.type] && (a.type !== 'start_routine' || findRoutine(s, a.name))); 
   const workouts = acts.filter(({ a }) => (a.type === 'save_routine' || a.type === 'add_to_routine') && a.exercises?.length);
   if (!buttons.length && !workouts.length) return null;
   return html`
@@ -780,7 +753,7 @@ export function Bot({ s }) {
   const b = s.bot;
   const bill = useBilling(); // paid plans: the Renu meter (null before they start)
   const [st, setSt] = useState(() => ({ thinking: busy, error: '', left: leftToday() }));
-  // "Set it up with Renu" (Nudges) opens the chat with the start of a message ready to finish
+  // Some buttons open the chat with the start of a message ready to finish (renuDraft)
   const [text, setText] = useState(() => { try { const d = sessionStorage.getItem('renuDraft') || ''; sessionStorage.removeItem('renuDraft'); return d; } catch { return ''; } });
   const { kb, vb } = useKeyboard();
   const [typing, setTyping] = useState(false);

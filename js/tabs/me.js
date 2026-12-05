@@ -651,11 +651,18 @@ export function NotifySettings({ s, header = 'Notifications' }) {
         ${n.checkin && html`<input type="time" class="time-in" value=${n.checkinAt} onChange=${(e) => e.target.value && setN({ checkinAt: e.target.value })} />`}
         <${Toggle} on=${n.checkin} label="Check-in reminder" onChange=${(v) => setN({ checkin: v })} />
       </div>
-      <button class="row tap" onClick=${() => import('../fitness/nudges.js').then((m) => m.openNudges())}>
+      <div class="row">
         <span class="row-ic tinted" style=${`--c:${TINT.tools}`}>${Icon.goals()}</span>
-        <span class="row-main"><span class="row-title">Habit reminders</span><span class="row-sub">Set in Nudges, with your other reminders</span></span>
-        <span class="row-chev">${Icon.chevron()}</span>
-      </button>
+        <span class="row-main"><span class="row-title">Habit reminder</span><span class="row-sub">Habits not ticked yet today. A habit can have its own time in its settings</span></span>
+        ${n.habits && html`<input type="time" class="time-in" value=${n.habitsAt} onChange=${(e) => e.target.value && setN({ habitsAt: e.target.value })} />`}
+        <${Toggle} on=${n.habits} label="Habit reminder" onChange=${(v) => setN({ habits: v })} />
+      </div>
+      <div class="row">
+        <span class="row-ic tinted" style=${`--c:${TINT.tools}`}>${Icon.dumbbell()}</span>
+        <span class="row-main"><span class="row-title">Workout days</span><span class="row-sub">On days you’ve planned a workout and haven’t trained yet</span></span>
+        ${s.fitness.planAt && html`<input type="time" class="time-in" value=${s.fitness.planAt} onChange=${(e) => e.target.value && S.update((d) => { d.fitness.planAt = e.target.value; })} />`}
+        <${Toggle} on=${!!s.fitness.planAt} label="Workout days reminder" onChange=${(v) => S.update((d) => { d.fitness.planAt = v ? '08:00' : ''; })} />
+      </div>
       <div class="row">
         <span class="row-ic tinted" style=${`--c:${TINT.tools}`}>${Icon.progress()}</span>
         <span class="row-main"><span class="row-title">Weekly recap</span><span class="row-sub">Sundays: check-ins, cravings and money saved</span></span>

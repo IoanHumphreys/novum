@@ -27,10 +27,8 @@ import { TipCard, FutureYou, reclaimed, hm, openTimeSheet } from '../future.js';
 import { LetterCard, isUnlocked } from '../letters.js';
 import { EventsCard, openPlans } from '../plans.js';
 import { openShareSheet, cardFor } from '../celebrate.js';
-import { nextUp, whenText, isToday as nudgeToday, goalOf, doneOf } from '../fitness/plan.js';
+import { nextUp, whenText } from '../fitness/plan.js';
 import { TrialCard } from '../billing.js';
-const openNudges = lazyOpen(() => import('../fitness/nudges.js'), 'openNudges');
-const tickNudge = lazyOpen(() => import('../fitness/nudges.js'), 'tick');
 
 /* ============ SHARE A STREAK ============ */
 function shareQuits(qs) {
@@ -180,7 +178,7 @@ export function Home({ s, go }) {
     <${TrialCard} />
     <${DataFullNote} from=${0.999} />
 
-    ${!hasQuits && html`<section class="group first"><h2 class="group-h">Training</h2><${WorkoutCard} s=${s} go=${go} /><${NudgesToday} s=${s} /></section>`}
+    ${!hasQuits && html`<section class="group first"><h2 class="group-h">Training</h2><${WorkoutCard} s=${s} go=${go} /></section>`}
 
     <section class="group ${hasQuits ? 'first' : ''}">
       ${started.length ? html`<div class="group-h-row"><h2 class="group-h">Your streaks</h2>
@@ -210,7 +208,7 @@ export function Home({ s, go }) {
           <span class="cc-main"><b>How are you today?</b><span>Mood, cravings and sleep in 20 seconds</span></span>`}
         <span class="row-chev">${Icon.chevron()}</span>
       </button>
-      ${hasQuits && html`<div class="mt8"><${WorkoutCard} s=${s} go=${go} /><${NudgesToday} s=${s} /></div>`}
+      ${hasQuits && html`<div class="mt8"><${WorkoutCard} s=${s} go=${go} /></div>`}
       ${habits.map((g) => html`<div class="mt8" key=${g.id}><${HabitTickRow} g=${g} /></div>`)}
     </section>
 
@@ -478,27 +476,6 @@ export function Wishlist({ close }) {
 // Finish setting up (v157): Day Zero now only asks what's needed to start counting; the rest is offered here until
 // it's done or the card is closed. Each item opens the screen that sets it.
 
-// Today's nudges under the workout card, ticked from here. Shown only when there are some today; See All opens Nudges.
-function NudgesToday({ s }) {
-  const today = (s.fitness.nudges || []).filter((n) => nudgeToday(n));
-  if (!today.length) return null;
-  const left = today.reduce((a, n) => a + goalOf(n) - doneOf(n), 0);
-  return html`<div class="card list mt8 home-nudges">
-    <div class="home-nudges-h"><span>${left ? `Nudges · ${left} left today` : 'Nudges · all done today'}</span><button class="link sm" onClick=${() => { haptic(); openNudges(); }}>See All</button></div>
-    ${today.slice(0, 3).map((n) => {
-      const goal = goalOf(n), done = doneOf(n), full = done >= goal;
-      return html`<div class=${`row nudge-row ${full ? 'full' : ''}`} key=${n.id}>
-        <button class="nudge-main" onClick=${() => { haptic(); openNudges(); }}>
-          <span class="row-ic tinted" style="--c:#5AC8FA">${lineIcon(n.icon)}</span>
-          <span class="row-main"><span class="row-title">${n.name}</span><span class="row-sub">${full ? 'Done for today' : goal > 1 ? `${done} of ${goal}` : 'To do'}</span></span>
-        </button>
-        <button class=${`nudge-tick ${full ? 'on' : ''}`} aria-label=${full ? `${n.name} done. Tap to undo one` : `Tick off ${n.name}`} onClick=${() => tickNudge(n.id, full ? -1 : 1)}>
-          ${full || goal === 1 ? Icon.check() : html`<span class="nudge-frac">${done}/${goal}</span>`}
-        </button>
-      </div>`;
-    })}
-  </div>`;
-}
 const openBodyEditor = lazyOpen(() => import('./me.js'), 'openBodyEditor');
 const openProgrammes = lazyOpen(() => import('../fitness/routines.js'), 'openProgrammes');
 function FinishSetup({ s }) {
@@ -507,7 +484,6 @@ function FinishSetup({ s }) {
     !s.reasons.length && { k: 'why', t: 'Add your reasons', d: 'Renuvia shows them when cravings hit', ic: 'heart', go: openReasons },
     !s.profile.heightCm && { k: 'body', t: 'Add your height and weight', d: 'For BMI and tracking changes', ic: 'ui:scale', go: openBodyEditor },
     !s.fitness.routines.length && !s.fitness.workouts.length && { k: 'train', t: 'Pick a starter training plan', d: 'It’ll be waiting in Fitness', ic: 'dumbbell', go: openProgrammes },
-    !(s.fitness.nudges || []).length && { k: 'nudge', t: 'Add a nudge', d: 'Like a protein shake twice a day', ic: 'ui:bell', go: openNudges },
   ].filter(Boolean);
   if (!items.length) return null;
   const close = () => { haptic(); S.update((d) => { d.setupCardDone = true; }); };

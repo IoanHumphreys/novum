@@ -11,7 +11,6 @@ import { openRoutines, openProgrammes, openRoutineEditor } from '../fitness/rout
 import { renuOpen } from '../renu-core.js';
 import { openWeek, openHistory } from '../fitness/history.js';
 import { Tile, weekData, ago, plural } from '../fitness/parts.js';
-import { NudgeButton } from '../fitness/nudges.js';
 import { nextUp, whenText } from '../fitness/plan.js';
 const openFitnessProgress = lazyOpen(() => import('../fitness/progress.js'), 'openFitnessProgress');
 import { GoalsBody, openGoalEditor } from './goals.js';
@@ -27,7 +26,7 @@ export function Fitness({ s }) {
   const last = history(s)[0];
   const goals = s.goals.filter((g) => S.goalProgress(g, s).pct < 1).length;
   const month = f.workouts.filter((w) => w.start > now - 30 * 864e5).length;
-  const startBtn = html`<div class="fx-title-btns"><${NudgeButton} s=${s} /><button class="icon-btn accent" aria-label="Start an empty workout" onClick=${() => startWorkout()}>${Icon.plus()}</button></div>`;
+  const startBtn = html`<div class="fx-title-btns"><button class="icon-btn accent" aria-label="Start an empty workout" onClick=${() => startWorkout()}>${Icon.plus()}</button></div>`;
 
   return html`<${Page} title="Fitness" titleRight=${startBtn}>
     <${StartCard} a=${a} next=${next} when=${nu && !nu.today ? whenText(nu.k, now) : 'Up next'} s=${s} />

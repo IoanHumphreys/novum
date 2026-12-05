@@ -195,38 +195,6 @@ const run = async () => {
   await step('Routines: each has its body diagram', async () => ev("document.querySelectorAll('.fx-routine .muscle-map').length === 2 && !!document.querySelector('.rt-next .muscle-map')"));
   await step('Routine page', () => click('.fx-routine-main'), '.rt-body .muscle-map'); await closeSheets();
   await step('Goals & Habits', () => click('button, .card', 'Goals & Habits'), '.ny-mini'); await closeSheets();
-  // Habits show in Nudges with their own ticks and reminders
-  await step('Nudges: habits and their reminder', async () => {
-    await click('button, .card', 'Goals & Habits'); await sleep(700);
-    await click('.sheet-bar button', 'New'); await sleep(700);
-    await ev("(() => { const i = document.querySelector('.eh-name'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Read 10 pages'); i.dispatchEvent(new Event('input', { bubbles: true })); })()"); await sleep(300);
-    await click('.sheet-bar button', 'Add'); await sleep(900);
-    await closeSheets();
-    await click('.nudge-btn'); await sleep(700);
-    if (!(await ev("/Read 10 pages/.test(document.querySelector('.sheet')?.textContent || '')"))) return false;
-    await click('.sheet .nudge-tick[aria-label="Tick off Read 10 pages"]'); await sleep(300);
-    if (!(await ev("!!document.querySelector('.sheet .nudge-tick.on[aria-pressed=\"true\"]')"))) return false;
-    return true;
-  });
-  await step('Nudges: the shared habit reminder', async () => {
-    const has = await ev("[...document.querySelectorAll('.sheet .group-header, .sheet h3, .sheet .gh')].some((e) => /Habits/i.test(e.textContent)) || /Habit reminder/.test(document.querySelector('.sheet')?.textContent || '')");
-    if (!has) return false;
-    await click('.sheet button.row', 'Habit reminder'); await sleep(600);
-    return ev("/One notification listing the habits/.test(document.body.textContent)");
-  });
-  await closeSheets();
-  // A nudge can count towards a habit: finishing the nudge ticks the habit
-  await step('Nudges: a nudge counts towards a habit', async () => {
-    await click('.nudge-btn'); await sleep(700);
-    await click('.sheet .nudge-tick.on[aria-label^="Read 10 pages"]'); await sleep(300); // undo the habit tick from before
-    await click('.sheet button.row', 'Creatine'); await sleep(800);
-    await click('.sheet button.nudge-link', 'Read 10 pages'); await sleep(300);
-    await click('.sheet-bar button', 'Save'); await sleep(900);
-    if (!(await ev("/counts towards Read 10 pages/.test(document.querySelector('.sheet')?.textContent || '')"))) return false;
-    await click('.sheet .nudge-tick[aria-label="Tick off Creatine"]'); await sleep(400);
-    return ev("!!document.querySelector('.sheet .nudge-tick.on[aria-label^=\"Read 10 pages\"]')");
-  });
-  await closeSheets();
   // A habit with a daily amount: 2,000 ml of water; +250s and your own amount; reaching it ticks the day
   await step('Habit: daily amount (water)', async () => {
     await click('button, .card', 'Goals & Habits'); await sleep(700);
@@ -246,19 +214,6 @@ const run = async () => {
   }, '.amt-panel');
   await closeSheets();
   await step('Home: a reached amount shows as done', () => ev("/Done · 2,000 of 2,000 ml/.test(document.body.textContent)"));
-  // A nudge with the same kind of name counts towards the habit by itself: 4 water nudges add 500 ml each
-  await step('Nudges: a matching nudge adds to the habit', async () => {
-    await ev(`location.hash = '#fitness'`); await sleep(700);
-    await click('.nudge-btn'); await sleep(700);
-    await click('.sheet .link', 'Add'); await sleep(700);
-    await click('.sheet button.row', 'Drink water'); await sleep(800);
-    if (!(await ev("!!document.querySelector('.nudge-link.on[aria-pressed=\"true\"]') && /Drink water/.test(document.querySelector('.nudge-link.on')?.textContent || '')"))) return false;
-    await click('.sheet-bar button', 'Save'); await sleep(900);
-    await click('.sheet .nudge-tick[aria-label="Tick off Drink water"]'); await sleep(500);
-    return ev("/2,500 of 2,000 ml/.test(document.querySelector('.sheet')?.textContent || '')");
-  });
-  await closeSheets();
-  await step('Home: today’s nudges card', async () => { await ev(`location.hash = '#home'`); await sleep(900); await ev("document.querySelector('.home-nudges')?.scrollIntoView({ block: 'center' })"); await sleep(400); return true; }, '.home-nudges');
   await ev(`location.hash = '#fitness'`); await sleep(600);
   // A habit set to certain days: the day buttons, and "how often" follows the days picked
   await step('Habit: set days', async () => {

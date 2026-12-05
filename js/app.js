@@ -21,7 +21,6 @@ const openPlans = lazyOpen(() => import('./plans.js'), 'openPlans');
 const openLetters = lazyOpen(() => import('./letters.js'), 'openLetters');
 // The Sunday recap notification opens "Your week" (#recap); its code loads only then
 const openRecap = lazyOpen(() => import('./recap.js'), 'openRecap');
-const openNudges = lazyOpen(() => import('./fitness/nudges.js'), 'openNudges');
 const openBreachWarning = lazyOpen(() => import('./tabs/me.js'), 'openBreachWarning');
 import { watchPendingTicks } from './fitness/pending.js';
 // Paid plans: the locked screen loads only when it's needed
@@ -137,7 +136,7 @@ function App({ s }) {
   // #goals is the old Goals tab (habit reminders still link to it): goals now live in Fitness
   // #progress is the old Progress tab: it now opens from Profile
   const startProgress = location.hash === '#progress';
-  // #nudges (a nudge notification) opens Fitness with Nudges on top
+  // #nudges (old nudge notifications) opens Fitness
   const startNudges = location.hash === '#nudges';
   const initial = location.hash === '#reset' ? 'profile' : location.hash === '#goals' || startNudges ? 'fitness' : location.hash === '#progress' ? 'profile' : location.hash.slice(1);
   const [tab, setTab] = useState(TABS.some((t) => t.id === initial) ? initial : 'home');
@@ -148,7 +147,7 @@ function App({ s }) {
     if (initial === 'letters') { history.replaceState(null, '', '#home'); setTimeout(openLetters, 400); }
     if (startProgress) { history.replaceState(null, '', '#profile'); setTimeout(openProgress, 400); }
     if (initial === 'recap') { history.replaceState(null, '', '#home'); setTimeout(openRecap, 400); }
-    if (startNudges) { history.replaceState(null, '', '#fitness'); setTimeout(openNudges, 400); }
+    if (startNudges) history.replaceState(null, '', '#fitness');
     // #pricing (the trial-ending email) opens the plan picker; #billing=cancelled (back from Stripe without paying) just tidies up
     if (initial === 'pricing') { history.replaceState(null, '', '#home'); setTimeout(openPricing, 400); }
     // #subscription (the yearly renewal email) opens Subscription over Profile
@@ -193,7 +192,7 @@ function App({ s }) {
       if (h === 'recap') { setTab('home'); history.replaceState(null, '', '#home'); openRecap(); return; }
       if (h === 'progress') { setTab('profile'); history.replaceState(null, '', '#profile'); openProgress(); return; }
       if (h === 'goals') { setTab('fitness'); history.replaceState(null, '', '#fitness'); return; }
-      if (h === 'nudges') { setTab('fitness'); history.replaceState(null, '', '#fitness'); openNudges(); return; }
+      if (h === 'nudges') { setTab('fitness'); history.replaceState(null, '', '#fitness'); return; }
       if (h === 'pricing') { setTab('home'); history.replaceState(null, '', '#home'); openPricing(); return; }
       if (h === 'subscription') { setTab('profile'); history.replaceState(null, '', '#profile'); openSubscription(); return; }
       if (h === 'billing=cancelled') { history.replaceState(null, '', '#home'); return; }
