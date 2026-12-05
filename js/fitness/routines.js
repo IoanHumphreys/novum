@@ -8,8 +8,12 @@ import * as A from '../api.js';
 import { contextFor, renuOpen } from '../tabs/bot.js';
 import * as FitData from './data.js';
 import { pickExercises, ExIcon, openExercise } from './library.js';
-import { iconFor } from '../goal-icons.js';
-import { RoutineCard } from './parts.js';
+import { iconFor, lineIcon } from '../goal-icons.js';
+import { RoutineCard, routineInfo, daysOf, plural, PLAY } from './parts.js';
+import { MuscleMap } from './body.js';
+import { nextUp, whenText } from './plan.js';
+import { balance } from './stats.js';
+import { GROUPS } from './data.js';
 import { startWorkout } from './logger.js';
 
 function useApp() { const [s, setS] = useState(S.getState()); useEffect(() => S.subscribe(setS), []); return s; }
@@ -20,14 +24,68 @@ function Routines({ close }) {
   const s = useApp();
   const now = Date.now();
   const rs = s.fitness.routines;
+  const busy = !!s.fitness.active;
+  const start = (r) => { close(); setTimeout(() => startWorkout(r), 350); };
+  const next = rs.length ? nextUp(s, now) : null;
+  const ni = next && routineInfo(next.r, s);
+  // What all your routines cover together, by muscle group (a week of them, once each)
+  const all = {};
+  for (const r of rs) for (const [m, v] of Object.entries(routineInfo(r, s).per)) all[m] = (all[m] || 0) + v * Math.max(1, r.days?.length || 1);
+  const bal = balance(all, GROUPS);
+  const maxG = Math.max(1, ...bal.groups.map((g) => g.sets));
+  const missing = bal.groups.filter((g) => !g.sets).map((g) => g.label);
+  const TIP = { Core: 'planks or hanging raises', Chest: 'push-ups or a bench press', Back: 'rows or pull-ups', Shoulders: 'an overhead press', Arms: 'curls or dips', Legs: 'squats or lunges', Glutes: 'hip thrusts or deadlifts' };
+  const canAsk = renuOpen() && !s.bot?.blocked && !(S.ageOf(s.profile) != null && S.ageOf(s.profile) < 18) && !!s.bot?.agreedAt;
   return html`
     <${SheetBar} title="Routines" left=${html`<button class="link" onClick=${() => openRoutineEditor()}>New</button>`} right=${html`<button class="link b" onClick=${close}>Done</button>`} />
-    <div class="sheet-body">
-      ${rs.length ? html`<div class="fx-routines">${rs.map((r) => html`<${RoutineCard} key=${r.id} r=${r} s=${s} now=${now} busy=${!!s.fitness.active}
-          onOpen=${() => openRoutineEditor(r.id)} onStart=${() => { close(); setTimeout(() => startWorkout(r), 350); }} />`)}</div>`
+    <div class="sheet-body rt-page">
+      ${next && html`<section class="card ai-card rt-next">
+        <span class="ai-k">${lineIcon('sparkles')} Up next · ${next.today ? 'Today' : whenText(next.k, now)}</span>
+        <button class="rt-next-main" onClick=${() => openRoutine(next.r.id, start)}>
+          <span class="rt-next-map" aria-hidden="true"><${MuscleMap} heat=${ni.heat} height=${116} /></span>
+          <span class="rt-next-txt"><b>${next.r.name}</b><span>${ni.main.join(', ')}</span><small>${plural(next.r.ex.length, 'exercise')} · about ${ni.mins} min</small></span>
+        </button>
+        <button class="btn btn-primary block" disabled=${busy} onClick=${() => start(next.r)}>${PLAY()} Start ${next.r.name}</button>
+      </section>`}
+      ${rs.length > 0 && html`<section class="card rt-cover">
+        <div class="rt-cover-h"><b>${rs.some((r) => r.days?.length) ? 'Your week covers' : 'Your routines cover'}</b><span>${plural(rs.length, 'routine')}</span></div>
+        <div class="rt-bars">${bal.groups.map((g) => html`<div class="rt-bar" key=${g.id}><span>${g.label}</span><i><em style=${`width:${Math.max(g.sets ? 6 : 0, Math.round((g.sets / maxG) * 100))}%`}></em></i></div>`)}</div>
+        ${missing.length > 0 ? html`<p class="rt-cover-note">Nothing for your ${missing[0].toLowerCase()} yet${missing.length > 1 ? ` (or ${missing.slice(1).join(', ').toLowerCase()})` : ''}. ${TIP[missing[0]] ? `Add ${TIP[missing[0]]} to a routine.` : ''}</p>`
+        : bal.low.length > 0 && html`<p class="rt-cover-note soft">Could use more: ${bal.low.join(', ').toLowerCase()}.</p>`}
+      </section>`}
+      ${rs.length ? html`<h2 class="rt-h">All routines</h2><div class="fx-routines">${rs.map((r) => html`<${RoutineCard} key=${r.id} r=${r} s=${s} now=${now} busy=${busy}
+          onOpen=${() => openRoutine(r.id, start)} onStart=${() => start(r)} />`)}</div>`
       : html`<${Empty} icon=${Icon.dumbbell()} color="#30D158" title="No routines yet" text="Save your workouts here and start them in one tap. Add a starter plan or build your own." />`}
-      <button class="btn btn-tinted block" onClick=${openProgrammes}>Browse Starter Plans</button>
-      <button class="btn btn-plain block" onClick=${() => openRoutineEditor()}>${Icon.plus()} Build a Routine</button>
+      <div class="rt-tiles">
+        <button class="card rt-tile tap" onClick=${openProgrammes}>${Icon.doc()}<b>Starter Plans</b><span>Ready-made weeks</span></button>
+        <button class="card rt-tile tap" onClick=${() => openRoutineEditor()}>${Icon.plus()}<b>Build a Routine</b><span>Pick your exercises</span></button>
+      </div>
+      ${canAsk && html`<button class="card ai-card rt-ask tap" onClick=${() => openRoutineEditor()}><span class="ai-k">${lineIcon('sparkles')} Ask Renu to build one</span></button>`}
+    </div>`;
+}
+
+// One routine's own page: the muscles it works on the body diagram, its exercises, and Start / Edit
+export function openRoutine(id, onStart) { openSheet((close) => html`<${RoutinePage} id=${id} close=${close} onStart=${onStart} />`, { tall: true }); }
+function RoutinePage({ id, close, onStart }) {
+  const s = useApp();
+  const r = s.fitness.routines.find((x) => x.id === id);
+  if (!r) return html`<${SheetBar} title="Routine" right=${html`<button class="link b" onClick=${close}>Done</button>`} /><div class="sheet-body"><p class="muted center">This routine was deleted.</p></div>`;
+  const info = routineInfo(r, s);
+  return html`
+    <${SheetBar} title=${r.name} left=${html`<button class="link" onClick=${close}>Close</button>`} right=${html`<button class="link b" onClick=${() => openRoutineEditor(r.id)}>Edit</button>`} />
+    <div class="sheet-body rt-page">
+      <section class="card ai-card rt-body">
+        <${MuscleMap} heat=${info.heat} height=${230} />
+        ${info.main.length > 0 && html`<p class="rt-key"><i class="on"></i>Main: ${info.main.join(', ')}</p>`}
+        ${info.also.length > 0 && html`<p class="rt-key"><i></i>Also: ${info.also.join(', ')}</p>`}
+        <p class="rt-meta">${plural(r.ex.length, 'exercise')} · ${plural(info.sets, 'set')} · about ${info.mins} min${daysOf(r) ? ` · ${daysOf(r)}` : ''}</p>
+      </section>
+      <div class="card list rt-ex">${r.ex.map((e, i) => html`<div class="row" key=${i}>
+        <span class="rt-n">${i + 1}</span>
+        <span class="row-main"><span class="row-title">${exById(e.x, s)?.n || 'Exercise'}</span></span>
+        <span class="row-detail">${e.sets || 3} × ${e.reps || '8–12'}</span>
+      </div>`)}</div>
+      <button class="btn btn-primary block big" disabled=${!!s.fitness.active} onClick=${() => { close(); onStart(r); }}>${PLAY()} Start ${r.name}</button>
     </div>`;
 }
 

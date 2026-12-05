@@ -29,9 +29,9 @@ export function CheerBar({ who, small, onSent, class: cls = '' }) {
     t.current = setTimeout(() => setSent(null), 2500);
   };
   return html`<div class="cheer-bar ${small ? 'sm' : ''} ${cls}" role="group" aria-label=${`Send ${who.firstName} a cheer`}>
-    ${CHEER_KINDS.map((c) => html`<button key=${c.kind} class="cheer-pill ${sent === c.kind ? 'sent' : ''}" disabled=${!!sent && sent !== c.kind}
+    ${CHEER_KINDS.map((c) => html`<button key=${c.kind} class="cheer-pill ${sent === c.kind ? 'sent' : ''}" style=${`--c:${c.c}`} disabled=${!!sent && sent !== c.kind}
       aria-label=${`Send ${c.l}`} onClick=${() => send(c)}>
-      <span class="cp-e" aria-hidden="true">${sent === c.kind ? lineIcon('ui:check') : emojiIcon(c.e)}</span><span class="cp-l">${sent === c.kind ? 'Sent' : c.l}</span>
+      <span class="cp-e" aria-hidden="true">${sent === c.kind ? lineIcon('ui:check') : lineIcon(c.ic)}</span><span class="cp-l">${sent === c.kind ? 'Sent' : c.l}</span>
     </button>`)}
   </div>`;
 }

@@ -179,11 +179,12 @@ export const WISH_IDEAS = [
 export const MOOD_COLORS = ['#FF453A', '#FF9F0A', '#FFD60A', '#7DDB5A', '#30D158'];
 
 // Cheers you can send a buddy (the server words the notification)
+// Each cheer has its own colour (c) and line icon (ic): the send buttons take a light wash of it, received ones show it
 export const CHEER_KINDS = [
-  { kind: 'keepgoing', e: '💪', l: 'Keep going' },
-  { kind: 'proud', e: '🙌', l: 'Proud of you' },
-  { kind: 'strong', e: '🔥', l: 'Stay strong' },
-  { kind: 'heart', e: '💙', l: 'Thinking of you' },
+  { kind: 'keepgoing', e: '💪', l: 'Keep going', c: '#30D158', ic: 'dumbbell' },
+  { kind: 'proud', e: '🙌', l: 'Proud of you', c: '#FFD60A', ic: 'star' },
+  { kind: 'strong', e: '🔥', l: 'Stay strong', c: '#FF9F0A', ic: 'flame' },
+  { kind: 'heart', e: '💙', l: 'Thinking of you', c: '#FF6FAE', ic: 'heart' },
 ];
 
 // Money milestones (total saved across quits). Buddies hear about these only with "Tell buddies about money saved" on.

@@ -2,7 +2,8 @@
 // routine card and workout row. Each screen in js/fitness/ is put together from these.
 import * as S from '../store.js';
 import { html, Icon } from '../ui.js';
-import { exById, history, workoutStats, weekWorkouts } from './data.js';
+import { exById, history, workoutStats, weekWorkouts, MUSCLES } from './data.js';
+import { MuscleMap } from './body.js';
 
 const DAY = 864e5;
 export const ago = (t, now = Date.now()) => {
@@ -47,16 +48,44 @@ export { upcoming } from './plan.js';
 // A row of numbers: [{ n, l }]
 export const StatRow = ({ items }) => html`<div class="fx-wstats" style=${`--n:${items.length}`}>${items.map((x) => html`<div key=${x.l}><b>${x.n}</b><span>${x.l}</span></div>`)}</div>`;
 
-// A saved routine with its exercises and a Start button
+// What a routine works: sets per muscle (the main muscle a full set, helpers half), a 0..1 heat for the body diagram,
+// the main muscles and the helpers by name, and a rough time (about 2.5 minutes a set with rests, plus 5 to warm up)
+export function routineInfo(r, s) {
+  const per = {}, main = {};
+  for (const e of r.ex || []) {
+    const x = exById(e.x, s);
+    if (!x?.m) continue;
+    const n = Number(e.sets) || 3;
+    per[x.m] = (per[x.m] || 0) + n; main[x.m] = (main[x.m] || 0) + n;
+    for (const m of x.s || []) per[m] = (per[m] || 0) + n / 2;
+  }
+  const top = Math.max(1, ...Object.values(per));
+  const heat = Object.fromEntries(Object.entries(per).map(([m, v]) => [m, Math.max(0.3, Math.min(1, v / top))]));
+  const byMain = Object.keys(main).sort((p, q) => main[q] - main[p]);
+  const helpers = Object.keys(per).filter((m) => !main[m]).sort((p, q) => per[q] - per[p]);
+  const names = (list) => list.map((m) => MUSCLES[m] || m);
+  const sets = (r.ex || []).reduce((t, e) => t + (Number(e.sets) || 3), 0);
+  return { per, heat, main: names(byMain.slice(0, 3)), also: names([...byMain.slice(3), ...helpers].slice(0, 3)), sets, mins: Math.max(10, Math.round((sets * 2.5 + 5) / 5) * 5) };
+}
+const DAY3 = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const daysOf = (r) => (r.days?.length ? r.days.slice().sort().map((i) => DAY3[i]).join(', ') : '');
+export const PLAY = () => html`<svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" /></svg>`;
+
+// A saved routine: its own small body diagram, the main muscles, its days and when you last did it, and a Start button
 export function RoutineCard({ r, s, now, onOpen, onStart, busy }) {
   const last = history(s).find((w) => w.rid === r.id);
+  const info = routineInfo(r, s);
+  const when = last ? `last done ${ago(last.start, now).toLowerCase()}` : 'not done yet';
   return html`<div class="card fx-routine">
-    <button class="fx-routine-main" onClick=${onOpen}>
-      <b>${r.name}</b>
-      <span>${r.ex.map((e) => exById(e.x, s).n).join(' · ')}</span>
-      <small>${last ? `Last done ${ago(last.start, now).toLowerCase()}` : 'Not done yet'}</small>
+    <button class="fx-routine-main" aria-label=${`Open ${r.name}`} onClick=${onOpen}>
+      <span class="fx-routine-map" aria-hidden="true"><${MuscleMap} heat=${info.heat} height=${64} labels=${false} /></span>
+      <span class="fx-routine-txt">
+        <b>${r.name}</b>
+        <span>${info.main.join(', ') || plural(r.ex.length, 'exercise')}</span>
+        <small>${daysOf(r) ? `${daysOf(r)} · ` : ''}${when}</small>
+      </span>
     </button>
-    <button class="btn btn-tinted sm" disabled=${busy} onClick=${onStart}>Start</button>
+    <button class="fx-routine-go" aria-label=${`Start ${r.name}`} disabled=${busy} onClick=${onStart}>${PLAY()}</button>
   </div>`;
 }
 

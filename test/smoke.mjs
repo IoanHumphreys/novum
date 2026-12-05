@@ -44,7 +44,7 @@ const state = {
   checkins: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((i) => [key(now - i * DAY), { mood: [4, 5, 4, 3, 2, 4, 1][i], sleep: [4, 5, 4, 2, 1, 4, 2][i], weed: i, nic: 6 - i }])),
   cravings: [1, 2, 3, 5].map((d, j) => ({ id: 'c' + j, t: now - d * DAY, beaten: true, quitIds: ['weed'], triggers: [] })),
   wishlist: [{ id: 'x1', emoji: '', name: 'New trainers', price: 90 }, { id: 'x2', emoji: '', name: 'A weekend away', price: 350 }],
-  fitness: { workouts, routines: [], custom: [], active: null, rest: 90 },
+  fitness: { workouts, routines: [{ id: 'r1', name: 'Push day', days: [0, 3], ex: [{ x: 'dbbench', sets: 4, reps: '6–8' }, { x: 'latraise', sets: 3, reps: '12' }] }, { id: 'r2', name: 'Legs', days: [2], ex: [{ x: 'goblet', sets: 4, reps: '8' }, { x: 'dbrdl', sets: 3, reps: '8' }] }], custom: [], active: null, rest: 90 },
   bot: { v: 3, name: 'Renu', agreedAt: now - 5 * DAY, chat: [{ id: 'm1', role: 'me', text: 'Plan me a leg day', t: now - 60000 },
     { id: 'm2', role: 'bot', text: 'Here you go:', t: now - 50000, acts: [{ type: 'save_routine', name: 'Leg day', exercises: [{ id: 'squat', sets: 3, reps: '8-10' }] }] }],
     history: [{ id: 'h1', start: now - 2 * DAY, end: now - 2 * DAY, title: 'Sleep tips', chat: [{ id: 'a', role: 'me', text: 'Sleep tips?', t: now - 2 * DAY }] }] },
@@ -78,6 +78,10 @@ const api = {
   // Paying inside the app: a made-up session (Stripe's form then says it can't load it, which is fine here)
   '/billing/checkout': { clientSecret: 'cs_test_smoke_secret_smoke', publishableKey: 'pk_test_smoke' },
   '/admin/emails': { to: 's***@example.com', emails: [{ group: 'Account', purpose: 'welcome', name: 'Welcome', when: 'Right after sign-up' }, { group: 'Paid plans', purpose: 'winback', name: 'Win-back', when: 'Once, a week after a trial ends' }] },
+  // Activity: five cheers today (they group into one row that opens a scrolling list) and one from yesterday
+  '/activity': { items: [['Jordan', 'keepgoing', 2], ['Sam', 'proud', 30], ['Priya', 'strong', 90], ['Lee', 'heart', 150], ['Alex', 'proud', 200], ['Mia', 'heart', 60 * 26]].map(([n, kind, mins], i) => ({
+    id: `a${i}`, kind: 'cheer', at: now - mins * 60000, read: i > 2, data: { kind }, who: { username: n.toLowerCase(), firstName: n, buddy: true } })) },
+  '/activity/read': { ok: true },
   '/billing/receipts': { receipts: [{ at: now - DAY, amount: 649, what: '1 × Renuvia (at £6.49 / month)', number: 'R-0001', url: 'https://invoice.stripe.com/i/1' }] },
   '/billing/change-quote': { plan: 'plus', interval: 'month', name: 'Renuvia Plus monthly', price: 999, from: 'Renuvia monthly', now: true, at: now, amountDue: 350, prorationDate: Math.floor(now / 1000) },
   '/billing/card': { clientSecret: 'cs_test_smoke_secret_smoke', publishableKey: 'pk_test_smoke', sessionId: 'cs_test_smoke' },
@@ -173,6 +177,9 @@ const run = async () => {
   await step('Fitness', () => ev(`location.hash = '#fitness'`), '.fx-hero');
   await step('Fitness Progress', () => click('button', 'Progress'), '.fpg'); await closeSheets();
   await step('Exercises', () => click('button', 'Exercises'), '.fx-ex-ic'); await closeSheets();
+  await step('Routines', () => click('.fx-tile', 'Routines'), '.rt-cover');
+  await step('Routines: each has its body diagram', async () => ev("document.querySelectorAll('.fx-routine .muscle-map').length === 2 && !!document.querySelector('.rt-next .muscle-map')"));
+  await step('Routine page', () => click('.fx-routine-main'), '.rt-body .muscle-map'); await closeSheets();
   await step('Goals & habits', () => click('button, .card', 'Goals & habits'), '.ny-mini'); await closeSheets();
   // A habit set to certain days: the day buttons, and "how often" follows the days picked
   await step('Habit: set days', async () => {
@@ -196,6 +203,10 @@ const run = async () => {
   await step('Plans', () => click('.bill-trial-main'), '.bill-plans');
   await step('Payment sheet', () => click('.bill-cta'), '.bill-pay');
   await step('Stripe.js loads (security policy allows it)', async () => { for (let i = 0; i < 20; i++) { if (await ev('typeof window.Stripe === "function"')) return true; await sleep(500); } return false; });
+  await closeSheets();
+  // Cheers in colour: the group of five opens into a list that scrolls inside its box, each with its own colour
+  await step('Activity: cheers', async () => { await ev(`location.hash = '#home'`); await sleep(700); return click('.bell'); }, '.act-stack');
+  await step('Activity: cheers in colour', async () => { await click('.act-stack'); await sleep(500); return ev("getComputedStyle(document.querySelector('.act-kind.dark')).backgroundColor !== getComputedStyle(document.querySelectorAll('.act-kind.dark')[1]).backgroundColor"); }, '.stack-list .cheer-word');
   await closeSheets();
   await step('Renu: sparkle button on a trial', async () => { await ev(`location.hash = '#bot'`); await sleep(900); return true; }, '.bot-plan-fab');
   await step('Renu: sparkle button opens the plans', () => click('.bot-plan-fab'), '.bill-plans'); await closeSheets();

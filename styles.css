@@ -3723,3 +3723,65 @@ html.typing .screen-bot { padding-bottom: 96px; }
   background: rgba(16, 20, 29, 0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 0.5px rgba(255, 179, 64, 0.45); color: #FFB340; }
 .bot-plan-fab .ic { width: 22px; height: 22px; }
 .bot-plan-fab:active { transform: scale(0.92); }
+/* v207: cheers in colour (option B): each send button takes a light wash of its cheer's colour, with the icon in that colour;
+   received cheers show the colour on the avatar badge and in the words */
+.cheer-pill[style*="--c"] { background: color-mix(in srgb, var(--c) 14%, transparent); }
+.cheer-pill[style*="--c"]:active { background: color-mix(in srgb, var(--c) 24%, transparent); }
+.cheer-pill[style*="--c"] .cp-e { color: var(--c); display: inline-grid; place-items: center; }
+.cheer-pill .cp-e .ic { width: 16px; height: 16px; }
+.cheer-pill.sent[style*="--c"] { background: rgba(48, 209, 88, 0.2); }
+.cheer-pill.sent .cp-e { color: var(--green); }
+.act-kind.dark { color: #0b0e15; }
+.act-t i.cheer-word { color: var(--c); font-weight: 600; }
+.stack-ic .ic { width: 15px; height: 15px; }
+/* v207: Routines redesign. Up next (Renu-style card with the body diagram), what your routines cover, each routine
+   with its own small body diagram, and a routine's own page (big diagram, exercises, Start) */
+.rt-page { display: flex; flex-direction: column; gap: 12px; }
+.rt-page > * { flex-shrink: 0; }
+.rt-page > .btn { margin-top: 0; }
+.rt-next { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.rt-next-main { display: flex; align-items: center; gap: 14px; text-align: left; }
+.rt-next-map { flex: none; display: grid; place-items: center; }
+.rt-next-txt { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.rt-next-txt b { font-size: 23px; font-weight: 800; letter-spacing: -0.03em; }
+.rt-next-txt span { font-size: 14px; color: var(--text-2); }
+.rt-next-txt small { font-size: 13px; color: var(--text-3); }
+.rt-next .btn .ic, .rt-page > .btn .ic { width: 17px; height: 17px; }
+.rt-cover { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.rt-cover-h { display: flex; justify-content: space-between; align-items: baseline; }
+.rt-cover-h b { font-size: 15px; }
+.rt-cover-h span { font-size: 13px; color: var(--text-3); }
+.rt-bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 14px; }
+.rt-bar { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+.rt-bar span { width: 68px; flex: none; }
+.rt-bar i { flex: 1; height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; }
+.rt-bar em { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.rt-cover-note { margin: 0; font-size: 13px; color: #ffb340; }
+.rt-cover-note.soft { color: var(--text-2); }
+.rt-h { margin: 8px 4px 0; font-size: 20px; font-weight: 700; }
+.fx-routine { padding: 10px 10px 10px 8px; gap: 10px; }
+.fx-routine-main { flex-direction: row; align-items: center; gap: 12px; }
+.fx-routine-map { flex: none; width: 74px; height: 74px; border-radius: 16px; background: rgba(255, 255, 255, 0.03); display: grid; place-items: center; }
+.fx-routine-txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fx-routine-txt b { font-size: 17px; }
+.fx-routine-txt span { font-size: 13.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-routine-txt small { font-size: 12.5px; color: var(--text-3); }
+.fx-routine-go { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(59, 155, 255, 0.16); color: #6db4ff; }
+.fx-routine-go .ic { width: 18px; height: 18px; }
+.fx-routine-go:disabled { opacity: 0.4; }
+.fx-routine-go:active { transform: scale(0.92); }
+.rt-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+.rt-tile { min-height: 92px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 14px; text-align: left; }
+.rt-tile .ic { width: 22px; height: 22px; color: var(--accent); }
+.rt-tile b { font-size: 15px; }
+.rt-tile span { font-size: 12.5px; color: var(--text-3); }
+.rt-ask { min-height: 54px; padding: 0 16px; display: flex; align-items: center; text-align: left; }
+.rt-ask .ai-k { font-size: 15px; color: var(--text); }
+.rt-ask .ai-k .ic { color: #8fd3ff; }
+.rt-body { padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rt-key { margin: 0; display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--text-2); }
+.rt-key i { width: 10px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.rt-key i.on { background: var(--accent); }
+.rt-meta { margin: 4px 0 0; font-size: 13px; color: var(--text-3); text-align: center; }
+.rt-n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; font-size: 13px; font-weight: 700; margin-right: 12px; }
+.fx-routine-txt b { color: var(--text); }

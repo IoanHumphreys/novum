@@ -8,7 +8,7 @@ import { CheerBar } from './cheers.js';
 import { confirmSheet } from './shared.js';
 import { Avatar, openPerson } from './profile.js';
 import { refreshBuddies } from './social.js';
-import { emojiIcon } from './goal-icons.js';
+import { emojiIcon, lineIcon } from './goal-icons.js';
 
 // The last feed that loaded is kept on the phone (per account), so it shows instantly on open,
 // offline, or when the server can't be reached.
@@ -139,14 +139,15 @@ const KIND = {
 const isMoney = (x) => x.kind === 'milestone' && x.data?.emoji === '💷';
 function kindOf(x) {
   if (x.kind === 'cheer' && x.data?.kind === 'water') return { ic: 'droplet', c: '#5AC8FA' };
+  if (x.kind === 'cheer') { const k = cheerOf(x); return { line: k.ic, c: k.c, dark: true }; }
   if (isMoney(x)) return { ic: 'pound', c: '#30D158' };
   return KIND[x.kind] || { ic: 'bell', c: '#3B9BFF' };
 }
-const Badge = ({ x }) => { const k = kindOf(x); return html`<i class="act-kind" style=${`--c:${k.c}`} aria-hidden="true">${Icon[k.ic]()}</i>`; };
+const Badge = ({ x }) => { const k = kindOf(x); return html`<i class=${`act-kind ${k.dark ? 'dark' : ''}`} style=${`--c:${k.c}`} aria-hidden="true">${k.line ? lineIcon(k.line) : Icon[k.ic]()}</i>`; };
 function words(x) {
   const n = html`<b>${x.who.firstName}</b>`;
   switch (x.kind) {
-    case 'cheer': { if (x.data?.kind === 'water') return html`${n} watered your garden`; const k = cheerOf(x); return html`${n} sent you <i>${k.l.toLowerCase()}</i>`; }
+    case 'cheer': { if (x.data?.kind === 'water') return html`${n} watered your garden`; const k = cheerOf(x); return html`${n} sent you <i class="cheer-word" style=${`--c:${k.c}`}>${k.l.toLowerCase()}</i>`; }
     case 'buddy_request': return html`${n} wants to be buddies`;
     case 'buddy_accepted': return html`You and ${n} are now buddies`;
     case 'follow': return html`${n} started following you`;
@@ -366,7 +367,7 @@ function Activity({ close }) {
   const group = (g) => {
     const isOpen = open[g.id];
     const unread = g.items.some((x) => !x.read);
-    const kinds = [...new Set(g.items.map((x) => (g.kind === 'cheer' ? cheerOf(x).e : '👤')))].slice(0, 3).map((e) => html`<span class="stack-ic">${emojiIcon(e)}</span>`);
+    const kinds = [...new Set(g.items.map((x) => (g.kind === 'cheer' ? cheerOf(x).kind : '👤')))].slice(0, 3).map((kd) => { const k = CHEER_KINDS.find((c) => c.kind === kd); return k ? html`<span class="stack-ic" style=${`color:${k.c}`}>${lineIcon(k.ic)}</span>` : html`<span class="stack-ic">${emojiIcon(kd === 'water' ? '💧' : kd)}</span>`; });
     return html`<div class="act-group-row">
       <button class="act-item act-stack ${unread ? 'new' : ''} ${isOpen ? 'open' : ''}" aria-expanded=${!!isOpen} onClick=${() => { haptic(); setOpen((o) => ({ ...o, [g.id]: !o[g.id] })); }}>
         <span class="stack-avs" aria-hidden="true">${[...new Map(g.items.map((x) => [x.who.username, x])).values()].slice(0, 3).map((x, i) => html`<span class="stack-av" key=${x.id} style=${`z-index:${3 - i}`}><${Avatar} a=${x.who.avatar} name=${x.who.firstName} size=${34} /></span>`)}</span>

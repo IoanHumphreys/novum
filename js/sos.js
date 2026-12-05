@@ -243,7 +243,7 @@ function SosCheers({ ask }) {
       return html`<div class="sos-cheer" key=${c.id}>
         <${Avatar} a=${c.who.avatar} name=${c.who.firstName} size=${32} />
         <span class="sos-cheer-t"><b>${c.who.firstName}</b><small>${k.l}</small></span>
-        <span class="sos-cheer-e" aria-hidden="true">${emojiIcon(k.e)}</span>
+        <span class="sos-cheer-e" style=${`color:${k.c}`} aria-hidden="true">${lineIcon(k.ic)}</span>
       </div>`;
     })}</div>`}
   </div>`;

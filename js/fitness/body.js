@@ -39,7 +39,7 @@ const PARTS = [
 ];
 
 // MuscleMap({ primary: 'chest', secondary: ['triceps'] }) or MuscleMap({ heat: { chest: 0..1 } }) for a heatmap
-export function MuscleMap({ primary, secondary = [], heat, height = 220 }) {
+export function MuscleMap({ primary, secondary = [], heat, height = 220, labels = true }) {
   const level = (m) => (heat ? heat[m] || 0 : m === primary ? 1 : secondary.includes(m) ? 0.45 : 0);
   const fig = (view, dx) => html`<g transform=${`translate(${dx} 0)`}>
     <g class="mm-sil">${SIL}</g>
@@ -50,6 +50,6 @@ export function MuscleMap({ primary, secondary = [], heat, height = 220 }) {
   </g>`;
   return html`<svg class="muscle-map" viewBox="0 0 250 246" height=${height} role="img" aria-label="Muscles worked">
     ${fig('f', 0)}${fig('b', 130)}
-    <text x="60" y="243" class="mm-l" text-anchor="middle">Front</text><text x="190" y="243" class="mm-l" text-anchor="middle">Back</text>
+    ${labels && html`<text x="60" y="243" class="mm-l" text-anchor="middle">Front</text><text x="190" y="243" class="mm-l" text-anchor="middle">Back</text>`}
   </svg>`;
 }
