@@ -1,5 +1,5 @@
 /*r1*/
-import{Ia as s,La as t,f as e}from"./c-3EZ6POZJ.js";import"./c-SANQD2RH.js";var a={name:"Ioan Humphreys, trading as Renuvia",address:""},o="4 December 2026 (draft)";function l(){s(n=>e`<${r} close=${n} />`,{tall:!0})}function r({close:n}){return e`
+import{Na as s,Qa as t,f as e}from"./c-PUCBQL4Z.js";import"./c-SANQD2RH.js";var a={name:"Ioan Humphreys, trading as Renuvia",address:"14 Talyclun, Llangennech, Llanelli, Carmarthenshire SA14 8YH"},o="5 December 2026";function i(){s(n=>e`<${l} close=${n} />`,{tall:!0})}function l({close:n}){return e`
     <${t} title="Terms of Sale" right=${e`<button class="link b" onClick=${n}>Done</button>`} />
     <div class="sheet-body privacy">
       <p class="pv-lead">These terms cover paying for Renuvia. Last updated ${o}.</p>
@@ -45,4 +45,4 @@ import{Ia as s,La as t,f as e}from"./c-3EZ6POZJ.js";import"./c-SANQD2RH.js";var 
       <p>If Renuvia isn’t working as it should, tell us and we’ll put it right or refund you fairly. If we ever have to close Renuvia or end your plan when it isn’t your fault, we’ll refund the unused part of your plan. Nothing here affects your legal rights as a consumer.</p>
 
       <p class="muted tiny">These terms are governed by the law of England and Wales. If you live elsewhere in the UK, you can also use your local courts.</p>
-    </div>`}export{a as SELLER,l as openTerms};
+    </div>`}export{a as SELLER,i as openTerms};

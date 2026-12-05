@@ -86,8 +86,11 @@ export function GoalDetail({ id, close }) {
     const wk = S.weekTicks(g);
     const wkDone = wk.filter((x) => x.done).length;
     const ws = S.weekStart(new Date());
-    const weeks = Array.from({ length: 12 }, (_, i) => S.addDays(ws, -7 * (11 - i)));
     const ticks = new Set(g.ticks || []);
+    // A calendar, one row per week (Mon to Sun), from the week it started (or its first tick) down to this week; 12 weeks at most
+    const first = [g.start, ...(g.ticks || [])].filter(Boolean).sort()[0] || todayKey;
+    const nWeeks = Math.max(1, Math.min(12, Math.round(S.daysBetween(S.weekStart(S.parseDay(first)), ws) / 7) + 1));
+    const weeks = Array.from({ length: nWeeks }, (_, i) => S.addDays(ws, -7 * (nWeeks - 1 - i)));
     body = html`
       ${hasAmount(g) && html`<${AmountPanel} id=${id} />`}
       <button class=${`btn block big dh-main ${done ? 'on' : ''}`} onClick=${() => toggleTick(id)}>
@@ -101,12 +104,13 @@ export function GoalDetail({ id, close }) {
         <div class="mini-h">This week</div>
         <div class="weekdots">${wk.map((x, i) => html`<button class="wd ${x.done ? 'on' : ''} ${x.key === todayKey ? 'today' : ''}" style="--c:${g.color}"
           disabled=${x.key > todayKey} onClick=${() => toggleTick(id, x.key)}><span>${'MTWTFSS'[i]}</span><i>${x.done ? Icon.check() : ''}</i></button>`)}</div>
-        <div class="mini-h mt16">Last 12 weeks</div>
+        <div class="mini-h mt16">${nWeeks < 12 ? 'Since you started' : 'Last 12 weeks'}</div>
         <div class="heat" style="--c:${g.color}">
-          ${weeks.map((w) => html`<div class="heat-col">${Array.from({ length: 7 }, (_, d) => {
+          ${'MTWTFSS'.split('').map((l, i) => html`<b key=${'h' + i}>${l}</b>`)}
+          ${weeks.flatMap((w) => Array.from({ length: 7 }, (_, d) => {
             const k = S.dayKey(S.addDays(w, d));
-            return html`<i class="${ticks.has(k) ? 'on' : ''} ${k > todayKey ? 'future' : ''}" title=${S.fmtDate(k)}></i>`;
-          })}</div>`)}
+            return html`<i key=${k} class="${ticks.has(k) ? 'on' : ''} ${k > todayKey ? 'future' : ''}" title=${S.fmtDate(k)}></i>`;
+          }))}
         </div>
       </div>`;
   } else if (g.type === 'numeric' && g.auto === 'money') {

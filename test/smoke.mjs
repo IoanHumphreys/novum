@@ -216,6 +216,16 @@ const run = async () => {
   }, '.amt-panel');
   await closeSheets();
   await step('Home: a reached amount shows as done', () => ev("/Done · 2,000 of 2,000 ml/.test(document.body.textContent)"));
+  // A habit's calendar: Mon to Sun across, this week's row filled from the left
+  await step('Habit calendar', async () => {
+    await ev(`location.hash = '#fitness'`); await sleep(700);
+    await click('button, .card', 'Goals & Habits'); await sleep(700);
+    await click('.goal-row', 'Drink water'); await sleep(800);
+    await ev("[...document.querySelectorAll('.sheet')].pop().querySelector('.heat')?.scrollIntoView({ block: 'center' })"); await sleep(400);
+    return ev("(() => { const h = [...document.querySelectorAll('.sheet')].pop().querySelector('.heat'); return !!h && h.querySelectorAll('b').length === 7 && h.querySelectorAll('i').length % 7 === 0 && !!h.querySelector('i.on'); })()");
+  }, '.heat');
+  await closeSheets();
+  await ev(`location.hash = '#home'`); await sleep(600);
   await ev(`location.hash = '#fitness'`); await sleep(600);
   // A habit set to certain days: the day buttons, and "how often" follows the days picked
   await step('Habit: set days', async () => {

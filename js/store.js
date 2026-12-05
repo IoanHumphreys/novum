@@ -376,8 +376,11 @@ export function goalProgress(g, s = state, now = Date.now()) {
   const clamp = (x) => Math.max(0, Math.min(1, x));
   if (g.type === 'habit') {
     const per = g.perWeek || 7;
-    const ticks = (g.ticks || []).filter((k) => inWindow(k, w)).length;
-    const need = per >= 7 ? totalDays : Math.max(1, Math.round((totalDays / 7) * per));
+    // Habits count whole weeks: the week you start in counts from its Monday, so days already done that week count
+    const hw = { start: weekStart(w.start), end: w.end };
+    const hDays = daysBetween(hw.start, hw.end) + 1;
+    const ticks = (g.ticks || []).filter((k) => inWindow(k, hw)).length;
+    const need = per >= 7 ? hDays : Math.max(1, Math.round((hDays / 7) * per));
     return { pct: clamp(ticks / need), current: ticks, target: need, label: `${ticks} / ${need}`, sub: per >= 7 ? 'days ticked' : `sessions · ${per}× a week` };
   }
   if (g.type === 'numeric') {

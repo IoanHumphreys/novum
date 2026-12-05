@@ -126,5 +126,9 @@ St.gymTick(gs, '2026-12-05'); St.gymTick(gs, '2026-12-05');
 eq('a workout ticks the day once', gs.goals[0].ticks, ['2026-12-05']);
 eq('old ready-made gym goal becomes a gym goal', St.migrate({ goals: [{ id: 'x', type: 'habit', name: 'Gym 3× a week', perWeek: 3 }] }).goals[0].gym, true);
 
+// Added on a Saturday, after training Mon, Wed and Fri: that week's ticks count
+const gp = St.goalProgress({ type: 'habit', perWeek: 3, period: '2027', start: '2026-12-05', ticks: ['2026-11-30', '2026-12-02', '2026-12-04', '2026-11-27'] }, { quits: [] });
+eq('the starting week counts from its Monday (not the week before)', gp.current, 3);
+
 console.log(`plan: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
