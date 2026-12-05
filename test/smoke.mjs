@@ -174,6 +174,17 @@ const run = async () => {
   await step('Fitness Progress', () => click('button', 'Progress'), '.fpg'); await closeSheets();
   await step('Exercises', () => click('button', 'Exercises'), '.fx-ex-ic'); await closeSheets();
   await step('Goals & habits', () => click('button, .card', 'Goals & habits'), '.ny-mini'); await closeSheets();
+  // A habit set to certain days: the day buttons, and "how often" follows the days picked
+  await step('Habit: set days', async () => {
+    await click('button, .card', 'Goals & habits'); await sleep(700);
+    await click('.sheet-bar button', 'New'); await sleep(700);
+    await click('[aria-label="Less often"]'); await sleep(200);
+    await click('[aria-label="Set days"]'); await sleep(300);
+    await click('[aria-label="Monday"]'); await click('[aria-label="Wednesday"]'); await sleep(300);
+    await ev("document.querySelector('.nudge-days')?.scrollIntoView({ block: 'center' })"); await sleep(400);
+    return ev(`/Mon, Wed/.test(document.querySelector('.stepper-v')?.parentElement?.textContent || '') || /2× a week/.test(document.querySelector('.stepper-v')?.textContent || '')`);
+  }, '.nudge-days .nudge-day.on');
+  await closeSheets();
   await step('Profile', () => ev(`location.hash = '#profile'`), '.jr-card');
   await step('Profile Progress', () => click('.prog-card'), '.prog-sheet'); await closeSheets();
   await step('Your journey', () => click('.jr-card'), '.sheet'); await closeSheets();

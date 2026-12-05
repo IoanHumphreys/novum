@@ -163,6 +163,16 @@ export function GoalEditor({ goal = {}, close }) {
   }));
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
   const s = S.getState();
+  // Set days (habits): the habit shows in the check-in and on Home only on those days, and "how often" follows them.
+  // Picking all seven means every day.
+  const days = f.days || [];
+  const [dayMode, setDayMode] = useState(days.length > 0);
+  const setDays = (arr) => {
+    const d = [...new Set(arr)].sort();
+    if (d.length === 7) { set({ days: [], perWeek: 7 }); setDayMode(false); } else set(d.length ? { days: d, perWeek: d.length } : { days: [] });
+  };
+  const planned = [...new Set((s.fitness?.routines || []).flatMap((r) => r.days || []))].sort();
+  const fitnessy = f.category === 'fitness' || f.icon === 'dumbbell';
   const track = f.auto === 'weight' ? 'weight' : f.mode === 'level' ? 'level' : f.unit === '£' ? 'money' : 'sum';
   const setTrack = (t) => set(t === 'money' ? { auto: '', unit: '£', mode: 'sum' }
     : t === 'weight' ? { auto: 'weight', unit: 'kg', mode: 'level', startValue: f.startValue === '' ? +(S.latestWeight(s.profile) || 0).toFixed(1) : f.startValue }
@@ -208,14 +218,21 @@ export function GoalEditor({ goal = {}, close }) {
         ${f.type === 'habit' && html`<div class="row stepper-row">
           <span class="row-main"><span class="row-title">How often</span><span class="row-sub stepper-v">${f.perWeek >= 7 ? 'Every day' : `${f.perWeek}× a week`}</span></span>
           <div class="stepper" role="group" aria-label="How often">
-            <button type="button" disabled=${f.perWeek <= 1} onClick=${() => { haptic(); set({ perWeek: Math.max(1, f.perWeek - 1) }); }} aria-label="Less often"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+            <button type="button" disabled=${f.perWeek <= 1} onClick=${() => { haptic(); set({ perWeek: Math.max(1, f.perWeek - 1), days: [] }); setDayMode(false); }} aria-label="Less often"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
             <i></i>
-            <button type="button" disabled=${f.perWeek >= 7} onClick=${() => { haptic(); set({ perWeek: Math.min(7, f.perWeek + 1) }); }} aria-label="More often"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+            <button type="button" disabled=${f.perWeek >= 7} onClick=${() => { haptic(); set({ perWeek: Math.min(7, f.perWeek + 1), days: [] }); setDayMode(false); }} aria-label="More often"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
           </div>
         </div>`}
+        ${f.type === 'habit' && (f.perWeek < 7 || dayMode) && html`<div class="row">
+          <span class="row-main"><span class="row-title">Set days</span>
+            <span class="row-sub">${days.length ? S.habitDaysText({ days }) || 'Every day' : dayMode ? 'Pick the days below' : 'Any days. Shows in your check-in every day'}</span></span>
+          <${Toggle} on=${dayMode} label="Set days" onChange=${(v) => { setDayMode(v); setDays(v ? (fitnessy && planned.length ? planned : []) : []); }} />
+        </div>
+        ${dayMode && html`<div class="nudge-days">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => html`<button key=${i} type="button" class=${`nudge-day ${days.includes(i) ? 'on' : ''}`} aria-pressed=${days.includes(i)} aria-label=${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]} onClick=${() => { haptic(); setDays(days.includes(i) ? days.filter((x) => x !== i) : [...days, i]); }}>${l}</button>`)}</div>
+          ${planned.length > 0 && S.habitDaysText({ days: planned }) !== S.habitDaysText({ days }) && html`<button type="button" class="link sm goal-plan-days" onClick=${() => { haptic(); setDays(planned); }}>Use my workout days (${S.habitDaysText({ days: planned })})</button>`}`}`}
         ${f.type === 'habit' && html`<div class="row">
           <span class="row-main"><span class="row-title">Reminder</span>
-            <span class="row-sub">${f.remindAt ? (f.perWeek >= 7 ? 'Every day, unless it’s ticked' : 'Only on days you still need it') : 'A nudge at a time you choose'}</span></span>
+            <span class="row-sub">${f.remindAt ? (days.length ? 'Only on the days you set, unless it’s ticked' : f.perWeek >= 7 ? 'Every day, unless it’s ticked' : 'Only on days you still need it') : 'A nudge at a time you choose'}</span></span>
           ${f.remindAt && html`<input type="time" class="time-in" value=${f.remindAt} onChange=${(e) => e.target.value && set({ remindAt: e.target.value })} />`}
           <${Toggle} on=${!!f.remindAt} label="Reminder" onChange=${(v) => set({ remindAt: v ? '18:00' : '' })} />
         </div>`}
@@ -257,7 +274,7 @@ export function NewYear({ close }) {
       confirmSheet({ title: 'Remove goal', text: `Remove “${g.name}”? Its progress so far will be deleted.`, confirm: 'Remove', onConfirm: drop });
     } else drop();
   };
-  const desc = (g) => g.type === 'habit' ? `${g.perWeek >= 7 ? 'Daily' : g.perWeek + '× a week'} habit`
+  const desc = (g) => g.type === 'habit' ? (S.habitDaysText(g) ? `Habit · ${S.habitDaysText(g)}` : `${g.perWeek >= 7 ? 'Daily' : g.perWeek + '× a week'} habit`)
     : g.type === 'numeric' ? (g.unit === '£' ? `Log what you save · target £${Number(g.target).toLocaleString('en-GB')}` : g.auto === 'weight' ? `Target ${g.target} kg · edit to suit you` : `Target · ${g.target} ${g.unit}`)
       : g.type === 'quit' ? 'Linked to your quit counter' : 'One-off milestone';
   return html`

@@ -88,7 +88,7 @@ export function Home({ s, go }) {
   const monthly = s.quits.reduce((a, q) => a + (q.monthly || 0), 0);
   const hr = new Date(now).getHours();
   const greet = hr < 5 ? 'Up late' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-  const habits = s.goals.filter((g) => g.type === 'habit');
+  const habits = s.goals.filter((g) => g.type === 'habit' && S.habitShows(g, today));
   const hasQuits = s.quits.length > 0;
   const sameStart = hasQuits && s.quits.every((q) => q.start === s.quits[0].start);
   const [badgeQuit, setBadgeQuit] = useState(null);

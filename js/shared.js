@@ -48,7 +48,7 @@ export function stageInfo(q, hours) {
 
 export const deadlineText = (g) => (g.period === '2027' ? (S.goalWindow(g).start < NEW_YEAR ? 'Until end of 2027' : 'All of 2027') : `By ${S.fmtDate(g.end)}`);
 
-export const typeText = (g) => ({ habit: g.perWeek >= 7 ? 'Daily habit' : `${g.perWeek}× a week`, numeric: 'Target', milestone: 'Milestone', quit: 'Stay quit' }[g.type]);
+export const typeText = (g) => ({ habit: S.habitDaysText(g) || (g.perWeek >= 7 ? 'Daily habit' : `${g.perWeek}× a week`), numeric: 'Target', milestone: 'Milestone', quit: 'Stay quit' }[g.type]);
 
 export function toggleTick(goalId, key = S.dayKey()) {
   haptic(12);

@@ -282,6 +282,13 @@ export function goalWindow(g) {
 }
 const inWindow = (k, w) => { const d = parseDay(k); return d >= w.start && d <= w.end; };
 
+// A habit can be set to certain days of the week (g.days, Monday 0 to Sunday 6, like Nudges). It only shows in the
+// check-in and on Home on those days (or if it was ticked that day anyway). No days set = any day.
+export const habitOn = (g, d = new Date()) => !g.days?.length || g.days.length >= 7 || g.days.includes((d.getDay() + 6) % 7);
+export const habitShows = (g, key) => habitOn(g, parseDay(key)) || (g.ticks || []).includes(key);
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const habitDaysText = (g) => (g.days?.length && g.days.length < 7 ? g.days.slice().sort().map((i) => WEEKDAYS[i]).join(', ') : '');
+
 export function habitStreak(g, today = new Date()) {
   const ticks = new Set(g.ticks || []);
   const per = g.perWeek || 7;

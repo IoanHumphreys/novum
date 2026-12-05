@@ -69,7 +69,7 @@ export function settingsPayload(s) {
     // When you beat a craving in SOS in the last 2 weeks (times only), for the recap's "cravings beaten"
     beat: s.cravings.filter((c) => c.beaten && c.t > Date.now() - 14 * 864e5).map((c) => c.t).slice(-60),
     lastCheckin: Object.keys(s.checkins).filter((k) => s.checkins[k].mood).sort().pop() || null,
-    habits: s.goals.filter((g) => g.type === 'habit').map((g) => ({ id: g.id, name: g.name, emoji: g.emoji, perWeek: g.perWeek || 7, remindAt: g.remindAt || '', ticks: (g.ticks || []).filter((k) => k >= since) })),
+    habits: s.goals.filter((g) => g.type === 'habit').map((g) => ({ id: g.id, name: g.name, emoji: g.emoji, perWeek: g.perWeek || 7, ...(g.days?.length && g.days.length < 7 ? { days: g.days } : {}), remindAt: g.remindAt || '', ticks: (g.ticks || []).filter((k) => k >= since) })),
     peaks: cravingPeaks(s),
     // Nudges (Fitness): name, times, days (Monday first, [] = every day) and the last 2 days' ticks, so a
     // notification doesn't go out for one already ticked

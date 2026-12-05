@@ -3721,3 +3721,4 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .bot-plan-card { margin: 8px auto 16px; max-width: 420px; padding: 16px; text-align: center; }
 .bot-plan-card .bpc-t { font-size: 16px; font-weight: 700; }
 .bot-plan-card .bpc-s { font-size: 13.5px; color: var(--text-2); margin: 4px 0 12px; }
+.goal-plan-days { display: block; margin: -4px auto 12px; }

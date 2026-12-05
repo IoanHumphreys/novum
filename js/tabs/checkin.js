@@ -43,7 +43,7 @@ export function CheckIn({ s }) {
   const set = (patch) => S.update((d) => { d.checkins[day] = { ...(d.checkins[day] || {}), ...patch, t: Date.now() }; });
   const shift = (n) => { const k = S.dayKey(S.addDays(S.parseDay(day), n)); if (k <= todayKey) { haptic(); setDay(k); } };
   const isToday = day === todayKey;
-  const habits = s.goals.filter((g) => g.type === 'habit');
+  const habits = s.goals.filter((g) => g.type === 'habit' && S.habitShows(g, day));
   const mood = entry.mood;
   const pick = (k) => { setDay(k); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
