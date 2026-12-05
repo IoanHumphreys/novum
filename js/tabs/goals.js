@@ -5,6 +5,7 @@ import { html, haptic, Icon, Ring, openSheet, SheetBar, Page, Segmented, Toggle,
 import { quitPresets, CATEGORIES, catById, COLORS, PRESETS } from '../content.js';
 import { GOAL_ICONS, GoalIcon, iconFor } from '../goal-icons.js';
 import { DAY, NEW_YEAR, deadlineText, typeText, toggleTick, confirmSheet } from '../shared.js';
+import { hasAmount, AmountPanel, QuickAdd, amountText, openAmount } from '../amounts.js';
 import { Profile, openWeightSheet } from './me.js';
 
 /* ============ GOALS ============ */
@@ -47,9 +48,9 @@ export function GoalRow({ g, p }) {
     <${Ring} pct=${p.pct} size=${46} stroke=${5} color=${g.color}><span class="ring-emoji ring-gi" style=${`color:${g.color}`}><${GoalIcon} g=${g} /></span><//>
     <span class="row-main">
       <span class="row-title">${g.name}</span>
-      <span class="row-sub">${S.goalStartsLater(g) ? `Counts from ${S.fmtDate(S.goalWindow(g).start, { day: 'numeric', month: 'short' })}` : p.label} · ${deadlineText(g)}</span>
+      <span class="row-sub">${hasAmount(g) ? `${amountText(g)} today` : S.goalStartsLater(g) ? `Counts from ${S.fmtDate(S.goalWindow(g).start, { day: 'numeric', month: 'short' })}` : p.label} · ${deadlineText(g)}</span>
     </span>
-    ${g.type === 'habit'
+    ${hasAmount(g) && !today ? html`<${QuickAdd} g=${g} />` : g.type === 'habit'
       ? html`<button class="tick ${today ? 'on' : ''}" style="--c:${g.color}" aria-pressed=${today} aria-label="Done today"
           onClick=${(e) => { e.stopPropagation(); toggleTick(g.id); }}>${Icon.check()}</button>`
       : html`<span class="row-detail">${Math.round(p.pct * 100)}%</span><span class="row-chev">${Icon.chevron()}</span>`}
@@ -88,6 +89,7 @@ export function GoalDetail({ id, close }) {
     const weeks = Array.from({ length: 12 }, (_, i) => S.addDays(ws, -7 * (11 - i)));
     const ticks = new Set(g.ticks || []);
     body = html`
+      ${hasAmount(g) && html`<${AmountPanel} id=${id} />`}
       <button class=${`btn block big dh-main ${done ? 'on' : ''}`} onClick=${() => toggleTick(id)}>
         ${done ? html`${Icon.check()} Done Today` : 'Mark Done Today'}</button>
       <div class="stats3">
@@ -159,7 +161,7 @@ export function GoalEditor({ goal = {}, close }) {
   const isEdit = !!goal.id;
   const [f, setF] = useState(() => ({
     name: '', icon: 'target', emoji: '🎯', color: '#3B9BFF', category: 'habits', type: 'habit', perWeek: 7, remindAt: '', period: '2027', end: '2027-12-31',
-    mode: 'sum', auto: '', unit: '', target: '', startValue: '', quitId: S.getState().quits[0]?.id || '', ...goal,
+    mode: 'sum', auto: '', unit: '', target: '', startValue: '', dailyTarget: '', dailyUnit: '', quitId: S.getState().quits[0]?.id || '', ...goal,
   }));
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
   const s = S.getState();
@@ -178,12 +180,15 @@ export function GoalEditor({ goal = {}, close }) {
     : t === 'weight' ? { auto: 'weight', unit: 'kg', mode: 'level', startValue: f.startValue === '' ? +(S.latestWeight(s.profile) || 0).toFixed(1) : f.startValue }
       : { auto: '', mode: t, unit: f.auto || f.unit === '£' ? '' : f.unit });
   const numOk = f.type !== 'numeric' || (f.target !== '' && !Number.isNaN(parseFloat(f.target)));
-  const valid = f.name.trim() && numOk && (f.period === '2027' || f.end);
+  const [amtOn, setAmtOn] = useState(Number(goal.dailyTarget) > 0);
+  const amtOk = f.type !== 'habit' || !amtOn || parseFloat(f.dailyTarget) > 0;
+  const valid = f.name.trim() && numOk && amtOk && (f.period === '2027' || f.end);
 
   const save = () => {
     if (!valid) return;
     haptic(15);
-    const clean = { ...f, name: f.name.trim(), target: f.target === '' ? '' : parseFloat(f.target), startValue: f.startValue === '' ? '' : parseFloat(f.startValue) };
+    const clean = { ...f, name: f.name.trim(), target: f.target === '' ? '' : parseFloat(f.target), startValue: f.startValue === '' ? '' : parseFloat(f.startValue),
+      dailyTarget: f.type === 'habit' && amtOn ? parseFloat(f.dailyTarget) : '', dailyUnit: f.type === 'habit' && amtOn ? String(f.dailyUnit || '').trim().slice(0, 12) : '' };
     S.update((d) => {
       if (isEdit) { const i = d.goals.findIndex((x) => x.id === goal.id); if (i >= 0) d.goals[i] = { ...d.goals[i], ...clean }; }
       else d.goals.push({ ticks: [], entries: [], ...clean, id: S.uid(), start: S.dayKey(), createdAt: new Date().toISOString() });
@@ -230,6 +235,13 @@ export function GoalEditor({ goal = {}, close }) {
         </div>
         ${dayMode && html`<div class="nudge-days">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => html`<button key=${i} type="button" class=${`nudge-day ${days.includes(i) ? 'on' : ''}`} aria-pressed=${days.includes(i)} aria-label=${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]} onClick=${() => { haptic(); setDays(days.includes(i) ? days.filter((x) => x !== i) : [...days, i]); }}>${l}</button>`)}</div>
           ${planned.length > 0 && S.habitDaysText({ days: planned }) !== S.habitDaysText({ days }) && html`<button type="button" class="link sm goal-plan-days" onClick=${() => { haptic(); setDays(planned); }}>Use my workout days (${S.habitDaysText({ days: planned })})</button>`}`}`}
+        ${f.type === 'habit' && html`<div class="row">
+          <span class="row-main"><span class="row-title">Daily amount</span>
+            <span class="row-sub">${amtOn ? 'Log how much each day. Reaching it ticks the day.' : 'Like 2,000 ml of water or 10,000 steps'}</span></span>
+          <${Toggle} on=${amtOn} label="Daily amount" onChange=${(v) => { haptic(); setAmtOn(v); if (v && !f.dailyUnit) set(/water|drink|hydrat/i.test(f.name) ? { dailyUnit: 'ml', dailyTarget: f.dailyTarget || 2000 } : /step|walk/i.test(f.name) ? { dailyUnit: 'steps', dailyTarget: f.dailyTarget || 10000 } : {}); }} />
+        </div>
+        ${amtOn && html`<${Field} label="Each day"><input type="number" inputmode="decimal" step="any" min="0" placeholder="2000" value=${f.dailyTarget} onInput=${(e) => set({ dailyTarget: e.target.value })} aria-label="Daily amount" /><//>
+          <${Field} label="Unit"><input placeholder="ml, steps, pages…" maxlength="12" value=${f.dailyUnit} onInput=${(e) => set({ dailyUnit: e.target.value })} aria-label="Unit" /><//>`}`}
         ${f.type === 'habit' && html`<div class="row">
           <span class="row-main"><span class="row-title">Reminder</span>
             <span class="row-sub">${f.remindAt ? (days.length ? 'Only on the days you set, unless it’s ticked' : f.perWeek >= 7 ? 'Every day, unless it’s ticked' : 'Only on days you still need it') : 'A nudge at a time you choose'}</span></span>

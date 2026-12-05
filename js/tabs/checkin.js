@@ -6,6 +6,7 @@ import { GoalIcon } from '../goal-icons.js';
 import { html, haptic, Icon, Page, openSheet, SheetBar, lazyOpen } from '../ui.js';
 import { MOODS, MOOD_COLORS } from '../content.js';
 import { pad2, typeText, toggleTick, NoteBox, SLEEP, SLEEP_COLORS, MoodFace } from '../shared.js';
+import { hasAmount, amountText, QuickAdd, openAmount } from '../amounts.js';
 // SOS loads when it's opened (keeps it out of start-up)
 const openSos = lazyOpen(() => import('../sos.js'), 'openSos');
 
@@ -85,8 +86,8 @@ export function CheckIn({ s }) {
         const done = (g.ticks || []).includes(day);
         return html`<div class="ci-habit" key=${g.id}>
           <span class="row-ic tinted" style=${`--c:${g.color}`}><${GoalIcon} g=${g} /></span>
-          <span class="row-main"><span class="row-title">${g.name}</span><span class="row-sub">${typeText(g)}</span></span>
-          <button class="tick ${done ? 'on' : ''}" style="--c:${g.color}" aria-pressed=${done} onClick=${() => toggleTick(g.id, day)}>${Icon.check()}</button>
+          <span class="row-main"><span class="row-title">${g.name}</span><span class="row-sub">${hasAmount(g) ? amountText(g, day) : typeText(g)}</span></span>
+          ${hasAmount(g) && !done ? html`<${QuickAdd} g=${g} day=${day} />` : html`<button class="tick ${done ? 'on' : ''}" style="--c:${g.color}" aria-pressed=${done} onClick=${() => (hasAmount(g) ? openAmount(g.id, day) : toggleTick(g.id, day))}>${Icon.check()}</button>`}
         </div>`;
       })}</div>`)}
     </div>

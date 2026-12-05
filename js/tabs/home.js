@@ -18,6 +18,7 @@ import { ActivityBell, refreshActivity } from '../activity.js';
 import { Avatar } from '../profile.js';
 import { syncNow } from '../sync.js';
 import { DAY, pad2, NEW_YEAR, fmtLeft, RING_LABEL, ringLeft, milestoneInfo, firstName, stageInfo, typeText, toggleTick, MoodFace, QuitIcon, AreaIcon } from '../shared.js';
+import { hasAmount, amountText, AmountBar, QuickAdd, openAmount } from '../amounts.js';
 const openNewYear = lazyOpen(() => import('./goals.js'), 'openNewYear');
 import { openAddQuit, openQuitEditor, openTimeline, openSlip } from '../quits.js';
 const openSos = lazyOpen(() => import('../sos.js'), 'openSos');
@@ -339,6 +340,14 @@ export function HabitTickRow({ g }) {
   const done = (g.ticks || []).includes(S.dayKey());
   const st = S.habitStreak(g);
   // A card the same size as the others under Today (check-in, Day One)
+  if (hasAmount(g)) {
+    return html`<div class="card checkin-card habit-card tap" role="button" tabindex="0" onClick=${() => { haptic(); openAmount(g.id); }}>
+    <span class="row-ic tinted cc-ic" style=${`--c:${g.color}`}><${GoalIcon} g=${g} /></span>
+    <span class="cc-main"><b>${g.name}</b>
+      <span>${done ? `Done · ${amountText(g)}` : amountText(g)}</span><${AmountBar} g=${g} /></span>
+    ${done ? html`<button class="tick on" style="--c:${g.color}" aria-label=${`${g.name} done today. Change the amount`} onClick=${(e) => { e.stopPropagation(); openAmount(g.id); }}>${Icon.check()}</button>` : html`<${QuickAdd} g=${g} />`}
+  </div>`;
+  }
   return html`<div class="card checkin-card habit-card">
     <span class="row-ic tinted cc-ic" style=${`--c:${g.color}`}><${GoalIcon} g=${g} /></span>
     <span class="cc-main"><b>${g.name}</b>

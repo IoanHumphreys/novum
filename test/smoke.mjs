@@ -227,6 +227,25 @@ const run = async () => {
     return ev("!!document.querySelector('.sheet .nudge-tick.on[aria-label^=\"Read 10 pages\"]')");
   });
   await closeSheets();
+  // A habit with a daily amount: 2,000 ml of water; +250s and your own amount; reaching it ticks the day
+  await step('Habit: daily amount (water)', async () => {
+    await click('button, .card', 'Goals & Habits'); await sleep(700);
+    await click('.sheet-bar button', 'New'); await sleep(700);
+    await ev("(() => { const i = document.querySelector('.eh-name'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Drink water'); i.dispatchEvent(new Event('input', { bubbles: true })); })()"); await sleep(300);
+    await click('[aria-label="Daily amount"]'); await sleep(400);
+    if (!(await ev("document.querySelector('input[aria-label=\"Daily amount\"]')?.value === '2000' && document.querySelector('input[aria-label=\"Unit\"]')?.value === 'ml'"))) return false;
+    await click('.sheet-bar button', 'Add'); await sleep(900);
+    await closeSheets();
+    await ev(`location.hash = '#home'`); await sleep(900);
+    await click('.amt-quick[aria-label^="Add 250 ml to Drink water"]'); await sleep(300);
+    if (!(await ev("/250 of 2,000 ml/.test(document.body.textContent)"))) return false;
+    await click('.habit-card', 'Drink water'); await sleep(700);
+    await ev("(() => { const i = document.querySelector('.amt-own input'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, '1750'); i.dispatchEvent(new Event('input', { bubbles: true })); })()"); await sleep(300);
+    await click('.amt-own-go'); await sleep(500);
+    return ev("/Target reached/.test(document.querySelector('.amt-panel')?.textContent || '')");
+  }, '.amt-panel');
+  await closeSheets();
+  await step('Home: a reached amount shows as done', () => ev("/Done · 2,000 of 2,000 ml/.test(document.body.textContent)"));
   await step('Home: today’s nudges card', async () => { await ev(`location.hash = '#home'`); await sleep(900); await ev("document.querySelector('.home-nudges')?.scrollIntoView({ block: 'center' })"); await sleep(400); return true; }, '.home-nudges');
   await ev(`location.hash = '#fitness'`); await sleep(600);
   // A habit set to certain days: the day buttons, and "how often" follows the days picked

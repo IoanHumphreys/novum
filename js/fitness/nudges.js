@@ -8,6 +8,7 @@ import * as S from '../store.js';
 import { html, haptic, Icon, openSheet, SheetBar, Group, Toggle, toast, Empty } from '../ui.js';
 import { confirmSheet, toggleTick, typeText } from '../shared.js';
 import { lineIcon, GoalIcon } from '../goal-icons.js';
+import { hasAmount, amountText, QuickAdd, openAmount } from '../amounts.js';
 import { renuOpen } from '../renu-core.js';
 
 function useApp() { const [s, setS] = useState(S.getState()); useEffect(() => S.subscribe(setS), []); return s; }
@@ -148,14 +149,14 @@ function NudgeRow({ n, off }) {
 function HabitRow({ s, g, off }) {
   const done = habitDone(g), at = habitAt(s, g);
   const when = at ? `${g.remindAt ? 'Reminder' : 'With habit reminder'} · ${fmtTime(at)}` : 'No reminder';
-  const sub = off ? `${S.habitDaysText(g) || typeText(g)} · ${when}` : done ? 'Done for today' : `${typeText(g)} · ${when}`;
+  const sub = off ? `${S.habitDaysText(g) || typeText(g)} · ${when}` : hasAmount(g) ? `${done ? 'Done · ' : ''}${amountText(g)}` : done ? 'Done for today' : `${typeText(g)} · ${when}`;
   return html`<div class=${`row nudge-row ${done && !off ? 'full' : ''}`}>
     <button class="nudge-main" onClick=${() => openHabitReminder(g.id)}>
       <span class="row-ic tinted" style=${`--c:${g.color || '#3B9BFF'}`}><${GoalIcon} g=${g} /></span>
       <span class="row-main"><span class="row-title">${g.name}</span><span class="row-sub">${sub}</span></span>
     </button>
-    ${!off && html`<button class=${`nudge-tick ${done ? 'on' : ''}`} aria-pressed=${done} aria-label=${done ? `${g.name} done. Tap to undo` : `Tick off ${g.name}`}
-      onClick=${() => toggleTick(g.id)}>${Icon.check()}</button>`}
+    ${!off && (hasAmount(g) && !done ? html`<${QuickAdd} g=${g} cls="in-nudges" />` : html`<button class=${`nudge-tick ${done ? 'on' : ''}`} aria-pressed=${done} aria-label=${done ? `${g.name} done. Tap to undo` : `Tick off ${g.name}`}
+      onClick=${() => (hasAmount(g) ? openAmount(g.id) : toggleTick(g.id))}>${Icon.check()}</button>`)}
   </div>`;
 }
 // One habit's reminder: its own time, or the shared habit reminder
