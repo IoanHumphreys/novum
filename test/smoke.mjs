@@ -155,7 +155,7 @@ const run = async () => {
     }
   };
   await send('Runtime.enable'); await send('Page.enable');
-  await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: W >= 1000 ? 1 : 2, mobile: W < 1000 });
+  await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, ...(W >= 1000 ? { screenWidth: W, screenHeight: H } : {}), deviceScaleFactor: W >= 1000 ? 1 : 2, mobile: W < 1000 });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: mockFetch });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('renuOffer', new Date().toLocaleDateString('en-GB', { timeZone: 'Europe/London' })); if (!sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.setItem('novum.session', ${JSON.stringify(JSON.stringify(session))}); localStorage.setItem('novum.v1:smoke1', ${JSON.stringify(JSON.stringify(state))}); }` });
   await send('Page.navigate', { url: `http://localhost:${PORT}/#home` });
@@ -206,13 +206,9 @@ const run = async () => {
     await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, screenWidth: 1440, screenHeight: 900, deviceScaleFactor: 2, mobile: false });
     await ev(`location.hash = '#home'`); await sleep(500); await ev(`location.hash = '#profile'`); await sleep(700);
   }
-  // Admin: the summary, then each part on its own screen
-  await step('Admin', () => click('.row', 'Admin'), '.admin-status');
-  for (const [row, sel] of [['Money', '.admin-hero'], ['Renu', '.ru-bars'], ['Accounts', '.sheet .row'], ['Reports', '.sheet'], ['Errors', '.sheet .row'], ['Emails', '.sheet .row'], ['Backups', '.sheet .row'], ['Refund calculator', '.refund-form'], ['Launch check', '.sheet .admin-status'], ['Announce paid plans', '.admin-email-text'], ['Admin activity', '.sheet .row'], ['Email previews', '.sheet .btn-tinted']]) {
-    await step(`Admin: ${row}`, () => click('.admin .row', row), sel); await closeTop();
-  }
-  await step('Admin: Health', () => click('.admin-status'), '.ah-status'); await closeTop();
-  await step('Admin: start test again', () => click('.admin .row', 'Start my billing test again'), '.confirm-text'); await closeSheets();
+  // On a computer, Profile leads to the website instead: Your Account (/account) and, for the owner, the Owner Hub (/admin)
+  const rowsOk = await ev(`(() => { const t = [...document.querySelectorAll('.row')].map((r) => r.textContent); return t.some((x) => x.includes('Your Account')) && t.some((x) => x.includes('Owner Hub')); })()`);
+  if (rowsOk) console.log('  ok Profile on a computer: Your Account and Owner Hub rows'); else problems.push('Profile on a computer: Your Account or Owner Hub row missing');
   if (W < 1000) await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
 
   // No signal: the app must still start (from its offline copy), SOS and logging a craving must work, check-ins must
@@ -271,6 +267,9 @@ const run = async () => {
   await step('Owner hub: Money page', async () => click('.web-item', 'Money'), '.admin-hero');
   await step('Owner hub: Launch check page', async () => click('.web-item', 'Launch check'), '.web-narrow');
   await step('Owner hub: Members page', async () => click('.web-item', 'Members'), '.web-alert');
+  for (const [page, sel] of [['Renu', '.ru-bars'], ['App health', '.web-narrow'], ['Emails', '.web-narrow .row'], ['Action log', '.web-narrow'], ['Tools', '.web-narrow .row']]) {
+    await step(`Owner hub: ${page} page`, async () => click('.web-item', page), sel);
+  }
 };
 
 const timer = setTimeout(() => { problems.push('timed out'); finish(); }, 180000);
