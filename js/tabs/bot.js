@@ -83,7 +83,11 @@ export function contextFor(s, now = Date.now(), fit = null) {
     lines.push(`Workouts in the last 4 weeks: ${wos.length}; last one "${last.name || 'Workout'}" ${ago === 0 ? 'today' : ago === 1 ? 'yesterday' : `${ago} days ago`}`);
   } else if (s.fitness?.workouts?.length) lines.push('No workouts logged in the last 4 weeks.');
   if (fit) lines.push(...workoutDetail(s, fit, now));
-  if (s.fitness?.routines?.length) lines.push(`Saved routines: ${s.fitness.routines.slice(0, 10).map((r) => `${r.name}${r.days?.length ? ` (planned ${r.days.map((i) => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i]).join('/')})` : ''}`).join(', ')}`);
+  const planned = (r) => (r.days?.length ? ` (planned ${r.days.map((i) => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i]).join('/')})` : '');
+  if (s.fitness?.routines?.length && fit) {
+    lines.push('Saved routines (exercise id: name, sets × reps):');
+    for (const r of s.fitness.routines.slice(0, 10)) lines.push(`- "${r.name}"${planned(r)}: ${r.ex.slice(0, 14).map((e) => `${e.x}: ${fit.exById(e.x, s)?.n || e.x} ${e.sets || 3}×${e.reps || '8-12'}`).join('; ')}`);
+  } else if (s.fitness?.routines?.length) lines.push(`Saved routines: ${s.fitness.routines.slice(0, 10).map((r) => `${r.name}${planned(r)}`).join(', ')}`);
   // Nudges: today's, with how many are ticked ("Protein shake 1/2 (10am, 4pm)"), and the names of the rest
   const nudges = s.fitness?.nudges || [];
   if (nudges.length) {
@@ -332,10 +336,12 @@ function Actions({ s, m }) {
   const acts = (m.acts || []).map((a, i) => ({ a, i }));
   const hasNudge = (name) => (s.fitness.nudges || []).some((n) => n.name.trim().toLowerCase() === String(name || '').trim().toLowerCase());
   const buttons = acts.filter(({ a }) => a.type !== 'save_routine' && ACT_LOOK[a.type] && (a.type !== 'start_routine' || findRoutine(s, a.name)) && (a.type !== 'tick_nudge' || a.done || hasNudge(a.name)));
-  const workouts = acts.filter(({ a }) => a.type === 'save_routine' && a.exercises?.length);
+  const workouts = acts.filter(({ a }) => (a.type === 'save_routine' || a.type === 'add_to_routine') && a.exercises?.length);
   if (!buttons.length && !workouts.length) return null;
   return html`
-    ${workouts.map(({ a, i }) => html`<${WorkoutCard} key=${i} s=${s} m=${m} a=${a} i=${i} />`)}
+    ${workouts.map(({ a, i }) => (a.type === 'add_to_routine' && (findRoutine(s, a.name) || a.done)
+      ? html`<${AddCard} key=${i} s=${s} m=${m} a=${a} i=${i} />`
+      : html`<${WorkoutCard} key=${i} s=${s} m=${m} a=${a} i=${i} />`))}
     ${buttons.length > 0 && html`<div class="bot-btns">${buttons.map(({ a, i }) => {
       const look = ACT_LOOK[a.type];
       return html`<button key=${i} class="bot-btn ${a.done ? 'done' : ''}" style=${`--c:${look.c}`} disabled=${a.done} onClick=${() => runAct(s, m, a, i)}>
@@ -365,6 +371,39 @@ function WorkoutCard({ s, m, a, i }) {
     <div class="bwo-btns">
       ${saved ? html`<span class="bwo-saved">${Icon.check()} Saved</span>` : html`<button class="bwo-save" onClick=${save}>Save as Routine</button>`}
       <button class="bwo-start" disabled=${!!s.fitness.active} onClick=${() => { haptic(12); startWorkout(asRoutine()); }}>Start Now</button>
+    </div>
+  </div>`;
+}
+// Renu's additions to one of your saved routines: only the new exercises, then Add to Routine. The routine keeps
+// everything it had; these go on the end (any it already has are skipped).
+const openRoutinePage = (id) => import('../fitness/routines.js').then((R) => R.openRoutine(id, (r) => startWorkout(r)));
+function AddCard({ s, m, a, i }) {
+  const [fit, setFit] = useState(null);
+  useEffect(() => { fitData().then(setFit).catch(() => {}); }, []);
+  const nameOf = (id) => (fit ? fit.exById(id, s).n : '…');
+  const r = findRoutine(s, a.name);
+  // Before adding: only the ones the routine doesn't have yet (after: what was suggested)
+  const list = !a.done && r ? a.exercises.filter((e) => !r.ex.some((y) => y.x === e.id)) : a.exercises;
+  const sets = list.reduce((n, e) => n + e.sets, 0);
+  const add = () => {
+    if (!r) return;
+    haptic(15);
+    let n = 0;
+    S.update((d) => {
+      const x = d.fitness.routines.find((y) => y.id === r.id);
+      if (!x) return;
+      for (const e of a.exercises) if (!x.ex.some((y) => y.x === e.id)) { x.ex.push({ x: e.id, sets: e.sets, reps: e.reps }); n++; }
+    });
+    markDone(m.id, i, { rid: r.id });
+    toast(n ? `Added ${n} to ${r.name}` : `${r.name} already has these`);
+  };
+  return html`<div class="bot-wo bot-add ai-card">
+    <div class="bwo-head"><span class="bwo-ic">${Icon.plus()}</span>
+      <div><b>Add to ${r?.name || a.name}</b><small>${list.length ? `${list.length} new ${list.length === 1 ? 'exercise' : 'exercises'} · ${sets} sets` : `${r?.name || 'It'} already has these`}</small></div></div>
+    <ol class="bwo-list">${list.map((e, n) => html`<li key=${n}><span class="bwo-n add">+</span><span class="bwo-name">${nameOf(e.id)}</span><span class="bwo-sets">${e.sets} × ${repsText(e.reps) || '—'}</span></li>`)}</ol>
+    <div class="bwo-btns">
+      ${a.done ? html`<span class="bwo-saved">${Icon.check()} Added</span>` : list.length > 0 && html`<button class="bwo-start" onClick=${add}>Add to Routine</button>`}
+      ${r && html`<button class="bwo-save" onClick=${() => { haptic(); openRoutinePage(r.id); }}>Open Routine</button>`}
     </div>
   </div>`;
 }

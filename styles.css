@@ -3805,3 +3805,4 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .cel-list li + li { border-top: 0.5px solid var(--sep); }
 .cel-list li b { color: var(--text); }
 .cel-list .ic { flex: none; width: 20px; height: 20px; color: var(--accent); }
+.bot-add .bwo-n.add { font-size: 15px; color: #8fd3ff; }

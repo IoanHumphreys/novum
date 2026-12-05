@@ -46,7 +46,9 @@ const state = {
   wishlist: [{ id: 'x1', emoji: '', name: 'New trainers', price: 90 }, { id: 'x2', emoji: '', name: 'A weekend away', price: 350 }],
   fitness: { workouts, routines: [{ id: 'r1', name: 'Push day', days: [0, 3], ex: [{ x: 'dbbench', sets: 4, reps: '6–8' }, { x: 'latraise', sets: 3, reps: '12' }] }, { id: 'r2', name: 'Legs', days: [2], ex: [{ x: 'goblet', sets: 4, reps: '8' }, { x: 'dbrdl', sets: 3, reps: '8' }] }], custom: [], active: null, rest: 90 },
   bot: { v: 3, name: 'Renu', agreedAt: now - 5 * DAY, chat: [{ id: 'm1', role: 'me', text: 'Plan me a leg day', t: now - 60000 },
-    { id: 'm2', role: 'bot', text: 'Here you go:', t: now - 50000, acts: [{ type: 'save_routine', name: 'Leg day', exercises: [{ id: 'squat', sets: 3, reps: '8-10' }] }] }],
+    { id: 'm2', role: 'bot', text: 'Here you go:', t: now - 50000, acts: [{ type: 'save_routine', name: 'Leg day', exercises: [{ id: 'squat', sets: 3, reps: '8-10' }] }] },
+    { id: 'm3', role: 'me', text: 'I only hit upper chest on push day', t: now - 40000 },
+    { id: 'm4', role: 'bot', text: 'Two flat-press moves fill the gap:', t: now - 30000, acts: [{ type: 'add_to_routine', name: 'Push day', exercises: [{ id: 'dbbench', sets: 3, reps: '8-10' }, { id: 'pushup', sets: 2, reps: '12-15' }] }] }],
     history: [{ id: 'h1', start: now - 2 * DAY, end: now - 2 * DAY, title: 'Sleep tips', chat: [{ id: 'a', role: 'me', text: 'Sleep tips?', t: now - 2 * DAY }] }] },
 };
 const session = { token: 'smoke', user: { id: 'smoke1', username: 'smoke', firstName: 'Sam', isAdmin: true, access: 'trial' } };
@@ -173,6 +175,9 @@ const run = async () => {
   await step('Renu', () => ev(`location.hash = '#bot'`), '.bot-compose');
   await step('Renu workout card', async () => true, '.bot-wo');
   await step('Renu Personality', () => click('.bot-aura'), '.role-grid'); await closeSheets();
+  // Renu adding to a saved routine: only the new exercises, added to the end (ones it already has are skipped)
+  await step('Renu: add to a routine', async () => { await ev(`location.hash = '#bot'`); await sleep(900); await ev("document.querySelector('.bot-add')?.scrollIntoView({ block: 'center' })"); await sleep(300); return /Add to Push day1 new exercise/.test(await ev("document.querySelector('.bot-add .bwo-head')?.textContent || ''")); }, '.bot-add');
+  await step('Renu: Add to Routine adds only what is new', async () => { await click('.bot-add .bwo-start'); await sleep(500); return /Added 1 to Push day/.test(await ev("[...document.querySelectorAll('.toast')].map((t) => t.textContent).join(' ')")); }, '.bot-add .bwo-saved');
   await step('Renu History', () => click('.bot-pages button', 'History'), '.bot-hist');
   await step('Fitness', () => ev(`location.hash = '#fitness'`), '.fx-hero');
   await step('Fitness Progress', () => click('button', 'Progress'), '.fpg'); await closeSheets();
