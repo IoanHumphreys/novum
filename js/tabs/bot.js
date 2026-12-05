@@ -9,9 +9,9 @@ import { MOODS } from '../content.js';
 import { confirmSheet } from '../shared.js';
 import { openSos } from '../sos.js';
 import { openEvent } from '../plans.js';
-import { GoalIcon } from '../goal-icons.js';
+import { GoalIcon, lineIcon } from '../goal-icons.js';
 import { LOOKS, BGS, lookOf, bgOf, BotAvatar, renuOpen, bgStyle } from '../renu-core.js';
-import { billingOn, checkRenuWarnings, useBilling, meterText, openPricing, openSubscription, buyTopup, TOPUP_PRICE, PRICES } from '../billing.js';
+import { billingOn, checkRenuWarnings, useBilling, meterText, openPricing, openSubscription, buyTopup, TOPUP_PRICE } from '../billing.js';
 export { LOOKS, BGS, BotAvatar, renuOpen, bgStyle };
 // Craving mode loads the first time it's opened
 const openCravingMode = () => import('./craving.js').then((m) => m.openCravingMode()).catch(() => toast('Couldn’t open craving mode. Check your connection.'));
@@ -820,7 +820,6 @@ export function Bot({ s }) {
       ${status && html`<div class="bot-status ${st.thinking ? 'busy' : status === 'Offline' ? 'off' : ''}" role="status"><i class="island-dot" aria-hidden="true"></i>${status}</div>`}
     </div>
     ${canPick && html`<div class="bot-pages" role="tablist" aria-label=${`${b.name} pages`}>
-      ${billingOn() && html`<button class="bot-plan-btn" onClick=${openSubscription}>Plan</button>`}
       ${[['history', 'History'], ['chat', 'Chat']].map(([id, l]) => html`<button key=${id} role="tab" aria-selected=${page === id} class=${page === id ? 'on' : ''} onClick=${() => show(id)}>${l}</button>`)}
     </div>`}
   </header>`;
@@ -861,13 +860,8 @@ export function Bot({ s }) {
         ${st.topup && html`<button class="btn btn-tinted bot-upsell" onClick=${buyTopup}>Get 100 More · ${TOPUP_PRICE}</button>`}
         ${st.upsell && html`<button class=${`btn ${st.topup ? 'bill-glass-btn' : 'btn-tinted'} bot-upsell`} onClick=${openPricing}>${bill?.state === 'active' ? 'See Renuvia Plus' : 'See Plans'}</button>`}
       </div>`}
-      ${billingOn() && bill && bill.state !== 'active' && !st.upsell && html`<div class="card bot-plan-card">
-        <div class="bpc-t">${bill.state === 'trial' ? `Keep ${b.name} after your trial` : `Get ${b.name} back`}</div>
-        <div class="bpc-s">${bill.state === 'trial' && bill.renu?.allowance ? meterText(bill) : `Plans from ${PRICES.base.month} a month. Cancel any time.`}</div>
-        <button class="btn btn-primary block" onClick=${() => { haptic(); openPricing(); }}>Choose a Plan</button>
-      </div>`}
       ${billingOn()
-        ? bill?.state === 'active' && bill?.renu?.allowance > 0 && html`<button class=${`bot-note bot-note-btn ${bill.renu.used / bill.renu.allowance >= 0.8 ? 'warn' : ''}`} onClick=${openSubscription}>${meterText(bill)}</button>`
+        ? bill?.renu?.allowance > 0 && html`<button class=${`bot-note bot-note-btn ${bill.renu.used / bill.renu.allowance >= 0.8 ? 'warn' : ''}`} onClick=${openSubscription}>${meterText(bill)}</button>`
         : st.left != null && st.left <= 5 && html`<p class="bot-note">${st.left ? `${st.left} ${st.left === 1 ? 'message' : 'messages'} left today` : 'That’s today’s messages used. Renu’s back tomorrow.'}</p>`}
       <div ref=${end} class="bot-end ${sugs.length ? 'with-sugs' : ''}"></div>
     </div>`;
@@ -877,6 +871,7 @@ export function Bot({ s }) {
   return html`<div class=${`bot-page ${st.thinking ? 'thinking' : ''}`}>
     <div class="bot-bg" style=${bgStyle('night')} aria-hidden="true"><i class="glow g1"></i><i class="glow g2"></i><i class="glow g3"></i><i class="glow g4"></i></div>
     ${head}
+    ${billingOn() && !blocked && !soon && html`<button class="bot-plan-btn bot-plan-fab" aria-label=${bill?.state === 'active' ? 'Your plan' : 'See plans'} onClick=${() => { haptic(); (bill?.state === 'active' ? openSubscription : openPricing)(); }}>${lineIcon('sparkles')}</button>`}
     ${body}
     ${canType && html`<form ref=${formRef} class=${`bot-compose ${st.thinking ? 'thinking' : ''}`} style=${(typing || kb) && vb ? `top:${Math.max(8, vb - (formRef.current?.offsetHeight || 64) - 8)}px;bottom:auto` : ''} onSubmit=${(e) => { e.preventDefault(); go(); }}>
       ${sugs.length > 0 && html`<div class=${`bot-sugs dock ${atEnd ? "" : "away"}`} key=${lastMsg.id} aria-hidden=${!atEnd}>${sugs.map((q) => html`<button type="button" class="bot-sug" onClick=${() => tapSuggestion(q)}>${q}</button>`)}</div>`}

@@ -197,8 +197,8 @@ const run = async () => {
   await step('Payment sheet', () => click('.bill-cta'), '.bill-pay');
   await step('Stripe.js loads (security policy allows it)', async () => { for (let i = 0; i < 20; i++) { if (await ev('typeof window.Stripe === "function"')) return true; await sleep(500); } return false; });
   await closeSheets();
-  await step('Renu: plan card on a trial', async () => { await ev(`location.hash = '#bot'`); await sleep(900); return ev("(() => { document.querySelector('.bot-plan-card')?.scrollIntoView({ block: 'center' }); return true; })()"); }, '.bot-plan-card');
-  await step('Renu: plan card opens the plans', () => click('.bot-plan-card .btn'), '.bill-plans'); await closeSheets();
+  await step('Renu: sparkle button on a trial', async () => { await ev(`location.hash = '#bot'`); await sleep(900); return true; }, '.bot-plan-fab');
+  await step('Renu: sparkle button opens the plans', () => click('.bot-plan-fab'), '.bill-plans'); await closeSheets();
   await step('Subscription (trial)', async () => { await ev(`location.hash = '#profile'`); await sleep(700); return click('.row', 'Subscription'); }, '.bill-sub-sheet'); await closeSheets();
   await ev('window.__plan = "active"');
   await step('Subscription (paid)', () => click('.row', 'Subscription'), '.bill-topup'); 
