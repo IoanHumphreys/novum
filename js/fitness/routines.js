@@ -43,7 +43,7 @@ function Routines({ close }) {
         <span class="ai-k">${lineIcon('sparkles')} Up next · ${next.today ? 'Today' : whenText(next.k, now)}</span>
         <button class="rt-next-main" onClick=${() => openRoutine(next.r.id, start)}>
           <span class="rt-next-map" aria-hidden="true"><${MuscleMap} heat=${ni.heat} height=${100} labels=${false} /></span>
-          <span class="rt-next-txt"><b>${next.r.name}</b><span>${ni.main.join(', ')}</span><small>${plural(next.r.ex.length, 'exercise')} · about ${ni.mins} min</small></span>
+          <span class="rt-next-txt"><b>${next.r.name}</b></span>
         </button>
         <button class="btn btn-primary block" disabled=${busy} onClick=${() => start(next.r)}>${PLAY()} ${next.r.name.length > 14 ? 'Start Workout' : `Start ${next.r.name}`}</button>
       </section>`}
