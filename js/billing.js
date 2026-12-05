@@ -6,7 +6,7 @@
 // Nothing here shows until the server has paid plans on (the account's `access` is then 'trial' | 'active' | 'ended').
 import { useState, useEffect, useRef } from '../vendor/preact-htm.js';
 import * as A from './api.js';
-import { html, haptic, Icon, openSheet, SheetBar, Group, Row, Segmented, toast } from './ui.js';
+import { html, haptic, Icon, openSheet, SheetBar, Group, Row, Segmented, toast, closeAllSheets } from './ui.js';
 import * as S from './store.js';
 import { BotAvatar } from './renu-core.js';
 import { lineIcon } from './goal-icons.js';
@@ -206,7 +206,7 @@ function PayForm({ r, close, done, after }) {
         if (gone) return;
         const stripe = Stripe(r.publishableKey);
         co = await stripe.initEmbeddedCheckout({ fetchClientSecret: async () => r.clientSecret,
-          onComplete: async () => { haptic(20); close(); if (after) await after(); if (done) setTimeout(() => { location.hash = done; }, 350); } });
+          onComplete: async () => { haptic(20); close(); if (done === 'billing=done') closeAllSheets(); if (after) await after(); if (done) setTimeout(() => { location.hash = done; }, 350); } });
         if (gone) { co.destroy(); return; }
         co.mount(box.current);
         setReady(true);

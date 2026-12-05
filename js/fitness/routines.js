@@ -64,7 +64,10 @@ function Routines({ close }) {
     </div>`;
 }
 
-// One routine's own page: the muscles it works on the body diagram, its exercises, and Start / Edit
+// Plan a routine for a day of the week (Monday 0 to Sunday 6), the same as in This week
+function toggleDay(id, i) { haptic(6); S.update((d) => { const r = d.fitness.routines.find((x) => x.id === id); if (!r) return; const ds = r.days || []; r.days = (ds.includes(i) ? ds.filter((x) => x !== i) : [...ds, i]).sort(); }); }
+
+// One routine's own page: the muscles it works on the body diagram, which days it's on, its exercises, and Start / Edit
 export function openRoutine(id, onStart) { openSheet((close) => html`<${RoutinePage} id=${id} close=${close} onStart=${onStart} />`, { tall: true }); }
 function RoutinePage({ id, close, onStart }) {
   const s = useApp();
@@ -79,6 +82,12 @@ function RoutinePage({ id, close, onStart }) {
         ${info.main.length > 0 && html`<p class="rt-key"><i class="on"></i>Main: ${info.main.join(', ')}</p>`}
         ${info.also.length > 0 && html`<p class="rt-key"><i></i>Also: ${info.also.join(', ')}</p>`}
         <p class="rt-meta">${plural(r.ex.length, 'exercise')} · ${plural(info.sets, 'set')} · about ${info.mins} min${daysOf(r) ? ` · ${daysOf(r)}` : ''}</p>
+      </section>
+      <section class="card rt-days">
+        <div class="rt-days-h"><b>Which days</b><span>${daysOf(r) || 'Not planned yet'}</span></div>
+        <div class="nudge-days">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => html`<button key=${i} type="button" class=${`nudge-day ${r.days?.includes(i) ? 'on' : ''}`} aria-pressed=${!!r.days?.includes(i)}
+          aria-label=${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]} onClick=${() => toggleDay(r.id, i)}>${l}</button>`)}</div>
+        <p class="rt-days-f">It shows as Up next on these days, and in This week. Reminders follow them too.</p>
       </section>
       <div class="card list rt-ex">${r.ex.map((e, i) => html`<div class="row" key=${i}>
         <span class="rt-n">${i + 1}</span>

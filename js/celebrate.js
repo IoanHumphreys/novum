@@ -6,6 +6,8 @@ import * as S from './store.js';
 import { MILESTONES, MONEY_MILESTONES, SLOGAN } from './content.js';
 import * as A from './api.js';
 import { paintBanner } from './banner.js';
+import { BotAvatar } from './renu-core.js';
+import { lineIcon } from './goal-icons.js';
 
 const DAY = 864e5;
 const joinNames = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -80,7 +82,40 @@ export function CelebrationHost() {
   const [c, setC] = useState(current);
   useEffect(() => { subs.add(setC); return () => subs.delete(setC); }, []);
   if (!c) return null;
+  if (c.welcome) return html`<${Welcome} w=${c.welcome} close=${() => setCurrent(null)} />`;
   return html`<${Celebration} key=${c.m.days + c.quits.map((q) => q.id).join()} c=${c} close=${() => setCurrent(null)} />`;
+}
+
+// After buying a plan: confetti in Renuvia's colours, Renu's face, and what the plan gives you.
+// w: { name: 'Renuvia Plus', renu: 400 }
+export function welcomePlan(w) { setCurrent({ welcome: w }); }
+function Welcome({ w, close }) {
+  const canvas = useRef();
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    haptic([20, 60, 30]);
+    const t = setTimeout(() => setShow(true), 30);
+    const stop = confetti(canvas.current, ['#3B9BFF', '#5AC8FA', '#A26BFF', '#FFD60A', '#ffffff']);
+    return () => { clearTimeout(t); stop(); };
+  }, []);
+  const talk = () => { haptic(); close(); location.hash = 'bot'; };
+  return html`<div class="cel cel-welcome ${show ? 'on' : ''}" role="dialog" aria-modal="true" aria-label=${`Welcome to ${w.name}`}>
+    <canvas ref=${canvas} class="cel-fx" aria-hidden="true"></canvas>
+    <div class="cel-body">
+      <div class="cel-renu"><${BotAvatar} look=${S.getState().bot?.look} size=${104} alive /></div>
+      <div class="cel-k">You’re in</div>
+      <h1 class="cel-t">Welcome to ${w.name}</h1>
+      <p class="cel-s">Thank you for backing Renuvia. It keeps it independent, and it keeps Renu here for you.</p>
+      <ul class="cel-list">
+        <li>${lineIcon('sparkles')}<span><b>${w.renu} messages with Renu</b> every month</span></li>
+        <li>${lineIcon('ui:lock')}<span>Cancel or change it any time in <b>Profile → Subscription</b></span></li>
+      </ul>
+      <div class="cel-actions">
+        <button class="btn btn-primary block big" onClick=${talk}>Talk to Renu</button>
+        <button class="btn btn-plain block big" onClick=${() => { haptic(); close(); }}>Done</button>
+      </div>
+    </div>
+  </div>`;
 }
 
 function Celebration({ c, close }) {

@@ -94,12 +94,12 @@ const api = {
 };
 const mockFetch = `(() => {
   const real = window.fetch;
-  const API = ${JSON.stringify(api)}, BILL = ${JSON.stringify(billing)};
+  const API = ${JSON.stringify(api)}, BILL = ${JSON.stringify(billing)}, ME = ${JSON.stringify({ user: { ...session.user, access: 'active' } })};
   window.fetch = (u, o) => {
     const url = String(u && u.url || u);
     if (!navigator.onLine && url.includes('api.renuvia.app')) return Promise.reject(new TypeError('Failed to fetch'));
     let path = ''; try { path = new URL(url, location.href).pathname; } catch {}
-    const body = path === '/billing/status' ? BILL[window.__plan || 'trial'] : API[path];
+    const body = path === '/billing/status' ? BILL[window.__plan || 'trial'] : path === '/me' ? (window.__plan === 'active' ? ME : null) : API[path];
     if (url.includes('api.renuvia.app') && body) return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }));
     return real(u, o);
   };
@@ -212,6 +212,10 @@ const run = async () => {
   await step('Renu: sparkle button opens the plans', () => click('.bot-plan-fab'), '.bill-plans'); await closeSheets();
   await step('Subscription (trial)', async () => { await ev(`location.hash = '#profile'`); await sleep(700); return click('.row', 'Subscription'); }, '.bill-sub-sheet'); await closeSheets();
   await ev('window.__plan = "active"');
+  // Back from paying for a plan: every sheet closes and the welcome shows, with the plan's name and Renu messages
+  await step('Welcome after buying a plan', async () => { await ev(`location.hash = '#billing=done'`); for (let i = 0; i < 12; i++) { if (await ev("!!document.querySelector('.cel-welcome')")) break; await sleep(500); } await sleep(900); return ev("/Welcome to Renuvia/.test(document.querySelector('.cel-welcome .cel-t')?.textContent || '') && /150 messages/.test(document.querySelector('.cel-list')?.textContent || '')"); }, '.cel-welcome.on');
+  await click('.cel-welcome button', 'Done'); await sleep(500);
+  await ev(`location.hash = '#profile'`); await sleep(700);
   await step('Subscription (paid)', () => click('.row', 'Subscription'), '.bill-topup'); 
   await step('Yearly offer', async () => true, '.bill-yearly');
   await step('Receipts', () => click('.sheet .row', 'Receipts'), '.sheet .row-detail'); await closeTop();

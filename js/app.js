@@ -6,7 +6,7 @@ import * as A from './api.js';
 import { startSync, stopSync } from './sync.js';
 import { consumeNewSignup } from './authkit.js';
 import { maybeWelcomeInstalled } from './install.js';
-import { checkMilestones, celebrate, CelebrationHost } from './celebrate.js';
+import { checkMilestones, celebrate, CelebrationHost, welcomePlan } from './celebrate.js';
 import { startShareSync, stopShareSync, resetBuddies } from './social.js';
 import { startProfileSync, stopProfileSync } from './profile.js';
 import { Home } from './tabs/home.js';
@@ -35,7 +35,13 @@ async function afterPayment() {
   toast('Payment received. Setting up your plan…');
   for (let i = 0; i < 8; i++) {
     const u = await A.refreshMe().catch(() => null);
-    if (u && u.access === 'active') { const m = await import('./billing.js'); m.loadBilling(); toast('You’re all set. Thank you for supporting Renuvia.'); return; }
+    if (u && u.access === 'active') {
+      const m = await import('./billing.js');
+      const b = await m.loadBilling();
+      // The welcome: plan name and its monthly Renu messages (the full amount, not the first 14 days' half)
+      welcomePlan({ name: b?.planName || 'Renuvia', renu: m.PLAN_INFO[b?.plan]?.renu || b?.renu?.allowance || 150 });
+      return;
+    }
     await new Promise((r) => setTimeout(r, 2500));
   }
   toast('Your payment went through, but your plan is taking a moment. Pull down on Home to refresh.', { ms: 8000 });

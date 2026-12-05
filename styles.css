@@ -3790,3 +3790,18 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .rt-next-txt { flex: 1; white-space: normal; overflow-wrap: anywhere; }
 .rt-next-txt b { font-size: 21px; line-height: 1.15; }
 .rt-next-txt span, .rt-next-txt small { line-height: 1.35; }
+/* v209: a routine's page picks its days (the same days as in This week) */
+.rt-days { padding: 14px 4px 10px; }
+.rt-days-h { display: flex; justify-content: space-between; align-items: baseline; padding: 0 12px; }
+.rt-days-h b { font-size: 15px; }
+.rt-days-h span { font-size: 13px; color: var(--text-3); }
+.rt-days .nudge-days { padding: 12px 12px 6px; }
+.rt-days-f { margin: 0; padding: 0 12px; font-size: 12.5px; color: var(--text-3); }
+/* v209: Welcome after buying a plan (same stage as milestone celebrations: confetti, then Renu's face) */
+.cel-renu { display: flex; justify-content: center; margin: 0 auto 20px; }
+.cel-welcome .cel-s { margin-bottom: 18px; }
+.cel-list { list-style: none; margin: 0 0 26px; padding: 4px 16px; text-align: left; background: rgba(255, 255, 255, 0.05); border-radius: 18px; }
+.cel-list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; font-size: 15px; color: var(--text-2); }
+.cel-list li + li { border-top: 0.5px solid var(--sep); }
+.cel-list li b { color: var(--text); }
+.cel-list .ic { flex: none; width: 20px; height: 20px; color: var(--accent); }
