@@ -42,10 +42,10 @@ function Routines({ close }) {
       ${next && html`<section class="card ai-card rt-next">
         <span class="ai-k">${lineIcon('sparkles')} Up next · ${next.today ? 'Today' : whenText(next.k, now)}</span>
         <button class="rt-next-main" onClick=${() => openRoutine(next.r.id, start)}>
-          <span class="rt-next-map" aria-hidden="true"><${MuscleMap} heat=${ni.heat} height=${100} /></span>
+          <span class="rt-next-map" aria-hidden="true"><${MuscleMap} heat=${ni.heat} height=${100} labels=${false} /></span>
           <span class="rt-next-txt"><b>${next.r.name}</b><span>${ni.main.join(', ')}</span><small>${plural(next.r.ex.length, 'exercise')} · about ${ni.mins} min</small></span>
         </button>
-        <button class="btn btn-primary block" disabled=${busy} onClick=${() => start(next.r)}>${PLAY()} Start ${next.r.name}</button>
+        <button class="btn btn-primary block" disabled=${busy} onClick=${() => start(next.r)}>${PLAY()} ${next.r.name.length > 14 ? 'Start Workout' : `Start ${next.r.name}`}</button>
       </section>`}
       ${rs.length > 0 && html`<section class="card rt-cover">
         <div class="rt-cover-h"><b>${rs.some((r) => r.days?.length) ? 'Your week covers' : 'Your routines cover'}</b><span>${plural(rs.length, 'routine')}</span></div>
@@ -92,7 +92,7 @@ function RoutinePage({ id, close, onStart }) {
         <span class="row-main"><span class="row-title">${exById(e.x, s)?.n || 'Exercise'}</span></span>
         <span class="row-detail">${e.sets || 3} × ${e.reps || '8–12'}</span>
       </div>`)}</div>
-      <button class="btn btn-primary block big" disabled=${!!s.fitness.active} onClick=${() => { close(); onStart(r); }}>${PLAY()} Start ${r.name}</button>
+      <button class="btn btn-primary block big" disabled=${!!s.fitness.active} onClick=${() => { close(); onStart(r); }}>${PLAY()} ${r.name.length > 14 ? 'Start Workout' : `Start ${r.name}`}</button>
     </div>`;
 }
 
