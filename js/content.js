@@ -114,7 +114,12 @@ export const PRESETS = [
       return { name: `Save £${target.toLocaleString('en-GB')}`, icon: 'piggy-bank', emoji: '💷', color: '#FFD60A', category: 'money', type: 'numeric', mode: 'sum', unit: '£', target, period: '2027' };
     },
   },
-  { key: 'gym', make: () => ({ name: 'Gym 3× a week', icon: 'dumbbell', emoji: '🏋️', color: '#30D158', category: 'fitness', type: 'habit', perWeek: 3, period: '2027' }) },
+  // Follows the workout plan (store.js syncGym): the planned days, or 3 a week until there's a plan
+  { key: 'gym', make: (s) => {
+    const days = [...new Set((s?.fitness?.routines || []).flatMap((r) => r.days || []))].sort();
+    const n = days.length || 3;
+    return { name: n >= 7 ? 'Gym every day' : `Gym ${n}× a week`, icon: 'dumbbell', emoji: '🏋️', color: '#30D158', category: 'fitness', type: 'habit', gym: true, perWeek: n, days: days.length && days.length < 7 ? days : [], period: '2027' };
+  } },
   { key: 'run', make: () => ({ name: 'Run 500 km', icon: 'footprints', emoji: '🏃', color: '#FF9F0A', category: 'fitness', type: 'numeric', mode: 'sum', unit: 'km', target: 500, period: '2027' }) },
   { key: 'water', make: () => ({ name: 'Drink 2 litres of water', icon: 'droplet', emoji: '💧', color: '#5AC8FA', category: 'health', type: 'habit', perWeek: 7, dailyTarget: 2000, dailyUnit: 'ml', period: '2027' }) },
   { key: 'sleep', make: () => ({ name: 'In bed by 11pm', icon: 'moon', emoji: '🌙', color: '#BF5AF2', category: 'habits', type: 'habit', perWeek: 5, period: '2027' }) },

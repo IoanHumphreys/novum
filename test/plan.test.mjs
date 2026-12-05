@@ -101,5 +101,30 @@ eq('late Sunday of the change: still today', [n.k, n.today], ['2026-10-25', true
 eq('clock change: Monday after counts last week', P.upcoming(state({ routines: [a], workouts: [1, 2, 3, 4].flatMap((w) => [workout(at(2026, 10, 26 - 7 * w + 1, 18))]) }), at(2026, 10, 26, 9).getTime()).length, 1);
 eq('nudge at 1:30am on the change night', P.dueOf({ ...shake, times: ['01:30'] }, at(2026, 10, 25, 1, 45)), 1);
 
+/* ---------- a gym goal follows the workout plan ---------- */
+const St = await import('../js/store.js');
+const gymState = (routines, goals) => ({ fitness: { routines, workouts: [] }, goals });
+let gs = gymState([{ id: 'p', days: [0, 2] }, { id: 'l', days: [4] }], [{ id: 'g', type: 'habit', gym: true, name: 'Gym 3× a week', perWeek: 3, ticks: [] }, { id: 'r', type: 'habit', name: 'Read', perWeek: 7 }]);
+St.syncGym(gs);
+eq('gym goal takes the planned days', [gs.goals[0].days, gs.goals[0].perWeek, gs.goals[0].name], [[0, 2, 4], 3, 'Gym 3× a week']);
+eq('other habits left alone', gs.goals[1].days, undefined);
+gs.fitness.routines[1].days = [4, 5];
+St.syncGym(gs);
+eq('plan grows: the goal and its name follow', [gs.goals[0].perWeek, gs.goals[0].name], [4, 'Gym 4× a week']);
+gs.goals[0].name = 'Lift heavy';
+gs.fitness.routines[1].days = [4];
+St.syncGym(gs);
+eq('a name you typed stays', [gs.goals[0].perWeek, gs.goals[0].name], [3, 'Lift heavy']);
+gs = gymState([{ id: 'p', days: [0, 2] }, { id: 'l', days: [4] }], []);
+St.setPlanDays(gs, [0, 3, 4]);
+eq('days picked in the goal go into the plan (a new day goes to the routine with fewest)', [gs.fitness.routines[0].days, gs.fitness.routines[1].days], [[0, 3], [4]]);
+eq('no routines: nothing to plan', St.setPlanDays(gymState([], []), [1]), false);
+gs = gymState([], [{ id: 'g', type: 'habit', gym: true, name: 'Gym 2× a week', days: [1, 3], perWeek: 2 }]);
+St.syncGym(gs);
+eq('no plan: the goal keeps its own days', gs.goals[0].days, [1, 3]);
+St.gymTick(gs, '2026-12-05'); St.gymTick(gs, '2026-12-05');
+eq('a workout ticks the day once', gs.goals[0].ticks, ['2026-12-05']);
+eq('old ready-made gym goal becomes a gym goal', St.migrate({ goals: [{ id: 'x', type: 'habit', name: 'Gym 3× a week', perWeek: 3 }] }).goals[0].gym, true);
+
 console.log(`plan: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

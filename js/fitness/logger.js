@@ -119,6 +119,7 @@ function Logger({ close }) {
         const { restEnd, ...rest } = w;
         d.fitness.workouts.push({ ...rest, end: now(), ex: w.ex.map(({ reps, ...e }) => ({ ...e, sets: e.sets.filter((x) => x.d) })).filter((e) => e.sets.length) });
         d.fitness.active = null;
+        S.gymTick(d, S.dayKey(new Date(w.start)));
       });
       haptic(30); close(); setTimeout(() => openSummary(id), 380);
     };

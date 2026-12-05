@@ -3,7 +3,7 @@ import { useState } from '../../vendor/preact-htm.js';
 import * as S from '../store.js';
 import { html, haptic, Icon, Ring, openSheet, SheetBar, Page, Segmented, Toggle, Group, Field, Empty, toast } from '../ui.js';
 import { quitPresets, CATEGORIES, catById, COLORS, PRESETS } from '../content.js';
-import { GOAL_ICONS, GoalIcon, iconFor } from '../goal-icons.js';
+import { GOAL_ICONS, GoalIcon, iconFor, lineIcon } from '../goal-icons.js';
 import { DAY, NEW_YEAR, deadlineText, typeText, toggleTick, confirmSheet } from '../shared.js';
 import { hasAmount, AmountPanel, QuickAdd, amountText, openAmount } from '../amounts.js';
 import { Profile, openWeightSheet } from './me.js';
@@ -157,24 +157,77 @@ export function GoalDetail({ id, close }) {
 
 export function openGoalEditor(goal) { openSheet((close) => html`<${GoalEditor} goal=${goal} close=${close} />`, { tall: true }); }
 
+// The kinds of goal, picked first when making one from scratch
+const KINDS = [
+  { v: 'habit', t: 'Habit', d: 'Something you do on certain days, like the gym, water or reading', ic: 'sprout' },
+  { v: 'numeric', t: 'Target', d: 'A number to reach, like saving £500, running 100 km or a weight', ic: 'target' },
+  { v: 'milestone', t: 'Milestone', d: 'A one-off you tick once, like booking a trip or passing a test', ic: 'mountain' },
+  { v: 'quit', t: 'Stay quit', d: 'Fills by itself every day you stay quit', ic: 'heart-pulse' },
+];
+// Icon, category and colour from the name, until you pick your own
+const LOOKS = [
+  [/gym|workout|lift|weights|train/, 'dumbbell', 'fitness', '#30D158'], [/run|jog|5k|10k|marathon/, 'footprints', 'fitness', '#30D158'],
+  [/cycl|bike/, 'bike', 'fitness', '#30D158'], [/swim/, 'waves', 'fitness', '#5AC8FA'], [/walk|steps|hike/, 'mountain', 'fitness', '#30D158'],
+  [/water|hydrat/, 'droplet', 'health', '#5AC8FA'], [/sleep|bed/, 'bed', 'health', '#BF5AF2'], [/wake|early|morning/, 'alarm-clock', 'habits', '#FF9F0A'],
+  [/weigh|\bkg\b|lose|stone/, 'weight', 'health', '#FF375F'], [/eat|veg|fruit|diet|cook|meal|protein/, 'salad', 'health', '#30D158'],
+  [/meditat|breath|mindful|calm/, 'brain', 'habits', '#5AC8FA'], [/sav|£|money|debt|budget|spend/, 'piggy-bank', 'money', '#FFD60A'],
+  [/read|book/, 'book', 'study', '#BF5AF2'], [/study|exam|revis|learn|course|degree/, 'book-open', 'study', '#BF5AF2'],
+  [/language|spanish|french|welsh|german/, 'languages', 'study', '#BF5AF2'], [/writ|journal/, 'pen-line', 'habits', '#3B9BFF'],
+  [/guitar|piano|music|sing/, 'music', 'habits', '#FF9F0A'], [/code|coding|program/, 'code', 'study', '#3B9BFF'],
+];
+const guessLook = (name) => {
+  const hit = LOOKS.find(([re]) => re.test(String(name || '').toLowerCase()));
+  if (!hit) return null;
+  const [, icon, category, color] = hit;
+  return { icon, emoji: GOAL_ICONS.find((x) => x.k === icon)?.e || '🎯', category, color };
+};
+const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+// onToggle(i) works from the latest state, so quick taps all count
+function DayPicker({ days, onToggle, label }) {
+  return html`<div class="nudge-days">${'MTWTFSS'.split('').map((l, i) => html`<button key=${i} type="button" class=${`nudge-day ${days.includes(i) ? 'on' : ''}`} aria-pressed=${days.includes(i)}
+    aria-label=${`${label} ${DAY_NAMES[i]}`} onClick=${() => { haptic(); onToggle(i); }}>${l}</button>`)}</div>`;
+}
+
 export function GoalEditor({ goal = {}, close }) {
   const isEdit = !!goal.id;
+  const s = S.getState();
   const [f, setF] = useState(() => ({
     name: '', icon: 'target', emoji: '🎯', color: '#3B9BFF', category: 'habits', type: 'habit', perWeek: 7, remindAt: '', period: '2027', end: '2027-12-31',
-    mode: 'sum', auto: '', unit: '', target: '', startValue: '', dailyTarget: '', dailyUnit: '', quitId: S.getState().quits[0]?.id || '', ...goal,
+    mode: 'sum', auto: '', unit: '', target: '', startValue: '', dailyTarget: '', dailyUnit: '', quitId: s.quits[0]?.id || '', ...goal,
   }));
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
-  const s = S.getState();
-  // Set days (habits): the habit shows in the check-in and on Home only on those days, and "how often" follows them.
-  // Picking all seven means every day.
-  const days = f.days || [];
-  const [dayMode, setDayMode] = useState(days.length > 0);
-  const setDays = (arr) => {
-    const d = [...new Set(arr)].sort();
-    if (d.length === 7) { set({ days: [], perWeek: 7 }); setDayMode(false); } else set(d.length ? { days: d, perWeek: d.length } : { days: [] });
+  // Making one from scratch: pick the kind first. Editing, or from an idea: straight to the form.
+  const [step, setStep] = useState(isEdit || goal.type ? 'form' : 'kind');
+  // Look (icon, colour, category) follows the name until you change it yourself
+  const [lookMine, setLookMine] = useState(isEdit || !!goal.preset);
+  const [lookOpen, setLookOpen] = useState(false);
+  const setName = (name) => {
+    const patch = { name };
+    const look = !lookMine && guessLook(name);
+    if (look) Object.assign(patch, look);
+    // Typing a gym name makes it a gym goal (days from your workout plan)
+    if (!isEdit && f.type === 'habit' && !f.gym && S.looksGym(name)) { const p = S.planDays(s); Object.assign(patch, { gym: true, days: p.length < 7 ? p : [], perWeek: p.length || 3 }); }
+    else if (!isEdit && !goal.gym && f.gym && !S.looksGym(name)) Object.assign(patch, { gym: false, days: [], perWeek: 7 });
+    set(patch);
   };
-  const planned = [...new Set((s.fitness?.routines || []).flatMap((r) => r.days || []))].sort();
-  const fitnessy = f.category === 'fitness' || f.icon === 'dumbbell';
+  const pickLook = (patch) => { haptic(); setLookMine(true); set(patch); };
+
+  const gym = f.type === 'habit' && !!f.gym;
+  const days = f.days || [];
+  const hasRoutines = (s.fitness?.routines || []).length > 0;
+  // How often (habits other than gym): every day, set days, or a number of times a week on any days
+  const [often, setOften] = useState(() => (days.length ? 'days' : (f.perWeek || 7) >= 7 ? 'daily' : 'times'));
+  const setOftenMode = (v) => { haptic(); setOften(v); set(v === 'daily' ? { perWeek: 7, days: [] } : v === 'times' ? { perWeek: Math.min(6, f.perWeek >= 7 ? 3 : f.perWeek), days: [] } : { days: days.length ? days : [0, 2, 4], perWeek: days.length || 3 }); };
+  const flip = (cur, i) => (cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i].sort());
+  const toggleHabitDay = (i) => setF((x) => { const d = flip(x.days || [], i); return { ...x, ...(d.length >= 7 ? { days: [], perWeek: 7 } : { days: d, perWeek: d.length || x.perWeek }) }; });
+  // Gym: every day is stored as no days and 7 a week; a name that's just "Gym" or "Gym N× a week" follows the count
+  const toggleGymDay = (i) => setF((x) => {
+    const cur = x.days?.length || (x.perWeek ?? 7) < 7 ? x.days || [] : [0, 1, 2, 3, 4, 5, 6];
+    const d = flip(cur, i);
+    const auto = !x.name.trim() || /^gym( (\d× a week|every day))?$/i.test(x.name.trim());
+    return { ...x, days: d, perWeek: d.length, ...(auto && d.length ? { name: S.gymName(d.length) } : {}) };
+  });
+
   const track = f.auto === 'weight' ? 'weight' : f.mode === 'level' ? 'level' : f.unit === '£' ? 'money' : 'sum';
   const setTrack = (t) => set(t === 'money' ? { auto: '', unit: '£', mode: 'sum' }
     : t === 'weight' ? { auto: 'weight', unit: 'kg', mode: 'level', startValue: f.startValue === '' ? +(S.latestWeight(s.profile) || 0).toFixed(1) : f.startValue }
@@ -182,85 +235,114 @@ export function GoalEditor({ goal = {}, close }) {
   const numOk = f.type !== 'numeric' || (f.target !== '' && !Number.isNaN(parseFloat(f.target)));
   const [amtOn, setAmtOn] = useState(Number(goal.dailyTarget) > 0);
   const amtOk = f.type !== 'habit' || !amtOn || parseFloat(f.dailyTarget) > 0;
-  const valid = f.name.trim() && numOk && amtOk && (f.period === '2027' || f.end);
+  // A gym goal needs at least one training day (every day is stored as no days and 7 a week)
+  const gymOk = !gym || days.length > 0 || f.perWeek >= 7;
+  const daysOk = f.type !== 'habit' || gym || often !== 'days' || days.length > 0;
+  const valid = f.name.trim() && numOk && amtOk && gymOk && daysOk && (f.period === '2027' || f.end);
 
   const save = () => {
     if (!valid) return;
     haptic(15);
     const clean = { ...f, name: f.name.trim(), target: f.target === '' ? '' : parseFloat(f.target), startValue: f.startValue === '' ? '' : parseFloat(f.startValue),
       dailyTarget: f.type === 'habit' && amtOn ? parseFloat(f.dailyTarget) : '', dailyUnit: f.type === 'habit' && amtOn ? String(f.dailyUnit || '').trim().slice(0, 12) : '' };
+    if (f.type !== 'habit') delete clean.gym;
     S.update((d) => {
       if (isEdit) { const i = d.goals.findIndex((x) => x.id === goal.id); if (i >= 0) d.goals[i] = { ...d.goals[i], ...clean }; }
       else d.goals.push({ ticks: [], entries: [], ...clean, id: S.uid(), start: S.dayKey(), createdAt: new Date().toISOString() });
+      // A gym goal's days are the workout plan's days
+      if (gym) S.setPlanDays(d, days.length ? days : [0, 1, 2, 3, 4, 5, 6]);
     });
     close();
     toast(isEdit ? 'Goal updated' : 'Goal added');
   };
 
+  if (step === 'kind') {
+    return html`
+      <${SheetBar} title="New goal" left=${html`<button class="link" onClick=${close}>Cancel</button>`} />
+      <div class="sheet-body">
+        <p class="muted center sheet-intro">What kind of goal is it?</p>
+        <${Group}>
+          ${KINDS.filter((k) => k.v !== 'quit' || s.quits.length).map((k) => html`<button key=${k.v} class="row tap goal-kind" onClick=${() => { haptic(); set({ type: k.v }); setStep('form'); }}>
+            <span class="row-ic tinted" style="--c:#3B9BFF">${lineIcon(k.ic)}</span>
+            <span class="row-main"><span class="row-title">${k.t}</span><span class="row-sub">${k.d}</span></span>
+            <span class="row-chev">${Icon.chevron()}</span>
+          </button>`)}
+        <//>
+        <button class="link sm goal-kind-ideas" onClick=${() => { close(); setTimeout(openNewYear, 350); }}>Or Pick a Ready-Made Goal</button>
+      </div>`;
+  }
+
+  const kind = KINDS.find((k) => k.v === f.type) || KINDS[0];
+  const fromScratch = !isEdit && !goal.type;
+  const placeholder = { habit: 'Like Gym, or Read 10 pages', numeric: 'Like Save for a holiday', milestone: 'Like Book a trip to Rome', quit: 'Like Stay smoke free' }[f.type];
   return html`
-    <${SheetBar} title=${isEdit ? 'Edit goal' : 'New goal'}
-      left=${html`<button class="link" onClick=${close}>Cancel</button>`}
+    <${SheetBar} title=${isEdit ? 'Edit goal' : gym ? 'New gym goal' : `New ${kind.t.toLowerCase()}`}
+      left=${fromScratch ? html`<button class="link" onClick=${() => setStep('kind')}>Back</button>` : html`<button class="link" onClick=${close}>Cancel</button>`}
       right=${html`<button class="link b" disabled=${!valid} onClick=${save}>${isEdit ? 'Save' : 'Add'}</button>`} />
     <div class="sheet-body">
       <div class="editor-hero">
         <div class="eh-icon" style="background:${f.color}"><${GoalIcon} g=${f} /></div>
-        <input class="eh-name" placeholder="Goal name" value=${f.name} onInput=${(e) => set({ name: e.target.value })} maxlength="60" />
+        <input class="eh-name" placeholder=${placeholder} value=${f.name} onInput=${(e) => setName(e.target.value)} maxlength="60" aria-label="Goal name" />
       </div>
+      ${isEdit && html`<div class="pad"><${Segmented} small options=${[{ value: 'habit', label: 'Habit' }, { value: 'numeric', label: 'Target' }, { value: 'milestone', label: 'Milestone' }, ...(s.quits.length ? [{ value: 'quit', label: 'Stay quit' }] : [])]}
+        value=${f.type} onChange=${(v) => set({ type: v })} /></div>`}
 
-      <${Group} header="Icon">
-        <div class="icon-grid" style=${`--c:${f.color}`}>${GOAL_ICONS.map((x) => html`<button key=${x.k} class="gi-btn ${iconFor(f)?.k === x.k ? 'on' : ''}" aria-label=${x.l} aria-pressed=${iconFor(f)?.k === x.k} onClick=${() => { haptic(); set({ icon: x.k, emoji: x.e }); }}>${x.s()}</button>`)}</div>
-      <//>
-      <${Group} header="Colour">
-        <div class="swatches">${COLORS.map((c) => html`<button class="sw ${f.color === c ? 'on' : ''}" style="--c:${c}" aria-label=${c} onClick=${() => { haptic(); set({ color: c }); }}></button>`)}</div>
-      <//>
-      <${Group} header="Category">
-        <div class="chip-row">${CATEGORIES.map((c) => html`<button class="chip big ${f.category === c.id ? 'on' : ''}" style="--c:${c.color}" onClick=${() => { haptic(); set({ category: c.id }); }}>${c.label}</button>`)}</div>
-      <//>
+      ${gym && html`<${Group} header="Training days" footer=${!days.length && f.perWeek < 7 ? 'Pick at least one day.' : hasRoutines ? 'These are your workout days in Fitness → This week. Change them here or there and both follow. A finished workout ticks the day.' : 'Pick the days you’ll train. A finished workout ticks the day.'}>
+        <${DayPicker} days=${days.length || f.perWeek < 7 ? days : [0, 1, 2, 3, 4, 5, 6]} onToggle=${toggleGymDay} label="Train on" />
+      <//>`}
 
-      <${Group} header="Type" footer=${{ habit: 'Tick it off on the days you do it. Builds a streak.', numeric: 'Work towards a number, like km run, money saved or a weight.', milestone: 'A one-off achievement you mark as done.', quit: 'Fills automatically every day you stay quit.' }[f.type]}>
-        <div class="pad"><${Segmented} options=${[{ value: 'habit', label: 'Habit' }, { value: 'numeric', label: 'Target' }, { value: 'milestone', label: 'Milestone' }, ...(S.getState().quits.length ? [{ value: 'quit', label: 'Stay quit' }] : [])]}
-          value=${f.type} onChange=${(v) => set({ type: v })} /></div>
-        ${f.type === 'habit' && html`<div class="row stepper-row">
-          <span class="row-main"><span class="row-title">How often</span><span class="row-sub stepper-v">${f.perWeek >= 7 ? 'Every day' : `${f.perWeek}× a week`}</span></span>
-          <div class="stepper" role="group" aria-label="How often">
-            <button type="button" disabled=${f.perWeek <= 1} onClick=${() => { haptic(); set({ perWeek: Math.max(1, f.perWeek - 1), days: [] }); setDayMode(false); }} aria-label="Less often"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+      ${f.type === 'habit' && !gym && html`<${Group} header="How often">
+        <div class="pad"><${Segmented} small options=${[{ value: 'daily', label: 'Every day' }, { value: 'days', label: 'Set days' }, { value: 'times', label: 'Times a week' }]} value=${often} onChange=${setOftenMode} /></div>
+        ${often === 'days' && html`<${DayPicker} days=${days} onToggle=${toggleHabitDay} label="On" />`}
+        ${often === 'times' && html`<div class="row stepper-row">
+          <span class="row-main"><span class="row-title">${f.perWeek}× a week</span><span class="row-sub">On any days</span></span>
+          <div class="stepper" role="group" aria-label="Times a week">
+            <button type="button" disabled=${f.perWeek <= 1} onClick=${() => { haptic(); set({ perWeek: Math.max(1, f.perWeek - 1) }); }} aria-label="Fewer"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
             <i></i>
-            <button type="button" disabled=${f.perWeek >= 7} onClick=${() => { haptic(); set({ perWeek: Math.min(7, f.perWeek + 1), days: [] }); setDayMode(false); }} aria-label="More often"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+            <button type="button" disabled=${f.perWeek >= 6} onClick=${() => { haptic(); set({ perWeek: Math.min(6, f.perWeek + 1) }); }} aria-label="More"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
           </div>
         </div>`}
-        ${f.type === 'habit' && (f.perWeek < 7 || dayMode) && html`<div class="row">
-          <span class="row-main"><span class="row-title">Set days</span>
-            <span class="row-sub">${days.length ? S.habitDaysText({ days }) || 'Every day' : dayMode ? 'Pick the days below' : 'Any days. Shows in your check-in every day'}</span></span>
-          <${Toggle} on=${dayMode} label="Set days" onChange=${(v) => { setDayMode(v); setDays(v ? (fitnessy && planned.length ? planned : []) : []); }} />
-        </div>
-        ${dayMode && html`<div class="nudge-days">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => html`<button key=${i} type="button" class=${`nudge-day ${days.includes(i) ? 'on' : ''}`} aria-pressed=${days.includes(i)} aria-label=${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]} onClick=${() => { haptic(); setDays(days.includes(i) ? days.filter((x) => x !== i) : [...days, i]); }}>${l}</button>`)}</div>
-          ${planned.length > 0 && S.habitDaysText({ days: planned }) !== S.habitDaysText({ days }) && html`<button type="button" class="link sm goal-plan-days" onClick=${() => { haptic(); setDays(planned); }}>Use my workout days (${S.habitDaysText({ days: planned })})</button>`}`}`}
-        ${f.type === 'habit' && html`<div class="row">
+      <//>`}
+
+      ${f.type === 'habit' && html`<${Group}>
+        <div class="row">
           <span class="row-main"><span class="row-title">Daily amount</span>
             <span class="row-sub">${amtOn ? 'Log how much each day. Reaching it ticks the day.' : 'Like 2,000 ml of water or 10,000 steps'}</span></span>
           <${Toggle} on=${amtOn} label="Daily amount" onChange=${(v) => { haptic(); setAmtOn(v); if (v && !f.dailyUnit) set(/water|drink|hydrat/i.test(f.name) ? { dailyUnit: 'ml', dailyTarget: f.dailyTarget || 2000 } : /step|walk/i.test(f.name) ? { dailyUnit: 'steps', dailyTarget: f.dailyTarget || 10000 } : {}); }} />
         </div>
         ${amtOn && html`<${Field} label="Each day"><input type="number" inputmode="decimal" step="any" min="0" placeholder="2000" value=${f.dailyTarget} onInput=${(e) => set({ dailyTarget: e.target.value })} aria-label="Daily amount" /><//>
-          <${Field} label="Unit"><input placeholder="ml, steps, pages…" maxlength="12" value=${f.dailyUnit} onInput=${(e) => set({ dailyUnit: e.target.value })} aria-label="Unit" /><//>`}`}
-        ${f.type === 'habit' && html`<div class="row">
+          <${Field} label="Unit"><input placeholder="ml, steps, pages…" maxlength="12" value=${f.dailyUnit} onInput=${(e) => set({ dailyUnit: e.target.value })} aria-label="Unit" /><//>`}
+        <div class="row">
           <span class="row-main"><span class="row-title">Reminder</span>
-            <span class="row-sub">${f.remindAt ? (days.length ? 'Only on the days you set, unless it’s ticked' : f.perWeek >= 7 ? 'Every day, unless it’s ticked' : 'Only on days you still need it') : 'A nudge at a time you choose'}</span></span>
+            <span class="row-sub">${f.remindAt ? (days.length ? 'Only on its days, unless it’s ticked' : f.perWeek >= 7 ? 'Every day, unless it’s ticked' : 'Only on days you still need it') : 'A reminder at a time you choose'}</span></span>
           ${f.remindAt && html`<input type="time" class="time-in" value=${f.remindAt} onChange=${(e) => e.target.value && set({ remindAt: e.target.value })} />`}
           <${Toggle} on=${!!f.remindAt} label="Reminder" onChange=${(v) => set({ remindAt: v ? '18:00' : '' })} />
-        </div>`}
-        ${f.type === 'numeric' && html`
-          <div class="pad"><${Segmented} small options=${[{ value: 'sum', label: 'Add up' }, { value: 'level', label: 'Reach' }, { value: 'money', label: '£ Saved' }, { value: 'weight', label: 'Weight' }]}
-            value=${track} onChange=${setTrack} /></div>
-          ${!f.auto && track !== 'money' && html`<${Field} label="Unit"><input placeholder="km, books, hours…" value=${f.unit} onInput=${(e) => set({ unit: e.target.value })} /><//>`}
-          ${(track === 'level' || track === 'weight') && html`<${Field} label="Starting at"><input type="number" inputmode="decimal" step="any" placeholder="0" value=${f.startValue} onInput=${(e) => set({ startValue: e.target.value })} /><//>`}
-          <${Field} label="Target"><input type="number" inputmode="decimal" step="any" placeholder=${track === 'money' ? '1000' : '100'} value=${f.target} onInput=${(e) => set({ target: e.target.value })} /><//>
-`}
-        ${f.type === 'quit' && html`<div class="pad"><${Segmented} options=${s.quits.map((q) => ({ value: q.id, label: `} ${q.label}` }))} value=${f.quitId} onChange=${(v) => set({ quitId: v })} /></div>`}
-      <//>
+        </div>
+      <//>`}
+
+      ${f.type === 'numeric' && html`<${Group} header="What are you counting?">
+        <div class="pad"><${Segmented} small options=${[{ value: 'sum', label: 'Add up' }, { value: 'level', label: 'Reach' }, { value: 'money', label: '£ Saved' }, { value: 'weight', label: 'Weight' }]}
+          value=${track} onChange=${setTrack} /></div>
+        ${!f.auto && track !== 'money' && html`<${Field} label="Unit"><input placeholder="km, books, hours…" value=${f.unit} onInput=${(e) => set({ unit: e.target.value })} /><//>`}
+        ${(track === 'level' || track === 'weight') && html`<${Field} label="Starting at"><input type="number" inputmode="decimal" step="any" placeholder="0" value=${f.startValue} onInput=${(e) => set({ startValue: e.target.value })} /><//>`}
+        <${Field} label="Target"><input type="number" inputmode="decimal" step="any" placeholder=${track === 'money' ? '1000' : '100'} value=${f.target} onInput=${(e) => set({ target: e.target.value })} /><//>
+      <//>`}
+      ${f.type === 'quit' && html`<${Group} header="Which one?"><div class="pad"><${Segmented} options=${s.quits.map((q) => ({ value: q.id, label: q.label }))} value=${f.quitId} onChange=${(v) => set({ quitId: v })} /></div><//>`}
 
       <${Group} header="Deadline">
-        <div class="pad"><${Segmented} options=${[{ value: '2027', label: 'Until end of 2027' }, { value: 'date', label: 'Pick a date' }]} value=${f.period} onChange=${(v) => set({ period: v })} /></div>
+        <div class="pad"><${Segmented} options=${[{ value: '2027', label: 'End of 2027' }, { value: 'date', label: 'Pick a date' }]} value=${f.period} onChange=${(v) => set({ period: v })} /></div>
         ${f.period === 'date' && html`<${Field} label="Finish by"><input type="date" value=${f.end} min=${S.dayKey()} onInput=${(e) => set({ end: e.target.value })} /><//>`}
+      <//>
+
+      <${Group}>
+        <button class="row tap" aria-expanded=${lookOpen} onClick=${() => setLookOpen(!lookOpen)}>
+          <span class="row-main"><span class="row-title">Look</span><span class="row-sub">${catById(f.category).label} · ${iconFor(f)?.l || 'Icon'}</span></span>
+          <span class=${`row-chev goal-look-chev ${lookOpen ? 'open' : ''}`}>${Icon.chevron()}</span>
+        </button>
+        ${lookOpen && html`
+          <div class="icon-grid" style=${`--c:${f.color}`}>${GOAL_ICONS.map((x) => html`<button key=${x.k} class=${`gi-btn ${iconFor(f)?.k === x.k ? 'on' : ''}`} aria-label=${x.l} aria-pressed=${iconFor(f)?.k === x.k} onClick=${() => pickLook({ icon: x.k, emoji: x.e })}>${x.s()}</button>`)}</div>
+          <div class="swatches">${COLORS.map((c) => html`<button class=${`sw ${f.color === c ? 'on' : ''}`} style="--c:${c}" aria-label=${c} onClick=${() => pickLook({ color: c })}></button>`)}</div>
+          <div class="chip-row goal-look-cats">${CATEGORIES.map((c) => html`<button class=${`chip big ${f.category === c.id ? 'on' : ''}`} style="--c:${c.color}" onClick=${() => pickLook({ category: c.id })}>${c.label}</button>`)}</div>`}
       <//>
       <button class="btn btn-primary block big" disabled=${!valid} onClick=${save}>${isEdit ? Icon.check() : Icon.plus()} ${isEdit ? 'Save Changes' : 'Add Goal'}</button>
     </div>`;
@@ -273,6 +355,8 @@ export function NewYear({ close }) {
   const toNY = Math.ceil((NEW_YEAR - Date.now()) / DAY);
   const added = new Set(s.goals.map((g) => g.preset).filter(Boolean));
   const quickAdd = (p) => {
+    // A gym goal needs training days: with no workout plan yet, pick them first
+    if (p.key === 'gym' && !S.planDays(s).length) { openGoalEditor({ ...p.make(s), preset: p.key }); return; }
     haptic(15);
     S.update((d) => d.goals.push({ ticks: [], entries: [], ...p.make(d), preset: p.key, id: S.uid(), start: S.dayKey(), createdAt: new Date().toISOString() }));
     toast('Added to your goals');

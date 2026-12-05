@@ -3714,7 +3714,12 @@ html.typing .screen-bot { padding-bottom: 96px; }
   .web-links { flex-direction: row; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; }
   .web-head h1 { font-size: 30px; }
 }
-.goal-plan-days { display: block; margin: -4px auto 12px; }
+.goal-kind { width: 100%; text-align: left; min-height: 72px; }
+.goal-kind .row-sub { white-space: normal; line-height: 1.35; }
+.goal-kind-ideas { display: block; margin: 4px auto 16px; }
+.goal-look-chev svg { transition: transform .2s; }
+.goal-look-chev.open svg { transform: rotate(90deg); }
+.goal-look-cats { padding: 4px 16px 16px; }
 /* v207: cheers in colour (option B): each send button takes a light wash of its cheer's colour, with the icon in that colour;
    received cheers show the colour on the avatar badge and in the words */
 .cheer-pill[style*="--c"] { background: color-mix(in srgb, var(--c) 14%, transparent); }

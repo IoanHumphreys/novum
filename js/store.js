@@ -117,15 +117,18 @@ export function migrate(s) {
     const g = /^Stay .+-free through 2027$/.test(g0.name || '') ? { ...g0, name: g0.name.replace(/\bweed-free\b/i, 'cannabis-free').replace(/-free /, ' free ') } : g0;
     // The ready-made water goal counts millilitres now (once: if it's switched off after this, it stays off)
     if (!s.waterMl && g.type === 'habit' && /^Drink 2 litres of water$/i.test(g.name || '') && !(Number(g.dailyTarget) > 0)) return { ...g, dailyTarget: 2000, dailyUnit: 'ml' };
+    // The ready-made gym goal follows the workout plan now (once)
+    if (!s.gymV1 && g.type === 'habit' && (g.preset === 'gym' || /^Gym \d× a week$/.test(g.name || ''))) return { ...g, gym: true };
     if (g.auto !== 'money') return g;
     const { auto, quitId, ...rest } = g;
     return { ...rest, mode: 'sum', unit: '£', entries: g.entries || [], name: String(g.name || '').replace(/ from quitting$/, '') };
   });
-  return {
+  const out = {
     ...d, ...s,
     version: 2,
     minutesV2: true,
     waterMl: true,
+    gymV1: true,
     // Accounts from before the tour existed have already found their way around
     tourDone: s.tourDone ?? !!s.setupDone,
     profile: { ...d.profile, ...(s.profile || {}) },
@@ -138,6 +141,9 @@ export function migrate(s) {
     // The coach is always called Renu (it was Bot, then Nova; for a while you could rename it, but not any more)
     bot: withCards({ ...defaultBot(), ...(s.bot || {}), name: 'Renu' }),
   };
+  out.goals = out.goals.map((g) => ({ ...g }));
+  syncGym(out);
+  return out;
 }
 const pickPrefs = (n) => (n ? Object.fromEntries(Object.keys(DEFAULT_PREFS).filter((k) => k in n).map((k) => [k, n[k]])) : {});
 
@@ -168,6 +174,7 @@ export function closeUser({ wipe = true } = {}) {
 export function update(fn) {
   const draft = JSON.parse(JSON.stringify(state));
   fn(draft);
+  syncGym(draft);
   draft.savedAt = Date.now();
   state = draft;
   save();
@@ -291,6 +298,42 @@ export const habitOn = (g, d = new Date()) => !g.days?.length || g.days.length >
 export const habitShows = (g, key) => habitOn(g, parseDay(key)) || (g.ticks || []).includes(key);
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const habitDaysText = (g) => (g.days?.length && g.days.length < 7 ? g.days.slice().sort().map((i) => WEEKDAYS[i]).join(', ') : '');
+
+/* ---------- gym goals follow the workout plan ---------- */
+// A gym goal (g.gym) takes its days from Fitness → This week → Plan your week: 3 days planned is "Gym 3× a week".
+// Days picked in the goal go into the plan; finishing a workout ticks that day.
+export const isGymGoal = (g) => g?.type === 'habit' && !!g.gym;
+export const looksGym = (name) => /\b(gym|workouts?|train|training|lift|lifting|weights)\b/i.test(name || '');
+export const planDays = (s) => [...new Set((s.fitness?.routines || []).flatMap((r) => r.days || []))].sort();
+export const gymName = (n) => (n >= 7 ? 'Gym every day' : `Gym ${n}× a week`);
+const GYM_AUTO_NAME = /^Gym (\d× a week|every day)$/;
+export function syncGym(d) {
+  const days = planDays(d);
+  if (!days.length) return;
+  for (const g of d.goals || []) {
+    if (!isGymGoal(g)) continue;
+    g.days = days.length >= 7 ? [] : days;
+    g.perWeek = days.length;
+    if (GYM_AUTO_NAME.test(g.name || '')) g.name = gymName(days.length);
+  }
+}
+// Put these days into the workout plan: days not wanted come off every routine, new days go to the routine with the
+// fewest days. False if there are no routines to plan (the goal keeps its own days until there are).
+export function setPlanDays(d, want) {
+  const rs = d.fitness?.routines || [];
+  if (!rs.length) return false;
+  for (const r of rs) if (r.days?.length) r.days = r.days.filter((i) => want.includes(i));
+  for (const i of [...want].sort()) {
+    if (rs.some((r) => r.days?.includes(i))) continue;
+    const r = rs.reduce((a, b) => ((b.days?.length || 0) < (a.days?.length || 0) ? b : a));
+    r.days = [...(r.days || []), i].sort();
+  }
+  return true;
+}
+// A workout was saved that day: tick every gym goal
+export function gymTick(d, key) {
+  for (const g of d.goals || []) if (isGymGoal(g) && !(g.ticks || []).includes(key)) g.ticks = [...(g.ticks || []), key];
+}
 
 export function habitStreak(g, today = new Date()) {
   const ticks = new Set(g.ticks || []);

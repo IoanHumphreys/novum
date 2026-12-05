@@ -199,6 +199,8 @@ const run = async () => {
   await step('Habit: daily amount (water)', async () => {
     await click('button, .card', 'Goals & Habits'); await sleep(700);
     await click('.sheet-bar button', 'New'); await sleep(700);
+    // The new goal sheet asks what kind first
+    await click('.goal-kind', 'Habit'); await sleep(500);
     await ev("(() => { const i = document.querySelector('.eh-name'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Drink water'); i.dispatchEvent(new Event('input', { bubbles: true })); })()"); await sleep(300);
     await click('[aria-label="Daily amount"]'); await sleep(400);
     if (!(await ev("document.querySelector('input[aria-label=\"Daily amount\"]')?.value === '2000' && document.querySelector('input[aria-label=\"Unit\"]')?.value === 'ml'"))) return false;
@@ -219,12 +221,31 @@ const run = async () => {
   await step('Habit: set days', async () => {
     await click('button, .card', 'Goals & Habits'); await sleep(700);
     await click('.sheet-bar button', 'New'); await sleep(700);
-    await click('[aria-label="Less often"]'); await sleep(200);
-    await click('[aria-label="Set days"]'); await sleep(300);
-    await click('[aria-label="Monday"]'); await click('[aria-label="Wednesday"]'); await sleep(300);
+    await click('.goal-kind', 'Habit'); await sleep(500);
+    await click('.seg button, button', 'Set days'); await sleep(300);
+    // Starts on Mon, Wed, Fri: take Friday off
+    await click('[aria-label="On Friday"]'); await sleep(300);
     await ev("document.querySelector('.nudge-days')?.scrollIntoView({ block: 'center' })"); await sleep(400);
-    return ev(`/Mon, Wed/.test(document.querySelector('.stepper-v')?.parentElement?.textContent || '') || /2× a week/.test(document.querySelector('.stepper-v')?.textContent || '')`);
+    return ev("[...document.querySelectorAll('.nudge-day.on')].map((b) => b.getAttribute('aria-label')).join() === 'On Monday,On Wednesday'");
   }, '.nudge-days .nudge-day.on');
+  await closeSheets();
+  // A gym goal: typing "Gym" makes it one; it needs a training day, and its name follows the days
+  await step('Gym goal: training days', async () => {
+    await ev(`location.hash = '#fitness'`); await sleep(700);
+    await click('button, .card', 'Goals & Habits'); await sleep(700);
+    await click('.sheet-bar button', 'New'); await sleep(700);
+    await click('.goal-kind', 'Habit'); await sleep(500);
+    await ev("(() => { const i = [...document.querySelectorAll('.sheet')].pop().querySelector('.eh-name'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Gym'); i.dispatchEvent(new Event('input', { bubbles: true })); })()"); await sleep(400);
+    const why = (m) => { console.log('    gym step: ' + m); return false; };
+    if (!(await ev("/New gym goal/.test([...document.querySelectorAll('.sheet')].pop()?.textContent || '') && /Training days/.test([...document.querySelectorAll('.sheet')].pop()?.textContent || '')"))) return why('not a gym goal sheet');
+    // Clear any days, then the Add button waits for one
+    for (let k = 0; k < 7 && await ev("!![...document.querySelectorAll('.sheet')].pop().querySelector('.nudge-day.on')"); k++) { await ev("[...document.querySelectorAll('.sheet')].pop().querySelector('.nudge-day.on').click()"); await sleep(150); }
+    if (!(await ev("!![...document.querySelectorAll('.sheet')].pop().querySelector('.btn-primary.block')?.disabled"))) return why('Add not waiting for a day');
+    await click('[aria-label="Train on Monday"]'); await sleep(150); await click('[aria-label="Train on Thursday"]'); await sleep(300);
+    if (!(await ev("[...document.querySelectorAll('.sheet')].pop().querySelector('.eh-name').value === 'Gym 2× a week' && ![...document.querySelectorAll('.sheet')].pop().querySelector('.btn-primary.block').disabled"))) return why('name ' + await ev("[...document.querySelectorAll('.sheet')].pop().querySelector('.eh-name').value"));
+    await ev("[...document.querySelectorAll('.sheet')].pop().querySelector('.btn-primary.block').click()"); await sleep(900);
+    return ev("/Gym 2× a week/.test(document.body.textContent)");
+  });
   await closeSheets();
   await step('Profile', () => ev(`location.hash = '#profile'`), '.jr-card');
   await step('Profile Progress', () => click('.prog-card'), '.prog-sheet'); await closeSheets();

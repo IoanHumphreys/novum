@@ -54,7 +54,7 @@ function Planner({ close }) {
   const any = s.fitness.routines.some((r) => r.days?.length);
   return html`<${SheetBar} title="Plan your week" right=${html`<button class="link b" onClick=${close}>Done</button>`} />
     <div class="sheet-body">
-      <p class="muted center sheet-intro">Tap the days you'll do each routine. They show in This week, with a reminder that morning if you want one (in Nudges).</p>
+      <p class="muted center sheet-intro">Tap the days you'll do each routine. They show in This week, and a gym goal follows them. Reminders are in Profile → Notifications.</p>
       ${s.fitness.routines.map((r) => html`<${Group} key=${r.id} header=${r.name}>
         <div class="nudge-days">${'MTWTFSS'.split('').map((l, i) => html`<button key=${i} class=${`nudge-day ${r.days?.includes(i) ? 'on' : ''}`} aria-pressed=${!!r.days?.includes(i)}
           aria-label=${`${r.name} on ${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i]}`} onClick=${() => toggle(r.id, i)}>${l}</button>`)}</div>
