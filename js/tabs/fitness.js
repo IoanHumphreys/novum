@@ -32,7 +32,7 @@ export function Fitness({ s }) {
     <${StartCard} a=${a} next=${next} when=${nu && !nu.today ? whenText(nu.k, now) : 'Up next'} s=${s} />
 
     <div class="fx-tiles-grid">
-      <${Tile} icon=${Icon.calendar()} color="#30D158" title="This week" value=${plural(wk.list.length, 'workout')}
+      <${Tile} icon=${Icon.calendar()} color="#FFD60A" title="This week" value=${plural(wk.list.length, 'workout')}
         sub=${wk.streak ? `${plural(wk.streak, 'week')} in a row` : `${wk.sets} sets · ${wk.mins} min`} onClick=${openWeek} />
       <${Tile} icon=${Icon.dumbbell()} color="#3B9BFF" title="Routines" value=${f.routines.length ? `${f.routines.length} saved` : 'None yet'}
         sub=${f.routines.length ? (next ? `Next: ${next.name}` : '') : 'Pick a starter plan'} onClick=${f.routines.length ? openRoutines : openProgrammes} />
@@ -40,7 +40,7 @@ export function Fitness({ s }) {
         sub=${last ? `Last: ${ago(last.start, now).toLowerCase()}` : 'Nothing logged yet'} onClick=${openHistory} />
       <${Tile} icon=${Icon.search()} color="#BF5AF2" title="Exercises" value=${String(EXERCISES.length + f.custom.length)}
         sub="How-to and muscles" onClick=${openLibrary} />
-      <${Tile} icon=${Icon.progress()} color="#FFD60A" title="Progress" value=${plural(month, 'workout')}
+      <${Tile} icon=${Icon.progress()} color="#30D158" title="Progress" value=${plural(month, 'workout')}
         sub="last 30 days · charts" onClick=${openFitnessProgress} />
       <${Tile} icon=${Icon.goals()} color="#FF375F" title="Goals & Habits" value=${goals ? `${goals} active` : 'None yet'}
         sub=${goals ? 'Tick off habits and track targets' : 'Set goals for 2027 or any date'} onClick=${openGoals} />

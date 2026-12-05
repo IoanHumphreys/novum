@@ -1,5 +1,5 @@
 /*r1*/
-import{b as nt,f as at}from"./c-ZY6ITKHK.js";import{a as ct,d as ut,f as $t}from"./c-KDRF7KDL.js";import{a as it,b as N,c as d,d as f,e as R,f as rt,g as lt,l as A}from"./c-VWUTWAMQ.js";import{a as tt,b as et,e as b,f as st,g as ot}from"./c-KI6ZEC6X.js";import"./c-3LL2ZUE4.js";import{e as Q,f as W,l as V,o as Z,p as P,u as _}from"./c-DFK4MEQ7.js";import"./c-62UC7KXO.js";import"./c-7PIIS7XU.js";import"./c-CE6QHQIO.js";import"./c-GURY5B32.js";import"./c-JVX2D5HP.js";import"./c-CPO2AXBS.js";import"./c-A2A2HSDJ.js";import"./c-HZNUZQIE.js";import{a as X,b as j,c as q,d as J}from"./c-4PTZGB5M.js";import"./c-JVHWXQEO.js";import"./c-CHIACCDE.js";import"./c-JJB3P4ME.js";import"./c-ZZZSWM22.js";import"./c-7O5YKCQD.js";import"./c-NHHZPJZC.js";import"./c-65LUU54C.js";import"./c-LCYAL5I3.js";import{m as z}from"./c-R7CQ4T2A.js";import{d as K}from"./c-LVQJTHE7.js";import"./c-T3QVEWKF.js";import"./c-NM4L6PVF.js";import"./c-37DFHWKW.js";import{Ca as D,Da as M,Ea as u,G as H,H as v,Ia as m,L as I,La as k,Ma as Y,N as S,P as L,Pa as F,R as x,S as C,V as w,Va as T,Ya as U,b as g,c as y,f as s,oa as E,xa as O}from"./c-3EZ6POZJ.js";import"./c-SANQD2RH.js";function B(){let[o,e]=g(x());return y(()=>C(e),[]),o}function dt(){m(o=>s`<${ft} close=${o} />`,{tall:!0})}function ft({close:o}){let e=B(),i=Date.now(),n=R(e,i),a=X(e,i),r=J(e,i),l=e.fitness.routines.some(t=>t.days?.length),$=t=>{let c=I(new Date(i),v(t));return c===0?"Today":c===1?"Tomorrow":S(v(t),{weekday:"long"})};return s`
+import{b as nt,f as at}from"./c-NTDXASSA.js";import{a as ct,d as ut,f as $t}from"./c-5KA5GXLW.js";import{a as it,b as N,c as d,d as f,e as R,f as rt,g as lt,l as A}from"./c-XCWDNAQS.js";import{a as tt,b as et,e as b,f as st,g as ot}from"./c-ERTUSN6O.js";import"./c-WZJMED4U.js";import{e as Q,f as W,l as V,o as Z,p as P,u as _}from"./c-DFK4MEQ7.js";import"./c-PXED3ONV.js";import"./c-TEWO7K7C.js";import"./c-AAFMFFAF.js";import"./c-E34YKDR4.js";import"./c-NAJ5XUJI.js";import"./c-UYMGMD5M.js";import"./c-NXDNXNUX.js";import"./c-4SCTDC3T.js";import{a as X,b as j,c as q,d as J}from"./c-LCINK5OG.js";import"./c-IKIGKNUL.js";import"./c-7EIBXWT6.js";import"./c-P3L4YWNP.js";import"./c-YX2DDEP6.js";import"./c-LMGENGJV.js";import"./c-IYP74E6C.js";import"./c-WCDDBS5G.js";import"./c-PCJOF64R.js";import{m as z}from"./c-D3S6JCLC.js";import{d as K}from"./c-RBRED3DO.js";import"./c-T3QVEWKF.js";import"./c-AOPAD55D.js";import"./c-HYSIRDJJ.js";import{Ca as O,G as H,H as v,Ha as D,Ia as M,Ja as u,L as I,N as S,Na as m,P as L,Qa as k,R as x,Ra as Y,S as C,Ua as F,V as w,_a as T,b as g,bb as U,c as y,f as s,oa as E}from"./c-PUCBQL4Z.js";import"./c-SANQD2RH.js";function B(){let[o,e]=g(x());return y(()=>C(e),[]),o}function dt(){m(o=>s`<${ft} close=${o} />`,{tall:!0})}function ft({close:o}){let e=B(),i=Date.now(),n=R(e,i),a=X(e,i),r=J(e,i),l=e.fitness.routines.some(t=>t.days?.length),$=t=>{let c=I(new Date(i),v(t));return c===0?"Today":c===1?"Tomorrow":S(v(t),{weekday:"long"})};return s`
     <${k} title="This week" right=${s`<button class="link b" onClick=${o}>Done</button>`} />
     <div class="sheet-body">
       <div class="card fx-week">
@@ -21,7 +21,7 @@ import{b as nt,f as at}from"./c-ZY6ITKHK.js";import{a as ct,d as ut,f as $t}from
       <//>
     </div>`}function bt(){m(o=>s`<${ht} close=${o} />`,{tall:!0})}function ht({close:o}){let e=B(),i=(a,r)=>{D(6),w(l=>{let $=l.fitness.routines.find(c=>c.id===a);if(!$)return;let t=$.days||[];$.days=(t.includes(r)?t.filter(c=>c!==r):[...t,r]).sort()})},n=e.fitness.routines.some(a=>a.days?.length);return s`<${k} title="Plan your week" right=${s`<button class="link b" onClick=${o}>Done</button>`} />
     <div class="sheet-body">
-      <p class="muted center sheet-intro">Tap the days you'll do each routine. They show in This week, with a reminder that morning if you want one (in Nudges).</p>
+      <p class="muted center sheet-intro">Tap the days you'll do each routine. They show in This week, and a gym goal follows them. Reminders are in Profile → Notifications.</p>
       ${e.fitness.routines.map(a=>s`<${F} key=${a.id} header=${a.name}>
         <div class="nudge-days">${"MTWTFSS".split("").map((r,l)=>s`<button key=${l} class=${`nudge-day ${a.days?.includes(l)?"on":""}`} aria-pressed=${!!a.days?.includes(l)}
           aria-label=${`${a.name} on ${["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][l]}`} onClick=${()=>i(a.id,l)}>${r}</button>`)}</div>
@@ -41,11 +41,11 @@ import{b as nt,f as at}from"./c-ZY6ITKHK.js";import{a as ct,d as ut,f as $t}from
       <button class="btn btn-primary block" disabled=${!!i.fitness.active} onClick=${()=>{e(),setTimeout(()=>b(r),350)}}>${u.refresh()} Do This Workout Again</button>
       ${!n.rid&&s`<button class="btn btn-tinted block" onClick=${$}>Save as a Routine</button>`}
       <button class="btn btn-plain danger block" onClick=${l}>Delete Workout</button>
-    </div>`}var yt=U(()=>import("./c-QNV3HZFR.js"),"openFitnessProgress");function Kt({s:o}){let e=M(6e4),i=o.fitness,n=i.active,a=j(o,e),r=a?.r||_(o),l=R(o,e),$=P(o)[0],t=o.goals.filter(p=>O(p,o).pct<1).length,c=i.workouts.filter(p=>p.start>e-30*864e5).length,h=s`<div class="fx-title-btns"><button class="icon-btn accent" aria-label="Start an empty workout" onClick=${()=>b()}>${u.plus()}</button></div>`;return s`<${Y} title="Fitness" titleRight=${h}>
+    </div>`}var yt=U(()=>import("./c-2NBV2JWH.js"),"openFitnessProgress");function Kt({s:o}){let e=M(6e4),i=o.fitness,n=i.active,a=j(o,e),r=a?.r||_(o),l=R(o,e),$=P(o)[0],t=o.goals.filter(p=>O(p,o).pct<1).length,c=i.workouts.filter(p=>p.start>e-30*864e5).length,h=s`<div class="fx-title-btns"><button class="icon-btn accent" aria-label="Start an empty workout" onClick=${()=>b()}>${u.plus()}</button></div>`;return s`<${Y} title="Fitness" titleRight=${h}>
     <${vt} a=${n} next=${r} when=${a&&!a.today?q(a.k,e):"Up next"} s=${o} />
 
     <div class="fx-tiles-grid">
-      <${f} icon=${u.calendar()} color="#30D158" title="This week" value=${d(l.list.length,"workout")}
+      <${f} icon=${u.calendar()} color="#FFD60A" title="This week" value=${d(l.list.length,"workout")}
         sub=${l.streak?`${d(l.streak,"week")} in a row`:`${l.sets} sets · ${l.mins} min`} onClick=${dt} />
       <${f} icon=${u.dumbbell()} color="#3B9BFF" title="Routines" value=${i.routines.length?`${i.routines.length} saved`:"None yet"}
         sub=${i.routines.length?r?`Next: ${r.name}`:"":"Pick a starter plan"} onClick=${i.routines.length?ct:ut} />
@@ -53,7 +53,7 @@ import{b as nt,f as at}from"./c-ZY6ITKHK.js";import{a as ct,d as ut,f as $t}from
         sub=${$?`Last: ${it($.start,e).toLowerCase()}`:"Nothing logged yet"} onClick=${pt} />
       <${f} icon=${u.search()} color="#BF5AF2" title="Exercises" value=${String(Q.length+i.custom.length)}
         sub="How-to and muscles" onClick=${et} />
-      <${f} icon=${u.progress()} color="#FFD60A" title="Progress" value=${d(c,"workout")}
+      <${f} icon=${u.progress()} color="#30D158" title="Progress" value=${d(c,"workout")}
         sub="last 30 days · charts" onClick=${yt} />
       <${f} icon=${u.goals()} color="#FF375F" title="Goals & Habits" value=${t?`${t} active`:"None yet"}
         sub=${t?"Tick off habits and track targets":"Set goals for 2027 or any date"} onClick=${St} />
