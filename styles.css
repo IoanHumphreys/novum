@@ -3801,3 +3801,5 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .bot-note-btn.bot-plans:active { transform: scale(0.96); }
 .nudge-link-ok { color: var(--accent); flex: none; display: grid; place-items: center; }
 .nudge-link-ok .ic { width: 18px; height: 18px; stroke-width: 2.6; }
+.rt-next-main { justify-content: center; }
+.rt-go-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

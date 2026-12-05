@@ -41,11 +41,10 @@ function Routines({ close }) {
     <div class="sheet-body rt-page">
       ${next && html`<section class="card ai-card rt-next">
         <span class="ai-k">${lineIcon('sparkles')} Up next · ${next.today ? 'Today' : whenText(next.k, now)}</span>
-        <button class="rt-next-main" onClick=${() => openRoutine(next.r.id, start)}>
-          <span class="rt-next-map" aria-hidden="true"><${MuscleMap} heat=${ni.heat} height=${100} labels=${false} /></span>
-          <span class="rt-next-txt"><b>${next.r.name}</b></span>
+        <button class="rt-next-main" aria-label=${`Open ${next.r.name}`} onClick=${() => openRoutine(next.r.id, start)}>
+          <span class="rt-next-map" aria-hidden="true"><${MuscleMap} heat=${ni.heat} height=${150} labels=${false} /></span>
         </button>
-        <button class="btn btn-primary block" disabled=${busy} onClick=${() => start(next.r)}>${PLAY()} ${next.r.name.length > 14 ? 'Start Workout' : `Start ${next.r.name}`}</button>
+        <button class="btn btn-primary block" disabled=${busy} onClick=${() => start(next.r)}>${PLAY()} <span class="rt-go-t">Start ${next.r.name}</span></button>
       </section>`}
       ${rs.length > 0 && html`<section class="card rt-cover">
         <div class="rt-cover-h"><b>${rs.some((r) => r.days?.length) ? 'Your week covers' : 'Your routines cover'}</b><span>${plural(rs.length, 'routine')}</span></div>
