@@ -115,6 +115,8 @@ export function migrate(s) {
   const goals = (s.goals || []).map((g0) => {
     // Ready-made "Stay … -free through 2027" goals follow the new wording: "Stay cannabis free through 2027"
     const g = /^Stay .+-free through 2027$/.test(g0.name || '') ? { ...g0, name: g0.name.replace(/\bweed-free\b/i, 'cannabis-free').replace(/-free /, ' free ') } : g0;
+    // The ready-made water goal counts millilitres now (once: if it's switched off after this, it stays off)
+    if (!s.waterMl && g.type === 'habit' && /^Drink 2 litres of water$/i.test(g.name || '') && !(Number(g.dailyTarget) > 0)) return { ...g, dailyTarget: 2000, dailyUnit: 'ml' };
     if (g.auto !== 'money') return g;
     const { auto, quitId, ...rest } = g;
     return { ...rest, mode: 'sum', unit: '£', entries: g.entries || [], name: String(g.name || '').replace(/ from quitting$/, '') };
@@ -123,6 +125,7 @@ export function migrate(s) {
     ...d, ...s,
     version: 2,
     minutesV2: true,
+    waterMl: true,
     // Accounts from before the tour existed have already found their way around
     tourDone: s.tourDone ?? !!s.setupDone,
     profile: { ...d.profile, ...(s.profile || {}) },

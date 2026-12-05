@@ -27,6 +27,22 @@ export function dueOf(n, d = new Date()) {
   const passed = n.times?.length ? n.times.filter((t) => toMin(t) <= nowMin(d)).length : 1;
   return Math.max(0, passed - doneOf(n, d));
 }
+/* ---------- a nudge and the habit it counts towards ---------- */
+// Words that say what it is ("water", "creatine"), not how ("drink", "take", "daily", numbers)
+const FILLER = new Set(['drink', 'drinks', 'take', 'have', 'had', 'daily', 'every', 'each', 'with', 'your', 'some', 'more', 'than', 'litre', 'litres', 'liter', 'liters', 'glass', 'glasses', 'times', 'today', 'morning', 'night', 'evening', 'least', 'before', 'after', 'a', 'an', 'the', 'of', 'my', 'and', 'to', 'at', 'per', 'day', 'days']);
+const words = (t) => String(t || '').toLowerCase().match(/[a-z]+/g)?.filter((w) => w.length > 2 && !FILLER.has(w)).map((w) => w.replace(/s$/, '')) || [];
+// The habit a nudge counts towards: the one picked in the editor, or else the only habit whose name shares a word
+// with the nudge's ("Drink water" and "Drink 2 litres of water"). '' if none, or if it isn't clear which.
+export function linkedHabit(goals, n) {
+  const habits = (goals || []).filter((g) => g.type === 'habit');
+  if (n.habit === 'none') return null;
+  if (n.habit) return habits.find((g) => g.id === n.habit) || null;
+  const mine = new Set(words(n.name));
+  if (!mine.size) return null;
+  const hits = habits.filter((g) => words(g.name).some((w) => mine.has(w)));
+  return hits.length === 1 ? hits[0] : null;
+}
+
 /* ---------- habits (Goals & Habits) on the Nudges screen ---------- */
 // The habits Home shows today (set days, or ticked anyway)
 export const habitsToday = (s, d = new Date()) => (s.goals || []).filter((g) => g.type === 'habit' && S.habitShows(g, S.dayKey(d)));

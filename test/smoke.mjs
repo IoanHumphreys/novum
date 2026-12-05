@@ -246,6 +246,18 @@ const run = async () => {
   }, '.amt-panel');
   await closeSheets();
   await step('Home: a reached amount shows as done', () => ev("/Done · 2,000 of 2,000 ml/.test(document.body.textContent)"));
+  // A nudge with the same kind of name counts towards the habit by itself: 4 water nudges add 500 ml each
+  await step('Nudges: a matching nudge adds to the habit', async () => {
+    await ev(`location.hash = '#fitness'`); await sleep(700);
+    await click('.nudge-btn'); await sleep(700);
+    await click('.sheet .link', 'Add'); await sleep(700);
+    await click('.sheet button.row', 'Drink water'); await sleep(800);
+    if (!(await ev("!!document.querySelector('.nudge-link.on[aria-pressed=\"true\"]') && /Drink water/.test(document.querySelector('.nudge-link.on')?.textContent || '')"))) return false;
+    await click('.sheet-bar button', 'Save'); await sleep(900);
+    await click('.sheet .nudge-tick[aria-label="Tick off Drink water"]'); await sleep(500);
+    return ev("/2,500 of 2,000 ml/.test(document.querySelector('.sheet')?.textContent || '')");
+  });
+  await closeSheets();
   await step('Home: today’s nudges card', async () => { await ev(`location.hash = '#home'`); await sleep(900); await ev("document.querySelector('.home-nudges')?.scrollIntoView({ block: 'center' })"); await sleep(400); return true; }, '.home-nudges');
   await ev(`location.hash = '#fitness'`); await sleep(600);
   // A habit set to certain days: the day buttons, and "how often" follows the days picked

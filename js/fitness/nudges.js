@@ -8,7 +8,7 @@ import * as S from '../store.js';
 import { html, haptic, Icon, openSheet, SheetBar, Group, Toggle, toast, Empty } from '../ui.js';
 import { confirmSheet, toggleTick, typeText } from '../shared.js';
 import { lineIcon, GoalIcon } from '../goal-icons.js';
-import { hasAmount, amountText, QuickAdd, openAmount } from '../amounts.js';
+import { hasAmount, amountText, QuickAdd, openAmount, addAmount } from '../amounts.js';
 import { renuOpen } from '../renu-core.js';
 
 function useApp() { const [s, setS] = useState(S.getState()); useEffect(() => S.subscribe(setS), []); return s; }
@@ -28,14 +28,14 @@ export const TEMPLATES = [
 const ICONS = ['cup-soda', 'pill', 'droplet', 'utensils', 'apple', 'salad', 'coffee', 'zap', 'dumbbell', 'wind', 'bed', 'sun', 'moon', 'heart-pulse', 'sparkles'];
 
 /* ---------- the rules live in plan.js (tested in test/plan.test.mjs) ---------- */
-import { toMin, fmtTime, isToday, goalOf, doneOf, dueOf, dueCount, nextTime, daysText, habitsToday, habitsLeft, habitDone, habitAt } from './plan.js';
+import { toMin, fmtTime, isToday, goalOf, doneOf, dueOf, dueCount, nextTime, daysText, linkedHabit, habitsToday, habitsLeft, habitDone, habitAt } from './plan.js';
 export { fmtTime, isToday, goalOf, doneOf, dueOf, dueCount };
 const cleanTimes = (ts) => [...new Set((ts || []).filter((t) => /^\d{2}:\d{2}$/.test(t)))].sort().slice(0, MAX_TIMES);
 
 /* ---------- changing them ---------- */
 export function tick(id, by = 1) {
   const key = S.dayKey();
-  let done = 0, goal = 1, name = '', habit = '';
+  let done = 0, goal = 1, name = '', habit = '', amountTo = null, amountBy = 0;
   S.update((d) => {
     const n = (d.fitness.nudges || []).find((x) => x.id === id);
     if (!n) return;
@@ -45,13 +45,17 @@ export function tick(id, by = 1) {
     n.log[key] = Math.max(0, Math.min(goal, before + by));
     done = n.log[key];
     // Counts towards a habit: all of today's ticks done ticks the habit; undoing one takes it back off
-    const g = n.habit && (d.goals || []).find((x) => x.id === n.habit && x.type === 'habit');
-    if (g && (before >= goal) !== (done >= goal)) {
+    const lg = linkedHabit(d.goals, n);
+    const g = lg && d.goals.find((x) => x.id === lg.id);
+    // A habit with a daily amount (2,000 ml): each tick adds its share (4 water nudges: 500 ml each)
+    if (g && hasAmount(g)) { if (done !== before) { amountTo = g.id; amountBy = (done - before) * (Number(g.dailyTarget) / goal); } }
+    else if (g && (before >= goal) !== (done >= goal)) {
       const ts = new Set(g.ticks || []);
       if (done >= goal) { if (!ts.has(key)) { ts.add(key); habit = g.name; } } else ts.delete(key);
       g.ticks = [...ts].sort();
     }
   });
+  if (amountTo) addAmount(amountTo, amountBy);
   if (by > 0) { haptic(done >= goal ? [15, 30, 15] : 12); if (habit) toast(`${habit} ticked for today`); else if (done >= goal && goal > 1) toast(`${name}: all ${goal} done today`); }
   else haptic(8);
   return { done, goal };
@@ -133,7 +137,7 @@ function NudgeRow({ n, off }) {
   const nt = nextTime(n);
   const sub = off ? `${daysText(n)}${n.times?.length ? ` · ${n.times.map(fmtTime).join(', ')}` : ''}`
     : full ? 'Done for today' : `${goal > 1 ? `${done} of ${goal}` : 'To do'}${nt ? ` · next ${fmtTime(nt)}` : n.times?.length ? '' : ' · any time'}`;
-  const linked = n.habit && (S.getState().goals || []).find((g) => g.id === n.habit && g.type === 'habit');
+  const linked = linkedHabit(S.getState().goals, n);
   return html`<div class=${`row nudge-row ${full && !off ? 'full' : ''}`}>
     <button class="nudge-main" onClick=${() => openEditor(n.id)}>
       <span class="row-ic tinted" style="--c:#5AC8FA">${lineIcon(n.icon)}</span>
@@ -238,13 +242,15 @@ function Editor({ id, tpl, close }) {
   const [times, setTimes] = useState(start.times || []);
   const [days, setDays] = useState(start.days?.length ? start.days : [0, 1, 2, 3, 4, 5, 6]);
   const habitList = (S.getState().goals || []).filter((g) => g.type === 'habit');
-  const [habit, setHabit] = useState(habitList.some((g) => g.id === start.habit) ? start.habit : '');
+  // Linked by name unless a habit (or No habit) was picked; saved as the id, or 'none'
+  const [habit, setHabit] = useState(() => linkedHabit(habitList, { name: start.name || '', habit: start.habit })?.id || '');
+  const [picked, setPicked] = useState(!!start.habit);
   const ok = name.trim() && days.length;
   const save = () => {
     if (!ok) return;
     const every = days.length === 7 ? [] : [...days].sort();
-    if (orig) S.update((d) => { const n = d.fitness.nudges.find((x) => x.id === id); if (n) Object.assign(n, { name: name.trim().slice(0, 40), icon, times: cleanTimes(times), days: every, habit }); });
-    else if (!addNudge({ name, icon, times, days: every, habit })) return;
+    if (orig) S.update((d) => { const n = d.fitness.nudges.find((x) => x.id === id); if (n) Object.assign(n, { name: name.trim().slice(0, 40), icon, times: cleanTimes(times), days: every, habit: picked ? (habit || 'none') : '' }); });
+    else if (!addNudge({ name, icon, times, days: every, habit: picked ? (habit || 'none') : '' })) return;
     haptic(15); toast(orig ? 'Nudge saved' : 'Nudge added'); close();
   };
   const del = () => confirmSheet({ title: 'Delete nudge', text: `Delete “${orig.name}”? You won't be reminded any more.`, confirm: 'Delete Nudge',
@@ -271,9 +277,9 @@ function Editor({ id, tpl, close }) {
         <div class="nudge-days">${DAYS.map((l, i) => html`<button key=${l} class=${`nudge-day ${days.includes(i) ? 'on' : ''}`} aria-pressed=${days.includes(i)} onClick=${() => toggleDay(i)}>${l[0]}</button>`)}</div>
       <//>
       ${habitList.length > 0 && html`<${Group} header="Counts towards" footer=${habit ? `When all of a day's ticks are done, ${habitList.find((g) => g.id === habit)?.name} is ticked for that day too.` : 'Pick a habit and finishing this nudge ticks it too.'}>
-        <button class=${`row tap nudge-link ${!habit ? 'on' : ''}`} aria-pressed=${!habit} onClick=${() => { haptic(6); setHabit(''); }}>
+        <button class=${`row tap nudge-link ${!habit ? 'on' : ''}`} aria-pressed=${!habit} onClick=${() => { haptic(6); setHabit(''); setPicked(true); }}>
           <span class="row-main"><span class="row-title">No habit</span></span>${!habit && html`<span class="nudge-link-ok">${Icon.check()}</span>`}</button>
-        ${habitList.map((g) => html`<button key=${g.id} class=${`row tap nudge-link ${habit === g.id ? 'on' : ''}`} aria-pressed=${habit === g.id} onClick=${() => { haptic(6); setHabit(g.id); }}>
+        ${habitList.map((g) => html`<button key=${g.id} class=${`row tap nudge-link ${habit === g.id ? 'on' : ''}`} aria-pressed=${habit === g.id} onClick=${() => { haptic(6); setHabit(g.id); setPicked(true); }}>
           <span class="row-ic tinted" style=${`--c:${g.color || '#3B9BFF'}`}><${GoalIcon} g=${g} /></span>
           <span class="row-main"><span class="row-title">${g.name}</span></span>${habit === g.id && html`<span class="nudge-link-ok">${Icon.check()}</span>`}</button>`)}
       <//>`}

@@ -116,7 +116,7 @@ export const PRESETS = [
   },
   { key: 'gym', make: () => ({ name: 'Gym 3× a week', icon: 'dumbbell', emoji: '🏋️', color: '#30D158', category: 'fitness', type: 'habit', perWeek: 3, period: '2027' }) },
   { key: 'run', make: () => ({ name: 'Run 500 km', icon: 'footprints', emoji: '🏃', color: '#FF9F0A', category: 'fitness', type: 'numeric', mode: 'sum', unit: 'km', target: 500, period: '2027' }) },
-  { key: 'water', make: () => ({ name: 'Drink 2 litres of water', icon: 'droplet', emoji: '💧', color: '#5AC8FA', category: 'health', type: 'habit', perWeek: 7, period: '2027' }) },
+  { key: 'water', make: () => ({ name: 'Drink 2 litres of water', icon: 'droplet', emoji: '💧', color: '#5AC8FA', category: 'health', type: 'habit', perWeek: 7, dailyTarget: 2000, dailyUnit: 'ml', period: '2027' }) },
   { key: 'sleep', make: () => ({ name: 'In bed by 11pm', icon: 'moon', emoji: '🌙', color: '#BF5AF2', category: 'habits', type: 'habit', perWeek: 5, period: '2027' }) },
   { key: 'study', make: () => ({ name: 'Study for an hour', icon: 'book-open', emoji: '📖', color: '#BF5AF2', category: 'study', type: 'habit', perWeek: 5, period: '2027' }) },
   { key: 'read', make: () => ({ name: 'Read 12 books', icon: 'book', emoji: '📚', color: '#FF9F0A', category: 'study', type: 'numeric', mode: 'sum', unit: 'books', target: 12, period: '2027' }) },

@@ -44,6 +44,15 @@ eq('habit not set for Wednesday: not shown or owed', [P.habitsToday(hs([hb({ day
 eq('2× a week already done this week: not owed', P.dueCount(hs([hb({ perWeek: 2, ticks: ['2026-11-30', '2026-12-01'] })]), wed(19)), 0);
 eq('habits and nudges add up', P.dueCount({ ...hs([hb()]), fitness: { nudges: [shake], routines: [], workouts: [] } }, wed(18, 5)), 3);
 eq('habits left today', P.habitsLeft(hs([hb(), hb({ id: 'x', ticks: ['2026-12-02'] })]), wed(9)), 1);
+/* ---------- a nudge counting towards a habit ---------- */
+const water = { id: 'w', type: 'habit', name: 'Drink 2 litres of water' };
+const read = { id: 'r', type: 'habit', name: 'Read 10 pages' };
+eq('names share a word: linked', P.linkedHabit([water, read], { name: 'Drink water' })?.id, 'w');
+eq('same name: linked', P.linkedHabit([water, read], { name: 'Read 10 pages' })?.id, 'r');
+eq('only filler words in common: not linked', P.linkedHabit([water], { name: 'Drink a protein shake' }), null);
+eq('picked in the editor wins', P.linkedHabit([water, read], { name: 'Drink water', habit: 'r' })?.id, 'r');
+eq('"No habit" picked: never linked', P.linkedHabit([water], { name: 'Drink water', habit: 'none' }), null);
+eq('two habits match: not clear, not linked', P.linkedHabit([water, { id: 'x', type: 'habit', name: 'Water the plants' }], { name: 'Drink water' }), null);
 eq('time text',['16:00', '09:30', '00:00', '12:05'].map(P.fmtTime), ['4pm', '9:30am', '12am', '12:05pm']);
 eq('days text', [[], [0, 1, 2, 3, 4], [5, 6], [2, 0], [0, 1, 2, 3, 4, 5, 6]].map((days) => P.daysText({ days })), ['Every day', 'Weekdays', 'Weekends', 'Mon, Wed', 'Every day']);
 
