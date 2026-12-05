@@ -46,7 +46,7 @@ import{a as et,b as v,c as L,d as H,e as G,g as nt,h as st,i as at,j as it,k as 
     </button>
     ${!l&&n`<button class=${`nudge-tick ${s?"on":""}`} aria-pressed=${s} aria-label=${s?`${t.name} done. Tap to undo`:`Tick off ${t.name}`}
       onClick=${()=>Q(t.id)}>${p.check()}</button>`}
-  </div>`}function Nt(e){A(t=>n`<${xt} id=${e} close=${t} />`)}function xt({id:e,close:t}){let l=j(),s=(l.goals||[]).find(r=>r.id===e);if(!s)return null;let i=r=>k(d=>{let m=d.goals.find(b=>b.id===e);m&&(m.remindAt=r)}),c=l.notifyPrefs?.habits===!1?"":l.notifyPrefs?.habitsAt||"18:00",$=()=>{t(),import("./c-7NRV7PXP.js").then(r=>setTimeout(()=>r.openGoalEditor(s),350))};return n`<${T} title=${s.name} left=${n`<button class="link" onClick=${$}>Edit</button>`} right=${n`<button class="link b" onClick=${t}>Done</button>`} />
+  </div>`}function Nt(e){A(t=>n`<${xt} id=${e} close=${t} />`)}function xt({id:e,close:t}){let l=j(),s=(l.goals||[]).find(r=>r.id===e);if(!s)return null;let i=r=>k(d=>{let m=d.goals.find(b=>b.id===e);m&&(m.remindAt=r)}),c=l.notifyPrefs?.habits===!1?"":l.notifyPrefs?.habitsAt||"18:00",$=()=>{t(),import("./c-6OQNZEIX.js").then(r=>setTimeout(()=>r.openGoalEditor(s),350))};return n`<${T} title=${s.name} left=${n`<button class="link" onClick=${$}>Edit</button>`} right=${n`<button class="link b" onClick=${t}>Done</button>`} />
     <div class="sheet-body">
       <${g} header="Reminder" footer=${s.remindAt?"A notification at this time on the habit’s days, unless it’s ticked.":c?`Comes with your habit reminder at ${v(c)}, unless it’s ticked.`:"No reminder. Switch on its own time, or the habit reminder."}>
         <div class="row">

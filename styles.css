@@ -3802,4 +3802,15 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .nudge-link-ok { color: var(--accent); flex: none; display: grid; place-items: center; }
 .nudge-link-ok .ic { width: 18px; height: 18px; stroke-width: 2.6; }
 .rt-next-main { justify-content: center; }
-.rt-go-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Up next: the two-line Start button */
+.rt-go { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; text-align: left; justify-content: flex-start; }
+.rt-go-ic { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--accent); display: grid; place-items: center; }
+.rt-go-ic svg, .rt-go-ic .ic { width: 16px; height: 16px; margin-left: 2px; }
+.rt-go-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rt-go-txt b { font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-go-txt small { font-size: 13px; font-weight: 500; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-go-chev { flex: none; opacity: .8; display: grid; }
+.rt-go-chev .ic { width: 16px; height: 16px; }
+.rt-go, .rt-go-txt b, .rt-go-txt small, .rt-go-chev { color: #fff; }
+.rt-go-txt small { opacity: .8; }
+.rt-next:has(.rt-go) { gap: 8px; }

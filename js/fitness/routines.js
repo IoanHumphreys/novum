@@ -44,7 +44,11 @@ function Routines({ close }) {
         <button class="rt-next-main" aria-label=${`Open ${next.r.name}`} onClick=${() => openRoutine(next.r.id, start)}>
           <span class="rt-next-map" aria-hidden="true"><${MuscleMap} heat=${ni.heat} height=${150} labels=${false} /></span>
         </button>
-        <button class="btn btn-primary block" disabled=${busy} onClick=${() => start(next.r)}>${PLAY()} <span class="rt-go-t">Start ${next.r.name}</span></button>
+        <button class="btn btn-primary block rt-go" disabled=${busy} onClick=${() => start(next.r)}>
+          <span class="rt-go-ic">${PLAY()}</span>
+          <span class="rt-go-txt"><b>Start ${next.r.name}</b><small>${plural(next.r.ex.length, 'exercise')} · ${ni.mins} min</small></span>
+          <span class="rt-go-chev">${Icon.chevron()}</span>
+        </button>
       </section>`}
       ${rs.length > 0 && html`<section class="card rt-cover">
         <div class="rt-cover-h"><b>${rs.some((r) => r.days?.length) ? 'Your week covers' : 'Your routines cover'}</b><span>${plural(rs.length, 'routine')}</span></div>
