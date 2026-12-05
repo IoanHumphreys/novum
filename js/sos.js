@@ -11,6 +11,8 @@ import { Avatar } from './profile.js';
 import { SosPlan } from './plans.js';
 import { sosLetter, openLetter } from './letters.js';
 import { lineIcon, emojiIcon } from './goal-icons.js';
+// The puzzle loads the first time it's opened
+const FlowGame = lazy(() => import('./game.js'), 'FlowGame', () => html`<div class="lazy-wait" role="status">Loading the puzzle…</div>`);
 /* ============ CRAVING SOS ============ */
 export const SOS_SECS = 300;
 

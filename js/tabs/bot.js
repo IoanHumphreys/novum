@@ -9,7 +9,7 @@ import { MOODS } from '../content.js';
 import { confirmSheet } from '../shared.js';
 import { openSos } from '../sos.js';
 import { openEvent } from '../plans.js';
-import { GoalIcon } from '../goal-icons.js';
+import { GoalIcon, lineIcon } from '../goal-icons.js';
 import { LOOKS, BGS, lookOf, bgOf, BotAvatar, renuOpen, bgStyle } from '../renu-core.js';
 import { billingOn, checkRenuWarnings, useBilling, meterText, openPricing, openSubscription, buyTopup, TOPUP_PRICE } from '../billing.js';
 export { LOOKS, BGS, BotAvatar, renuOpen, bgStyle };
@@ -861,6 +861,8 @@ export function Bot({ s }) {
     ${canPick && html`<div class="bot-pages" role="tablist" aria-label=${`${b.name} pages`}>
       ${[['history', 'History'], ['chat', 'Chat']].map(([id, l]) => html`<button key=${id} role="tab" aria-selected=${page === id} class=${page === id ? 'on' : ''} onClick=${() => show(id)}>${l}</button>`)}
     </div>`}
+    ${billingOn() && !blocked && !soon && bill && html`<button class="bot-plan-pill" aria-label=${bill.state === 'active' ? 'Your plan: top-ups, change plan, card and receipts' : 'See plans'}
+      onClick=${() => { haptic(); (bill.state === 'active' ? openSubscription : openPricing)(); }}>${lineIcon('sparkles')}<span>${bill.state === 'active' ? 'Plan' : 'Plans'}</span></button>`}
   </header>`;
 
   let body;

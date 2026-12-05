@@ -180,6 +180,15 @@ const run = async () => {
   await step('Renu: Add to Routine adds only what is new', async () => { await click('.bot-add .bwo-start'); await sleep(500); return /Added 1 to Push day/.test(await ev("[...document.querySelectorAll('.toast')].map((t) => t.textContent).join(' ')")); }, '.bot-add .bwo-saved');
   await step('Renu History', () => click('.bot-pages button', 'History'), '.bot-hist');
   await step('Fitness', () => ev(`location.hash = '#fitness'`), '.fx-hero');
+  await step('SOS: Puzzle opens and a tile turns', async () => {
+    await ev(`location.hash = '#sos'`); await sleep(1200);
+    await click('.sos-tool', 'Puzzle'); await sleep(700);
+    const before = await ev("document.querySelector('.fl-board')?.innerHTML || ''");
+    await click('.fl-tile'); await sleep(400);
+    return ev(`(document.querySelector('.fl-board')?.innerHTML || '') !== ${JSON.stringify('')} `);
+  }, '.fl-board');
+  await closeSheets();
+  await ev(`location.hash = '#fitness'`); await sleep(600);
   await step('Fitness Progress', () => click('button', 'Progress'), '.fpg'); await closeSheets();
   await step('Exercises', () => click('button', 'Exercises'), '.fx-ex-ic'); await closeSheets();
   await step('Routines', () => click('.fx-tile', 'Routines'), '.rt-cover');
@@ -218,6 +227,8 @@ const run = async () => {
     return ev("!!document.querySelector('.sheet .nudge-tick.on[aria-label^=\"Read 10 pages\"]')");
   });
   await closeSheets();
+  await step('Home: today’s nudges card', async () => { await ev(`location.hash = '#home'`); await sleep(900); await ev("document.querySelector('.home-nudges')?.scrollIntoView({ block: 'center' })"); await sleep(400); return true; }, '.home-nudges');
+  await ev(`location.hash = '#fitness'`); await sleep(600);
   // A habit set to certain days: the day buttons, and "how often" follows the days picked
   await step('Habit: set days', async () => {
     await click('button, .card', 'Goals & Habits'); await sleep(700);

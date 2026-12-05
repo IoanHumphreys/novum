@@ -18,7 +18,7 @@ export function Tile({ icon, color, title, value, sub, onClick, wide }) {
   return html`<button class="card fx-tile tap ${wide ? 'wide' : ''}" onClick=${onClick}>
     <span class="fx-tile-top"><span class="row-ic tinted" style=${`--c:${color}`}>${icon}</span><span class="row-chev">${Icon.chevron()}</span></span>
     <span class="fx-tile-t">${title}</span>
-    <b class="fx-tile-v">${value}</b>
+    <b class="fx-tile-v">${typeof value === 'string' ? value.replace(/(^|\s)([a-z])/g, (m, a, b) => a + b.toUpperCase()) : value}</b>
     <span class="fx-tile-s">${sub}</span>
   </button>`;
 }
@@ -69,7 +69,8 @@ export function routineInfo(r, s) {
 }
 const DAY3 = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const daysOf = (r) => (r.days?.length ? r.days.slice().sort().map((i) => DAY3[i]).join(', ') : '');
-export const PLAY = () => html`<svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" /></svg>`;
+// Play: a triangle with rounded corners (a thick round-joined outline in the same colour)
+export const PLAY = () => html`<svg class="ic play-ic" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.8v10.4l8.2-5.2z" /></svg>`;
 
 // A saved routine: its own small body diagram, the main muscles, its days and when you last did it, and a Start button
 export function RoutineCard({ r, s, now, onOpen, onStart, busy }) {

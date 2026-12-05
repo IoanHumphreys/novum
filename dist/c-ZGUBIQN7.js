@@ -141,7 +141,7 @@ import{c as ee}from"./c-EEVTOINR.js";import{c as V,f as m,s as _}from"./c-T3QVEW
         <span class="row-sub">${l}</span></span>
       <span class="bill-trial-go">${o?"Try Renu":"Plans"} ${y.chevron()}</span>
     </button>
-  </div>`}function Ae(e,t=L()){let a=e?.trialEnd||(e?.state==="trial"?e.until:null);if(!a)return null;let s=a-7*864e5,i=new Date(s).toISOString().slice(0,10);return{checkins:Object.keys(t.checkins||{}).filter(o=>o>=i).length,cravings:(t.cravings||[]).filter(o=>o.t>=s&&o.t<=a&&o.beaten).length,workouts:(t.fitness?.workouts||[]).filter(o=>(o.end||o.start)>=s&&(o.end||o.start)<=a).length,renu:e.state==="trial"&&e.renu?.used||0}}function Re(e,t=L()){let a=Ae(e,t);if(!a)return"";let s=[a.checkins&&`${a.checkins} check-in${a.checkins===1?"":"s"}`,a.cravings&&`${a.cravings} craving${a.cravings===1?"":"s"} beaten`,a.workouts&&`${a.workouts} workout${a.workouts===1?"":"s"}`,a.renu&&`${a.renu} chat${a.renu===1?"":"s"} with Renu`].filter(Boolean);return s.length?`So far: ${s.join(", ")}.`:""}var Te=()=>import("./c-HLP26KM5.js").then(e=>e.openSos());function qe({user:e}){let t=M();return n`<div class="page bill-locked">
+  </div>`}function Ae(e,t=L()){let a=e?.trialEnd||(e?.state==="trial"?e.until:null);if(!a)return null;let s=a-7*864e5,i=new Date(s).toISOString().slice(0,10);return{checkins:Object.keys(t.checkins||{}).filter(o=>o>=i).length,cravings:(t.cravings||[]).filter(o=>o.t>=s&&o.t<=a&&o.beaten).length,workouts:(t.fitness?.workouts||[]).filter(o=>(o.end||o.start)>=s&&(o.end||o.start)<=a).length,renu:e.state==="trial"&&e.renu?.used||0}}function Re(e,t=L()){let a=Ae(e,t);if(!a)return"";let s=[a.checkins&&`${a.checkins} check-in${a.checkins===1?"":"s"}`,a.cravings&&`${a.cravings} craving${a.cravings===1?"":"s"} beaten`,a.workouts&&`${a.workouts} workout${a.workouts===1?"":"s"}`,a.renu&&`${a.renu} chat${a.renu===1?"":"s"} with Renu`].filter(Boolean);return s.length?`So far: ${s.join(", ")}.`:""}var Te=()=>import("./c-NVGQRKH6.js").then(e=>e.openSos());function qe({user:e}){let t=M();return n`<div class="page bill-locked">
     <${q} size=${88} title=${t?.state==="ended"&&t?.plan?"Your plan has ended":"Your free trial has ended"}
       sub=${`Everything you’ve tracked is safe. Choose a plan and I’ll be right here${e?.firstName?`, ${e.firstName}`:""}.`} />
     <button class="btn bill-cta block big" onClick=${O}>Choose a Plan</button>
@@ -149,9 +149,9 @@ import{c as ee}from"./c-EEVTOINR.js";import{c as V,f as m,s as _}from"./c-T3QVEW
     <${A} header="Always free">
       <${$} icon=${y.lifebuoy()} tint="#5AC8FA" title="Having a craving? SOS" chevron onClick=${Te} />
       <${$} icon=${y.phone()} tint="#FF453A" title="Need help now" detail="Crisis numbers" chevron onClick=${Ee} />
-      <${$} icon=${y.download()} tint="#8E8E93" title="Download my data" chevron onClick=${()=>import("./c-L7HNDUPA.js").then(a=>a.openData())} />
-      <${$} icon=${y.trash()} tint="#8E8E93" title="Delete my account" chevron onClick=${()=>import("./c-L7HNDUPA.js").then(a=>a.openDeleteAccount())} />
-      <${$} icon=${y.logout()} tint="#8E8E93" title="Log out" chevron onClick=${()=>import("./c-L7HNDUPA.js").then(a=>a.logOutEverywhereLocal())} />
+      <${$} icon=${y.download()} tint="#8E8E93" title="Download my data" chevron onClick=${()=>import("./c-YUIOA4RN.js").then(a=>a.openData())} />
+      <${$} icon=${y.trash()} tint="#8E8E93" title="Delete my account" chevron onClick=${()=>import("./c-YUIOA4RN.js").then(a=>a.openDeleteAccount())} />
+      <${$} icon=${y.logout()} tint="#8E8E93" title="Log out" chevron onClick=${()=>import("./c-YUIOA4RN.js").then(a=>a.logOutEverywhereLocal())} />
     <//>
   </div>`}function Ee(){x(e=>n`<${P} title="Need help now" right=${n`<button class="link b" onClick=${e}>Done</button>`} />
     <div class="sheet-body">

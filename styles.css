@@ -3814,3 +3814,14 @@ html.typing .screen-bot { padding-bottom: 96px; }
 .rt-go, .rt-go-txt b, .rt-go-txt small, .rt-go-chev { color: #fff; }
 .rt-go-txt small { opacity: .8; }
 .rt-next:has(.rt-go) { gap: 8px; }
+.ic.play-ic { fill: currentColor; stroke: currentColor; stroke-width: 3.2; stroke-linejoin: round; }
+/* Renu: Plan pill, top right (opens your plan, or the plans on a trial). Glass like History/Chat */
+.bot-plan-pill { position: absolute; top: calc(var(--sat) + 12px); right: 16px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 13px 0 11px; border-radius: 18px;
+  background: rgba(38, 42, 52, 0.82); border: 0.5px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  color: var(--text); font-size: 14px; font-weight: 600; transition: transform .2s var(--spring); }
+.bot-plan-pill .ic { width: 17px; height: 17px; color: #FFD60A; }
+.bot-plan-pill:active { transform: scale(0.94); }
+/* Home nudges header: See All as a plain link, in line with the title */
+.home-nudges-h { padding: 12px 16px 4px; gap: 10px; }
+.home-nudges-h > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-nudges-h .link { flex: none; background: none; padding: 0; min-height: 0; height: auto; border-radius: 0; font-size: 14px; font-weight: 600; color: var(--accent); box-shadow: none; }
