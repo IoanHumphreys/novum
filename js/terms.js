@@ -1,13 +1,11 @@
-// Terms of Sale for paid plans. Plain English, like the privacy notice. A DRAFT written for the Dec 2026 launch plan:
-// have it checked before charging anyone, and fill in SELLER below (UK consumer law requires the trader's name and a
-// postal address to be given before someone buys).
+// Terms of Sale for paid plans. Plain English, like the privacy notice. SELLER below is the trader's name and postal
+// address, which UK consumer law requires before someone buys.
 import { html, openSheet, SheetBar } from './ui.js';
 
 // Who's selling (UK consumer law: the trader's name and a geographic postal address, given before anyone buys).
-// The address was taken off at the owner's request (4 Dec 2026): a business address goes here before launch, and
-// Admin → Launch check stays red until it does.
-export const SELLER = { name: 'Ioan Humphreys, trading as Renuvia', address: '' };
-const UPDATED = '4 December 2026 (draft)';
+// The owner chose to use this address (5 Dec 2026).
+export const SELLER = { name: 'Ioan Humphreys, trading as Renuvia', address: '14 Talyclun, Llangennech, Llanelli, Carmarthenshire SA14 8YH' };
+const UPDATED = '5 December 2026';
 
 export function openTerms() { openSheet((close) => html`<${Terms} close=${close} />`, { tall: true }); }
 
