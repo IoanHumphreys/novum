@@ -9,7 +9,7 @@ import { MOODS } from '../content.js';
 import { confirmSheet } from '../shared.js';
 import { openSos } from '../sos.js';
 import { openEvent } from '../plans.js';
-import { GoalIcon, lineIcon } from '../goal-icons.js';
+import { GoalIcon } from '../goal-icons.js';
 import { LOOKS, BGS, lookOf, bgOf, BotAvatar, renuOpen, bgStyle } from '../renu-core.js';
 import { billingOn, checkRenuWarnings, useBilling, meterText, openPricing, openSubscription, buyTopup, TOPUP_PRICE } from '../billing.js';
 export { LOOKS, BGS, BotAvatar, renuOpen, bgStyle };
@@ -900,7 +900,9 @@ export function Bot({ s }) {
         ${st.upsell && html`<button class=${`btn ${st.topup ? 'bill-glass-btn' : 'btn-tinted'} bot-upsell`} onClick=${openPricing}>${bill?.state === 'active' ? 'See Renuvia Plus' : 'See Plans'}</button>`}
       </div>`}
       ${billingOn()
-        ? bill?.renu?.allowance > 0 && html`<button class=${`bot-note bot-note-btn ${bill.renu.used / bill.renu.allowance >= 0.8 ? 'warn' : ''}`} onClick=${openSubscription}>${meterText(bill)}</button>`
+        // The message count, as a button: on a plan it opens your plan; on a trial (or once it's ended) it offers the plans
+        ? bill && (bill.state === 'active' ? bill.renu?.allowance > 0 && html`<button class=${`bot-note bot-note-btn ${bill.renu.used / bill.renu.allowance >= 0.8 ? 'warn' : ''}`} onClick=${openSubscription}>${meterText(bill)}</button>`
+          : html`<button class=${`bot-note bot-note-btn bot-plans ${bill.renu?.allowance && bill.renu.used / bill.renu.allowance >= 0.8 ? 'warn' : ''}`} onClick=${() => { haptic(); openPricing(); }}>${bill.state === 'trial' && bill.renu?.allowance ? meterText(bill) : 'Your trial has ended'} · <b>See Plans</b></button>`)
         : st.left != null && st.left <= 5 && html`<p class="bot-note">${st.left ? `${st.left} ${st.left === 1 ? 'message' : 'messages'} left today` : 'That’s today’s messages used. Renu’s back tomorrow.'}</p>`}
       <div ref=${end} class="bot-end ${sugs.length ? 'with-sugs' : ''}"></div>
     </div>`;
@@ -910,7 +912,6 @@ export function Bot({ s }) {
   return html`<div class=${`bot-page ${st.thinking ? 'thinking' : ''}`}>
     <div class="bot-bg" style=${bgStyle('night')} aria-hidden="true"><i class="glow g1"></i><i class="glow g2"></i><i class="glow g3"></i><i class="glow g4"></i></div>
     ${head}
-    ${billingOn() && !blocked && !soon && html`<button class="bot-plan-btn bot-plan-fab" aria-label=${bill?.state === 'active' ? 'Your plan' : 'See plans'} onClick=${() => { haptic(); (bill?.state === 'active' ? openSubscription : openPricing)(); }}>${lineIcon('sparkles')}</button>`}
     ${body}
     ${canType && html`<form ref=${formRef} class=${`bot-compose ${st.thinking ? 'thinking' : ''}`} style=${(typing || kb) && vb ? `top:${Math.max(8, vb - (formRef.current?.offsetHeight || 64) - 8)}px;bottom:auto` : ''} onSubmit=${(e) => { e.preventDefault(); go(); }}>
       ${sugs.length > 0 && html`<div class=${`bot-sugs dock ${atEnd ? "" : "away"}`} key=${lastMsg.id} aria-hidden=${!atEnd}>${sugs.map((q) => html`<button type="button" class="bot-sug" onClick=${() => tapSuggestion(q)}>${q}</button>`)}</div>`}

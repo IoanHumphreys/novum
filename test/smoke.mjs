@@ -213,8 +213,8 @@ const run = async () => {
   await step('Activity: cheers', async () => { await ev(`location.hash = '#home'`); await sleep(700); return click('.bell'); }, '.act-stack');
   await step('Activity: cheers in colour', async () => { await click('.act-stack'); await sleep(500); return ev("getComputedStyle(document.querySelector('.act-kind.dark')).backgroundColor !== getComputedStyle(document.querySelectorAll('.act-kind.dark')[1]).backgroundColor"); }, '.stack-list .cheer-word');
   await closeSheets();
-  await step('Renu: sparkle button on a trial', async () => { await ev(`location.hash = '#bot'`); await sleep(900); return true; }, '.bot-plan-fab');
-  await step('Renu: sparkle button opens the plans', () => click('.bot-plan-fab'), '.bill-plans'); await closeSheets();
+  await step('Renu: See Plans on a trial', async () => { await ev(`location.hash = '#bot'`); await sleep(900); return /See Plans/.test(await ev("document.querySelector('.bot-plans')?.textContent || ''")); }, '.bot-plans');
+  await step('Renu: See Plans opens the plans', () => click('.bot-plans'), '.bill-plans'); await closeSheets();
   await step('Subscription (trial)', async () => { await ev(`location.hash = '#profile'`); await sleep(700); return click('.row', 'Subscription'); }, '.bill-sub-sheet'); await closeSheets();
   await ev('window.__plan = "active"');
   // Back from paying for a plan: every sheet closes and the welcome shows, with the plan's name and Renu messages
@@ -229,7 +229,7 @@ const run = async () => {
   await step('Update card (in the app)', () => click('.sheet .row', 'Update Card'), '.bill-pay');
   await ev("(() => { const b = [...document.querySelectorAll('.sheet-bar button')].filter((e) => e.textContent.includes('Close')).pop(); if (b) b.click(); })()"); await sleep(600);
   await step('Cancel and refund', () => click('.sheet button', 'Cancel and Get a Refund'), '.bill-refund-sum'); await closeSheets();
-  await step('Renu: Plan button', async () => { await ev(`location.hash = '#bot'`); await sleep(700); return click('.bot-plan-btn'); }, '.bill-sub-sheet'); await closeSheets();
+  await step('Renu: message count opens your plan', async () => { await ev(`location.hash = '#bot'`); await sleep(700); return click('.bot-note-btn'); }, '.bill-sub-sheet'); await closeSheets();
   await ev(`location.hash = '#profile'`); await sleep(700);
   // Admin is for a laptop or computer only: a phone gets a note instead of the screen
   if (W < 1000) {
